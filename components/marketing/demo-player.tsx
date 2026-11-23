@@ -60,9 +60,9 @@ export function DemoPlayer({
         preload="none"
         aria-label={label}
       />
-      <figcaption className="space-y-1 px-4 py-3">
-        <p className="text-sm font-semibold">{label}</p>
-        <p className="text-xs text-muted-foreground">{caption}</p>
+      <figcaption className="space-y-1 bg-white px-4 py-3">
+        <p className="text-sm font-semibold text-[#0B1B3F]">{label}</p>
+        <p className="text-xs text-[#3D5278]">{caption}</p>
       </figcaption>
     </figure>
   );

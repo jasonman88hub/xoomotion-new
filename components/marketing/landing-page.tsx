@@ -9,10 +9,10 @@ import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, type PlanId } from "@/lib/pricing";
 
 const palePattern = {
-  backgroundColor: "#F7FAFF",
+  backgroundColor: "#F3F7FF",
   backgroundImage:
-    "linear-gradient(30deg, rgba(11,27,63,0.07) 1px, transparent 1px), linear-gradient(150deg, rgba(37,99,235,0.08) 1px, transparent 1px)",
-  backgroundSize: "22px 22px",
+    "linear-gradient(rgba(37,99,235,0.32) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(37,99,235,0.32) 1.5px, transparent 1.5px)",
+  backgroundSize: "24px 24px",
 } as const;
 
 export function LandingPage({ locale }: { locale: Locale }) {
