@@ -1,10 +1,31 @@
 import { scriptFitsLimit } from "@/lib/duration";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { z } from "zod";
 import { getPrisma } from "@/lib/prisma";
-import { draftStoredScript } from "@/lib/script/provider";
-import { storedScriptSchema, type StoredScript, type VideoLanguage } from "@/lib/script/types";
+import { draftAllStyles } from "@/lib/script/provider";
+import {
+  isNarrationStyle,
+  narrationStyles,
+  storedScriptSchema,
+  type NarrationStyle,
+  type StoredScript,
+  type VideoLanguage,
+} from "@/lib/script/types";
+import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
 import { jobDir } from "@/lib/storage";
+
+const styleNames: Record<NarrationStyle, string> = {
+  professional: "Professional",
+  friendly: "Friendly",
+  storytelling: "Storytelling",
+};
+
+const variantsSchema = z.object({
+  professional: storedScriptSchema,
+  friendly: storedScriptSchema,
+  storytelling: storedScriptSchema,
+});
 
 export async function createDraftJob(input: {
   userId: string;
@@ -13,12 +34,13 @@ export async function createDraftJob(input: {
   filename?: string;
   fileBytes?: Buffer;
   languages: VideoLanguage[];
+  voice?: string;
   outline: { url: string; title: string; description: string; headings: string[] };
   slideCount?: number;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
-  const script = await draftStoredScript({
+  const variants = await draftAllStyles({
     sourceType: input.sourceType,
     languages: input.languages,
     outline: input.outline,
@@ -27,14 +49,16 @@ export async function createDraftJob(input: {
   const job = await prisma.job.create({
     data: {
       userId: input.userId,
-      title: script.versions[0]?.title || input.outline.title || "Untitled",
+      title: variants.professional.versions[0]?.title || input.outline.title || "Untitled",
       sourceType: input.sourceType,
       sourceUrl: input.sourceUrl,
       languages: JSON.stringify(input.languages),
-      status: "script_ready",
-      scriptJson: JSON.stringify(script),
+      voice: input.voice,
+      status: "choosing",
+      variantsJson: JSON.stringify(variants),
     },
   });
+  await writeStylePreviews(job.id, variants);
   if (input.fileBytes && input.filename) {
     const dir = jobDir(job.id);
     await mkdir(dir, { recursive: true });
@@ -65,6 +89,69 @@ export async function saveScript(jobId: string, userId: string, script: StoredSc
       status: "script_ready",
       error: null,
     },
+  });
+}
+
+export function readStyleVariants(raw: string | null) {
+  if (!raw) return null;
+  const parsed = variantsSchema.safeParse(JSON.parse(raw));
+  return parsed.success ? parsed.data : null;
+}
+
+export async function purchaseStyles(jobId: string, userId: string, requested: string[]) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  const styles = [...new Set(requested.filter(isNarrationStyle))];
+  if (styles.length < 1 || styles.length > narrationStyles.length) {
+    return { ok: false as const, reason: "styles" as const };
+  }
+  return prisma.$transaction(async (tx) => {
+    const job = await tx.job.findFirst({ where: { id: jobId, userId } });
+    const user = await tx.user.findUnique({ where: { id: userId } });
+    if (!job || !user || job.status !== "choosing") return { ok: false as const, reason: "missing" as const };
+    const variants = readStyleVariants(job.variantsJson);
+    if (!variants) return { ok: false as const, reason: "script" as const };
+    if (styles.some((style) => !scriptFitsLimit(variants[style]).ok)) {
+      return { ok: false as const, reason: "length" as const };
+    }
+    if (user.credits < styles.length) return { ok: false as const, reason: "credits" as const };
+    await tx.user.update({
+      where: { id: userId },
+      data: { credits: { decrement: styles.length } },
+    });
+    const ids: string[] = [];
+    for (const [index, style] of styles.entries()) {
+      const script = variants[style];
+      const data = {
+        title: `${job.title} · ${styleNames[style]}`,
+        style,
+        scriptJson: JSON.stringify(script),
+        variantsJson: null,
+        status: "queued",
+        creditCharged: true,
+        progress: 0,
+        error: null,
+      };
+      const saved =
+        index === 0
+          ? await tx.job.update({ where: { id: job.id }, data })
+          : await tx.job.create({
+              data: {
+                userId,
+                sourceType: job.sourceType,
+                sourceUrl: job.sourceUrl,
+                sourceFile: job.sourceFile,
+                languages: job.languages,
+                voice: job.voice,
+                ...data,
+              },
+            });
+      ids.push(saved.id);
+      await tx.creditLedger.create({
+        data: { userId, delta: -1, reason: "render", jobId: saved.id },
+      });
+    }
+    return { ok: true as const, ids, count: styles.length };
   });
 }
 
@@ -114,6 +201,19 @@ export async function refundRenderCredit(jobId: string) {
     });
     await tx.job.update({ where: { id: jobId }, data: { creditCharged: false } });
   });
+}
+
+async function writeStylePreviews(jobId: string, variants: Record<NarrationStyle, StoredScript>) {
+  const dir = jobDir(jobId);
+  await mkdir(dir, { recursive: true });
+  const base = await loadPreviewBase();
+  await Promise.all(
+    narrationStyles.map(async (style) => {
+      const caption = variants[style].versions[0]?.scenes[0]?.caption || styleNames[style];
+      const png = await renderStylePreview(style, caption, base);
+      await writeFile(path.join(dir, previewFileName(style)), png);
+    }),
+  );
 }
 
 function safeName(filename: string) {

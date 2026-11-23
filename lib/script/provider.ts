@@ -1,7 +1,7 @@
 import { readEnv } from "@/lib/env";
 import { draftWithOpenAI } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
-import type { DraftInput, StoredScript, VideoLanguage } from "@/lib/script/types";
+import { narrationStyles, type DraftInput, type NarrationStyle, type StoredScript, type VideoLanguage } from "@/lib/script/types";
 
 export type ScriptProviderId = "openai" | "template";
 
@@ -18,6 +18,7 @@ export async function draftStoredScript(input: {
   languages: VideoLanguage[];
   outline: DraftInput["outline"];
   slideCount?: number;
+  style?: NarrationStyle;
 }): Promise<StoredScript> {
   const provider = activeProviderId();
   const versions = [];
@@ -28,6 +29,7 @@ export async function draftStoredScript(input: {
       language,
       outline: input.outline,
       slideCount: input.slideCount,
+      style: input.style,
     };
     if (provider === "openai") {
       try {
@@ -44,4 +46,16 @@ export async function draftStoredScript(input: {
     warning,
     versions,
   };
+}
+
+export async function draftAllStyles(input: {
+  sourceType: "url" | "upload";
+  languages: VideoLanguage[];
+  outline: DraftInput["outline"];
+  slideCount?: number;
+}) {
+  const drafts = await Promise.all(
+    narrationStyles.map(async (style) => [style, await draftStoredScript({ ...input, style })] as const),
+  );
+  return Object.fromEntries(drafts) as Record<NarrationStyle, StoredScript>;
 }

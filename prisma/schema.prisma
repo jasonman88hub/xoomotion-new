@@ -13,6 +13,7 @@ model User {
   passwordHash     String?
   name             String?
   credits          Int            @default(0)
+  role             String         @default("customer")
   tier             String         @default("free")
   customBranding   Boolean        @default(false)
   stripeCustomerId String?
@@ -72,6 +73,8 @@ model CreditLedger {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   delta     Int
   reason    String
+  note      String?
+  actorId   String?
   orderId   String?
   jobId     String?
   createdAt DateTime @default(now())
@@ -86,8 +89,12 @@ model Job {
   sourceUrl     String?
   sourceFile    String?
   languages     String
+  voice         String?
+  style         String?
   status        String
   scriptJson    String?
+  variantsJson  String?
+  log           String?
   logoFile      String?
   error         String?
   progress      Int      @default(0)

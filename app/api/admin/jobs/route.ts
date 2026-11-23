@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/auth";
+import { adminJobAction } from "@/lib/office";
+import { absolute, localeFromForm } from "@/lib/redirects";
+
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const locale = localeFromForm(form.get("locale"));
+  const user = await currentUser();
+  if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/admin/jobs`), 303);
+  if (user.role !== "admin") return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
+  const jobId = String(form.get("jobId") ?? "");
+  const action = String(form.get("action") ?? "");
+  if (jobId && (action === "retry" || action === "cancel")) {
+    await adminJobAction(jobId, action);
+  }
+  return NextResponse.redirect(absolute(`/${locale}/admin/jobs`), 303);
+}

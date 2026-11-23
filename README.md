@@ -25,7 +25,7 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
-`npm run db:seed` creates `demo@xoomotion.test` / `Xoomotion-demo-1` with 3 video credits when that user does not already exist. That address is a fixture, not a customer.
+`npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers.
 
 `npm test` checks pricing, the three dictionaries, locale detection, and the template script.
 

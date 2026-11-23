@@ -1,18 +1,18 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
-import { SiteHeader } from "@/components/marketing/site-header";
+import { AppShell } from "@/components/app/shell";
+import { VideoCard } from "@/components/app/video-card";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { isDatabaseConfigured } from "@/lib/env";
-import { currentUser } from "@/lib/auth";
-import { getPrisma } from "@/lib/prisma";
 import { isLocale, type Locale } from "@/lib/locales";
-import { redirect } from "next/navigation";
+import { displayName, requireCustomer } from "@/lib/office";
+import { formatMoney, pricing } from "@/lib/pricing";
+import { getPrisma } from "@/lib/prisma";
 
 export default function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8">Loading…</p>}>
+    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
       <Dashboard params={params} />
     </Suspense>
   );
@@ -23,66 +23,96 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dictionary = getDictionary(locale);
-  if (!isDatabaseConfigured()) return <NotConfigured locale={locale} />;
-  const user = await currentUser();
-  if (!user) redirect(`/${locale}/login?next=/${locale}/dashboard`);
+  const gate = await requireCustomer(locale, `/${locale}/dashboard`);
+  if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
+  const user = gate.user;
   const jobs = await getPrisma()!.job.findMany({
     where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
+    orderBy: { updatedAt: "desc" },
   });
+  const made = jobs.filter((job) => job.status === "done").length;
+  const active = jobs.filter((job) => ["draft", "script_ready", "queued", "rendering"].includes(job.status)).length;
+  const name = displayName(user);
   return (
-    <>
-      <SiteHeader locale={locale} path="/dashboard" />
-      <main className="mx-auto w-full max-w-4xl px-4 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-5xl">{dictionary.app.jobs}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {dictionary.app.credits}: {user.credits} · {dictionary.app.tier}: {user.tier}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button asChild>
-              <a href={`/${locale}/start`}>{dictionary.app.newVideo}</a>
-            </Button>
-            <form action="/api/auth/logout" method="post">
-              <input type="hidden" name="locale" value={locale} />
-              <Button type="submit" variant="outline">
-                {dictionary.app.logout}
-              </Button>
-            </form>
-          </div>
+    <AppShell locale={locale} path="/dashboard" section="customer" name={name} email={user.email} isAdmin={user.role === "admin"}>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#2563EB] uppercase">{dictionary.office.overview}</p>
+      <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
+        {dictionary.office.greeting.replace("{name}", name)}
+      </h1>
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <Stat label={dictionary.office.creditsLeft} value={String(user.credits)} />
+        <Stat label={dictionary.office.videosMade} value={String(made)} />
+        <Stat label={dictionary.office.inProgress} value={String(active)} />
+      </div>
+      <section className="mt-10">
+        <div id="packs" className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.buyTitle}</h2>
+          <a href={`/${locale}/dashboard/new`} className="text-sm font-medium text-[#2563EB]">
+            {dictionary.office.newVideo}
+          </a>
         </div>
-        {user.stripeCustomerId ? (
-          <form action="/api/billing/portal" method="post" className="mt-4">
-            <input type="hidden" name="locale" value={locale} />
-            <Button type="submit" variant="ghost" size="sm">
-              {dictionary.app.billing}
-            </Button>
-          </form>
-        ) : null}
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          {pricing.plans.map((plan) => {
+            const popular = plan.highlight === "popular";
+            return (
+              <article
+                key={plan.id}
+                className={
+                  popular
+                    ? "flex flex-col rounded-2xl border border-[#2563EB] bg-[#2563EB] p-5 text-white"
+                    : "flex flex-col rounded-2xl border border-[#BFDBFE] bg-white p-5 text-slate-900"
+                }
+              >
+                <p className={popular ? "text-xs font-semibold tracking-wide text-white uppercase" : "text-xs font-semibold tracking-wide text-[#2563EB] uppercase"}>
+                  {popular ? dictionary.pricing.popular : plan.highlight === "value" ? dictionary.pricing.bestValue : "\u00a0"}
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-semibold">{dictionary.pricing.names[plan.id]}</h3>
+                <p className={popular ? "mt-1 text-sm text-white/80" : "mt-1 text-sm text-slate-500"}>{dictionary.pricing.blurbs[plan.id]}</p>
+                <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount)}</p>
+                <p className={popular ? "text-sm text-white/75" : "text-sm text-slate-500"}>
+                  {dictionary.pricing.oneTime}
+                  {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}` : ""}
+                </p>
+                <form action="/api/checkout" method="post" className="mt-5">
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="planId" value={plan.id} />
+                  <Button type="submit" className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}>
+                    {dictionary.pricing.cta}
+                  </Button>
+                </form>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      <section className="mt-10">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.recent}</h2>
+          <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
+            {dictionary.office.allVideos}
+          </a>
+        </div>
         {jobs.length === 0 ? (
-          <p className="mt-10 rounded-3xl border border-dashed border-border p-8 text-muted-foreground">
-            {dictionary.app.empty}
+          <p className="mt-4 rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-500">
+            {dictionary.office.emptyVideos}
           </p>
         ) : (
-          <ul className="mt-8 divide-y divide-border rounded-3xl border border-border bg-card">
-            {jobs.map((job) => (
-              <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                <div>
-                  <a className="font-medium underline" href={`/${locale}/dashboard/jobs/${job.id}`}>
-                    {job.title}
-                  </a>
-                  <p className="text-xs text-muted-foreground">
-                    {dictionary.app.status[job.status] ?? job.status} · {job.progress}%
-                  </p>
-                </div>
-                <p className="text-xs text-muted-foreground">{job.sourceType}</p>
-              </li>
+          <div className="mt-4 grid gap-3">
+            {jobs.slice(0, 4).map((job) => (
+              <VideoCard key={job.id} locale={locale} dictionary={dictionary} job={job} />
             ))}
-          </ul>
+          </div>
         )}
-      </main>
-    </>
+      </section>
+    </AppShell>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <article className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-2 font-display text-4xl font-semibold text-slate-900">{value}</p>
+    </article>
   );
 }

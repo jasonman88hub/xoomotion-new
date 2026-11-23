@@ -9,6 +9,7 @@ import { getPlan } from "@/lib/pricing";
 import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { storageRoot } from "@/lib/storage";
+import { defaultVoice, isVoiceId } from "@/lib/voices";
 
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/start`), 303);
   const sourceType = String(form.get("sourceType") ?? "url");
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
+  const requestedVoice = String(form.get("voice") ?? "");
+  const voice = isVoiceId(requestedVoice) ? requestedVoice : defaultVoice(languages[0] ?? "en");
   try {
     if (sourceType === "upload") {
       const file = form.get("file");
@@ -43,6 +46,7 @@ export async function POST(request: Request) {
           filename,
           fileBytes: bytes,
           languages,
+          voice,
           outline,
           slideCount: outline.slideCount,
         });
@@ -68,6 +72,7 @@ export async function POST(request: Request) {
       sourceType: "url",
       sourceUrl: parsed.toString(),
       languages,
+      voice,
       outline,
     });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

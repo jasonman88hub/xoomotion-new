@@ -19,12 +19,13 @@ export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
         {
           role: "system",
           content:
-            "You write short explainer-video scripts. Return JSON only with title, language, scenes, and endCard. scenes is an array of {id, narration, caption, focusText, zoom}. Narration is spoken aloud, one or two sentences. caption is under 80 characters. Write in the requested language. Do not invent customer claims that are not in the outline.",
+            `You write short explainer-video scripts. Return JSON only with title, language, scenes, and endCard. scenes is an array of {id, narration, caption, focusText, zoom}. Narration is spoken aloud, one or two sentences. caption is under 80 characters. Write in the requested language. Style: ${input.style ?? "professional"}. Professional is crisp and businesslike. Friendly is casual and upbeat. Storytelling opens with a narrative hook. Do not invent customer claims that are not in the outline.`,
         },
         {
           role: "user",
           content: JSON.stringify({
             language: input.language,
+            style: input.style ?? "professional",
             sourceType: input.sourceType,
             outline: input.outline,
             slideCount: input.slideCount ?? null,

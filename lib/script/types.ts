@@ -42,11 +42,19 @@ export type PageOutline = {
   headings: string[];
 };
 
+export const narrationStyles = ["professional", "friendly", "storytelling"] as const;
+export type NarrationStyle = (typeof narrationStyles)[number];
+
+export function isNarrationStyle(value: string): value is NarrationStyle {
+  return (narrationStyles as readonly string[]).includes(value);
+}
+
 export type DraftInput = {
   sourceType: "url" | "upload";
   language: VideoLanguage;
   outline: PageOutline;
   slideCount?: number;
+  style?: NarrationStyle;
 };
 
 export function isVideoLanguage(value: string): value is VideoLanguage {

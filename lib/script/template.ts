@@ -33,6 +33,31 @@ const copy: Record<DraftInput["language"], Copy> = {
   },
 };
 
+function styledCaption(style: NonNullable<DraftInput["style"]>, heading: string) {
+  if (style === "friendly") return heading;
+  if (style === "storytelling") return heading;
+  return heading;
+}
+
+function styledNarration(
+  style: NonNullable<DraftInput["style"]>,
+  line: string,
+  part: "open" | "point" | "close",
+) {
+  if (style === "friendly") {
+    if (part === "open") return `Okay, here is the friendly version. ${line}`;
+    if (part === "close") return `That is the whole thing, and it is ready when you are. ${line}`;
+    return `You are going to like this part. ${line}`;
+  }
+  if (style === "storytelling") {
+    if (part === "open") return `It starts here. ${line}`;
+    if (part === "close") return `And that is how the story lands. ${line}`;
+    return `Then the story turns. ${line}`;
+  }
+  if (part === "open") return `Here is the brief. ${line}`;
+  return line;
+}
+
 function trimSentence(value: string) {
   const text = value.replace(/\s+/g, " ").trim();
   if (text.length <= 180) return text;
@@ -41,13 +66,14 @@ function trimSentence(value: string) {
 
 export function draftWithTemplate(input: DraftInput): VideoScript {
   const phrases = copy[input.language];
+  const style = input.style ?? "professional";
   const headings = input.outline.headings.length > 0 ? input.outline.headings : [input.outline.title];
   const points = headings.slice(0, 3);
   const scenes: VideoScript["scenes"] = [
     {
       id: "scene-1",
-      narration: phrases.intro(input.outline.title, input.outline.description),
-      caption: phrases.caption(input.outline.title),
+      narration: styledNarration(style, phrases.intro(input.outline.title, input.outline.description), "open"),
+      caption: styledCaption(style, phrases.caption(input.outline.title)),
       focusText: headings[0],
       highlightSelector: "h1",
       slideIndex: input.sourceType === "upload" ? 0 : undefined,
@@ -59,8 +85,8 @@ export function draftWithTemplate(input: DraftInput): VideoScript {
     if (index === 0) return;
     scenes.push({
       id: `scene-${scenes.length + 1}`,
-      narration: phrases.point(heading),
-      caption: phrases.caption(heading),
+      narration: styledNarration(style, phrases.point(heading), "point"),
+      caption: styledCaption(style, phrases.caption(heading)),
       focusText: heading,
       highlightSelector: "h2",
       slideIndex: input.sourceType === "upload" ? Math.min(index, (input.slideCount ?? 1) - 1) : undefined,
@@ -70,8 +96,8 @@ export function draftWithTemplate(input: DraftInput): VideoScript {
 
   scenes.push({
     id: `scene-${scenes.length + 1}`,
-    narration: phrases.close(input.outline.title),
-    caption: phrases.caption(input.outline.title),
+    narration: styledNarration(style, phrases.close(input.outline.title), "close"),
+    caption: styledCaption(style, phrases.caption(input.outline.title)),
     focusText: headings[headings.length - 1],
     highlightSelector: "#cta, h1",
     slideIndex:
