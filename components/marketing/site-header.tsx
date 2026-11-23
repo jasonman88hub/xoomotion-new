@@ -20,10 +20,10 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   ] as const;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[#dbe7ff]/80 bg-white/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-[#D6E2F5] bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
         <a href={`/${locale}`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#2563EB] to-[#06B6D4] text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(37,99,235,0.4)]">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white">
             X
           </span>
           {SITE_NAME}

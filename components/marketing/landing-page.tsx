@@ -8,6 +8,13 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, type PlanId } from "@/lib/pricing";
 
+const palePattern = {
+  backgroundColor: "#F7FAFF",
+  backgroundImage:
+    "linear-gradient(30deg, rgba(11,27,63,0.07) 1px, transparent 1px), linear-gradient(150deg, rgba(37,99,235,0.08) 1px, transparent 1px)",
+  backgroundSize: "22px 22px",
+} as const;
+
 export function LandingPage({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   return (
@@ -15,26 +22,8 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <JsonLd locale={locale} />
       <SiteHeader locale={locale} />
       <main>
-        <section className="relative overflow-hidden bg-white">
-          <div
-            className="pointer-events-none absolute inset-0"
-            aria-hidden
-            style={{
-              backgroundImage: "radial-gradient(rgba(37,99,235,0.55) 1.35px, transparent 1.35px)",
-              backgroundSize: "22px 22px",
-              maskImage: "radial-gradient(ellipse at 55% 35%, #000 20%, transparent 75%)",
-              WebkitMaskImage: "radial-gradient(ellipse at 55% 35%, #000 20%, transparent 75%)",
-            }}
-          />
-          <div
-            className="pointer-events-none absolute -top-24 right-[-8%] h-[420px] w-[420px] rounded-full bg-[#2563EB]/25 blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute top-24 left-[-6%] h-72 w-72 rounded-full bg-[#06B6D4]/25 blur-3xl"
-            aria-hidden
-          />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 bg-transparent px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:px-6 md:py-24">
+        <section className="relative overflow-hidden" style={palePattern}>
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:px-6 md:py-24">
             <div>
               <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">
                 {dictionary.hero.eyebrow}
@@ -55,7 +44,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   type="url"
                   required
                   placeholder={dictionary.hero.urlPlaceholder}
-                  className="h-12 border-[#BFDBFE] bg-white shadow-[0_0_0_4px_rgba(37,99,235,0.08)] sm:flex-1"
+                  className="h-12 border-[#C5D4EE] bg-white sm:flex-1"
                 />
                 <Button type="submit" size="lg" className="rounded-full px-6">
                   {dictionary.hero.urlCta}
@@ -77,7 +66,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="border-y border-[#dbe7ff] bg-white">
+        <section className="border-y border-[#D6E2F5]" style={palePattern}>
           <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-6">
             {dictionary.stats.map((stat) => (
               <div key={stat.label}>
@@ -88,29 +77,31 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </dl>
         </section>
 
-        <section id="how" className="mx-auto max-w-6xl px-4 py-16 md:px-6">
+        <section id="how" className="px-4 py-16 md:px-6" style={palePattern}>
+          <div className="mx-auto max-w-6xl">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.how.eyebrow}</p>
           <h2 className="rise mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
             {dictionary.how.title}
           </h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {dictionary.how.steps.map((step, index) => (
-              <li key={step.title} className="rounded-3xl border border-[#BFDBFE] bg-white/80 p-6 shadow-[0_16px_40px_rgba(37,99,235,0.08)] backdrop-blur">
+              <li key={step.title} className="rounded-3xl border border-[#C5D4EE] bg-white p-6">
                 <p className="font-display text-3xl font-semibold text-[#2563EB]">0{index + 1}</p>
                 <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
               </li>
             ))}
           </ol>
+          </div>
         </section>
 
-        <section id="demo" className="border-y border-[#dbe7ff] bg-gradient-to-b from-white to-[#f4f8ff]">
+        <section id="demo" className="bg-[#0B1B3F] text-white">
           <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.demo.eyebrow}</p>
-            <h2 className="rise mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#93C5FD] uppercase">{dictionary.demo.eyebrow}</p>
+            <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
               {dictionary.demo.title}
             </h2>
-            <p className="mt-3 max-w-2xl text-slate-600">{dictionary.demo.intro}</p>
+            <p className="mt-3 max-w-2xl text-[#D6E2F5]">{dictionary.demo.intro}</p>
             <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.4fr_0.6fr]">
               <DemoPlayer
                 src="/demos/northline-16x9.mp4"
@@ -130,30 +121,28 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="features" className="bg-[#0b1220] text-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#67e8f9] uppercase">{dictionary.features.eyebrow}</p>
-            <h2 className="mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <section id="features" className="px-4 py-16 md:px-6" style={palePattern}>
+          <div className="mx-auto max-w-6xl">
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">{dictionary.features.eyebrow}</p>
+            <h2 className="mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
               {dictionary.features.title}
             </h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {dictionary.features.items.map((item) => (
-                <article
-                  key={item.title}
-                  className="card-lift rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_0_0_1px_rgba(37,99,235,0.25)]"
-                >
-                  <h3 className="text-xl font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{item.body}</p>
+                <article key={item.title} className="rounded-3xl border border-[#C5D4EE] bg-white p-5">
+                  <h3 className="text-xl font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{item.body}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 md:px-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.pricing.eyebrow}</p>
+        <section id="pricing" className="bg-[#0B1B3F] px-4 py-16 text-white md:px-6">
+          <div className="mx-auto max-w-6xl">
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#93C5FD] uppercase">{dictionary.pricing.eyebrow}</p>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{dictionary.pricing.title}</h2>
-          <p className="mt-3 max-w-2xl text-sm text-slate-600">{dictionary.pricing.note}</p>
+          <p className="mt-3 max-w-2xl text-sm text-[#D6E2F5]">{dictionary.pricing.note}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {pricing.plans.map((plan) => {
               const planId = plan.id as PlanId;
@@ -164,24 +153,24 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   key={plan.id}
                   className={
                     popular
-                      ? "relative flex flex-col rounded-[28px] bg-gradient-to-br from-[#2563EB] to-[#06B6D4] p-[1.5px] shadow-[0_24px_60px_rgba(37,99,235,0.28)]"
-                      : "flex flex-col rounded-[28px] border border-[#BFDBFE] bg-white p-6 shadow-[0_16px_40px_rgba(37,99,235,0.08)]"
+                      ? "relative flex flex-col rounded-[28px] border-2 border-[#2563EB] bg-[#13284F] p-6"
+                      : "flex flex-col rounded-[28px] border border-[#2A4578] bg-[#102448] p-6"
                   }
                 >
-                  <div className={popular ? "flex h-full flex-col rounded-[26px] bg-white p-6" : "contents"}>
-                    <p className="text-xs font-semibold tracking-wide text-[#2563EB] uppercase">
+                  <div className="flex h-full flex-col">
+                    <p className="text-xs font-semibold tracking-wide text-[#93C5FD] uppercase">
                       {popular ? dictionary.pricing.popular : value ? dictionary.pricing.bestValue : "\u00a0"}
                     </p>
-                    <h3 className="mt-2 font-display text-3xl font-semibold">{dictionary.pricing.names[planId]}</h3>
-                    <p className="mt-2 text-sm text-slate-600">{dictionary.pricing.blurbs[planId]}</p>
-                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount)}</p>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="mt-2 font-display text-3xl font-semibold text-white">{dictionary.pricing.names[planId]}</h3>
+                    <p className="mt-2 text-sm text-[#D6E2F5]">{dictionary.pricing.blurbs[planId]}</p>
+                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight text-white">{formatMoney(plan.unitAmount)}</p>
+                    <p className="text-sm text-[#93C5FD]">
                       {dictionary.pricing.oneTime}
                       {plan.videos > 1
                         ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}`
                         : ""}
                     </p>
-                    <ul className="mt-6 flex-1 space-y-2 text-sm text-slate-700">
+                    <ul className="mt-6 flex-1 space-y-2 text-sm text-[#E8EEF9]">
                       <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
                       <li>{dictionary.pricing.oneLanguage}</li>
                       <li>{dictionary.pricing.bothFormats}</li>
@@ -191,7 +180,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     <form action="/api/checkout" method="post" className="mt-6">
                       <input type="hidden" name="planId" value={plan.id} />
                       <input type="hidden" name="locale" value={locale} />
-                      <Button type="submit" className="w-full" variant={popular ? "default" : "secondary"}>
+                      <Button type="submit" className="w-full">
                         {dictionary.pricing.cta}
                       </Button>
                     </form>
@@ -200,9 +189,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
               );
             })}
           </div>
+          </div>
         </section>
 
-        <section id="faq" className="border-t border-[#dbe7ff] bg-[#f8fbff]">
+        <section id="faq" className="border-t border-[#D6E2F5]" style={palePattern}>
           <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
             <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.faq.eyebrow}</p>
             <h2 className="mt-3 font-display text-4xl font-semibold">{dictionary.faq.title}</h2>
@@ -239,7 +229,7 @@ function ProductFlow({
   caption: string;
 }) {
   return (
-    <div className="rounded-[28px] border border-[#93C5FD] bg-white p-3 shadow-[0_0_0_1px_rgba(37,99,235,0.2),0_24px_70px_rgba(37,99,235,0.18)]">
+    <div className="rounded-[28px] border border-[#C5D4EE] bg-white p-3">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
         <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
           <span className="h-2.5 w-2.5 rounded-full bg-[#FB7185]" />
@@ -252,7 +242,7 @@ function ProductFlow({
             <p className="text-[10px] font-semibold tracking-[0.18em] text-[#2563EB] uppercase">Northline</p>
             <p className="mt-2 text-2xl leading-tight font-semibold text-slate-900">A light that follows your work.</p>
           </div>
-          <div className="rounded-2xl bg-[#0B1220] p-4 text-white shadow-[0_12px_30px_rgba(37,99,235,0.35)]">
+          <div className="rounded-2xl bg-[#0B1B3F] p-4 text-white">
             <p className="text-[10px] tracking-[0.16em] text-[#67E8F9] uppercase">Locked beam</p>
             <p className="mt-2 text-3xl font-semibold">4000K</p>
           </div>
