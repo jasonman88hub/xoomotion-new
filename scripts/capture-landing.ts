@@ -30,6 +30,10 @@ async function main() {
   await new Promise((resolve) => setTimeout(resolve, 400));
   await page.screenshot({ path: `${out}/xoomotion-demo-en-desktop.png` });
   console.log("xoomotion-demo-en-desktop");
+  await page.evaluate(() => document.querySelector("#pricing")?.scrollIntoView({ block: "start" }));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.screenshot({ path: `${out}/xoomotion-pricing-en-desktop.png` });
+  console.log("xoomotion-pricing-en-desktop");
   await browser.close();
 }
 

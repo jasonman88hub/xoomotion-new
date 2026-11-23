@@ -5,7 +5,7 @@ import { COMPANY, FOUNDER, SITE_NAME } from "@/lib/site";
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   return (
-    <footer className="border-t border-[#16315F] bg-[#0B1B3F] text-white">
+    <footer className="border-t border-[#1E40AF] bg-[#1E3A8A] text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr] md:px-6">
         <div>
           <p className="font-display text-3xl font-semibold text-white">{SITE_NAME}</p>

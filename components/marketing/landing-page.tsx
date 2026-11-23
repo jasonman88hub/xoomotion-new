@@ -9,10 +9,10 @@ import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, type PlanId } from "@/lib/pricing";
 
 const palePattern = {
-  backgroundColor: "#F3F7FF",
+  backgroundColor: "#F7FAFF",
   backgroundImage:
-    "linear-gradient(rgba(37,99,235,0.32) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(37,99,235,0.32) 1.5px, transparent 1.5px)",
-  backgroundSize: "24px 24px",
+    "linear-gradient(rgba(37,99,235,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.16) 1px, transparent 1px)",
+  backgroundSize: "28px 28px",
 } as const;
 
 export function LandingPage({ locale }: { locale: Locale }) {
@@ -66,8 +66,8 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="border-y border-[#D6E2F5]" style={palePattern}>
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-6">
+        <section style={palePattern}>
+          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 pb-10 md:grid-cols-4 md:px-6">
             {dictionary.stats.map((stat) => (
               <div key={stat.label}>
                 <dt className="font-display text-3xl font-semibold text-[#2563EB]">{stat.value}</dt>
@@ -95,7 +95,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="demo" className="bg-[#0B1B3F] text-white">
+        <section id="demo" className="bg-[#1E3A8A] text-white">
           <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
             <p className="text-xs font-semibold tracking-[0.2em] text-[#93C5FD] uppercase">{dictionary.demo.eyebrow}</p>
             <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
@@ -138,11 +138,11 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="pricing" className="bg-[#0B1B3F] px-4 py-16 text-white md:px-6">
+        <section id="pricing" className="px-4 py-16 md:px-6" style={palePattern}>
           <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#93C5FD] uppercase">{dictionary.pricing.eyebrow}</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{dictionary.pricing.title}</h2>
-          <p className="mt-3 max-w-2xl text-sm text-[#D6E2F5]">{dictionary.pricing.note}</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">{dictionary.pricing.eyebrow}</p>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">{dictionary.pricing.title}</h2>
+          <p className="mt-3 max-w-2xl text-sm text-slate-600">{dictionary.pricing.note}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {pricing.plans.map((plan) => {
               const planId = plan.id as PlanId;
@@ -153,24 +153,24 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   key={plan.id}
                   className={
                     popular
-                      ? "relative flex flex-col rounded-[28px] border-2 border-[#2563EB] bg-[#13284F] p-6"
-                      : "flex flex-col rounded-[28px] border border-[#2A4578] bg-[#102448] p-6"
+                      ? "relative flex flex-col rounded-[28px] border border-[#2563EB] bg-[#2563EB] p-6 text-white"
+                      : "flex flex-col rounded-[28px] border border-[#BFDBFE] bg-white p-6 text-slate-900"
                   }
                 >
                   <div className="flex h-full flex-col">
-                    <p className="text-xs font-semibold tracking-wide text-[#93C5FD] uppercase">
+                    <p className={popular ? "text-xs font-semibold tracking-wide text-white uppercase" : "text-xs font-semibold tracking-wide text-[#2563EB] uppercase"}>
                       {popular ? dictionary.pricing.popular : value ? dictionary.pricing.bestValue : "\u00a0"}
                     </p>
-                    <h3 className="mt-2 font-display text-3xl font-semibold text-white">{dictionary.pricing.names[planId]}</h3>
-                    <p className="mt-2 text-sm text-[#D6E2F5]">{dictionary.pricing.blurbs[planId]}</p>
-                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight text-white">{formatMoney(plan.unitAmount)}</p>
-                    <p className="text-sm text-[#93C5FD]">
+                    <h3 className="mt-2 font-display text-3xl font-semibold">{dictionary.pricing.names[planId]}</h3>
+                    <p className={popular ? "mt-2 text-sm text-white/85" : "mt-2 text-sm text-slate-600"}>{dictionary.pricing.blurbs[planId]}</p>
+                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount)}</p>
+                    <p className={popular ? "text-sm text-white/80" : "text-sm text-slate-500"}>
                       {dictionary.pricing.oneTime}
                       {plan.videos > 1
                         ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}`
                         : ""}
                     </p>
-                    <ul className="mt-6 flex-1 space-y-2 text-sm text-[#E8EEF9]">
+                    <ul className={popular ? "mt-6 flex-1 space-y-2 text-sm text-white" : "mt-6 flex-1 space-y-2 text-sm text-slate-700"}>
                       <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
                       <li>{dictionary.pricing.oneLanguage}</li>
                       <li>{dictionary.pricing.bothFormats}</li>
@@ -180,7 +180,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     <form action="/api/checkout" method="post" className="mt-6">
                       <input type="hidden" name="planId" value={plan.id} />
                       <input type="hidden" name="locale" value={locale} />
-                      <Button type="submit" className="w-full">
+                      <Button
+                        type="submit"
+                        className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}
+                      >
                         {dictionary.pricing.cta}
                       </Button>
                     </form>
@@ -242,7 +245,7 @@ function ProductFlow({
             <p className="text-[10px] font-semibold tracking-[0.18em] text-[#2563EB] uppercase">Northline</p>
             <p className="mt-2 text-2xl leading-tight font-semibold text-slate-900">A light that follows your work.</p>
           </div>
-          <div className="rounded-2xl bg-[#0B1B3F] p-4 text-white">
+          <div className="rounded-2xl bg-[#1E3A8A] p-4 text-white">
             <p className="text-[10px] tracking-[0.16em] text-[#67E8F9] uppercase">Locked beam</p>
             <p className="mt-2 text-3xl font-semibold">4000K</p>
           </div>
@@ -253,7 +256,7 @@ function ProductFlow({
         <p className="mt-2 text-sm text-slate-800">A light that follows your work.</p>
         <p className="text-sm text-slate-500">It stays at 4000K. No app.</p>
       </div>
-      <div className="mt-3 rounded-2xl bg-[#0B1220] p-3 text-white">
+      <div className="mt-3 rounded-2xl bg-[#1E3A8A] p-3 text-white">
         <div className="flex items-center justify-between text-[10px] font-semibold tracking-[0.16em] text-[#67E8F9] uppercase">
           <span>{video}</span>
           <span>16:9 · 9:16</span>
