@@ -40,8 +40,8 @@ export function DemoPlayer({
     <figure
       className={
         orientation === "portrait"
-          ? "glass glow-border card-lift mx-auto w-full max-w-[280px] overflow-hidden rounded-[28px]"
-          : "glass glow-border card-lift overflow-hidden rounded-[28px]"
+          ? "mx-auto w-full max-w-[280px] overflow-hidden rounded-[28px] border border-[#93C5FD] bg-white shadow-[0_0_0_1px_rgba(37,99,235,0.25),0_24px_60px_rgba(37,99,235,0.18)]"
+          : "overflow-hidden rounded-[28px] border border-[#93C5FD] bg-white shadow-[0_0_0_1px_rgba(37,99,235,0.25),0_24px_60px_rgba(37,99,235,0.18)]"
       }
     >
       <video

@@ -15,22 +15,37 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <JsonLd locale={locale} />
       <SiteHeader locale={locale} />
       <main>
-        <section className="hero-mesh relative overflow-hidden">
-          <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
+        <section className="relative overflow-hidden bg-white">
           <div
-            className="mesh-spin pointer-events-none absolute -top-24 right-[-10%] h-80 w-80 rounded-full bg-gradient-to-br from-[#2563EB]/30 to-[#06B6D4]/20 blur-3xl"
+            className="pointer-events-none absolute inset-0"
+            aria-hidden
+            style={{
+              backgroundImage: "radial-gradient(rgba(37,99,235,0.55) 1.35px, transparent 1.35px)",
+              backgroundSize: "22px 22px",
+              maskImage: "radial-gradient(ellipse at 55% 35%, #000 20%, transparent 75%)",
+              WebkitMaskImage: "radial-gradient(ellipse at 55% 35%, #000 20%, transparent 75%)",
+            }}
+          />
+          <div
+            className="pointer-events-none absolute -top-24 right-[-8%] h-[420px] w-[420px] rounded-full bg-[#2563EB]/25 blur-3xl"
             aria-hidden
           />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:px-6 md:py-24">
+          <div
+            className="pointer-events-none absolute top-24 left-[-6%] h-72 w-72 rounded-full bg-[#06B6D4]/25 blur-3xl"
+            aria-hidden
+          />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 bg-transparent px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:px-6 md:py-24">
             <div>
               <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">
                 {dictionary.hero.eyebrow}
               </p>
-              <h1 className="mt-4 max-w-xl font-display text-5xl leading-[1.02] font-semibold tracking-tight text-balance md:text-7xl">
-                <span className="text-gradient">{dictionary.hero.title}</span>
+              <h1 className="mt-4 max-w-xl text-5xl leading-[1.02] font-semibold tracking-tight text-balance md:text-7xl">
+                <span className="bg-gradient-to-r from-[#1d4ed8] via-[#2563EB] to-[#06B6D4] bg-clip-text text-transparent">
+                  {dictionary.hero.title}
+                </span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-slate-600">{dictionary.hero.subtitle}</p>
-              <form action={`/${locale}/start`} method="get" className="glass mt-8 flex flex-col gap-3 rounded-full p-2 sm:flex-row">
+              <form action={`/${locale}/start`} method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <label className="sr-only" htmlFor="hero-url">
                   {dictionary.hero.urlLabel}
                 </label>
@@ -40,9 +55,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   type="url"
                   required
                   placeholder={dictionary.hero.urlPlaceholder}
-                  className="h-12 border-0 bg-transparent shadow-none sm:flex-1"
+                  className="h-12 border-[#BFDBFE] bg-white shadow-[0_0_0_4px_rgba(37,99,235,0.08)] sm:flex-1"
                 />
-                <Button type="submit" size="lg" className="rounded-full">
+                <Button type="submit" size="lg" className="rounded-full px-6">
                   {dictionary.hero.urlCta}
                 </Button>
               </form>
@@ -80,7 +95,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {dictionary.how.steps.map((step, index) => (
-              <li key={step.title} className="rise glass card-lift rounded-3xl p-6">
+              <li key={step.title} className="rounded-3xl border border-[#BFDBFE] bg-white/80 p-6 shadow-[0_16px_40px_rgba(37,99,235,0.08)] backdrop-blur">
                 <p className="font-display text-3xl font-semibold text-[#2563EB]">0{index + 1}</p>
                 <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
@@ -149,8 +164,8 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   key={plan.id}
                   className={
                     popular
-                      ? "relative flex flex-col rounded-[28px] bg-gradient-to-br from-[#2563EB] to-[#06B6D4] p-[1.5px] shadow-[0_24px_60px_rgba(37,99,235,0.22)]"
-                      : "glass card-lift flex flex-col rounded-[28px] p-6"
+                      ? "relative flex flex-col rounded-[28px] bg-gradient-to-br from-[#2563EB] to-[#06B6D4] p-[1.5px] shadow-[0_24px_60px_rgba(37,99,235,0.28)]"
+                      : "flex flex-col rounded-[28px] border border-[#BFDBFE] bg-white p-6 shadow-[0_16px_40px_rgba(37,99,235,0.08)]"
                   }
                 >
                   <div className={popular ? "flex h-full flex-col rounded-[26px] bg-white p-6" : "contents"}>
@@ -223,23 +238,41 @@ function ProductFlow({
   video: string;
   caption: string;
 }) {
-  const stages = [
-    { key: url, body: "https://northline.example" },
-    { key: script, body: "A light that follows the work." },
-    { key: video, body: "16:9  ·  9:16" },
-  ];
   return (
-    <div className="glow-border relative min-h-[340px] overflow-hidden rounded-[28px] bg-white/80 p-4 backdrop-blur">
-      {stages.map((stage) => (
-        <div key={stage.key} className="flow-stage absolute inset-4 flex flex-col justify-between rounded-3xl border border-[#dbe7ff] bg-gradient-to-br from-white to-[#eef6ff] p-6">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase">
-            <span className="pulse-dot h-2 w-2 rounded-full bg-[#06B6D4]" />
-            {stage.key}
-          </div>
-          <p className="font-display text-4xl font-semibold tracking-tight text-slate-900">{stage.body}</p>
-          <p className="text-sm text-slate-500">{caption}</p>
+    <div className="rounded-[28px] border border-[#93C5FD] bg-white p-3 shadow-[0_0_0_1px_rgba(37,99,235,0.2),0_24px_70px_rgba(37,99,235,0.18)]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FB7185]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#34D399]" />
+          <p className="ml-2 truncate text-xs text-slate-500">{url} · northline.example</p>
         </div>
-      ))}
+        <div className="grid grid-cols-[1.1fr_0.9fr] gap-3 bg-gradient-to-br from-white to-[#DBEAFE] p-4">
+          <div>
+            <p className="text-[10px] font-semibold tracking-[0.18em] text-[#2563EB] uppercase">Northline</p>
+            <p className="mt-2 text-2xl leading-tight font-semibold text-slate-900">A light that follows your work.</p>
+          </div>
+          <div className="rounded-2xl bg-[#0B1220] p-4 text-white shadow-[0_12px_30px_rgba(37,99,235,0.35)]">
+            <p className="text-[10px] tracking-[0.16em] text-[#67E8F9] uppercase">Locked beam</p>
+            <p className="mt-2 text-3xl font-semibold">4000K</p>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 rounded-2xl border border-[#BFDBFE] bg-[#F8FBFF] p-3">
+        <p className="text-[10px] font-semibold tracking-[0.16em] text-[#2563EB] uppercase">{script}</p>
+        <p className="mt-2 text-sm text-slate-800">A light that follows your work.</p>
+        <p className="text-sm text-slate-500">It stays at 4000K. No app.</p>
+      </div>
+      <div className="mt-3 rounded-2xl bg-[#0B1220] p-3 text-white">
+        <div className="flex items-center justify-between text-[10px] font-semibold tracking-[0.16em] text-[#67E8F9] uppercase">
+          <span>{video}</span>
+          <span>16:9 · 9:16</span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+          <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#2563EB] to-[#06B6D4]" />
+        </div>
+        <p className="mt-2 text-xs text-slate-300">{caption}</p>
+      </div>
     </div>
   );
 }
