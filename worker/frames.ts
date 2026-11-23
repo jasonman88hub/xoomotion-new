@@ -34,10 +34,10 @@ export async function endCardPng(input: {
   const { width, height } = input.size;
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="100%" height="100%" fill="#14120f"/>
-  <rect x="48" y="48" width="${width - 96}" height="${height - 96}" rx="28" fill="none" stroke="#e23d2b" stroke-width="4"/>
-  <text x="96" y="${Math.round(height * 0.38)}" fill="#f3d48a" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 28 : 24}" letter-spacing="4">${xml(input.logoText)}</text>
-  <text x="96" y="${Math.round(height * 0.5)}" fill="#f4efe6" font-family="Noto Serif CJK SC, Noto Serif, serif" font-size="${width > height ? 72 : 56}">${xml(input.headline)}</text>
+  <rect width="100%" height="100%" fill="#07111f"/>
+  <rect x="48" y="48" width="${width - 96}" height="${height - 96}" rx="28" fill="none" stroke="#2563eb" stroke-width="4"/>
+  <text x="96" y="${Math.round(height * 0.38)}" fill="#67e8f9" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 28 : 24}" letter-spacing="4">${xml(input.logoText)}</text>
+  <text x="96" y="${Math.round(height * 0.5)}" fill="#f8fafc" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 72 : 56}">${xml(input.headline)}</text>
   <text x="96" y="${Math.round(height * 0.64)}" fill="#f4efe6" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 32 : 28}">${xml(input.url)}</text>
   <text x="96" y="${Math.round(height * 0.72)}" fill="#d9d0c2" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 28 : 24}">${xml(input.contact)}</text>
 </svg>`;
@@ -51,8 +51,8 @@ export async function endCardPng(input: {
 
 function captionSvg(input: { width: number; height: number; caption: string; box?: Box | null }) {
   const portrait = input.height > input.width;
-  const bar = portrait ? Math.round(input.height * 0.24) : 200;
-  const fontSize = portrait ? 42 : 40;
+  const bar = portrait ? Math.round(input.height * 0.16) : 140;
+  const fontSize = portrait ? 40 : 36;
   const lines = wrap(input.caption, portrait ? 16 : 40).slice(0, 3);
   const text = lines
     .map((line, index) => {
@@ -61,12 +61,12 @@ function captionSvg(input: { width: number; height: number; caption: string; box
     })
     .join("");
   const highlight = input.box
-    ? `<rect x="${clamp(input.box.x, 0, input.width)}" y="${clamp(input.box.y, 0, input.height)}" width="${clamp(input.box.width, 0, input.width)}" height="${clamp(input.box.height, 0, input.height)}" rx="12" fill="none" stroke="#e23d2b" stroke-width="8"/>`
+    ? `<rect x="${clamp(input.box.x, 0, input.width)}" y="${clamp(input.box.y, 0, input.height)}" width="${clamp(input.box.width, 0, input.width)}" height="${clamp(input.box.height, 0, input.height)}" rx="12" fill="none" stroke="#2563eb" stroke-width="8"/>`
     : "";
   return Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${input.width}" height="${input.height}" xmlns="http://www.w3.org/2000/svg">
   ${highlight}
-  <rect x="0" y="${input.height - bar}" width="${input.width}" height="${bar}" fill="#14120f" fill-opacity="0.88"/>
+  <rect x="0" y="${input.height - bar}" width="${input.width}" height="${bar}" fill="#07111f" fill-opacity="0.9"/>
   ${text}
 </svg>`);
 }

@@ -13,17 +13,17 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   const dictionary = getDictionary(locale);
   const links = [
     ["#how", dictionary.nav.how],
-    ["#samples", dictionary.nav.samples],
+    ["#demo", dictionary.nav.samples],
     ["#features", dictionary.nav.features],
     ["#pricing", dictionary.nav.pricing],
     ["#faq", dictionary.nav.faq],
   ] as const;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border/80 bg-[#f4efe6]/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-[#dbe7ff]/80 bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <a href={`/${locale}`} className="flex items-center gap-2 font-display text-xl tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-[11px] font-sans font-semibold text-primary-foreground">
+        <a href={`/${locale}`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#2563EB] to-[#06B6D4] text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(37,99,235,0.4)]">
             X
           </span>
           {SITE_NAME}
@@ -45,7 +45,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
                 aria-current={item === locale ? "page" : undefined}
                 className={
                   item === locale
-                    ? "rounded-full bg-ink px-2 py-1 text-[#f4efe6]"
+                    ? "rounded-full bg-[#0f172a] px-2 py-1 text-white"
                     : "rounded-full px-2 py-1 text-muted-foreground"
                 }
               >

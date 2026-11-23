@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { currentUser } from "@/lib/auth";
+import { estimateScriptSeconds } from "@/lib/duration";
+import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { isDatabaseConfigured } from "@/lib/env";
 import { NotConfigured } from "@/components/app/not-configured";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -33,6 +35,8 @@ async function Job({ params }: { params: Promise<{ locale: string; id: string }>
   const job = await getPrisma()!.job.findFirst({ where: { id, userId: user.id } });
   if (!job) notFound();
   const script = readStoredScript(job.scriptJson);
+  const estimated = script ? Math.ceil(estimateScriptSeconds(script)) : 0;
+  const tooLong = estimated > MAX_VIDEO_SECONDS;
   const outputs = parseOutputs(job.outputJson);
   const refreshing = job.status === "queued" || job.status === "rendering";
   return (
@@ -52,6 +56,13 @@ async function Job({ params }: { params: Promise<{ locale: string; id: string }>
           <p className="mt-1 text-xs text-muted-foreground">
             {dictionary.job.provider}: {script.provider}
             {script.warning ? ` (${script.warning})` : ""}
+          </p>
+        ) : null}
+        {script ? (
+          <p className={tooLong ? "mt-3 text-sm text-primary" : "mt-3 text-sm text-muted-foreground"}>
+            {tooLong
+              ? dictionary.job.tooLong.replace("{seconds}", String(estimated))
+              : dictionary.job.duration.replace("{seconds}", String(estimated))}
           </p>
         ) : null}
         {job.error ? (

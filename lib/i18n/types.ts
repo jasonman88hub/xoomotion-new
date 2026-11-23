@@ -25,12 +25,16 @@ export type Dictionary = {
     title: string;
     steps: { title: string; body: string }[];
   };
-  samples: {
+  stats: { value: string; label: string }[];
+  flow: { url: string; script: string; video: string; caption: string };
+  demo: {
     eyebrow: string;
     title: string;
     intro: string;
-    placeholder: string;
-    items: { title: string; caption: string; format: string; language: string }[];
+    landscapeTitle: string;
+    landscapeCaption: string;
+    portraitTitle: string;
+    portraitCaption: string;
   };
   features: {
     eyebrow: string;
@@ -42,18 +46,18 @@ export type Dictionary = {
     title: string;
     note: string;
     oneTime: string;
-    perMonth: string;
     cta: string;
     popular: string;
+    bestValue: string;
+    perVideo: string;
+    maxLength: string;
     videos: string;
     videoOne: string;
     oneLanguage: string;
-    bothLanguages: string;
     bothFormats: string;
-    logo: string;
     endCard: string;
-    names: { single: string; starter: string; pro: string };
-    blurbs: { single: string; starter: string; pro: string };
+    names: { pack1: string; pack3: string; pack6: string };
+    blurbs: { pack1: string; pack3: string; pack6: string };
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   footer: { blurb: string; company: string; rights: string; contact: string };
@@ -115,6 +119,8 @@ export type Dictionary = {
     back: string;
     provider: string;
     noCredits: string;
+    duration: string;
+    tooLong: string;
   };
   checkout: {
     successTitle: string;

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { scriptFitsLimit } from "@/lib/duration";
 import { readStoredScript, saveScript } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -43,6 +44,13 @@ export async function POST(
   const parsed = storedScriptSchema.safeParse({ ...stored, versions });
   if (!parsed.success) {
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=script`), 303);
+  }
+  const fit = scriptFitsLimit(parsed.data);
+  if (!fit.ok) {
+    return NextResponse.redirect(
+      absolute(`/${locale}/dashboard/jobs/${id}?error=length&seconds=${Math.ceil(fit.seconds)}`),
+      303,
+    );
   }
   await saveScript(id, user.id, parsed.data);
   return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}`), 303);

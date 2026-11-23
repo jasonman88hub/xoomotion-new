@@ -32,7 +32,6 @@ async function main() {
       lookup_key: plan.lookupKey,
       transfer_lookup_key: true,
       metadata: { planId: plan.id },
-      ...(plan.mode === "subscription" ? { recurring: { interval: plan.interval } } : {}),
     });
     ids[plan.id] = price.id;
     console.log(`${plan.id}: created ${price.id}`);

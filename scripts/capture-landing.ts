@@ -22,6 +22,14 @@ async function main() {
     await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
     console.log(name);
   }
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  await page.goto("http://127.0.0.1:43123/en", { waitUntil: "networkidle0", timeout: 60000 });
+  await page.screenshot({ path: `${out}/xoomotion-hero-en-desktop.png` });
+  console.log("xoomotion-hero-en-desktop");
+  await page.evaluate(() => document.querySelector("#demo")?.scrollIntoView({ block: "start" }));
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await page.screenshot({ path: `${out}/xoomotion-demo-en-desktop.png` });
+  console.log("xoomotion-demo-en-desktop");
   await browser.close();
 }
 

@@ -1,3 +1,4 @@
+import { scriptFitsLimit } from "@/lib/duration";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getPrisma } from "@/lib/prisma";
@@ -75,6 +76,10 @@ export async function queueRender(jobId: string, userId: string) {
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user) return { ok: false as const, reason: "missing" as const };
     if (!job.scriptJson) return { ok: false as const, reason: "script" as const };
+    const stored = readStoredScript(job.scriptJson);
+    if (!stored || !scriptFitsLimit(stored).ok) {
+      return { ok: false as const, reason: "length" as const };
+    }
     if (job.status === "queued" || job.status === "rendering") {
       return { ok: true as const, job };
     }

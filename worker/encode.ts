@@ -92,7 +92,7 @@ export async function concatClips(clips: string[], outputPath: string) {
   await run(ffmpeg(), ["-y", "-f", "concat", "-safe", "0", "-i", listPath, "-c", "copy", "-movflags", "+faststart", outputPath]);
 }
 
-async function probeDuration(file: string) {
+export async function probeDuration(file: string) {
   const raw = await run(ffprobe(), [
     "-v",
     "error",

@@ -9,7 +9,7 @@ export const zhTW: Dictionary = {
   },
   nav: {
     how: "如何運作",
-    samples: "範例",
+    samples: "示範",
     features: "功能",
     pricing: "價格",
     faq: "常見問題",
@@ -26,7 +26,7 @@ export const zhTW: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
     uploadCta: "上傳 PPT 或 PDF",
-    note: "單支影片 $9 起，兩種畫幅都包含。渲染前你可以改腳本。",
+    note: "額度包 $9.90 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
   },
   how: {
     eyebrow: "如何運作",
@@ -46,31 +46,27 @@ export const zhTW: Dictionary = {
       },
     ],
   },
-  samples: {
-    eyebrow: "範例",
-    title: "一支成片大概長這樣。",
-    intro: "這些畫面是佔位，用來說明 XOOMOTION 會剪的三類解說：線上首頁、簡報、發布頁。真正渲染時用的是你的頁面。",
-    placeholder: "預覽靜幀",
-    items: [
-      {
-        title: "產品首頁",
-        caption: "沿著頁面走四個場景，片尾放上網址。",
-        format: "16:9 與 9:16",
-        language: "English",
-      },
-      {
-        title: "簡報",
-        caption: "每一張投影片成為一個場景，旁白跟著頁標題走。",
-        format: "16:9 與 9:16",
-        language: "简体中文",
-      },
-      {
-        title: "發布頁",
-        caption: "突出方案，推近證據，最後停在聯絡方式。",
-        format: "16:9 與 9:16",
-        language: "繁體中文",
-      },
-    ],
+  stats: [
+    { value: "16:9", label: "每支影片都含 9:16" },
+    { value: "3", label: "種配音語言" },
+    { value: "$9.90", label: "做出第一支" },
+    { value: "你", label: "先改完腳本再渲染" },
+  ],
+  flow: {
+    url: "網址",
+    script: "腳本",
+    video: "成片",
+    caption: "貼上連結。改完旁白。拿走兩種畫幅。",
+  },
+  demo: {
+    eyebrow: "示範",
+    title: "兩支來自真實流程的成片。",
+    intro:
+      "這兩支片子和付費任務走的是同一條流水線：無頭瀏覽器打開真實頁面、重點、燒錄字幕、配音、片尾。橫式是 Northline，直式是 KIN。",
+    landscapeTitle: "Northline · 橫式",
+    landscapeCaption: "1920×1080 · 英文配音",
+    portraitTitle: "KIN · 直式",
+    portraitCaption: "1080×1920 · 英文配音",
   },
   features: {
     eyebrow: "功能",
@@ -86,7 +82,7 @@ export const zhTW: Dictionary = {
       },
       {
         title: "中文和英文",
-        body: "使用 HeyGen 語音做國語和英語。單支和 Starter 選一種語言。Pro 可以兩種都渲染。",
+        body: "使用 HeyGen 語音做國語和英語。每支影片一種語言。另一種語言再花一支額度。",
       },
       {
         title: "兩種畫幅",
@@ -98,30 +94,30 @@ export const zhTW: Dictionary = {
       },
       {
         title: "片尾卡",
-        body: "標誌文字、網址和聯絡方式。Pro 可以換成你自己的標誌。",
+        body: "每支影片的片尾都有網址、聯絡方式和 XOOMOTION 字標。",
       },
     ],
   },
   pricing: {
     eyebrow: "價格",
-    title: "按支買，或按月留額度。",
-    note: "價格為美元。透過 Stripe Checkout 付款。從測試環境切到正式環境，只需要更換環境變數。",
+    title: "買額度。沒有訂閱。",
+    note: "一次性 Stripe Checkout，美元計價。每支影片不超過 60 秒，含兩種畫幅。切到正式環境只需更換環境變數。",
     oneTime: "一次性",
-    perMonth: "每月",
-    cta: "前往結帳",
-    popular: "多數團隊從這裡開始",
+    cta: "購買這個額度包",
+    popular: "最受歡迎",
+    bestValue: "最划算",
+    perVideo: "每支 {price}",
+    maxLength: "每支最長 60 秒",
     videos: "{count} 支影片",
     videoOne: "1 支影片",
     oneLanguage: "每支影片一種語言",
-    bothLanguages: "中文和英文",
     bothFormats: "每支影片都含 16:9 和 9:16",
-    logo: "片尾使用自己的標誌",
     endCard: "片尾含網址和聯絡方式",
-    names: { single: "單支影片", starter: "Starter", pro: "Pro" },
+    names: { pack1: "1 支影片", pack3: "3 支影片", pack6: "6 支影片" },
     blurbs: {
-      single: "需要的時候，做一支解說。",
-      starter: "適合發布和更新的小批量月度額度。",
-      pro: "兩種語言、更多支數，片尾用你的標誌。",
+      pack1: "需要的時候，做一支解說。",
+      pack3: "夠一次發布，再加兩支後續。",
+      pack6: "一小疊成片，單價最低。",
     },
   },
   faq: {
@@ -134,7 +130,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "配音有哪些語言？",
-        a: "英語、簡體中文和繁體中文。單支和 Starter 每支影片一種語言。Pro 可以在同一個任務裡渲染中文和英文。",
+        a: "英語、簡體中文和繁體中文。每支影片一種語言。另一種語言再花一支額度。",
       },
       {
         q: "會拍攝線上網站嗎？",
@@ -142,11 +138,11 @@ export const zhTW: Dictionary = {
       },
       {
         q: "腳本可以改嗎？",
-        a: "可以。草稿按場景分開。改旁白或字幕，再開始渲染。額度在任務排隊時扣除，起草時不扣。",
+        a: "可以。草稿按場景分開。改旁白或字幕，再開始渲染。額度在任務排隊時扣除，起草時不扣。成片含片尾不超過 60 秒。",
       },
       {
         q: "片尾上有什麼？",
-        a: "一句標題、網址和聯絡方式，以及 XOOMOTION 字標。Pro 帳戶可以上傳標誌，用在片尾。",
+        a: "一句標題、網址和聯絡方式，以及 XOOMOTION 字標。",
       },
       {
         q: "兩種畫幅怎麼出？",
@@ -162,7 +158,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "怎麼付款？",
-        a: "單支影片一次性 $9。Starter 每月 $19，含 5 支。Pro 每月 $39，含 20 支、中英雙語，以及片尾標誌。信用卡由 Stripe 處理。續費帳單會加上當月額度。",
+        a: "額度是一次性購買，經 Stripe Checkout 付款，沒有訂閱。1 支 $9.90。3 支 $24.90，大約每支 $8.30。6 支 $39.90，大約每支 $6.65。每支最長 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "XOOMOTION 是誰在做？",
@@ -218,7 +214,7 @@ export const zhTW: Dictionary = {
     urlLabel: "網站網址",
     fileLabel: "PPT、PPTX 或 PDF",
     languages: "配音",
-    languageHint: "單支和 Starter 保留一種語言。Pro 可以把中文和英文放進同一個任務。",
+    languageHint: "每支影片一種語言，含片尾在內不超過 60 秒。",
     submit: "起草腳本",
     needAccount: "請先註冊或登入。你填的網址會留在這一頁。",
   },
@@ -241,7 +237,9 @@ export const zhTW: Dictionary = {
     contact: "聯絡方式",
     back: "全部任務",
     provider: "起草方式",
-    noCredits: "這個帳戶沒有剩餘支數。購買方案後再回來渲染。",
+    noCredits: "這個帳戶沒有剩餘支數。購買額度包後再回來渲染。",
+    duration: "預計時長 {seconds} 秒，上限 60 秒",
+    tooLong: "這份腳本大約 {seconds} 秒。請縮短旁白，讓成片含片尾不超過 60 秒。",
   },
   checkout: {
     successTitle: "已收到付款",

@@ -2,12 +2,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "puppeteer-core";
 import { refundRenderCredit } from "@/lib/jobs";
+import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { storedScriptSchema, type Scene } from "@/lib/script/types";
 import { jobDir } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
-import { concatClips, encodeHold, encodeStill } from "@/worker/encode";
+import { concatClips, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
 import { endCardPng, frameScene, type FrameSize } from "@/worker/frames";
 import { synthesize } from "@/worker/tts";
 
@@ -42,6 +43,7 @@ export async function renderJob(jobId: string) {
 
     for (const version of script.versions) {
       const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
+      let spokenSeconds = 0;
       for (const [index, scene] of version.scenes.entries()) {
         const spoken = await synthesize({
           text: scene.narration,
@@ -49,6 +51,12 @@ export async function renderJob(jobId: string) {
           outputBase: path.join(dir, `${version.language}-${index}`),
         });
         ttsProvider = spoken.provider;
+        spokenSeconds += await probeDuration(spoken.path);
+        if (spokenSeconds + 2.5 > MAX_VIDEO_SECONDS) {
+          throw new Error(
+            `Narration runs about ${Math.ceil(spokenSeconds + 2.5)}s. Each video must be ${MAX_VIDEO_SECONDS}s or shorter, including the end card.`,
+          );
+        }
         for (const aspect of Object.keys(formats) as Aspect[]) {
           const size = formats[aspect];
           const raw = await capture(job.sourceType, job.sourceUrl, slides, scene, index, size, browser);

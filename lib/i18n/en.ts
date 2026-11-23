@@ -9,7 +9,7 @@ export const en: Dictionary = {
   },
   nav: {
     how: "How it works",
-    samples: "Samples",
+    samples: "Demo",
     features: "Features",
     pricing: "Pricing",
     faq: "FAQ",
@@ -26,7 +26,7 @@ export const en: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
     uploadCta: "Upload a PPT or PDF",
-    note: "Single video from $9. Both formats included. You approve the script before anything renders.",
+    note: "Credit packs from $9.90. Both formats. 60 seconds max. You approve the script first.",
   },
   how: {
     eyebrow: "How it works",
@@ -46,32 +46,27 @@ export const en: Dictionary = {
       },
     ],
   },
-  samples: {
-    eyebrow: "Samples",
-    title: "What a finished job looks like.",
+  stats: [
+    { value: "16:9", label: "and 9:16 on every video" },
+    { value: "3", label: "voice languages" },
+    { value: "$9.90", label: "for the first cut" },
+    { value: "You", label: "approve the script first" },
+  ],
+  flow: {
+    url: "URL",
+    script: "Script",
+    video: "Film",
+    caption: "Paste a link. Approve the lines. Take both frames.",
+  },
+  demo: {
+    eyebrow: "Demo",
+    title: "Two cuts from the real pipeline.",
     intro:
-      "These frames are placeholders for the kind of explainer XOOMOTION cuts: a live homepage, a pitch deck, and a launch page. Your render uses your pages.",
-    placeholder: "Preview still",
-    items: [
-      {
-        title: "Product homepage",
-        caption: "Four scenes across the live page, then an end card with the URL.",
-        format: "16:9 and 9:16",
-        language: "English",
-      },
-      {
-        title: "Pitch deck",
-        caption: "Each slide becomes a scene. Narration follows the slide title.",
-        format: "16:9 and 9:16",
-        language: "简体中文",
-      },
-      {
-        title: "Launch page",
-        caption: "Highlight the offer, zoom the proof, close on the contact line.",
-        format: "16:9 and 9:16",
-        language: "繁體中文",
-      },
-    ],
+      "These files were rendered the same way a paid job is: a headless browser on a live page, a highlight, burned-in captions, voice-over, and an end card. Landscape is Northline. Vertical is KIN.",
+    landscapeTitle: "Northline · landscape",
+    landscapeCaption: "1920×1080 · English voice-over",
+    portraitTitle: "KIN · vertical",
+    portraitCaption: "1080×1920 · English voice-over",
   },
   features: {
     eyebrow: "Features",
@@ -87,7 +82,7 @@ export const en: Dictionary = {
       },
       {
         title: "Chinese and English",
-        body: "HeyGen voices for Mandarin and English. Single and Starter pick one language. Pro can render both.",
+        body: "HeyGen voices for Mandarin and English. Each video uses one language. Buy another credit to render the other.",
       },
       {
         title: "Both aspect ratios",
@@ -99,30 +94,30 @@ export const en: Dictionary = {
       },
       {
         title: "End card",
-        body: "Logo text, URL, and a contact line. Pro swaps in your own logo.",
+        body: "Every video closes on a card with your URL, a contact line, and the XOOMOTION wordmark.",
       },
     ],
   },
   pricing: {
     eyebrow: "Pricing",
-    title: "Pay for a video, or keep a monthly stack.",
-    note: "Prices in USD. Stripe Checkout. Switching from test to live is an environment variable change, not a code change.",
+    title: "Buy credits. No subscription.",
+    note: "One-time Stripe Checkout, in USD. Each video is 60 seconds or shorter and includes both formats. Going live is an environment-variable change.",
     oneTime: "one time",
-    perMonth: "per month",
-    cta: "Continue to checkout",
-    popular: "Most teams start here",
+    cta: "Buy this pack",
+    popular: "Most popular",
+    bestValue: "Best value",
+    perVideo: "{price} per video",
+    maxLength: "Up to 60 seconds each",
     videos: "{count} videos",
     videoOne: "1 video",
     oneLanguage: "One language per video",
-    bothLanguages: "Chinese and English",
     bothFormats: "16:9 and 9:16 on every video",
-    logo: "Custom logo on the end card",
     endCard: "End card with URL and contact",
-    names: { single: "Single video", starter: "Starter", pro: "Pro" },
+    names: { pack1: "1 video", pack3: "3 videos", pack6: "6 videos" },
     blurbs: {
-      single: "One explainer, when you need it.",
-      starter: "A small monthly batch for launches and updates.",
-      pro: "Both languages, more volume, your logo on the close.",
+      pack1: "One explainer, when you need it.",
+      pack3: "Enough for a launch and two follow-ups.",
+      pack6: "A small stack of cuts, at the lowest rate.",
     },
   },
   faq: {
@@ -135,7 +130,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which voice-over languages are included?",
-        a: "English, Simplified Chinese, and Traditional Chinese. Single and Starter include one language per video. Pro can render Chinese and English from the same job.",
+        a: "English, Simplified Chinese, and Traditional Chinese. Each video uses one language. Render the other language with another credit.",
       },
       {
         q: "Do you film the live website?",
@@ -143,11 +138,11 @@ export const en: Dictionary = {
       },
       {
         q: "Can I edit the script?",
-        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the render. A credit is used when the job is queued, not when the draft is created.",
+        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the render. A credit is used when the job is queued, not when the draft is created. The finished video, including the end card, must be 60 seconds or shorter.",
       },
       {
         q: "What is on the end card?",
-        a: "A headline, the URL, and a contact line, with the XOOMOTION wordmark. Pro accounts can upload a logo and use it on the close.",
+        a: "A headline, the URL, and a contact line, with the XOOMOTION wordmark.",
       },
       {
         q: "How do the two formats work?",
@@ -163,7 +158,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "Single video is a one-time $9 charge. Starter is $19 per month for 5 videos. Pro is $39 per month for 20 videos, both languages, and a logo end card. Stripe handles the card. Renewal invoices add the monthly video allowance.",
+        a: "Credits are one-time packs on Stripe Checkout. There is no subscription. 1 video is $9.90. 3 videos are $24.90, about $8.30 each. 6 videos are $39.90, about $6.65 each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
       },
       {
         q: "Who operates XOOMOTION?",
@@ -219,7 +214,7 @@ export const en: Dictionary = {
     urlLabel: "Website URL",
     fileLabel: "PPT, PPTX, or PDF",
     languages: "Voice-over",
-    languageHint: "Single and Starter keep one language. Pro can queue Chinese and English together.",
+    languageHint: "Each video uses one language and must finish within 60 seconds, including the end card.",
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
   },
@@ -242,7 +237,9 @@ export const en: Dictionary = {
     contact: "Contact",
     back: "All jobs",
     provider: "Drafted with",
-    noCredits: "This account has no video credits. Buy a plan, then come back to render.",
+    noCredits: "This account has no video credits. Buy a pack, then come back to render.",
+    duration: "Estimated length {seconds}s of 60s",
+    tooLong: "This script is about {seconds}s. Shorten the narration so the video, including the end card, stays within 60 seconds.",
   },
   checkout: {
     successTitle: "Payment received",

@@ -1,41 +1,47 @@
 /**
- * Single source of truth for prices. Change amounts here, then re-run
- * `npm run stripe:setup` so Stripe price lookup keys match.
+ * One-time credit packs. Change amounts here, then run `npm run stripe:setup`
+ * so the Stripe lookup keys match. There are no subscriptions.
  */
+export const MAX_VIDEO_SECONDS = 60;
+
 export const pricing = {
   currency: "usd",
   plans: [
     {
-      id: "single",
+      id: "pack1",
       mode: "payment",
-      unitAmount: 900,
+      unitAmount: 990,
       videos: 1,
+      perVideoAmount: 990,
       languages: 1,
       formats: ["16:9", "9:16"],
       customLogo: false,
-      lookupKey: "xoomotion_single",
+      highlight: null,
+      lookupKey: "xoomotion_pack_1",
     },
     {
-      id: "starter",
-      mode: "subscription",
-      interval: "month",
-      unitAmount: 1900,
-      videos: 5,
+      id: "pack3",
+      mode: "payment",
+      unitAmount: 2490,
+      videos: 3,
+      perVideoAmount: 830,
       languages: 1,
       formats: ["16:9", "9:16"],
       customLogo: false,
-      lookupKey: "xoomotion_starter_monthly",
+      highlight: "popular",
+      lookupKey: "xoomotion_pack_3",
     },
     {
-      id: "pro",
-      mode: "subscription",
-      interval: "month",
-      unitAmount: 3900,
-      videos: 20,
-      languages: 2,
+      id: "pack6",
+      mode: "payment",
+      unitAmount: 3990,
+      videos: 6,
+      perVideoAmount: 665,
+      languages: 1,
       formats: ["16:9", "9:16"],
-      customLogo: true,
-      lookupKey: "xoomotion_pro_monthly",
+      customLogo: false,
+      highlight: "value",
+      lookupKey: "xoomotion_pack_6",
     },
   ],
 } as const;
@@ -51,16 +57,14 @@ export function formatMoney(unitAmount: number, currency = pricing.currency) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currency.toUpperCase(),
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(unitAmount / 100);
 }
 
-export type GrantReason = "checkout" | "renewal";
-
-export function entitlementFor(planId: string, reason: GrantReason) {
+export function entitlementFor(planId: string) {
   const plan = getPlan(planId);
   if (!plan) return null;
-  if (reason === "renewal" && plan.mode !== "subscription") return null;
   return {
     videos: plan.videos,
     tier: plan.id,

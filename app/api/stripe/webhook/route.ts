@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { grantPaidCheckout, grantRenewal } from "@/lib/billing";
+import { grantPaidCheckout } from "@/lib/billing";
 import { readEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
 import { getStripe, stripeId } from "@/lib/stripe";
@@ -47,17 +47,7 @@ export async function POST(request: Request) {
         });
       }
     } else if (event.type === "invoice.paid") {
-      const invoice = event.data.object as Stripe.Invoice;
-      const subscriptionId = invoiceSubscriptionId(invoice);
-      if (invoice.billing_reason === "subscription_cycle" && subscriptionId && invoice.id) {
-        await grantRenewal(prisma, {
-          invoiceId: invoice.id,
-          subscriptionId,
-          amount: invoice.amount_paid ?? 0,
-          currency: invoice.currency ?? "usd",
-          reason: "renewal",
-        });
-      }
+      // Packs are one-time Checkout payments. A subscription invoice does not add credits.
     }
   } catch (error) {
     await prisma.stripeEvent.delete({ where: { id: event.id } }).catch(() => undefined);
@@ -66,17 +56,4 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ received: true });
-}
-
-function invoiceSubscriptionId(invoice: Stripe.Invoice) {
-  const loose = invoice as unknown as {
-    subscription?: string | { id: string } | null;
-    parent?: {
-      subscription_details?: { subscription?: string | { id: string } | null } | null;
-    } | null;
-  };
-  return (
-    stripeId(loose.subscription) ??
-    stripeId(loose.parent?.subscription_details?.subscription ?? null)
-  );
 }

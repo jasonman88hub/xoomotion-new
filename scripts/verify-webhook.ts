@@ -29,11 +29,11 @@ async function main() {
         object: "checkout.session",
         status: "complete",
         mode: "payment",
-        amount_total: 900,
+        amount_total: 990,
         currency: "usd",
         customer_email: user.email,
         customer_details: { email: user.email },
-        metadata: { userId: user.id, planId: "single", locale: "en" },
+        metadata: { userId: user.id, planId: "pack1", locale: "en" },
         payment_intent: `pi_local_${Date.now()}`,
       },
     },
@@ -48,7 +48,7 @@ async function main() {
   const body = await response.text();
   console.log("webhook", response.status, body);
   const order = await prisma.order.findFirst({
-    where: { email: user.email, planId: "single" },
+    where: { email: user.email, planId: "pack1" },
     orderBy: { createdAt: "desc" },
   });
   const after = await prisma.user.findUnique({ where: { id: user.id } });

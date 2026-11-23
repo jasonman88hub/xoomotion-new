@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { entitlementFor, type GrantReason } from "@/lib/pricing";
+import { entitlementFor } from "@/lib/pricing";
 
 export type PaidCheckout = {
   sessionId: string;
@@ -47,7 +47,7 @@ async function applyGrant(
 }
 
 export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckout) {
-  const entitlement = entitlementFor(input.planId, "checkout");
+  const entitlement = entitlementFor(input.planId);
   if (!entitlement) throw new Error(`Unknown plan ${input.planId}`);
 
   return prisma.$transaction(async (tx) => {
@@ -107,52 +107,3 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
   });
 }
 
-export async function grantRenewal(
-  prisma: PrismaClient,
-  input: {
-    invoiceId: string;
-    subscriptionId: string;
-    amount: number;
-    currency: string;
-    reason: GrantReason;
-  },
-) {
-  return prisma.$transaction(async (tx) => {
-    const duplicate = await tx.order.findUnique({
-      where: { stripeInvoiceId: input.invoiceId },
-    });
-    if (duplicate) return { orderId: duplicate.id, created: false };
-
-    const previous = await tx.order.findFirst({
-      where: { stripeSubscriptionId: input.subscriptionId, status: "paid" },
-      orderBy: { createdAt: "desc" },
-    });
-    if (!previous?.userId) return { orderId: null, created: false };
-    const entitlement = entitlementFor(previous.planId, input.reason);
-    if (!entitlement) return { orderId: null, created: false };
-
-    const order = await tx.order.create({
-      data: {
-        userId: previous.userId,
-        email: previous.email,
-        planId: previous.planId,
-        amount: input.amount,
-        currency: input.currency,
-        status: "paid",
-        videosGranted: entitlement.videos,
-        stripeSubscriptionId: input.subscriptionId,
-        stripeInvoiceId: input.invoiceId,
-        paidAt: new Date(),
-      },
-    });
-    await applyGrant(tx, {
-      userId: previous.userId,
-      videos: entitlement.videos,
-      tier: entitlement.tier,
-      customBranding: entitlement.customBranding,
-      reason: `renewal:${previous.planId}`,
-      orderId: order.id,
-    });
-    return { orderId: order.id, created: true };
-  });
-}

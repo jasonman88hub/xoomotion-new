@@ -10,7 +10,7 @@ The marketing site is one long page in three locales:
 - `/zh-CN`
 - `/zh-TW`
 
-The app is Next.js (App Router, TypeScript) and is meant to deploy on Vercel. Postgres (Neon is the intended host) stores users, orders, and render jobs through Prisma. Stripe Checkout takes one-time and subscription payments. A separate Node worker, not a Vercel function, runs Chromium and ffmpeg.
+The app is Next.js (App Router, TypeScript) and is meant to deploy on Vercel. Postgres (Neon is the intended host) stores users, orders, and render jobs through Prisma. Stripe Checkout sells one-time credit packs. A separate Node worker, not a Vercel function, runs Chromium and ffmpeg.
 
 ## Run it locally
 
@@ -57,7 +57,7 @@ Copy `.env.example` for the full list.
 
 ## Stripe
 
-Prices live in `lib/pricing.ts` (Single $9 once, Starter $19/month, Pro $39/month). After you change them, recreate the Stripe prices:
+Prices live in `lib/pricing.ts`: 1 video $9.90, 3 videos $24.90, 6 videos $39.90. All are one-time Checkout payments. Each video is at most 60 seconds. After you change them, recreate the Stripe prices:
 
 ```bash
 npm run stripe:setup
@@ -65,11 +65,11 @@ npm run stripe:setup
 
 The script creates a product and a price per plan in whatever mode `STRIPE_SECRET_KEY` is (`sk_test_` or `sk_live_`). Prices use lookup keys:
 
-- `xoomotion_single`
-- `xoomotion_starter_monthly`
-- `xoomotion_pro_monthly`
+- `xoomotion_pack_1`
+- `xoomotion_pack_3`
+- `xoomotion_pack_6`
 
-Checkout looks up those keys, so you do not have to paste price ids. Optional overrides: `STRIPE_PRICE_SINGLE`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`.
+Checkout looks up those keys, so you do not have to paste price ids. Optional overrides: `STRIPE_PRICE_PACK1`, `STRIPE_PRICE_PACK3`, `STRIPE_PRICE_PACK6`.
 
 ### Webhook
 
@@ -97,13 +97,13 @@ In the Dashboard, enable the customer billing portal if you want “Manage billi
 ## What a customer does
 
 1. Create an account (email and password, or a magic link).
-2. Pay for Single, Starter, or Pro. Credits land on the user.
+2. Buy a credit pack. Credits land on the user.
 3. Paste a URL or upload a PPT, PPTX, or PDF.
 4. Edit the scene-by-scene script.
 5. Queue the render. One credit is spent here. A failed render puts the credit back.
 6. Download the 1920×1080 and 1080×1920 MP4s from the job page.
 
-Single and Starter keep one language per video. Pro can queue Chinese and English together and can place a logo on the end card.
+Each video uses one language, includes both formats, and must finish within 60 seconds including the end card.
 
 ## Worker
 

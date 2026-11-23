@@ -24,16 +24,13 @@ export async function POST(request: Request) {
   }
   const origin = siteUrl();
   const session = await stripe.checkout.sessions.create({
-    mode: plan.mode,
+    mode: "payment",
     customer_email: user.email,
     client_reference_id: user.id,
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${origin}/${locale}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/${locale}/checkout/cancel`,
     metadata: { userId: user.id, planId: plan.id, locale },
-    ...(plan.mode === "subscription"
-      ? { subscription_data: { metadata: { userId: user.id, planId: plan.id } } }
-      : {}),
   });
   if (!session.url) {
     return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=session`), 303);

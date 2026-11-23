@@ -9,6 +9,8 @@ export async function GET() {
     "> XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video.",
     "> Voice-over: English, Simplified Chinese, and Traditional Chinese.",
     "> Every video includes landscape 16:9 (1920×1080) and vertical 9:16 (1080×1920).",
+    "> Each video is at most 60 seconds, including the end card.",
+    "> Credits are one-time packs. There is no subscription.",
     "",
     `Operator: ${COMPANY}, Hong Kong. Founder: ${FOUNDER}.`,
     `Contact: ${CONTACT_EMAIL}`,
@@ -28,10 +30,8 @@ export async function GET() {
     "## Pricing",
     "",
     ...pricing.plans.map((plan) => {
-      const cadence = plan.mode === "payment" ? "one time" : "per month";
-      const languages = plan.languages > 1 ? "Chinese and English" : "one language";
-      const logo = plan.customLogo ? " Custom logo end card." : "";
-      return `- ${plan.id}: ${formatMoney(plan.unitAmount)} ${cadence}, ${plan.videos} video(s), ${languages}, both formats.${logo}`;
+      const each = formatMoney(plan.perVideoAmount);
+      return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} one time (${each} per video), one language, both formats, 60 seconds max.`;
     }),
     "",
     "## Notes for crawlers",
