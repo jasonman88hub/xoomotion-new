@@ -1,0 +1,55 @@
+import { loadEnv } from "@/scripts/load-env";
+import { getPrisma } from "@/lib/prisma";
+import { renderJob } from "@/worker/render-job";
+
+loadEnv();
+
+const once = process.argv.includes("--once");
+const pollMs = Number(process.env.WORKER_POLL_MS ?? 4000);
+
+async function claimJob() {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("DATABASE_URL is not set. The worker has nothing to poll.");
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM "Job"
+      WHERE status = 'queued'
+      ORDER BY "createdAt" ASC
+      LIMIT 1
+      FOR UPDATE SKIP LOCKED
+    `;
+    const id = rows[0]?.id;
+    if (!id) return null;
+    await tx.job.update({ where: { id }, data: { status: "rendering", progress: 5 } });
+    return id;
+  });
+}
+
+async function loop() {
+  const prisma = getPrisma();
+  if (!prisma) {
+    console.log("DATABASE_URL is not set. Worker idle.");
+    return;
+  }
+  for (;;) {
+    const id = await claimJob();
+    if (!id) {
+      if (once) return;
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+      continue;
+    }
+    console.log(`Rendering ${id}`);
+    try {
+      const result = await renderJob(id);
+      console.log(`Finished ${id} via ${result.ttsProvider}: ${result.files.map((file) => file.name).join(", ")}`);
+    } catch (error) {
+      console.error(`Job ${id} failed`, error instanceof Error ? error.message : error);
+    }
+    if (once) return;
+  }
+}
+
+loop().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

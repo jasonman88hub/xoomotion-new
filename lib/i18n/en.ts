@@ -1,0 +1,256 @@
+import type { Dictionary } from "@/lib/i18n/types";
+
+export const en: Dictionary = {
+  meta: {
+    title: "XOOMOTION — URL or deck to narrated explainer",
+    description:
+      "XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video with Chinese or English voice-over, in 16:9 and 9:16. A product of XOOCITY Meta Technology Ltd., Hong Kong.",
+    ogTitle: "Turn a URL or a deck into a narrated explainer",
+  },
+  nav: {
+    how: "How it works",
+    samples: "Samples",
+    features: "Features",
+    pricing: "Pricing",
+    faq: "FAQ",
+    login: "Log in",
+    signup: "Create account",
+    dashboard: "Dashboard",
+  },
+  hero: {
+    eyebrow: "Hong Kong · XOOCITY Meta Technology Ltd.",
+    title: "Turn a website or a deck into a narrated explainer.",
+    subtitle:
+      "Paste a URL or upload a PPT/PDF. XOOMOTION drafts the script from the real pages, waits for your edit, then delivers landscape 16:9 and vertical 9:16 with Chinese or English voice-over.",
+    urlLabel: "Website URL",
+    urlPlaceholder: "https://yourproduct.com",
+    urlCta: "Draft from this URL",
+    uploadCta: "Upload a PPT or PDF",
+    note: "Single video from $9. Both formats included. You approve the script before anything renders.",
+  },
+  how: {
+    eyebrow: "How it works",
+    title: "Three steps from a link to a video.",
+    steps: [
+      {
+        title: "Bring the source",
+        body: "Paste a public URL or upload a PPT, PPTX, or PDF. We read the title, headings, and slides — not a stock library.",
+      },
+      {
+        title: "Edit the script",
+        body: "An AI draft lands scene by scene: narration, on-screen caption, and what to highlight. Change any line before you spend a credit.",
+      },
+      {
+        title: "Render both frames",
+        body: "A worker screenshots the real pages, speaks the script, burns captions, zoom, and an end card, then encodes 1920×1080 and 1080×1920.",
+      },
+    ],
+  },
+  samples: {
+    eyebrow: "Samples",
+    title: "What a finished job looks like.",
+    intro:
+      "These frames are placeholders for the kind of explainer XOOMOTION cuts: a live homepage, a pitch deck, and a launch page. Your render uses your pages.",
+    placeholder: "Preview still",
+    items: [
+      {
+        title: "Product homepage",
+        caption: "Four scenes across the live page, then an end card with the URL.",
+        format: "16:9 and 9:16",
+        language: "English",
+      },
+      {
+        title: "Pitch deck",
+        caption: "Each slide becomes a scene. Narration follows the slide title.",
+        format: "16:9 and 9:16",
+        language: "简体中文",
+      },
+      {
+        title: "Launch page",
+        caption: "Highlight the offer, zoom the proof, close on the contact line.",
+        format: "16:9 and 9:16",
+        language: "繁體中文",
+      },
+    ],
+  },
+  features: {
+    eyebrow: "Features",
+    title: "A video of the thing you already made.",
+    items: [
+      {
+        title: "Real pages",
+        body: "Headless Chromium opens the URL and screenshots the sections your script points at.",
+      },
+      {
+        title: "Decks too",
+        body: "PPT, PPTX, and PDF pages become frames when the source is a file instead of a site.",
+      },
+      {
+        title: "Chinese and English",
+        body: "HeyGen voices for Mandarin and English. Single and Starter pick one language. Pro can render both.",
+      },
+      {
+        title: "Both aspect ratios",
+        body: "Every video includes 1920×1080 and 1080×1920, framed separately rather than cropped as an afterthought.",
+      },
+      {
+        title: "Captions, highlight, zoom",
+        body: "Each scene can call out a heading, hold a caption, and ease in with a slow zoom.",
+      },
+      {
+        title: "End card",
+        body: "Logo text, URL, and a contact line. Pro swaps in your own logo.",
+      },
+    ],
+  },
+  pricing: {
+    eyebrow: "Pricing",
+    title: "Pay for a video, or keep a monthly stack.",
+    note: "Prices in USD. Stripe Checkout. Switching from test to live is an environment variable change, not a code change.",
+    oneTime: "one time",
+    perMonth: "per month",
+    cta: "Continue to checkout",
+    popular: "Most teams start here",
+    videos: "{count} videos",
+    videoOne: "1 video",
+    oneLanguage: "One language per video",
+    bothLanguages: "Chinese and English",
+    bothFormats: "16:9 and 9:16 on every video",
+    logo: "Custom logo on the end card",
+    endCard: "End card with URL and contact",
+    names: { single: "Single video", starter: "Starter", pro: "Pro" },
+    blurbs: {
+      single: "One explainer, when you need it.",
+      starter: "A small monthly batch for launches and updates.",
+      pro: "Both languages, more volume, your logo on the close.",
+    },
+  },
+  faq: {
+    eyebrow: "FAQ",
+    title: "Questions before you pay.",
+    items: [
+      {
+        q: "What does XOOMOTION actually deliver?",
+        a: "An MP4 explainer made from your URL or your PPT/PDF deck: spoken narration, captions, a short zoom, and an end card. You get landscape 1920×1080 and vertical 1080×1920.",
+      },
+      {
+        q: "Which voice-over languages are included?",
+        a: "English, Simplified Chinese, and Traditional Chinese. Single and Starter include one language per video. Pro can render Chinese and English from the same job.",
+      },
+      {
+        q: "Do you film the live website?",
+        a: "Yes. A headless browser opens the URL, scrolls to the heading for each scene, and screenshots the page. Decks are rendered page by page. The picture is your product, not stock footage.",
+      },
+      {
+        q: "Can I edit the script?",
+        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the render. A credit is used when the job is queued, not when the draft is created.",
+      },
+      {
+        q: "What is on the end card?",
+        a: "A headline, the URL, and a contact line, with the XOOMOTION wordmark. Pro accounts can upload a logo and use it on the close.",
+      },
+      {
+        q: "How do the two formats work?",
+        a: "The worker frames each scene twice: once for 16:9 and once for 9:16. Both files are on the download page when the job finishes.",
+      },
+      {
+        q: "Which files can I upload?",
+        a: "PPT, PPTX, and PDF. The web app stores the file with the job. Very large decks may hit your host's request limit; the worker reads whatever was stored.",
+      },
+      {
+        q: "How long does rendering take?",
+        a: "A short explainer is usually a few minutes. Rendering runs on a separate worker with Chromium and ffmpeg, because a Vercel function cannot hold a long encode.",
+      },
+      {
+        q: "How do payments work?",
+        a: "Single video is a one-time $9 charge. Starter is $19 per month for 5 videos. Pro is $39 per month for 20 videos, both languages, and a logo end card. Stripe handles the card. Renewal invoices add the monthly video allowance.",
+      },
+      {
+        q: "Who operates XOOMOTION?",
+        a: "XOOMOTION is a product of XOOCITY Meta Technology Ltd., Hong Kong, built for Jason Wan. Write to hello@xoomotion.com.",
+      },
+    ],
+  },
+  footer: {
+    blurb: "Narrated explainers from a URL or a deck. Landscape and vertical, Chinese and English.",
+    company: "XOOCITY Meta Technology Ltd. · Hong Kong",
+    rights: "© 2026 XOOCITY Meta Technology Ltd.",
+    contact: "hello@xoomotion.com",
+  },
+  auth: {
+    loginTitle: "Log in",
+    signupTitle: "Create an account",
+    email: "Email",
+    password: "Password",
+    name: "Name",
+    loginCta: "Log in",
+    signupCta: "Create account",
+    magicCta: "Email me a link",
+    magicHint: "No password. We send a one-time link, or show it here when email delivery is not configured.",
+    noAccount: "New to XOOMOTION?",
+    hasAccount: "Already have an account?",
+    badLogin: "That email and password did not match.",
+    magicLocal: "Email delivery is not configured. This one-time link signs you in:",
+    passwordRule: "At least 8 characters.",
+  },
+  app: {
+    credits: "Videos left",
+    tier: "Plan",
+    newVideo: "New video",
+    jobs: "Jobs",
+    empty: "No videos yet. Paste a URL or upload a deck to draft the first script.",
+    logout: "Log out",
+    billing: "Manage billing",
+    status: {
+      draft: "Draft",
+      script_ready: "Script ready",
+      queued: "Queued",
+      rendering: "Rendering",
+      done: "Ready",
+      failed: "Failed",
+    },
+    notConfiguredTitle: "Database is not configured",
+    notConfiguredBody:
+      "Set DATABASE_URL to a Postgres connection string (Neon works) and run npm run db:push. The marketing site stays up without it. Checkout, accounts, and jobs need the database.",
+  },
+  start: {
+    title: "Start a video",
+    intro: "We draft a script from the page or the deck. You can edit every line before rendering.",
+    urlLabel: "Website URL",
+    fileLabel: "PPT, PPTX, or PDF",
+    languages: "Voice-over",
+    languageHint: "Single and Starter keep one language. Pro can queue Chinese and English together.",
+    submit: "Draft the script",
+    needAccount: "Create an account or log in. The URL you entered stays on this page.",
+  },
+  job: {
+    scriptTitle: "Script",
+    narration: "Narration",
+    caption: "Caption",
+    focus: "On-screen focus",
+    save: "Save script",
+    render: "Render video",
+    rendering: "Rendering. This page refreshes until the files are ready.",
+    download: "Download",
+    landscape: "Landscape 16:9",
+    portrait: "Vertical 9:16",
+    failed: "The worker reported an error.",
+    retry: "Queue again",
+    endCard: "End card",
+    headline: "Headline",
+    url: "URL",
+    contact: "Contact",
+    back: "All jobs",
+    provider: "Drafted with",
+    noCredits: "This account has no video credits. Buy a plan, then come back to render.",
+  },
+  checkout: {
+    successTitle: "Payment received",
+    successBody: "Credits are on the account. Draft a script whenever you are ready.",
+    cancelTitle: "Checkout canceled",
+    cancelBody: "No charge was made. The prices are still on the page below.",
+    stripeMissing: "Stripe is not configured. Set STRIPE_SECRET_KEY and the price lookup keys before checkout can open.",
+    backPricing: "Back to pricing",
+    toDashboard: "Go to the dashboard",
+  },
+};

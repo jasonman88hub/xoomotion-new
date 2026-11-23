@@ -1,0 +1,69 @@
+import { Suspense } from "react";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { isLocale, type Locale } from "@/lib/locales";
+
+export default function LoginPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8">Loading…</p>}>
+      <LoginForm params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function LoginForm({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "en";
+  const query = await searchParams;
+  const dictionary = getDictionary(locale);
+  const next = query.next || `/${locale}/dashboard`;
+  return (
+    <>
+      <SiteHeader locale={locale} path="/login" />
+      <main className="mx-auto grid w-full max-w-md gap-8 px-4 py-16">
+        <h1 className="font-display text-4xl">{dictionary.auth.loginTitle}</h1>
+        {query.error ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
+        <form action="/api/auth/login" method="post" className="grid gap-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={next} />
+          <Label htmlFor="email">{dictionary.auth.email}</Label>
+          <Input id="email" name="email" type="email" required autoComplete="email" />
+          <Label htmlFor="password">{dictionary.auth.password}</Label>
+          <Input id="password" name="password" type="password" required autoComplete="current-password" />
+          <Button type="submit">{dictionary.auth.loginCta}</Button>
+        </form>
+        <form action="/api/auth/magic" method="post" className="grid gap-3 rounded-3xl border border-border bg-card p-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={next} />
+          <p className="text-sm text-muted-foreground">{dictionary.auth.magicHint}</p>
+          <Label htmlFor="magic-email">{dictionary.auth.email}</Label>
+          <Input id="magic-email" name="email" type="email" required />
+          <Button type="submit" variant="outline">
+            {dictionary.auth.magicCta}
+          </Button>
+        </form>
+        <p className="text-sm">
+          {dictionary.auth.noAccount}{" "}
+          <a className="text-primary underline" href={`/${locale}/signup?next=${encodeURIComponent(next)}`}>
+            {dictionary.nav.signup}
+          </a>
+        </p>
+      </main>
+    </>
+  );
+}

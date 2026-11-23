@@ -1,3 +1,170 @@
-# New repo
+# XOOMOTION
 
-This repo was created by a Cursor cloud agent.
+XOOMOTION turns a public website URL, or a PPT/PDF deck, into a narrated explainer. Each paid video includes landscape 16:9 and vertical 9:16. Voice-over is English, Simplified Chinese, or Traditional Chinese. Pro can render Chinese and English from one job.
+
+It is a product of XOOCITY Meta Technology Ltd., Hong Kong. Jason Wan is the owner.
+
+The marketing site is one long page in three locales:
+
+- `/en`
+- `/zh-CN`
+- `/zh-TW`
+
+The app is Next.js (App Router, TypeScript) and is meant to deploy on Vercel. Postgres (Neon is the intended host) stores users, orders, and render jobs through Prisma. Stripe Checkout takes one-time and subscription payments. A separate Node worker, not a Vercel function, runs Chromium and ffmpeg.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local
+# set DATABASE_URL at minimum
+npm run db:push
+npm run db:seed
+npm run dev
+```
+
+The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
+
+`npm run db:seed` creates `demo@xoomotion.test` / `Xoomotion-demo-1` with 3 video credits when that user does not already exist. That address is a fixture, not a customer.
+
+`npm test` checks pricing, the three dictionaries, locale detection, and the template script.
+
+`npm run build` must succeed with `DATABASE_URL` and the API keys unset. Prisma generate is given a placeholder connection string only inside its own process, and the build does not push or seed. Pages that need the database render a not-configured state instead of throwing.
+
+## Environment
+
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | accounts, checkout, jobs, worker | Neon pooled URL is fine. Absent: build still passes. |
+| `SITE_URL` | canonical, sitemap, Stripe return URLs | No trailing slash. Set it before `next build` so metadata matches the host. |
+| `STRIPE_SECRET_KEY` | Checkout and webhooks | `sk_test_...` until you go live. |
+| `STRIPE_WEBHOOK_SECRET` | `POST /api/stripe/webhook` | From the Stripe CLI or the Dashboard endpoint. |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Checkout client | Stored for the live switch. The server creates the Checkout Session. |
+| `HEYGEN_API_KEY` | spoken voice | Absent: the worker uses `espeak-ng`. |
+| `HEYGEN_TTS_MODEL` | voice model | Default `heygen-voice-1-turbo-free`. |
+| `HEYGEN_VOICE_EN` | English voice id | Default public voice Nadine. |
+| `HEYGEN_VOICE_ZH` | Chinese voice id | HeyGen language code is `zh` for both Mandarin locales. |
+| `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
+| `OPENAI_API_KEY` | OpenAI drafts | Optional. |
+| `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
+| `RESEND_API_KEY` | magic-link email | Absent: the one-time link is shown on screen. |
+| `RESEND_FROM` | magic-link from address | Optional. |
+| `CHROME_PATH` | worker | Default searches Chrome and Chromium. |
+| `STORAGE_DIR` | uploads and MP4s | Default `./storage`. |
+| `WORKER_POLL_MS` | worker | Default 4000. |
+
+Copy `.env.example` for the full list.
+
+## Stripe
+
+Prices live in `lib/pricing.ts` (Single $9 once, Starter $19/month, Pro $39/month). After you change them, recreate the Stripe prices:
+
+```bash
+npm run stripe:setup
+```
+
+The script creates a product and a price per plan in whatever mode `STRIPE_SECRET_KEY` is (`sk_test_` or `sk_live_`). Prices use lookup keys:
+
+- `xoomotion_single`
+- `xoomotion_starter_monthly`
+- `xoomotion_pro_monthly`
+
+Checkout looks up those keys, so you do not have to paste price ids. Optional overrides: `STRIPE_PRICE_SINGLE`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`.
+
+### Webhook
+
+Local forwarding:
+
+```bash
+stripe listen --forward-to localhost:43123/api/stripe/webhook
+```
+
+Put the printed signing secret in `STRIPE_WEBHOOK_SECRET`. `npx tsx scripts/verify-webhook.ts` posts a locally signed `checkout.session.completed` event at the running app and checks that a paid order and a credit land on `demo@xoomotion.test`. It does not call Stripe's API.
+
+Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `checkout.session.completed` and `invoice.paid`. The success page also retrieves the Checkout Session and grants credits, so a delayed webhook does not leave a paid customer without videos. Grants are idempotent on the Checkout Session id and, for renewals, the invoice id.
+
+### Go live
+
+1. In `lib/pricing.ts`, confirm the amounts.
+2. Swap `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` for the live values.
+3. Run `npm run stripe:setup` again so the lookup keys exist in live mode. Test-mode prices are not visible to live keys.
+4. Create the live webhook endpoint and set its signing secret.
+5. Set `SITE_URL` to the production origin and rebuild the web app.
+6. Redeploy the worker with the same `DATABASE_URL`. No code change is required.
+
+In the Dashboard, enable the customer billing portal if you want “Manage billing” on the dashboard. That button opens a Stripe portal session for users who already have a Stripe customer id.
+
+## What a customer does
+
+1. Create an account (email and password, or a magic link).
+2. Pay for Single, Starter, or Pro. Credits land on the user.
+3. Paste a URL or upload a PPT, PPTX, or PDF.
+4. Edit the scene-by-scene script.
+5. Queue the render. One credit is spent here. A failed render puts the credit back.
+6. Download the 1920×1080 and 1080×1920 MP4s from the job page.
+
+Single and Starter keep one language per video. Pro can queue Chinese and English together and can place a logo on the end card.
+
+## Worker
+
+Vercel functions cannot hold a multi-minute Chromium and ffmpeg render. `worker/` is a separate Node process. It polls `Job` rows with `status = queued`, claims one with `FOR UPDATE SKIP LOCKED`, screenshots the URL (or rasterizes the deck), speaks the narration, composites captions, a highlight, a slow zoom, and an end card, then encodes both aspect ratios.
+
+```bash
+npm run worker
+npm run worker:once
+npm run sample:render
+```
+
+`sample:render` drafts a job against `{SITE_URL}/sample/lumen` and renders it in this process. The dev server has to be up so Chrome can open that page.
+
+HeyGen speech is `POST https://api.heygen.com/v3/models/audio/tts`. Without `HEYGEN_API_KEY`, narration falls back to `espeak-ng` (`en-us` and `cmn`).
+
+### Deploy the worker
+
+Build from the repo root so the image can see the Prisma schema:
+
+```bash
+docker build -f worker/Dockerfile -t xoomotion-worker .
+docker run --env-file .env.local -e CHROME_PATH=/usr/bin/chromium xoomotion-worker
+```
+
+The image is Debian with Chromium, ffmpeg, Noto CJK fonts, espeak-ng, and poppler.
+
+On Fly.io, Render, or Railway:
+
+- Use `worker/Dockerfile` as the Docker build file and the repo root as the context.
+- Set `DATABASE_URL` to the same Neon database as the web app.
+- Set `HEYGEN_API_KEY`, `HEYGEN_VOICE_EN`, and `HEYGEN_VOICE_ZH` when you want HeyGen voices.
+- Set `CHROME_PATH=/usr/bin/chromium`.
+- Give the service a persistent disk if you want MP4s to survive restarts, and set `STORAGE_DIR` to that mount. The web app and the worker must share storage for downloads to work. On two machines, point `STORAGE_DIR` at the same volume, or run the worker where the web app can read the files. Locally, both use `./storage`.
+- Scale to one worker unless you are comfortable with the row lock. The claim query skips locked rows, so two workers are safe, but they will fight over Chrome memory.
+
+Fly.io sketch:
+
+```bash
+fly launch --no-deploy --name xoomotion-worker
+fly secrets set DATABASE_URL=... HEYGEN_API_KEY=... SITE_URL=https://your.domain
+fly deploy --dockerfile worker/Dockerfile
+```
+
+Render and Railway: new Web Service, Docker, Dockerfile path `worker/Dockerfile`, the same environment variables, and a disk mounted at `/data` with `STORAGE_DIR=/data`.
+
+## Deploy the web app
+
+Vercel:
+
+1. Import the repo. Framework preset Next.js. Build command stays `npm run build`. Do not add `prisma db push` to the build.
+2. Set `DATABASE_URL`, `SITE_URL`, and the Stripe variables for Production and Preview. `SITE_URL` has to be available at build time so canonical URLs are right.
+3. Leave `HEYGEN_API_KEY` on the worker, not only on Vercel. The web app does not render video.
+4. Add the Stripe webhook to the production URL.
+
+`DATABASE_URL` can be a Neon connection string from the Vercel Neon integration. The schema is ordinary Postgres.
+
+## Layout
+
+- `app/[locale]` marketing page, auth, checkout result, dashboard, and job editor
+- `app/api/checkout` and `app/api/stripe/webhook`
+- `lib/pricing.ts` the only price list
+- `lib/script` template drafts, with an OpenAI provider behind `LLM_PROVIDER`
+- `worker/` Chromium, HeyGen or espeak, ffmpeg
+- `prisma/schema.prisma` users, sessions, orders, jobs

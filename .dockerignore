@@ -1,0 +1,8 @@
+node_modules
+.next
+storage
+.git
+tmp
+*.md
+.env
+.env.local

@@ -1,0 +1,48 @@
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { Readable } from "node:stream";
+import { currentUser } from "@/lib/auth";
+import { getPrisma } from "@/lib/prisma";
+import { jobDir } from "@/lib/storage";
+import path from "node:path";
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const { id } = await context.params;
+  const user = await currentUser();
+  if (!user) return new Response("Sign in required", { status: 401 });
+  const prisma = getPrisma();
+  if (!prisma) return new Response("Database is not configured", { status: 503 });
+  const job = await prisma.job.findFirst({ where: { id, userId: user.id } });
+  if (!job?.outputJson) return new Response("Not ready", { status: 404 });
+  const url = new URL(request.url);
+  const name = url.searchParams.get("file") ?? "";
+  const outputs = JSON.parse(job.outputJson) as { files?: { name: string }[] };
+  const allowed = new Set((outputs.files ?? []).map((file) => file.name));
+  if (!allowed.has(name) || name.includes("/") || name.includes("..")) {
+    return new Response("Unknown file", { status: 404 });
+  }
+  const full = path.join(jobDir(job.id), name);
+  const info = await stat(full);
+  const download = url.searchParams.get("download") === "1";
+  const headers = new Headers({
+    "content-type": "video/mp4",
+    "accept-ranges": "bytes",
+    "content-disposition": `${download ? "attachment" : "inline"}; filename="${name}"`,
+  });
+  const range = request.headers.get("range");
+  if (range) {
+    const match = /bytes=(\d*)-(\d*)/.exec(range);
+    const start = Number(match?.[1] || 0);
+    const end = match?.[2] ? Number(match[2]) : info.size - 1;
+    headers.set("content-range", `bytes ${start}-${end}/${info.size}`);
+    headers.set("content-length", String(end - start + 1));
+    const nodeStream = createReadStream(full, { start, end });
+    return new Response(Readable.toWeb(nodeStream) as ReadableStream, { status: 206, headers });
+  }
+  headers.set("content-length", String(info.size));
+  const nodeStream = createReadStream(full);
+  return new Response(Readable.toWeb(nodeStream) as ReadableStream, { status: 200, headers });
+}

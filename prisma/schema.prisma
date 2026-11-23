@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  passwordHash     String?
+  name             String?
+  credits          Int            @default(0)
+  tier             String         @default("free")
+  customBranding   Boolean        @default(false)
+  stripeCustomerId String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  sessions         Session[]
+  orders           Order[]
+  jobs             Job[]
+  ledger           CreditLedger[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model MagicLink {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Order {
+  id                      String    @id @default(cuid())
+  userId                  String?
+  user                    User?     @relation(fields: [userId], references: [id])
+  email                   String
+  planId                  String
+  amount                  Int
+  currency                String
+  status                  String
+  videosGranted           Int       @default(0)
+  stripeCheckoutSessionId String?   @unique
+  stripePaymentIntentId   String?
+  stripeSubscriptionId    String?
+  stripeInvoiceId         String?   @unique
+  createdAt               DateTime  @default(now())
+  paidAt                  DateTime?
+}
+
+model StripeEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model CreditLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    String
+  orderId   String?
+  jobId     String?
+  createdAt DateTime @default(now())
+}
+
+model Job {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  sourceType    String
+  sourceUrl     String?
+  sourceFile    String?
+  languages     String
+  status        String
+  scriptJson    String?
+  logoFile      String?
+  error         String?
+  progress      Int      @default(0)
+  outputJson    String?
+  creditCharged Boolean  @default(false)
+  ttsProvider   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+}

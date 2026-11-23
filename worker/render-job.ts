@@ -1,0 +1,164 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { Browser } from "puppeteer-core";
+import { refundRenderCredit } from "@/lib/jobs";
+import { getPrisma } from "@/lib/prisma";
+import { storedScriptSchema, type Scene } from "@/lib/script/types";
+import { jobDir } from "@/lib/storage";
+import { launchBrowser, screenshotPage } from "@/worker/browser";
+import { deckFrames } from "@/worker/deck";
+import { concatClips, encodeHold, encodeStill } from "@/worker/encode";
+import { endCardPng, frameScene, type FrameSize } from "@/worker/frames";
+import { synthesize } from "@/worker/tts";
+
+const formats = {
+  "16:9": { width: 1920, height: 1080 },
+  "9:16": { width: 1080, height: 1920 },
+} as const;
+
+type Aspect = keyof typeof formats;
+
+export async function renderJob(jobId: string) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("DATABASE_URL is not set");
+  const job = await prisma.job.findUnique({ where: { id: jobId } });
+  if (!job?.scriptJson) throw new Error("Job has no script");
+  const script = storedScriptSchema.parse(JSON.parse(job.scriptJson));
+  const dir = jobDir(job.id);
+  await mkdir(dir, { recursive: true });
+  await prisma.job.update({
+    where: { id: job.id },
+    data: { status: "rendering", progress: 8, error: null },
+  });
+
+  let browser: Browser | null = null;
+  try {
+    if (job.sourceType === "url") browser = await launchBrowser();
+    const slides = job.sourceType === "upload" && job.sourceFile ? await deckFrames(job.sourceFile, dir) : [];
+    const files: { name: string; language: string; format: Aspect }[] = [];
+    let ttsProvider = "espeak";
+    const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
+    let done = 0;
+
+    for (const version of script.versions) {
+      const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
+      for (const [index, scene] of version.scenes.entries()) {
+        const spoken = await synthesize({
+          text: scene.narration,
+          language: version.language,
+          outputBase: path.join(dir, `${version.language}-${index}`),
+        });
+        ttsProvider = spoken.provider;
+        for (const aspect of Object.keys(formats) as Aspect[]) {
+          const size = formats[aspect];
+          const raw = await capture(job.sourceType, job.sourceUrl, slides, scene, index, size, browser);
+          const framed = await frameScene({
+            png: raw.png,
+            caption: scene.caption,
+            size,
+            box: raw.box,
+          });
+          const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
+          await writeFile(imagePath, framed);
+          const clip = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.mp4`);
+          await encodeStill({
+            imagePath,
+            audioPath: spoken.path,
+            outputPath: clip,
+            width: size.width,
+            height: size.height,
+            zoom: scene.zoom,
+          });
+          clips[aspect].push(clip);
+        }
+        done += 1;
+        await prisma.job.update({
+          where: { id: job.id },
+          data: { progress: Math.min(90, 10 + Math.round((done / total) * 75)) },
+        });
+      }
+
+      const logo = job.logoFile ? await readFile(job.logoFile).catch(() => null) : null;
+      for (const aspect of Object.keys(formats) as Aspect[]) {
+        const size = formats[aspect];
+        const card = await endCardPng({
+          size,
+          headline: version.endCard.headline,
+          url: displayUrl(version.endCard.url),
+          contact: version.endCard.contact,
+          logoText: version.endCard.logoText,
+          logoPng: logo,
+        });
+        const cardPath = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.png`);
+        await writeFile(cardPath, card);
+        const cardClip = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.mp4`);
+        await encodeHold({
+          imagePath: cardPath,
+          outputPath: cardClip,
+          width: size.width,
+          height: size.height,
+          seconds: 2.5,
+        });
+        clips[aspect].push(cardClip);
+        const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
+        await concatClips(clips[aspect], path.join(dir, name));
+        files.push({ name, language: version.language, format: aspect });
+      }
+    }
+
+    await prisma.job.update({
+      where: { id: job.id },
+      data: {
+        status: "done",
+        progress: 100,
+        ttsProvider,
+        outputJson: JSON.stringify({ files }),
+        error: null,
+      },
+    });
+    return { dir, files, ttsProvider };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Render failed";
+    await refundRenderCredit(job.id);
+    await prisma.job.update({
+      where: { id: job.id },
+      data: { status: "failed", error: message.slice(0, 2000), progress: 0 },
+    });
+    throw error;
+  } finally {
+    await browser?.close();
+  }
+}
+
+async function capture(
+  sourceType: string,
+  sourceUrl: string | null,
+  slides: string[],
+  scene: Scene,
+  index: number,
+  size: FrameSize,
+  browser: Browser | null,
+) {
+  if (sourceType === "upload") {
+    const slide = slides[scene.slideIndex ?? index] ?? slides[slides.length - 1];
+    if (!slide) throw new Error("The deck did not produce any pages");
+    return { png: await readFile(slide), box: null };
+  }
+  if (!browser || !sourceUrl) throw new Error("URL jobs need a page address and Chrome");
+  const shot = await screenshotPage(browser, sourceUrl, {
+    width: size.width,
+    height: size.height,
+    focusText: scene.focusText,
+    selector: scene.highlightSelector,
+  });
+  return shot;
+}
+
+function displayUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.host + url.pathname;
+  } catch {
+    return value.slice(0, 80);
+  }
+}

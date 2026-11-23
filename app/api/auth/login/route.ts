@@ -1,0 +1,24 @@
+import { NextResponse } from "next/server";
+import { createSession, SESSION_COOKIE, sessionCookieOptions, verifyPassword } from "@/lib/auth";
+import { absolute, localeFromForm, safePath } from "@/lib/redirects";
+import { getPrisma } from "@/lib/prisma";
+
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const locale = localeFromForm(form.get("locale"));
+  const next = safePath(locale, String(form.get("next") ?? ""));
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const prisma = getPrisma();
+  const fail = NextResponse.redirect(
+    absolute(`/${locale}/login?error=1&next=${encodeURIComponent(next)}`),
+    303,
+  );
+  if (!prisma) return fail;
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user?.passwordHash || !verifyPassword(password, user.passwordHash)) return fail;
+  const session = await createSession(user.id);
+  const response = NextResponse.redirect(absolute(next), 303);
+  response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
+  return response;
+}

@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { absolute, safePath } from "@/lib/redirects";
+import { isLocale, type Locale } from "@/lib/locales";
+import { getPrisma } from "@/lib/prisma";
+import { hashToken } from "@/lib/tokens";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token") ?? "";
+  const rawLocale = url.searchParams.get("locale") ?? "en";
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
+  const next = safePath(locale, url.searchParams.get("next"));
+  const prisma = getPrisma();
+  if (!prisma || !token) return NextResponse.redirect(absolute(`/${locale}/login?error=1`), 303);
+  const link = await prisma.magicLink.findUnique({ where: { tokenHash: hashToken(token) } });
+  if (!link || link.usedAt || link.expiresAt.getTime() < Date.now()) {
+    return NextResponse.redirect(absolute(`/${locale}/login?error=1`), 303);
+  }
+  const user = await prisma.user.upsert({
+    where: { email: link.email },
+    update: {},
+    create: { email: link.email },
+  });
+  await prisma.magicLink.update({ where: { id: link.id }, data: { usedAt: new Date() } });
+  const session = await createSession(user.id);
+  const response = NextResponse.redirect(absolute(next), 303);
+  response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
+  return response;
+}

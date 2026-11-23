@@ -1,0 +1,48 @@
+{
+  "name": "xoomotion",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 43123",
+    "build": "node scripts/prisma-generate.mjs && next build",
+    "start": "next start --hostname 0.0.0.0 --port 43123",
+    "lint": "eslint",
+    "postinstall": "node scripts/prisma-generate.mjs",
+    "db:push": "node scripts/db-push.mjs",
+    "db:seed": "tsx scripts/seed.ts",
+    "stripe:setup": "tsx scripts/setup-stripe.ts",
+    "worker": "tsx worker/index.ts",
+    "worker:once": "tsx worker/index.ts --once",
+    "sample:render": "tsx scripts/render-sample.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@radix-ui/react-slot": "^1.5.0",
+    "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.78.0",
+    "next": "16.4.6",
+    "puppeteer-core": "^25.18.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sharp": "^0.35.5",
+    "stripe": "^23.2.0",
+    "tailwind-merge": "^3.7.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prisma": "^6.19.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
