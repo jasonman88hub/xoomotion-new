@@ -42,7 +42,7 @@ export const en: Dictionary = {
       },
       {
         title: "Render both frames",
-        body: "A worker screenshots the real pages, speaks the script, burns captions, zoom, and an end card, then encodes 1920×1080 and 1080×1920.",
+        body: "We capture the real pages, speak the script, add captions, a zoom, and an end card, then deliver 1920×1080 and 1080×1920.",
       },
     ],
   },
@@ -60,9 +60,9 @@ export const en: Dictionary = {
   },
   demo: {
     eyebrow: "Demo",
-    title: "Two cuts from the real pipeline.",
+    title: "Two videos, made the same way yours will be.",
     intro:
-      "These files were rendered the same way a paid job is: a headless browser on a live page, a highlight, burned-in captions, voice-over, and an end card. Landscape is Northline. Vertical is KIN.",
+      "These were made from a live page: a highlight, captions, voice-over, and an end card. Landscape is Northline. Vertical is KIN.",
     landscapeTitle: "Northline · landscape",
     landscapeCaption: "1920×1080 · English voice-over",
     portraitTitle: "KIN · vertical",
@@ -74,7 +74,7 @@ export const en: Dictionary = {
     items: [
       {
         title: "Real pages",
-        body: "Headless Chromium opens the URL and screenshots the sections your script points at.",
+        body: "We open the URL and capture the sections your script points at.",
       },
       {
         title: "Decks too",
@@ -82,7 +82,7 @@ export const en: Dictionary = {
       },
       {
         title: "Chinese and English",
-        body: "HeyGen voices for Mandarin and English. Each video uses one language. Buy another credit to render the other.",
+        body: "Mandarin and English voice-over. Each video uses one language. Buy another credit to make the other.",
       },
       {
         title: "Both aspect ratios",
@@ -101,7 +101,7 @@ export const en: Dictionary = {
   pricing: {
     eyebrow: "Pricing",
     title: "Buy credits. No subscription.",
-    note: "One-time Stripe Checkout, in USD. Each video is 60 seconds or shorter and includes both formats. Going live is an environment-variable change.",
+    note: "One-time payment in USD. Each video up to 60 seconds, both formats included.",
     oneTime: "one time",
     cta: "Buy this pack",
     popular: "Most popular",
@@ -134,11 +134,11 @@ export const en: Dictionary = {
       },
       {
         q: "Do you film the live website?",
-        a: "Yes. A headless browser opens the URL, scrolls to the heading for each scene, and screenshots the page. Decks are rendered page by page. The picture is your product, not stock footage.",
+        a: "Yes. We open the URL, scroll to the heading for each scene, and capture the page. Decks are shown page by page. The picture is your product, not stock footage.",
       },
       {
         q: "Can I edit the script?",
-        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the render. A credit is used when the job is queued, not when the draft is created. The finished video, including the end card, must be 60 seconds or shorter.",
+        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the video. A credit is used when you start it, not when the draft is created. The finished video, including the end card, must be 60 seconds or shorter.",
       },
       {
         q: "What is on the end card?",
@@ -146,19 +146,19 @@ export const en: Dictionary = {
       },
       {
         q: "How do the two formats work?",
-        a: "The worker frames each scene twice: once for 16:9 and once for 9:16. Both files are on the download page when the job finishes.",
+        a: "Each scene is framed twice: once for 16:9 and once for 9:16. Both files are on the download page when the video is ready.",
       },
       {
         q: "Which files can I upload?",
-        a: "PPT, PPTX, and PDF. The web app stores the file with the job. Very large decks may hit your host's request limit; the worker reads whatever was stored.",
+        a: "PPT, PPTX, and PDF. Very large files may not upload. If the file is accepted, that is the deck we use.",
       },
       {
         q: "How long does rendering take?",
-        a: "A short explainer is usually a few minutes. Rendering runs on a separate worker with Chromium and ffmpeg, because a Vercel function cannot hold a long encode.",
+        a: "A short explainer is usually a few minutes. It keeps going in the background, so you can leave and come back when the files are ready.",
       },
       {
         q: "How do payments work?",
-        a: "Credits are one-time packs on Stripe Checkout. There is no subscription. 1 video is $9.90. 3 videos are $24.90, about $8.30 each. 6 videos are $39.90, about $6.65 each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is $9.90. 3 videos are $24.90, about $8.30 each. 6 videos are $39.90, about $6.65 each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
       },
       {
         q: "Who operates XOOMOTION?",
