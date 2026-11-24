@@ -61,6 +61,18 @@ model Order {
   paidAt                  DateTime?
 }
 
+model MusicTrack {
+  id            String   @id
+  mood          String
+  title         String
+  sourceLibrary String
+  licenseType   String
+  licenseUrl    String
+  durationSec   Int
+  fileKey       String
+  createdAt     DateTime @default(now())
+}
+
 model StripeEvent {
   id        String   @id
   type      String
@@ -72,6 +84,7 @@ model CreditLedger {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   delta     Int
+  tier      String?
   reason    String
   note      String?
   actorId   String?
@@ -91,6 +104,7 @@ model Job {
   languages     String
   voice         String?
   style         String?
+  musicId       String?
   status        String
   scriptJson    String?
   variantsJson  String?

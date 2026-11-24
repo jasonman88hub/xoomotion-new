@@ -40,6 +40,7 @@ async function applyGrant(
     data: {
       userId: input.userId,
       delta: input.videos,
+      tier: input.tier,
       reason: input.reason,
       orderId: input.orderId,
     },

@@ -70,6 +70,11 @@ async function Users({
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="userId" value={user.id} />
               <Input name="delta" type="number" required defaultValue={1} aria-label={dictionary.admin.delta} className="h-10" />
+              <select name="tier" defaultValue="pack1" aria-label={dictionary.admin.role} className="h-10 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm">
+                <option value="pack1">{dictionary.pricing.names.pack1}</option>
+                <option value="pack3">{dictionary.pricing.names.pack3}</option>
+                <option value="pack6">{dictionary.pricing.names.pack6}</option>
+              </select>
               <Input name="note" required minLength={3} maxLength={180} placeholder={dictionary.admin.notePlaceholder} aria-label={dictionary.admin.note} className="h-10" />
               <Button type="submit" size="sm">
                 {dictionary.admin.apply}

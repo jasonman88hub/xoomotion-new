@@ -13,6 +13,7 @@ import {
   type VideoLanguage,
 } from "@/lib/script/types";
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
+import { allocateCredits, creditBalances, DEFAULT_STYLE, requiredTier } from "@/lib/tiers";
 import { jobDir } from "@/lib/storage";
 
 const styleNames: Record<NarrationStyle, string> = {
@@ -35,6 +36,7 @@ export async function createDraftJob(input: {
   fileBytes?: Buffer;
   languages: VideoLanguage[];
   voice?: string;
+  musicId?: string | null;
   outline: { url: string; title: string; description: string; headings: string[] };
   slideCount?: number;
 }) {
@@ -54,6 +56,7 @@ export async function createDraftJob(input: {
       sourceUrl: input.sourceUrl,
       languages: JSON.stringify(input.languages),
       voice: input.voice,
+      musicId: input.musicId ?? "tech",
       status: "choosing",
       variantsJson: JSON.stringify(variants),
     },
@@ -114,7 +117,17 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     if (styles.some((style) => !scriptFitsLimit(variants[style]).ok)) {
       return { ok: false as const, reason: "length" as const };
     }
-    if (user.credits < styles.length) return { ok: false as const, reason: "credits" as const };
+    const balances = await creditBalances(tx, userId, user.credits);
+    const music = job.musicId ?? "tech";
+    if (balances.pack6 < 1 && balances.pack3 < 1 && styles.some((style) => style !== DEFAULT_STYLE)) {
+      return { ok: false as const, reason: "tier" as const };
+    }
+    if (music !== "tech" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
+    const allocation = allocateCredits(
+      balances,
+      styles.map((style) => requiredTier(style, music)),
+    );
+    if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     await tx.user.update({
       where: { id: userId },
       data: { credits: { decrement: styles.length } },
@@ -143,12 +156,13 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
                 sourceFile: job.sourceFile,
                 languages: job.languages,
                 voice: job.voice,
+                musicId: job.musicId,
                 ...data,
               },
             });
       ids.push(saved.id);
       await tx.creditLedger.create({
-        data: { userId, delta: -1, reason: "render", jobId: saved.id },
+        data: { userId, delta: -1, tier: allocation.spent[index], reason: "render", jobId: saved.id },
       });
     }
     return { ok: true as const, ids, count: styles.length };
@@ -170,13 +184,15 @@ export async function queueRender(jobId: string, userId: string) {
     if (job.status === "queued" || job.status === "rendering") {
       return { ok: true as const, job };
     }
-    if (user.credits < 1) return { ok: false as const, reason: "credits" as const };
+    const balances = await creditBalances(tx, userId, user.credits);
+    const allocation = allocateCredits(balances, [requiredTier(job.style ?? DEFAULT_STYLE, job.musicId)]);
+    if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     await tx.user.update({
       where: { id: userId },
       data: { credits: { decrement: 1 } },
     });
     await tx.creditLedger.create({
-      data: { userId, delta: -1, reason: "render", jobId },
+      data: { userId, delta: -1, tier: allocation.spent[0], reason: "render", jobId },
     });
     const updated = await tx.job.update({
       where: { id: jobId },
@@ -196,8 +212,12 @@ export async function refundRenderCredit(jobId: string) {
       where: { id: job.userId },
       data: { credits: { increment: 1 } },
     });
+    const spent = await tx.creditLedger.findFirst({
+      where: { jobId, delta: { lt: 0 } },
+      orderBy: { createdAt: "desc" },
+    });
     await tx.creditLedger.create({
-      data: { userId: job.userId, delta: 1, reason: "render_failed", jobId },
+      data: { userId: job.userId, delta: 1, tier: spent?.tier ?? "pack1", reason: "render_failed", jobId },
     });
     await tx.job.update({ where: { id: jobId }, data: { creditCharged: false } });
   });

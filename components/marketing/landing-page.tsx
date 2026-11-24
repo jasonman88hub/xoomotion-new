@@ -176,6 +176,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       <li>{dictionary.pricing.bothFormats}</li>
                       <li>{dictionary.pricing.maxLength}</li>
                       <li>{dictionary.pricing.endCard}</li>
+                      <li>{dictionary.pricing.includes[plan.id]}</li>
                     </ul>
                     <form action="/api/checkout" method="post" className="mt-6">
                       <input type="hidden" name="planId" value={plan.id} />

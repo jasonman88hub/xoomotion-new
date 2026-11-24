@@ -56,6 +56,7 @@ export type Dictionary = {
     oneLanguage: string;
     bothFormats: string;
     endCard: string;
+    includes: { pack1: string; pack3: string; pack6: string };
     names: { pack1: string; pack3: string; pack6: string };
     blurbs: { pack1: string; pack3: string; pack6: string };
   };
@@ -154,12 +155,29 @@ export type Dictionary = {
     styleConfirm: string;
     styleShort: string;
     styleBuy: string;
+    musicTitle: string;
+    musicIntro: string;
+    musicTech: string;
+    musicTechBody: string;
+    musicWarm: string;
+    musicWarmBody: string;
+    musicCorporate: string;
+    musicCorporateBody: string;
+    musicNone: string;
+    musicNoneBody: string;
+    musicPlay: string;
+    musicStop: string;
+    musicMissing: string;
+    musicOnVideo: string;
+    musicUnset: string;
+    upgrade: string;
   };
   admin: {
     overview: string;
     orders: string;
     users: string;
     jobs: string;
+    music: string;
     kicker: string;
     title: string;
     revenueToday: string;
@@ -197,6 +215,14 @@ export type Dictionary = {
     owner: string;
     empty: string;
     saved: string;
+    musicTitle: string;
+    musicIntro: string;
+    musicMood: string;
+    musicLibrary: string;
+    musicLicense: string;
+    musicProof: string;
+    musicDuration: string;
+    musicFile: string;
   };
   start: {
     title: string;

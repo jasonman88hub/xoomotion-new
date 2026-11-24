@@ -1,9 +1,13 @@
+import { narrationMusicFilter } from "@/worker/music";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readEnv } from "@/lib/env";
 import { run } from "@/worker/exec";
 
 const fps = 30;
+
+/** Filter graph used when a job has a music bed. See worker/music.ts. */
+export const musicMixFilter = narrationMusicFilter;
 
 export async function encodeStill(input: {
   imagePath: string;

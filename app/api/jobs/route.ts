@@ -9,6 +9,9 @@ import { getPlan } from "@/lib/pricing";
 import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { storageRoot } from "@/lib/storage";
+import { getPrisma } from "@/lib/prisma";
+import { creditBalances, accessFromBalances } from "@/lib/tiers";
+import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { defaultVoice, isVoiceId } from "@/lib/voices";
 
 export async function POST(request: Request) {
@@ -20,6 +23,10 @@ export async function POST(request: Request) {
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
   const requestedVoice = String(form.get("voice") ?? "");
   const voice = isVoiceId(requestedVoice) ? requestedVoice : defaultVoice(languages[0] ?? "en");
+  const requestedMusic = String(form.get("music") ?? "");
+  const requested = isMusicId(requestedMusic) ? requestedMusic : DEFAULT_MUSIC;
+  const balances = await creditBalances(getPrisma()!, user.id, user.credits);
+  const musicId = accessFromBalances(balances).music ? requested : DEFAULT_MUSIC;
   try {
     if (sourceType === "upload") {
       const file = form.get("file");
@@ -47,6 +54,7 @@ export async function POST(request: Request) {
           fileBytes: bytes,
           languages,
           voice,
+          musicId,
           outline,
           slideCount: outline.slideCount,
         });
@@ -73,6 +81,7 @@ export async function POST(request: Request) {
       sourceUrl: parsed.toString(),
       languages,
       voice,
+      musicId,
       outline,
     });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

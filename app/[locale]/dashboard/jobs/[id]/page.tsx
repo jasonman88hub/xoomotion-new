@@ -10,6 +10,8 @@ import { DownloadLinks } from "@/components/app/video-card";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
+import { DEFAULT_MUSIC, isMusicId, type MusicId } from "@/lib/music";
+import { getCreditAccess } from "@/lib/tiers";
 import { displayName, parseOutput, requireCustomer } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
@@ -43,6 +45,7 @@ async function Job({
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const job = await getPrisma()!.job.findFirst({ where: { id, userId: gate.user.id } });
   if (!job) notFound();
+  const access = await getCreditAccess(gate.user.id, gate.user.credits);
   if (job.status === "choosing") {
     const office = dictionary.office;
     return (
@@ -57,12 +60,15 @@ async function Job({
         <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
           {dictionary.job.back}
         </a>
+        <p className="mt-3 text-sm text-slate-600">{musicLine(job.musicId, dictionary.office)}</p>
         <div className="mt-4">
           <StylePicker
             locale={locale}
             jobId={job.id}
-            credits={gate.user.credits}
-            blocked={gate.user.credits < 1 || query.error === "credits"}
+            credits={access.total}
+            balances={access.balances}
+            music={job.musicId ?? DEFAULT_MUSIC}
+            stylesLocked={!access.styles}
             labels={{
               title: office.styleTitle,
               intro: office.styleIntro,
@@ -82,6 +88,7 @@ async function Job({
               confirm: office.styleConfirm,
               short: office.styleShort,
               buy: office.styleBuy,
+              upgrade: office.upgrade,
             }}
           />
         </div>
@@ -109,6 +116,7 @@ async function Job({
         <h1 className="font-display text-4xl font-semibold text-slate-900">{job.title}</h1>
         <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
       </div>
+      <p className="mt-2 text-sm text-slate-600">{musicLine(job.musicId, dictionary.office)}</p>
       {refreshing ? (
         <div className="mt-4">
           <p className="text-sm text-slate-600">{dictionary.job.rendering}</p>
@@ -170,4 +178,15 @@ async function Job({
       )}
     </AppShell>
   );
+}
+
+function musicLine(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {
+  const names: Record<MusicId, string> = {
+    tech: office.musicTech,
+    warm: office.musicWarm,
+    corporate: office.musicCorporate,
+    none: office.musicNone,
+  };
+  const label = id && isMusicId(id) ? names[id] : office.musicUnset;
+  return office.musicOnVideo.replace("{music}", label);
 }

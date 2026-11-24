@@ -1,6 +1,7 @@
 import { hashPassword } from "@/lib/auth";
 import { createDraftJob } from "@/lib/jobs";
 import { getPrisma } from "@/lib/prisma";
+import { musicCatalog } from "@/lib/music";
 import { draftWithTemplate } from "@/lib/script/template";
 import { loadEnv } from "@/scripts/load-env";
 
@@ -112,6 +113,7 @@ async function main() {
       status: "script_ready",
       style: "professional",
       voice: "avery",
+      musicId: "tech",
       progress: 0,
       scriptJson: scriptFor("Harbor pricing"),
     },
@@ -121,6 +123,7 @@ async function main() {
       status: "rendering",
       style: "friendly",
       voice: "jordan",
+      musicId: "warm",
       progress: 64,
       scriptJson: scriptFor("KIN cut"),
       log: "00:01 Claimed the job\n00:06 Opened the page\n00:14 Captured four scenes\n00:22 Speaking the narration",
@@ -131,6 +134,7 @@ async function main() {
       status: "failed",
       style: "storytelling",
       voice: "lin",
+      musicId: "corporate",
       progress: 18,
       scriptJson: scriptFor("Field notes"),
       error: "The page did not finish loading.",
@@ -142,6 +146,7 @@ async function main() {
       status: "draft",
       style: null,
       voice: "chen",
+      musicId: "none",
       progress: 0,
       sourceType: "upload",
     },
@@ -156,6 +161,7 @@ async function main() {
         languages: JSON.stringify(["en"]),
         voice: sample.voice,
         style: sample.style,
+        musicId: sample.musicId,
         status: sample.status,
         progress: sample.progress,
         scriptJson: "scriptJson" in sample ? sample.scriptJson : null,
@@ -175,6 +181,7 @@ async function main() {
       languages: JSON.stringify(["en"]),
       voice: "jordan",
       style: "storytelling",
+      musicId: "warm",
       status: "queued",
       progress: 0,
       scriptJson: scriptFor("KIN product film"),
@@ -208,16 +215,87 @@ async function main() {
       },
     });
   }
-  await prisma.creditLedger.deleteMany({ where: { userId: demo.id, reason: "admin_adjust" } });
+  for (const track of musicCatalog) {
+    await prisma.musicTrack.upsert({
+      where: { id: track.id },
+      update: {
+        mood: track.mood,
+        title: track.title,
+        sourceLibrary: track.sourceLibrary,
+        licenseType: track.licenseType,
+        licenseUrl: track.licenseUrl,
+        durationSec: track.durationSec,
+        fileKey: track.fileKey,
+      },
+      create: {
+        id: track.id,
+        mood: track.mood,
+        title: track.title,
+        sourceLibrary: track.sourceLibrary,
+        licenseType: track.licenseType,
+        licenseUrl: track.licenseUrl,
+        durationSec: track.durationSec,
+        fileKey: track.fileKey,
+      },
+    });
+  }
+  await prisma.creditLedger.deleteMany({ where: { userId: demo.id } });
+  await prisma.creditLedger.create({
+    data: { userId: demo.id, delta: 3, tier: "pack3", reason: "seed" },
+  });
   await prisma.creditLedger.create({
     data: {
       userId: demo.id,
       delta: 2,
+      tier: "pack3",
       reason: "admin_adjust",
       note: "Replaced a failed Harbor capture.",
       actorId: admin.id,
     },
   });
+  const tierUsers = [
+    { email: "starter@xoomotion.test", name: "Starter Lane", tier: "pack1", credits: 2 },
+    { email: "plus@xoomotion.test", name: "Plus Lane", tier: "pack3", credits: 3 },
+    { email: "studio@xoomotion.test", name: "Studio Lane", tier: "pack6", credits: 6 },
+  ] as const;
+  for (const persona of tierUsers) {
+    const person = await prisma.user.upsert({
+      where: { email: persona.email },
+      update: {
+        name: persona.name,
+        passwordHash: hashPassword("Xoomotion-demo-1"),
+        credits: persona.credits,
+        role: "customer",
+      },
+      create: {
+        email: persona.email,
+        name: persona.name,
+        passwordHash: hashPassword("Xoomotion-demo-1"),
+        credits: persona.credits,
+        role: "customer",
+      },
+    });
+    await prisma.creditLedger.deleteMany({ where: { userId: person.id } });
+    await prisma.creditLedger.create({
+      data: { userId: person.id, delta: persona.credits, tier: persona.tier, reason: "seed" },
+    });
+    await prisma.job.deleteMany({ where: { userId: person.id, status: "choosing" } });
+    const personaDraft = await createDraftJob({
+      userId: person.id,
+      sourceType: "url",
+      sourceUrl: "https://northline.example",
+      languages: ["en"],
+      voice: "avery",
+      musicId: "tech",
+      outline: {
+        url: "https://northline.example",
+        title: "Northline",
+        description: "A light that follows your work.",
+        headings: ["Northline", "Locked beam", "No glare"],
+      },
+    });
+    console.log(`Tier fixture ${persona.email} style job ${personaDraft.id}.`);
+  }
   console.log(`Seeded demo@xoomotion.test (password Xoomotion-demo-1) with 5 credits. Style picker job ${draft.id}.`);
   console.log("Seeded admin@xoomotion.test (password Xoomotion-admin-1).");
   await prisma.$disconnect();

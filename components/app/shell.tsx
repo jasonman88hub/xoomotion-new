@@ -40,6 +40,7 @@ export function AppShell({
     { href: `/${locale}/admin/orders`, label: dictionary.admin.orders, match: "exact" },
     { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "exact" },
     { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "exact" },
+    { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "exact" },
   ];
   const items = (section === "admin" ? admin : customer).map((item) => ({
     href: item.href,

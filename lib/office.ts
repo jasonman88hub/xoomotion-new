@@ -132,7 +132,13 @@ export async function loadAdminMetrics() {
   };
 }
 
-export async function adjustCredits(input: { actorId: string; userId: string; delta: number; note: string }) {
+export async function adjustCredits(input: {
+  actorId: string;
+  userId: string;
+  delta: number;
+  note: string;
+  tier: string;
+}) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
   return prisma.$transaction(async (tx) => {
@@ -144,6 +150,7 @@ export async function adjustCredits(input: { actorId: string; userId: string; de
       data: {
         userId: user.id,
         delta: input.delta,
+        tier: input.tier,
         reason: "admin_adjust",
         note: input.note,
         actorId: input.actorId,

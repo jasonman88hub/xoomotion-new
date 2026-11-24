@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
+import { isMusicId, type MusicId } from "@/lib/music";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
@@ -49,6 +50,9 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
                   <p className="text-sm text-slate-500">
                     {displayName(job.user)} · {job.user.email} · {formatWhen(job.updatedAt, locale)}
                   </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {dictionary.office.musicOnVideo.replace("{music}", musicName(job.musicId, dictionary.office))}
+                  </p>
                   {job.error ? <p className="mt-2 text-sm text-rose-700">{job.error}</p> : null}
                 </div>
                 <div className="flex gap-2">
@@ -86,4 +90,14 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
       </div>
     </AppShell>
   );
+}
+
+function musicName(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {
+  const names: Record<MusicId, string> = {
+    tech: office.musicTech,
+    warm: office.musicWarm,
+    corporate: office.musicCorporate,
+    none: office.musicNone,
+  };
+  return id && isMusicId(id) ? names[id] : office.musicUnset;
 }
