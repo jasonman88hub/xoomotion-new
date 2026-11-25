@@ -2,10 +2,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
   meta: {
-    title: "XOOMOTION — URL or deck to narrated explainer",
+    title: "XOOMOTION — AI video generator for multilingual explainer videos",
     description:
-      "XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video with Chinese or English voice-over, in 16:9 and 9:16. A product of XOOCITY Meta Technology Ltd., Hong Kong.",
-    ogTitle: "Turn a URL or a deck into a narrated explainer",
+      "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer with script, AI voiceover, and animation in English, Chinese, Thai, Vietnamese, and more.",
+    ogTitle: "Website to video: a polished AI explainer in many languages",
   },
   nav: {
     how: "How it works",
@@ -18,10 +18,10 @@ export const en: Dictionary = {
     dashboard: "Dashboard",
   },
   hero: {
-    eyebrow: "Hong Kong · XOOCITY Meta Technology Ltd.",
-    title: "Turn a website or a deck into a narrated explainer.",
+    eyebrow: "A XOOCITY Member",
+    title: "A multilingual AI video maker for business explainers.",
     subtitle:
-      "Paste a URL or upload a PPT/PDF. XOOMOTION drafts the script from the real pages, waits for your edit, then delivers landscape 16:9 and vertical 9:16 with Chinese or English voice-over.",
+      "Paste a website or URL, or upload a deck. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer in English, Chinese, Thai, Vietnamese, and more.",
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
@@ -30,25 +30,25 @@ export const en: Dictionary = {
   },
   how: {
     eyebrow: "How it works",
-    title: "Three steps from a link to a video.",
+    title: "Three steps to an AI explainer video.",
     steps: [
       {
-        title: "Bring the source",
-        body: "Paste a public URL or upload a PPT, PPTX, or PDF. We read the title, headings, and slides — not a stock library.",
+        title: "Bring the website or deck",
+        body: "Paste a public URL or upload a PPT, PPTX, or PDF. The generator reads the title, headings, and slides. The picture stays your product.",
       },
       {
         title: "Edit the script",
-        body: "An AI draft lands scene by scene: narration, on-screen caption, and what to highlight. Change any line before you spend a credit.",
+        body: "A scene-by-scene script lands with narration, an on-screen caption, and what to highlight. Change any line before you spend a credit.",
       },
       {
-        title: "Render both frames",
+        title: "Render the AI voiceover video",
         body: "We capture the real pages, speak the script, add captions, a zoom, and an end card, then deliver 1920×1080 and 1080×1920.",
       },
     ],
   },
   stats: [
     { value: "16:9", label: "and 9:16 on every video" },
-    { value: "3", label: "voice languages" },
+    { value: "EN+", label: "Chinese, Thai, Vietnamese, and more" },
     { value: "$9.90", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
   ],
@@ -70,27 +70,27 @@ export const en: Dictionary = {
   },
   features: {
     eyebrow: "Features",
-    title: "A video of the thing you already made.",
+    title: "An AI video generator for a product demo video or a SaaS explainer video.",
     items: [
       {
-        title: "Real pages",
-        body: "We open the URL and capture the sections your script points at.",
+        title: "Website to video",
+        body: "We open the URL and capture the sections your script points at. It is an explainer video for SMBs that already have a site or a deck.",
       },
       {
         title: "Decks too",
         body: "PPT, PPTX, and PDF pages become frames when the source is a file instead of a site.",
       },
       {
-        title: "Chinese and English",
-        body: "Mandarin and English voice-over. Each video uses one language. Buy another credit to make the other.",
+        title: "Multilingual AI video",
+        body: "English, Chinese, Thai, Vietnamese, and more. Each video uses one language. Another language uses another credit.",
       },
       {
         title: "Both aspect ratios",
         body: "Every video includes 1920×1080 and 1080×1920, framed separately rather than cropped as an afterthought.",
       },
       {
-        title: "Captions, highlight, zoom",
-        body: "Each scene can call out a heading, hold a caption, and ease in with a slow zoom.",
+        title: "AI voiceover video",
+        body: "Each scene can call out a heading, hold a caption, and ease in with a slow zoom under the spoken line.",
       },
       {
         title: "End card",
@@ -139,7 +139,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which voice-over languages are included?",
-        a: "English, Simplified Chinese, and Traditional Chinese. Each video uses one language. Render the other language with another credit.",
+        a: "English, Chinese, Thai, Vietnamese, and more. Each video uses one language. Render another language with another credit.",
       },
       {
         q: "Do you film the live website?",
@@ -175,15 +175,43 @@ export const en: Dictionary = {
       },
       {
         q: "Who operates XOOMOTION?",
-        a: "XOOMOTION is a product of XOOCITY Meta Technology Ltd., Hong Kong, built for Jason Wan. Write to hello@xoomotion.com.",
+        a: "XOOMOTION is a XOOCITY Member, a product of XOOCITY Meta Technology Ltd. in Hong Kong.",
       },
     ],
   },
   footer: {
-    blurb: "Narrated explainers from a URL or a deck. Landscape and vertical, Chinese and English.",
+    blurb: "Multilingual explainer videos from a website, deck, or URL. A XOOCITY Member.",
     company: "XOOCITY Meta Technology Ltd. · Hong Kong",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "Home",
+    how: {
+      title: "How to create an AI explainer video",
+      description:
+        "Create a multilingual explainer in three steps: bring a website or deck, edit the script, then render an AI voiceover video in 16:9 and 9:16.",
+      ogTitle: "Create an AI explainer video from a URL or a deck",
+      crumb: "How it works",
+      intro:
+        "This is the website to video flow. You approve the script, then one credit renders both frames, up to 60 seconds.",
+    },
+    pricing: {
+      title: "AI video generator pricing",
+      description:
+        "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $39.90. Each video includes 16:9 and 9:16.",
+      ogTitle: "Credit packs from $9.90 — no subscription",
+      crumb: "Pricing",
+      intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",
+    },
+    faq: {
+      title: "FAQ — multilingual AI video",
+      description:
+        "Answers about XOOMOTION: languages, script edits, website capture, uploads, render time, and credit-pack pricing from $9.90.",
+      ogTitle: "Questions about the multilingual AI video tool",
+      crumb: "FAQ",
+      intro: "Practical answers before you buy a credit pack.",
+    },
   },
   auth: {
     loginTitle: "Log in",

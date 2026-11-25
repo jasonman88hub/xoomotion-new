@@ -2,10 +2,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const zhTW: Dictionary = {
   meta: {
-    title: "XOOMOTION — 把網址或簡報做成解說影片",
+    title: "XOOMOTION — 多語言 AI影片生成與 AI解說影片",
     description:
-      "XOOMOTION 把網站網址或 PPT/PDF 簡報做成有旁白的解說影片，支援中文或英文配音，同時輸出 16:9 與 9:16。由香港 XOOCITY Meta Technology Ltd. 製作。",
-    ogTitle: "把網址或簡報做成有旁白的解說影片",
+      "XOOMOTION 是 XOOCITY 成員的多語言 AI 影片工具。把網站、簡報或網址做成有腳本、AI 配音和動畫的解說影片，支援英語、中文、泰語、越南語等。",
+    ogTitle: "網站轉影片：多語言 AI解說影片",
   },
   nav: {
     how: "如何運作",
@@ -18,10 +18,10 @@ export const zhTW: Dictionary = {
     dashboard: "工作台",
   },
   hero: {
-    eyebrow: "香港 · XOOCITY Meta Technology Ltd.",
-    title: "把網站或簡報，做成有旁白的解說影片。",
+    eyebrow: "XOOCITY 成員",
+    title: "給企業的多語言 AI解說影片。",
     subtitle:
-      "貼上網址，或上傳 PPT/PDF。XOOMOTION 依照真實頁面起草分鏡腳本，等你改完，再交付橫式 16:9 和直式 9:16，中文或英文配音。",
+      "貼上網站或網址，或上傳簡報。XOOMOTION 撰寫腳本、錄製 AI 配音並完成動畫，英語、中文、泰語、越南語等都可以。",
     urlLabel: "網站網址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
@@ -30,25 +30,25 @@ export const zhTW: Dictionary = {
   },
   how: {
     eyebrow: "如何運作",
-    title: "從連結到成片，三步。",
+    title: "三步做出 AI解說影片。",
     steps: [
       {
-        title: "提供素材",
-        body: "貼一個公開網址，或上傳 PPT、PPTX、PDF。我們讀取標題、小標題和投影片，不用素材庫取代你的產品。",
+        title: "提供網站或簡報",
+        body: "貼一個公開網址，或上傳 PPT、PPTX、PDF。我們讀取標題、小標題和投影片，畫面仍是你的產品。",
       },
       {
         title: "改腳本",
         body: "AI 按場景起草旁白、字幕，以及要突出的位置。花掉額度之前，每一句都能改。",
       },
       {
-        title: "渲染兩種畫幅",
+        title: "渲染 AI 配音成片",
         body: "我們截取真實頁面、配音，加上字幕、推近和片尾，交付 1920×1080 與 1080×1920。",
       },
     ],
   },
   stats: [
     { value: "16:9", label: "每支影片都含 9:16" },
-    { value: "3", label: "種配音語言" },
+    { value: "多語", label: "中文、泰語、越南語等" },
     { value: "$9.90", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
   ],
@@ -70,27 +70,27 @@ export const zhTW: Dictionary = {
   },
   features: {
     eyebrow: "功能",
-    title: "拍的是你已經做好的東西。",
+    title: "企業用的 AI影片生成：產品示範影片與企業宣傳影片。",
     items: [
       {
-        title: "真實頁面",
-        body: "我們打開網址，按腳本指定的段落截取畫面。",
+        title: "網站轉影片",
+        body: "我們打開網址，按腳本指定的段落截取畫面，成片展示的是你的產品。",
       },
       {
         title: "也接受簡報",
         body: "來源是檔案時，PPT、PPTX 和 PDF 的每一頁都會變成畫面。",
       },
       {
-        title: "中文和英文",
-        body: "國語和英語配音。每支影片一種語言。另一種語言再花一支額度。",
+        title: "多語言AI影片",
+        body: "英語、中文、泰語、越南語等。每支影片一種語言。另一種語言再花一支額度。",
       },
       {
         title: "兩種畫幅",
         body: "每支影片都包含 1920×1080 和 1080×1920，各自取景，而不是事後裁一刀。",
       },
       {
-        title: "字幕、重點、推近",
-        body: "每個場景可以點出標題、壓上字幕，並緩慢推近。",
+        title: "AI 配音",
+        body: "每個場景可以點出標題、壓上字幕，並在旁白下緩慢推近。",
       },
       {
         title: "片尾卡",
@@ -139,7 +139,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "配音有哪些語言？",
-        a: "英語、簡體中文和繁體中文。每支影片一種語言。另一種語言再花一支額度。",
+        a: "英語、中文、泰語、越南語等。每支影片一種語言。另一種語言再花一支額度。",
       },
       {
         q: "會拍攝線上網站嗎？",
@@ -175,15 +175,39 @@ export const zhTW: Dictionary = {
       },
       {
         q: "XOOMOTION 是誰在做？",
-        a: "XOOMOTION 是香港 XOOCITY Meta Technology Ltd. 的產品，負責人是 Jason Wan。來信 hello@xoomotion.com。",
+        a: "XOOMOTION 是 XOOCITY 成員，由香港 XOOCITY Meta Technology Ltd. 製作。",
       },
     ],
   },
   footer: {
-    blurb: "把網址或簡報做成有旁白的解說。橫式和直式，中文和英文。",
+    blurb: "把網站、簡報或網址做成多語言解說影片。XOOCITY 成員。",
     company: "XOOCITY Meta Technology Ltd. · 香港",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "首頁",
+    how: {
+      title: "如何製作 AI解說影片",
+      description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。",
+      ogTitle: "用網址或簡報製作 AI解說影片",
+      crumb: "如何運作",
+      intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。",
+    },
+    pricing: {
+      title: "AI影片生成價格",
+      description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $39.90。每支含 16:9 和 9:16。",
+      ogTitle: "額度包 $9.90 起，沒有訂閱",
+      crumb: "價格",
+      intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。",
+    },
+    faq: {
+      title: "常見問題：多語言AI影片",
+      description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。",
+      ogTitle: "多語言 AI 影片工具的常見問題",
+      crumb: "常見問題",
+      intro: "購買額度包之前，先看這幾件實事。",
+    },
   },
   auth: {
     loginTitle: "登入",
