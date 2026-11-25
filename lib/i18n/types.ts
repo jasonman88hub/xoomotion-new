@@ -1,5 +1,8 @@
 import type { VideoLanguage } from "@/lib/script/types";
 
+export type SourceCard = { title: string; value: string; steps: string[]; example: string; cta: string };
+export type FaqPair = { q: string; a: string };
+
 export type PageCopy = {
   title: string;
   description: string;
@@ -53,6 +56,39 @@ export type Dictionary = {
     eyebrow: string;
     title: string;
     items: { title: string; body: string }[];
+  };
+  studio: {
+    sectionTitle: string;
+    sectionIntro: string;
+    guideLink: string;
+    guideTitle: string;
+    guideIntro: string;
+    sample: string;
+    estimate: string;
+    continueStyle: string;
+    scenesTitle: string;
+    emptyScenes: string;
+    filterAll: string;
+    sourceWebsite: string;
+    sourcePpt: string;
+    sourceDoc: string;
+    errorSlides: string;
+    errorPages: string;
+    errorRate: string;
+    errorEmpty: string;
+    tourTitle: string;
+    tourBody: string;
+    tourDismiss: string;
+    steps: string[];
+    tabs: { website: string; ppt: string; doc: string };
+    limits: { website: string; ppt: string; doc: string };
+    tips: { website: string; ppt: string; doc: string };
+    cards: {
+      website: SourceCard;
+      ppt: SourceCard;
+      doc: SourceCard;
+    };
+    faqs: { website: FaqPair[]; ppt: FaqPair[]; doc: FaqPair[] };
   };
   pricing: {
     eyebrow: string;

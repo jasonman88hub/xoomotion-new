@@ -15,6 +15,7 @@ import {
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
 import { allocateCredits, creditBalances, DEFAULT_STYLE, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
+import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
 
 const styleNames: Record<NarrationStyle, string> = {
   professional: "Professional",
@@ -40,15 +41,25 @@ export async function createDraftJob(input: {
   uiLocale?: string;
   outline: { url: string; title: string; description: string; headings: string[] };
   slideCount?: number;
+  slides?: SlideDraft[];
+  /** Word documents use the website script (headings), not slide frames. */
+  scriptSource?: "url" | "upload";
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
-  const variants = await draftAllStyles({
-    sourceType: input.sourceType,
-    languages: input.languages,
-    outline: input.outline,
-    slideCount: input.slideCount,
-  });
+  const variants =
+    input.slides && input.slides.length > 0
+      ? variantsFromSlides({
+          slides: input.slides,
+          languages: input.languages,
+          title: input.outline.title || input.slides[0]?.title || "Untitled",
+        })
+      : await draftAllStyles({
+          sourceType: input.scriptSource ?? input.sourceType,
+          languages: input.languages,
+          outline: input.outline,
+          slideCount: input.slideCount,
+        });
   const job = await prisma.job.create({
     data: {
       userId: input.userId,
@@ -59,7 +70,8 @@ export async function createDraftJob(input: {
       voice: input.voice,
       musicId: input.musicId ?? "tech",
       uiLocale: input.uiLocale ?? "en",
-      status: "choosing",
+      status: "script_ready",
+      scriptJson: JSON.stringify(variants.professional),
       variantsJson: JSON.stringify(variants),
     },
   });

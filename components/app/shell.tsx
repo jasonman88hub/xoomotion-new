@@ -50,6 +50,7 @@ export function AppShell({
     { href: `/${locale}/dashboard`, label: dictionary.office.overview, match: "exact" as const },
     { href: `/${locale}/dashboard/videos`, label: dictionary.office.videos, match: "videos" as const },
     { href: `/${locale}/dashboard/new`, label: dictionary.office.newVideo, match: "exact" as const },
+    { href: `/${locale}/dashboard/guide`, label: dictionary.studio.guideLink, match: "exact" as const },
     { href: `/${locale}/dashboard/orders`, label: dictionary.office.orders, match: "exact" as const },
     { href: `/${locale}/dashboard/settings`, label: dictionary.office.settings, match: "exact" as const },
   ];

@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
 import { VerifyBanner } from "@/components/auth/verify-banner";
+import { Stepper } from "@/components/studio/stepper";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -64,6 +65,7 @@ async function Job({
             <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
           </div>
         ) : null}
+        <Stepper labels={dictionary.studio.steps} status={job.status} />
         <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
           {dictionary.job.back}
         </a>
@@ -118,6 +120,7 @@ async function Job({
       email={gate.user.email}
       isAdmin={isAdmin(gate.user)}
     >
+      <Stepper labels={dictionary.studio.steps} status={job.status} />
       {refreshing ? <meta httpEquiv="refresh" content="4" /> : null}
       {!gate.user.emailVerified || query.error === "verify" ? (
         <div className="mb-4">
@@ -167,6 +170,22 @@ async function Job({
       ) : null}
       {script ? (
         <div className="mt-8">
+          <h2 className="font-display text-xl font-semibold text-slate-900">{dictionary.studio.scenesTitle}</h2>
+          <ol className="mt-2 space-y-1 text-sm text-slate-700">
+            {script.versions[0]?.scenes.map((scene, index) => (
+              <li key={scene.id}>
+                {index + 1}. {scene.caption}
+              </li>
+            ))}
+          </ol>
+          {job.status === "script_ready" || job.status === "draft" ? (
+            <form action={`/api/jobs/${job.id}/advance`} method="post" className="mt-3">
+              <input type="hidden" name="locale" value={locale} />
+              <button type="submit" className="text-sm font-medium text-[#2563EB]">
+                {dictionary.studio.continueStyle}
+              </button>
+            </form>
+          ) : null}
           <ScriptEditor
             locale={locale}
             jobId={job.id}

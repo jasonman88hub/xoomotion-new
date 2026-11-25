@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BuyControl } from "@/components/marketing/buy-control";
+import { FileText, Globe, Presentation } from "lucide-react";
 import { DemoPlayer } from "@/components/marketing/demo-player";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -124,15 +125,38 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <div className="mx-auto max-w-6xl">
             <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">{dictionary.features.eyebrow}</p>
             <h2 className="mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
-              {dictionary.features.title}
+              {dictionary.studio.sectionTitle}
             </h2>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {dictionary.features.items.map((item) => (
-                <article key={item.title} className="rounded-3xl border border-[#C5D4EE] bg-white p-5">
-                  <h3 className="text-xl font-semibold text-slate-900">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{item.body}</p>
-                </article>
-              ))}
+            <p className="mt-3 max-w-2xl text-slate-600">{dictionary.studio.sectionIntro}</p>
+            <div className="mt-10 grid gap-4 lg:grid-cols-3">
+              {(
+                [
+                  ["website", Globe, "website"],
+                  ["ppt", Presentation, "ppt"],
+                  ["doc", FileText, "doc"],
+                ] as const
+              ).map(([id, Icon, tab]) => {
+                const card = dictionary.studio.cards[id];
+                return (
+                  <article key={id} className="flex flex-col rounded-3xl border border-[#C5D4EE] bg-white p-5">
+                    <Icon aria-hidden="true" className="h-6 w-6 text-[#2563EB]" />
+                    <h3 className="mt-3 text-xl font-semibold text-slate-900">{card.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{card.value}</p>
+                    <ol className="mt-3 list-decimal space-y-1 pl-4 text-sm text-slate-700">
+                      {card.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    <p className="mt-3 text-sm text-slate-500">{card.example}</p>
+                    <a
+                      className="mt-4 text-sm font-medium text-[#2563EB]"
+                      href={`/${locale}/signup?next=${encodeURIComponent(`/${locale}/dashboard/new?tab=${tab}`)}`}
+                    >
+                      {card.cta}
+                    </a>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>

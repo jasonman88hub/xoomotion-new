@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { describeJob, sourceDomain } from "@/lib/insights";
+import { sourceKind } from "@/lib/sources/kind";
 import { isLocale, type Locale } from "@/lib/locales";
 import { isMusicId, type MusicId } from "@/lib/music";
 import { formatJobLanguages, formatWhen, parseOutput, requireAdmin } from "@/lib/office";
@@ -82,6 +83,7 @@ async function JobDetail({ params }: { params: Promise<{ locale: string; id: str
         {job.creditCharged ? <Action locale={locale} jobId={job.id} action="refund" next={back} label={copy.markRefunded} /> : null}
       </div>
       <section className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <Fact label={dictionary.studio.filterAll} value={sourceKind(job)} />
         <Fact label={copy.topDomains} value={insight.domain || job.sourceUrl || "—"} />
         <Fact label={dictionary.office.language} value={formatJobLanguages(job.languages, dictionary.start.videoLanguageNames) || "—"} />
         <Fact label={copy.styles} value={insight.style} />

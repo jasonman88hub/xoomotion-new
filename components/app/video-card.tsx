@@ -2,6 +2,8 @@ import { StatusPill } from "@/components/app/status-pill";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
 import { formatJobLanguages, formatWhen, parseOutput, type OutputFile } from "@/lib/office";
+import { SourceMark } from "@/components/studio/source-mark";
+import { sourceKind } from "@/lib/sources/kind";
 
 export function VideoCard({
   locale,
@@ -16,6 +18,8 @@ export function VideoCard({
     status: string;
     progress: number;
     sourceType: string;
+    sourceFile?: string | null;
+    sourceUrl?: string | null;
     languages: string;
     voice: string | null;
     style: string | null;
@@ -50,6 +54,16 @@ export function VideoCard({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
+          <SourceMark
+            source={job}
+            label={
+              sourceKind(job) === "ppt"
+                ? dictionary.studio.sourcePpt
+                : sourceKind(job) === "doc"
+                  ? dictionary.studio.sourceDoc
+                  : dictionary.studio.sourceWebsite
+            }
+          />
           {styleName ? <span className="text-xs font-medium text-[#1D4ED8]">{styleName}</span> : null}
           {job.status === "rendering" || job.status === "queued" ? (
             <span className="text-xs text-[#1D4ED8]">{dictionary.office.progress.replace("{progress}", String(job.progress))}</span>

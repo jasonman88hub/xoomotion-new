@@ -7,6 +7,9 @@ import { run } from "@/worker/exec";
 
 export async function deckFrames(file: string, dir: string) {
   const lower = file.toLowerCase();
+  if (lower.endsWith(".docx")) {
+    throw new Error("Word documents are narrated from headings, not drawn as slides.");
+  }
   if (lower.endsWith(".pdf")) return pdfPages(file, dir);
   if (lower.endsWith(".pptx")) return pptxPages(file, dir);
   return pdfPages(file, dir);

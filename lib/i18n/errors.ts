@@ -20,7 +20,7 @@ export function signupError(code: string | undefined, auth: Dictionary["auth"]) 
   }
 }
 
-export function draftError(code: string | undefined, start: Dictionary["start"]) {
+export function draftError(code: string | undefined, start: Dictionary["start"], studio?: Dictionary["studio"]) {
   if (!code) return null;
   switch (code) {
     case "url":
@@ -31,6 +31,14 @@ export function draftError(code: string | undefined, start: Dictionary["start"])
       return start.errorSize;
     case "type":
       return start.errorType;
+    case "slides":
+      return studio?.errorSlides ?? start.errorGeneric;
+    case "pages":
+      return studio?.errorPages ?? start.errorGeneric;
+    case "rate":
+      return studio?.errorRate ?? start.errorGeneric;
+    case "empty":
+      return studio?.errorEmpty ?? start.errorGeneric;
     default:
       return start.errorGeneric;
   }

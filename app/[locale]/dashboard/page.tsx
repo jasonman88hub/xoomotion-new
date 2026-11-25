@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { VideoCard } from "@/components/app/video-card";
+import { SourceTour } from "@/components/studio/source-tour";
+import { sourceKind } from "@/lib/sources/kind";
 import { VerifyBanner } from "@/components/auth/verify-banner";
 import { PurchaseAction } from "@/components/marketing/purchase-action";
 import { isShowcaseMode, isStripeConfigured } from "@/lib/env";
@@ -20,7 +22,7 @@ export default function DashboardPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ verify?: string; sent?: string }>;
+  searchParams: Promise<{ verify?: string; sent?: string; source?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
@@ -34,11 +36,12 @@ async function Dashboard({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ verify?: string; sent?: string }>;
+  searchParams: Promise<{ verify?: string; sent?: string; source?: string }>;
 }) {
   await connection();
   const { locale: raw } = await params;
   const query = await searchParams;
+  const sourceFilter = query.source === "website" || query.source === "ppt" || query.source === "doc" ? query.source : "";
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dictionary = getDictionary(locale);
   const gate = await requireCustomer(locale, `/${locale}/dashboard`);
@@ -51,6 +54,7 @@ async function Dashboard({
     prisma.creditLedger.findMany({ where: { userId: user.id }, select: { delta: true, reason: true } }),
     prisma.event.findMany({ where: { userId: user.id, type: "download" }, select: { jobId: true } }),
   ]);
+  const visibleJobs = sourceFilter ? jobs.filter((job) => sourceKind(job) === sourceFilter) : jobs;
   const usage = accountUsage({ credits: user.credits, orders, jobs, ledger });
   const total = usageTotal(usage);
   const usedWidth = total === 0 ? 0 : Math.min(100, Math.round((usage.used / total) * 100));
@@ -70,6 +74,7 @@ async function Dashboard({
           <VerifyBanner locale={locale} copy={dictionary.auth} sent={query.sent === "1"} />
         </div>
       ) : null}
+      <SourceTour title={dictionary.studio.tourTitle} body={dictionary.studio.tourBody} dismiss={dictionary.studio.tourDismiss} />
       <p className="text-xs font-semibold tracking-[0.18em] text-[#2563EB] uppercase">{dictionary.office.overview}</p>
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
         {dictionary.office.greeting.replace("{name}", name)}
@@ -134,19 +139,37 @@ async function Dashboard({
         </div>
       </section>
       <section className="mt-10">
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.recent}</h2>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {(
+              [
+                ["", dictionary.studio.filterAll],
+                ["website", dictionary.studio.sourceWebsite],
+                ["ppt", dictionary.studio.sourcePpt],
+                ["doc", dictionary.studio.sourceDoc],
+              ] as const
+            ).map(([value, label]) => (
+              <a
+                key={label}
+                href={value ? `/${locale}/dashboard?source=${value}` : `/${locale}/dashboard`}
+                className={sourceFilter === value ? "font-semibold text-[#1D4ED8]" : "text-slate-500"}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
           <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
             {dictionary.office.allVideos}
           </a>
         </div>
-        {jobs.length === 0 ? (
+        {visibleJobs.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-500">
             {dictionary.office.emptyVideos}
           </p>
         ) : (
           <div className="mt-3 grid gap-2">
-            {jobs.map((job) => {
+            {visibleJobs.map((job) => {
               const steps = videoSteps({
                 created: true,
                 charged: job.creditCharged,

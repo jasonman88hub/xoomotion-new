@@ -1,6 +1,17 @@
+import mammoth from "mammoth";
 import { extractText } from "unpdf";
 import JSZip from "jszip";
+import { DOC_MAX_PAGES, PPT_MAX_SLIDES } from "@/lib/sources/limits";
+import type { SlideDraft } from "@/lib/sources/script";
 import type { PageOutline } from "@/lib/script/types";
+
+export class OutlineLimitError extends Error {
+  constructor(public code: "slides" | "pages" | "empty") {
+    super(code);
+  }
+}
+
+export type UploadOutline = PageOutline & { slideCount: number; slides?: SlideDraft[] };
 
 function decode(text: string) {
   return text
@@ -44,43 +55,37 @@ export async function extractOutline(url: string): Promise<PageOutline> {
   return { url, title, description, headings };
 }
 
-export async function extractUploadOutline(
-  bytes: Buffer,
-  filename: string,
-): Promise<PageOutline & { slideCount: number }> {
+export async function extractUploadOutline(bytes: Buffer, filename: string): Promise<UploadOutline> {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".pptx")) {
     const slides = await readPptxSlides(bytes);
+    if (slides.length === 0) throw new OutlineLimitError("empty");
+    if (slides.length > PPT_MAX_SLIDES) throw new OutlineLimitError("slides");
     return {
       url: filename,
       title: slides[0]?.title || filename,
-      description: slides.map((slide) => slide.title).filter(Boolean).join(" · "),
-      headings: slides.map((slide) => slide.title).filter(Boolean),
-      slideCount: Math.max(slides.length, 1),
+      description: slides.map((slide) => slide.notes || slide.title).filter(Boolean).join(" · ").slice(0, 500),
+      headings: slides.map((slide) => slide.notes || slide.title).filter(Boolean),
+      slideCount: slides.length,
+      slides,
     };
   }
   if (lower.endsWith(".pdf")) {
     const text = await readPdfText(bytes);
-    const lines = text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 2)
-      .slice(0, 8);
+    const pages = text.split("\f").map((page) => page.trim()).filter(Boolean);
+    if (pages.length === 0) throw new OutlineLimitError("empty");
+    if (pages.length > DOC_MAX_PAGES) throw new OutlineLimitError("pages");
+    const lines = pages.flatMap((page) => page.split("\n").map((line) => line.trim()).filter((line) => line.length > 2)).slice(0, 12);
     return {
       url: filename,
       title: lines[0] || filename,
       description: lines.slice(0, 3).join(" "),
       headings: lines,
-      slideCount: Math.max(countPdfPages(text), lines.length > 0 ? 1 : 1),
+      slideCount: pages.length,
     };
   }
-  return {
-    url: filename,
-    title: filename,
-    description: filename,
-    headings: [filename],
-    slideCount: 1,
-  };
+  if (lower.endsWith(".docx")) return docxOutline(bytes, filename);
+  throw new OutlineLimitError("empty");
 }
 
 async function readPptxSlides(bytes: Buffer) {
@@ -94,7 +99,18 @@ async function readPptxSlides(bytes: Buffer) {
     const texts = Array.from(xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map((match) =>
       decode(match[1] ?? ""),
     );
-    slides.push({ title: texts[0] || `Slide ${slides.length + 1}`, lines: texts });
+    const notesName = `ppt/notesSlides/notesSlide${slideNumber(name)}.xml`;
+    const notesXml = zip.files[notesName] ? await zip.files[notesName].async("text") : "";
+    const notes = Array.from(notesXml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g))
+      .map((match) => decode(match[1] ?? ""))
+      .filter(Boolean)
+      .join(" ");
+    slides.push({
+      title: texts[0] || `Slide ${slides.length + 1}`,
+      body: texts.slice(1, 8),
+      notes,
+      lines: texts,
+    });
   }
   return slides;
 }
@@ -109,7 +125,23 @@ export async function readPdfText(bytes: Buffer) {
   return pages.map((page) => page.trim()).filter(Boolean).join("\n\f");
 }
 
-function countPdfPages(text: string) {
-  const breaks = text.split("\f").filter((part) => part.trim().length > 0);
-  return Math.max(breaks.length, 1);
+async function docxOutline(bytes: Buffer, filename: string): Promise<UploadOutline> {
+  const html = await mammoth.convertToHtml({ buffer: bytes });
+  const headings = Array.from(html.value.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
+    .map((match) => decode(match[1] ?? ""))
+    .filter(Boolean);
+  const paragraphs = Array.from(html.value.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
+    .map((match) => decode(match[1] ?? ""))
+    .filter((line) => line.length > 2);
+  const lines = headings.length > 0 ? headings : paragraphs;
+  if (lines.length === 0) throw new OutlineLimitError("empty");
+  const pages = Math.max(1, Math.ceil((headings.length > 0 ? headings.length : paragraphs.length) / 2));
+  if (pages > DOC_MAX_PAGES) throw new OutlineLimitError("pages");
+  return {
+    url: filename,
+    title: lines[0] || filename,
+    description: paragraphs.slice(0, 3).join(" ") || lines[0] || filename,
+    headings: lines.slice(0, 12),
+    slideCount: pages,
+  };
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { avgDurationMs, failureBreakdown, inDateRange, peopleFunnel, sourceDomain, tally } from "@/lib/insights";
+import { sourceKind } from "@/lib/sources/kind";
 import { isLocale, type Locale } from "@/lib/locales";
 import { requireAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
@@ -48,7 +49,7 @@ async function Insights({
       select: { id: true, createdAt: true, country: true, tier: true },
     }),
     prisma.job.findMany({
-      select: { userId: true, status: true, error: true, sourceUrl: true, languages: true, style: true, createdAt: true, updatedAt: true },
+      select: { userId: true, status: true, error: true, sourceUrl: true, sourceFile: true, sourceType: true, languages: true, style: true, createdAt: true, updatedAt: true },
     }),
     prisma.order.findMany({
       where: { status: { in: ["paid", "partially_refunded"] } },
@@ -76,6 +77,7 @@ async function Insights({
   const domains = tally(scopedJobs.map((job) => sourceDomain(job.sourceUrl)).filter(Boolean));
   const languages = tally(scopedJobs.flatMap((job) => parseLanguages(job.languages)));
   const styles = tally(scopedJobs.map((job) => job.style || "professional"));
+  const sources = tally(scopedJobs.map((job) => sourceKind(job)));
   const failures = failureBreakdown(scopedJobs);
   const average = avgDurationMs(scopedJobs);
   const labels = {
@@ -126,6 +128,7 @@ async function Insights({
         <Rank title={copy.topDomains} rows={domains.slice(0, 8)} />
         <Rank title={dictionary.office.language} rows={languages.slice(0, 8)} />
         <Rank title={copy.styles} rows={styles.slice(0, 8)} />
+        <Rank title={dictionary.studio.sourceWebsite} rows={sources.slice(0, 8)} />
         <Rank title={copy.failureReasons} rows={failures.reasons.slice(0, 8)} />
       </div>
       <p className="mt-3 text-sm text-slate-600">

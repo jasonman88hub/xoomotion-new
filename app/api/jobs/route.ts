@@ -1,23 +1,26 @@
 import { connection, NextResponse } from "next/server";
+import { consumeRate } from "@/lib/account-access";
 import { currentUser } from "@/lib/auth";
 import { recordEvent } from "@/lib/events";
 import { createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
-import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
+import { extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { creditBalances, accessFromBalances } from "@/lib/tiers";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { defaultVoice, isVoiceId } from "@/lib/voices";
+import { uploadIssue } from "@/lib/sources/upload";
+import type { SourceKind } from "@/lib/sources/kind";
 
 export async function POST(request: Request) {
   await connection();
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/start`), 303);
-  const sourceType = String(form.get("sourceType") ?? "url");
+  if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/dashboard/new`), 303);
+  const tab = tabFrom(String(form.get("sourceType") ?? "url"));
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
   const requestedVoice = String(form.get("voice") ?? "");
   const voice = isVoiceId(requestedVoice) ? requestedVoice : defaultVoice(languages[0] ?? "en");
@@ -25,21 +28,26 @@ export async function POST(request: Request) {
   const requested = isMusicId(requestedMusic) ? requestedMusic : DEFAULT_MUSIC;
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
   const musicId = accessFromBalances(balances).music ? requested : DEFAULT_MUSIC;
+  const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
   try {
-    if (sourceType === "upload") {
+    if (tab !== "website") {
+      const allowed = await consumeRate(`upload:user:${user.id}`, 20);
+      if (!allowed) return back("rate");
       const file = form.get("file");
-      if (!(file instanceof File) || file.size === 0) {
-        return NextResponse.redirect(absolute(`/${locale}/start?mode=upload&error=file`), 303);
-      }
-      if (file.size > 25 * 1024 * 1024) {
-        return NextResponse.redirect(absolute(`/${locale}/start?mode=upload&error=size`), 303);
-      }
+      if (!(file instanceof File) || file.size === 0) return back("file");
       const filename = file.name || "upload.bin";
-      if (!/\.(pdf|pptx?)$/i.test(filename)) {
-        return NextResponse.redirect(absolute(`/${locale}/start?mode=upload&error=type`), 303);
-      }
       const bytes = Buffer.from(await file.arrayBuffer());
-      const outline = await extractUploadOutline(bytes, filename);
+      const issue = uploadIssue(tab, bytes, filename);
+      if (issue === "size") return back("size");
+      if (issue) return back("type");
+      let outline;
+      try {
+        outline = await extractUploadOutline(bytes, filename);
+      } catch (error) {
+        const code = error instanceof OutlineLimitError ? error.code : "file";
+        return back(code);
+      }
+      const docx = filename.toLowerCase().endsWith(".docx");
       const job = await createDraftJob({
         userId: user.id,
         sourceType: "upload",
@@ -51,8 +59,10 @@ export async function POST(request: Request) {
         uiLocale: locale,
         outline,
         slideCount: outline.slideCount,
+        slides: outline.slides,
+        scriptSource: docx ? "url" : "upload",
       });
-      await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: "upload" } });
+      await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: docx ? "doc" : "ppt" } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
     }
 
@@ -61,11 +71,9 @@ export async function POST(request: Request) {
     try {
       parsed = new URL(url);
     } catch {
-      return NextResponse.redirect(absolute(`/${locale}/start?error=url`), 303);
+      return back("url");
     }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return NextResponse.redirect(absolute(`/${locale}/start?error=url`), 303);
-    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return back("url");
     const outline = await extractOutline(parsed.toString());
     const job = await createDraftJob({
       userId: user.id,
@@ -81,11 +89,14 @@ export async function POST(request: Request) {
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
   } catch (error) {
     const message = error instanceof Error ? error.message : "draft failed";
-    return NextResponse.redirect(
-      absolute(`/${locale}/start?error=${encodeURIComponent(message.slice(0, 180))}`),
-      303,
-    );
+    return back(encodeURIComponent(message.slice(0, 120)));
   }
+}
+
+function tabFrom(value: string): SourceKind {
+  if (value === "ppt" || value === "upload") return "ppt";
+  if (value === "doc") return "doc";
+  return "website";
 }
 
 function normalizeLanguages(values: string[], tier: string): VideoLanguage[] {
