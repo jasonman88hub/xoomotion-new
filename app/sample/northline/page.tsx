@@ -1,6 +1,7 @@
 export const metadata = {
   title: { absolute: "Northline" },
   description: "A monitor light for long sessions.",
+  robots: { index: false, follow: false },
 };
 
 export default function NorthlinePage() {

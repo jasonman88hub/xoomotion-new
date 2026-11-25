@@ -1,3 +1,11 @@
+export type PageCopy = {
+  title: string;
+  description: string;
+  ogTitle: string;
+  crumb: string;
+  intro: string;
+};
+
 export type Dictionary = {
   meta: { title: string; description: string; ogTitle: string };
   nav: {
@@ -62,6 +70,12 @@ export type Dictionary = {
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   footer: { blurb: string; company: string; rights: string; contact: string };
+  pages: {
+    homeCrumb: string;
+    how: PageCopy;
+    pricing: PageCopy;
+    faq: PageCopy;
+  };
   auth: {
     loginTitle: string;
     signupTitle: string;
