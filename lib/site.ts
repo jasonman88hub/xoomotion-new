@@ -3,8 +3,7 @@ import { LOCALES, type Locale } from "@/lib/locales";
 
 export const SITE_NAME = "XOOMOTION";
 export const COMPANY = "XOOCITY Meta Technology Ltd.";
-export const FOUNDER = "Jason Wan";
-export const CONTACT_EMAIL = "hello@xoomotion.com";
+export const XOOCITY_URL = "https://www.xoocity.com";
 
 export function siteUrlFrom(env: {
   SITE_URL?: string;

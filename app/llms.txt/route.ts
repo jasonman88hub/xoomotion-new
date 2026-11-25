@@ -1,5 +1,5 @@
 import { pricing, formatMoney } from "@/lib/pricing";
-import { COMPANY, CONTACT_EMAIL, FOUNDER, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export async function GET() {
   const origin = siteUrl();
@@ -12,8 +12,7 @@ export async function GET() {
     "> Each video is at most 60 seconds, including the end card.",
     "> Credits are one-time packs. There is no subscription.",
     "",
-    `Operator: ${COMPANY}, Hong Kong. Founder: ${FOUNDER}.`,
-    `Contact: ${CONTACT_EMAIL}`,
+    "XOOMOTION is a XOOCITY member: https://www.xoocity.com",
     "",
     "## Pages",
     "",

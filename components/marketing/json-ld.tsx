@@ -1,7 +1,7 @@
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { pricing } from "@/lib/pricing";
-import { COMPANY, CONTACT_EMAIL, FOUNDER, SITE_NAME, siteUrl } from "@/lib/site";
+import { COMPANY, SITE_NAME, siteUrl } from "@/lib/site";
 
 export function JsonLd({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
@@ -14,8 +14,6 @@ export function JsonLd({ locale }: { locale: Locale }) {
         name: SITE_NAME,
         legalName: COMPANY,
         url: origin,
-        email: CONTACT_EMAIL,
-        founder: { "@type": "Person", name: FOUNDER },
         address: {
           "@type": "PostalAddress",
           addressLocality: "Hong Kong",

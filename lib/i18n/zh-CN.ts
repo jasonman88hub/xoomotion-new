@@ -175,15 +175,39 @@ export const zhCN: Dictionary = {
       },
       {
         q: "XOOMOTION 是谁在做？",
-        a: "XOOMOTION 是香港 XOOCITY Meta Technology Ltd. 的产品，负责人为 Jason Wan。来信 hello@xoomotion.com。",
+        a: "XOOMOTION 是 XOOCITY 成员。",
       },
     ],
   },
   footer: {
     blurb: "把网址或文稿做成有旁白的讲解。横版和竖版，中文和英文。",
-    company: "XOOCITY Meta Technology Ltd. · 香港",
-    rights: "© 2026 XOOCITY Meta Technology Ltd.",
-    contact: "hello@xoomotion.com",
+    member: "XOOCITY 成员",
+    rights: "© 2026 XOOMOTION",
+    terms: "服务条款",
+    privacy: "隐私政策",
+    navLabel: "页脚",
+    columns: {
+      product: "产品",
+      account: "账户",
+      resources: "资源",
+      company: "公司",
+    },
+  },
+  legal: {
+    termsTitle: "服务条款",
+    privacyTitle: "隐私政策",
+    terms: [
+      "XOOMOTION 把公开的网站网址，或 PPT、PPTX、PDF 文稿，做成带旁白的讲解视频。每条最长 60 秒，并同时提供横版 16:9 与竖版 9:16。",
+      "额度是一次性购买，以美元计价，没有订阅。开始渲染时才会使用一条额度。起草脚本不使用额度。",
+      "渲染前你可以查看并修改脚本。你要对提交的网页或文件负责，并确保你有权把这些内容做成视频。",
+      "价格以定价区显示的金额为准。付款由 Stripe 处理。",
+    ],
+    privacy: [
+      "账户会保存你填写的姓名、邮箱、密码哈希，以及这个账户的视频、脚本和订单。",
+      "我们用这些资料让你登录、起草并渲染视频，以及记录一次性购买。",
+      "卡号由 Stripe 处理。XOOMOTION 不保存卡号。",
+      "XOOMOTION 不出售个人信息。",
+    ],
   },
   auth: {
     loginTitle: "登录",
