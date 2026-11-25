@@ -106,6 +106,16 @@ export type Dictionary = {
     disabled: string;
     magicLocal: string;
     passwordRule: string;
+    passwordChangeTitle: string;
+    passwordChangeIntro: string;
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+    passwordChangeCta: string;
+    passwordChangeShort: string;
+    passwordChangeMismatch: string;
+    passwordChangeSame: string;
+    passwordChangeCurrent: string;
     errorInvalid: string;
     errorExists: string;
     errorConfig: string;

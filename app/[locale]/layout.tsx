@@ -1,7 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { htmlLang, isLocale, LOCALES, localeDirection, type Locale } from "@/lib/locales";
+import { passwordChangeDestination } from "@/lib/password-change";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -32,7 +36,18 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   return (
     <div lang={htmlLang(locale)} dir={localeDirection(locale)} className="flex min-h-full flex-col">
+      <Suspense fallback={null}>
+        <PasswordGate locale={locale} />
+      </Suspense>
       {children}
     </div>
   );
+}
+
+async function PasswordGate({ locale }: { locale: Locale }) {
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const user = await currentUser();
+  const destination = passwordChangeDestination(pathname, locale, Boolean(user?.mustChangePassword));
+  if (destination) redirect(destination);
+  return null;
 }

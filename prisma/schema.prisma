@@ -19,6 +19,7 @@ model User {
   stripeCustomerId String?
   disabled         Boolean        @default(false)
   disabledAt       DateTime?
+  mustChangePassword Boolean     @default(false)
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]

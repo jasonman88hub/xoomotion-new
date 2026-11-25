@@ -1,14 +1,13 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
-import { AppShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { pageWindow, parsePage, userWhere } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
-import { isSuperAdmin, roleLabel } from "@/lib/roles";
+import { roleLabel } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminUsersPage({
@@ -59,15 +58,7 @@ async function Users({
   ]);
   const q = query.q?.trim() ?? "";
   return (
-    <AppShell
-      locale={locale}
-      path="/admin/users"
-      section="admin"
-      name={displayName(gate.user)}
-      email={gate.user.email}
-      isAdmin
-      superadmin={isSuperAdmin(gate.user)}
-    >
+    <>
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.usersTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.admin.usersIntro}</p>
       {query.saved ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.admin.saved}</p> : null}
@@ -88,7 +79,7 @@ async function Users({
           </a>
         ) : null}
       </form>
-      <div className="mt-6 grid gap-3">
+      <div className="mt-4 grid gap-2 xl:grid-cols-2">
         {users.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-500">{dictionary.admin.empty}</p>
         ) : (
@@ -158,7 +149,7 @@ async function Users({
           </ul>
         )}
       </section>
-    </AppShell>
+    </>
   );
 }
 

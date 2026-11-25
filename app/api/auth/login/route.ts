@@ -24,7 +24,8 @@ export async function POST(request: Request) {
     );
   }
   const session = await createSession(user.id);
-  const response = NextResponse.redirect(absolute(next), 303);
+  const destination = user.mustChangePassword ? `/${locale}/account/password` : next;
+  const response = NextResponse.redirect(absolute(destination), 303);
   response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
   return response;
 }

@@ -36,13 +36,13 @@ export function VideoCard({
           : null;
   const languages = formatJobLanguages(job.languages, dictionary.start.videoLanguageNames);
   return (
-    <article className="grid gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:grid-cols-[148px_minmax(0,1fr)]">
-      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block overflow-hidden rounded-xl bg-[#EFF6FF]">
+    <article className="grid gap-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5">
+      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block w-40 max-w-full overflow-hidden rounded-lg bg-[#EFF6FF]">
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={poster} alt="" className="h-28 w-full object-cover sm:h-full" />
+          <img src={poster} alt="" className="aspect-video w-40 max-w-full object-cover" />
         ) : (
-          <div className="grid h-28 place-items-center text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase sm:h-full">
+          <div className="grid aspect-video w-40 max-w-full place-items-center text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase">
             {job.sourceType === "upload" ? dictionary.office.sourceFile : dictionary.office.sourceUrl}
           </div>
         )}
@@ -55,7 +55,7 @@ export function VideoCard({
             <span className="text-xs text-[#1D4ED8]">{dictionary.office.progress.replace("{progress}", String(job.progress))}</span>
           ) : null}
         </div>
-        <a href={`/${locale}/dashboard/jobs/${job.id}`} className="mt-2 block truncate font-display text-xl font-semibold text-slate-900">
+        <a href={`/${locale}/dashboard/jobs/${job.id}`} className="mt-1 block truncate font-display text-base font-semibold text-slate-900">
           {job.title}
         </a>
         <p className="mt-1 text-sm text-slate-500">

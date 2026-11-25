@@ -147,7 +147,7 @@ async function Job({
                 <p className="text-sm font-medium text-slate-800">
                   {file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
                 </p>
-                <video className="mt-2 w-full rounded-xl bg-[#0F172A]" controls poster={output.poster ?? undefined} src={file.href} />
+                <video className="mt-2 w-full max-w-md rounded-lg bg-[#0F172A]" controls poster={output.poster ?? undefined} src={file.href} />
               </article>
             ))}
           </div>

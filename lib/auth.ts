@@ -20,6 +20,11 @@ export function hashPassword(password: string) {
   return bcrypt.hashSync(password, 10);
 }
 
+/** A password chosen by an admin or the seed, not by the person who will sign in. */
+export function assignedPassword(password: string) {
+  return { passwordHash: hashPassword(password), mustChangePassword: true as const };
+}
+
 export function verifyPassword(password: string, passwordHash: string) {
   return bcrypt.compareSync(password, passwordHash);
 }
@@ -33,6 +38,13 @@ export async function createSession(userId: string) {
     data: { userId, tokenHash: hashToken(token), expiresAt },
   });
   return { token, expiresAt };
+}
+
+export async function replaceUserSessions(userId: string) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  await prisma.session.deleteMany({ where: { userId } });
+  return createSession(userId);
 }
 
 export async function destroySession() {

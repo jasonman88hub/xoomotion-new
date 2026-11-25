@@ -1,4 +1,4 @@
-import { hashPassword } from "@/lib/auth";
+import { assignedPassword } from "@/lib/auth";
 import { createDraftJob } from "@/lib/jobs";
 import { getPrisma } from "@/lib/prisma";
 import { musicCatalog } from "@/lib/music";
@@ -37,14 +37,14 @@ async function main() {
     where: { email },
     update: {
       name: "Mina Chen",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       credits: 5,
       role: "customer",
     },
     create: {
       email,
       name: "Mina Chen",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       credits: 5,
       role: "customer",
       tier: "pro",
@@ -53,11 +53,11 @@ async function main() {
   });
   const admin = await prisma.user.upsert({
     where: { email: "admin@xoomotion.test" },
-    update: { role: "superadmin", name: "Jason Wan", passwordHash: hashPassword("Xoomotion-admin-1") },
+    update: { role: "superadmin", name: "Jason Wan", ...assignedPassword("Xoomotion-admin-1") },
     create: {
       email: "admin@xoomotion.test",
       name: "Jason Wan",
-      passwordHash: hashPassword("Xoomotion-admin-1"),
+      ...assignedPassword("Xoomotion-admin-1"),
       credits: 0,
       role: "superadmin",
     },
@@ -68,7 +68,7 @@ async function main() {
     create: {
       email: "ken@kin.studio",
       name: "Ken Ito",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       credits: 2,
       role: "customer",
       createdAt: daysAgo(12),
@@ -80,7 +80,7 @@ async function main() {
     create: {
       email: "priya@harbor.test",
       name: "Priya Shah",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       credits: 6,
       role: "customer",
       createdAt: daysAgo(4),
@@ -273,7 +273,7 @@ async function main() {
     where: { email: "paused@xoomotion.test" },
     update: {
       name: "Paused Account",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       role: "customer",
       disabled: true,
       disabledAt: daysAgo(1),
@@ -281,7 +281,7 @@ async function main() {
     create: {
       email: "paused@xoomotion.test",
       name: "Paused Account",
-      passwordHash: hashPassword("Xoomotion-demo-1"),
+      ...assignedPassword("Xoomotion-demo-1"),
       credits: 1,
       role: "customer",
       disabled: true,
@@ -336,14 +336,14 @@ async function main() {
       where: { email: persona.email },
       update: {
         name: persona.name,
-        passwordHash: hashPassword("Xoomotion-demo-1"),
+        ...assignedPassword("Xoomotion-demo-1"),
         credits: persona.credits,
         role: "customer",
       },
       create: {
         email: persona.email,
         name: persona.name,
-        passwordHash: hashPassword("Xoomotion-demo-1"),
+        ...assignedPassword("Xoomotion-demo-1"),
         credits: persona.credits,
         role: "customer",
       },

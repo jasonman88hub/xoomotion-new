@@ -52,7 +52,7 @@ async function Videos({ params }: { params: Promise<{ locale: string }> }) {
           {dictionary.office.emptyVideos}
         </p>
       ) : (
-        <div className="mt-8 grid gap-3">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {jobs.map((job) => (
             <VideoCard key={job.id} locale={locale} dictionary={dictionary} job={job} />
           ))}

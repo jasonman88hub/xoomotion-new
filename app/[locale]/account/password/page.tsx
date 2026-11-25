@@ -1,0 +1,92 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { currentUser } from "@/lib/auth";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { isLocale, type Locale } from "@/lib/locales";
+import { noIndexMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "en";
+  return noIndexMetadata(locale, "login");
+}
+
+export default function PasswordPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
+      <PasswordForm params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PasswordForm({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  await connection();
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "en";
+  const query = await searchParams;
+  const dictionary = getDictionary(locale);
+  const user = await currentUser();
+  if (!user) redirect(`/${locale}/login?next=/${locale}/account/password`);
+  const copy = dictionary.auth;
+  const error =
+    query.error === "current"
+      ? copy.passwordChangeCurrent
+      : query.error === "short"
+        ? copy.passwordChangeShort
+        : query.error === "mismatch"
+          ? copy.passwordChangeMismatch
+          : query.error === "same"
+            ? copy.passwordChangeSame
+            : query.error
+              ? copy.errorConfig
+              : null;
+  return (
+    <>
+      <SiteHeader locale={locale} path="/account/password" />
+      <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-12">
+        <h1 className="font-display text-3xl font-semibold text-slate-900">{copy.passwordChangeTitle}</h1>
+        <p className="text-sm text-slate-600">{copy.passwordChangeIntro}</p>
+        {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+        <form action="/api/account/password" method="post" className="grid gap-4">
+          <input type="hidden" name="locale" value={locale} />
+          <Label htmlFor="current">{copy.currentPassword}</Label>
+          <Input id="current" name="current" type="password" required autoComplete="current-password" />
+          <Label htmlFor="next">{copy.newPassword}</Label>
+          <Input id="next" name="next" type="password" required minLength={10} autoComplete="new-password" />
+          <p className="text-xs text-slate-500">{copy.passwordChangeShort}</p>
+          <Label htmlFor="confirm">{copy.confirmPassword}</Label>
+          <Input id="confirm" name="confirm" type="password" required minLength={10} autoComplete="new-password" />
+          <Button type="submit">{copy.passwordChangeCta}</Button>
+        </form>
+        <form action="/api/auth/logout" method="post">
+          <input type="hidden" name="locale" value={locale} />
+          <button type="submit" className="text-sm text-[#2563EB] underline">
+            {dictionary.office.logout}
+          </button>
+        </form>
+      </main>
+    </>
+  );
+}

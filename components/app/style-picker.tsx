@@ -91,7 +91,7 @@ export function StylePicker({
       <input type="hidden" name="locale" value={locale} />
       <h1 className="font-display text-4xl font-semibold text-slate-900">{labels.title}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{labels.intro}</p>
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
         {stylesLocked ? <input type="hidden" name="styles" value="professional" /> : null}
         {order.map((style) => {
           const lockedCard = stylesLocked && style !== "professional";
@@ -101,7 +101,7 @@ export function StylePicker({
                 <img
                   src={`/api/jobs/${jobId}/preview?style=${style}`}
                   alt={labels.names[style]}
-                  className="aspect-video w-full rounded-xl bg-[#EFF6FF] object-cover grayscale"
+                  className="aspect-video w-40 max-w-full rounded-lg bg-[#EFF6FF] object-cover grayscale"
                 />
                 <div className="mt-3 flex items-start justify-between gap-3 px-1">
                   <div>
@@ -132,7 +132,7 @@ export function StylePicker({
             <img
               src={`/api/jobs/${jobId}/preview?style=${style}`}
               alt={labels.names[style]}
-              className="aspect-video w-full rounded-xl bg-[#EFF6FF] object-cover"
+              className="aspect-video w-40 max-w-full rounded-lg bg-[#EFF6FF] object-cover"
             />
             <div className="mt-3 flex items-start justify-between gap-3 px-1 pb-1">
               <div>

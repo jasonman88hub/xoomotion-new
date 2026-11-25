@@ -1,7 +1,10 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MobileNav } from "@/components/app/mobile-nav";
 import { BrandLockup } from "@/components/brand-lockup";
 import { LanguageMenu } from "@/components/marketing/language-menu";
-import { faintGrid } from "@/lib/office";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { adminNavIds, type AdminNavId } from "@/lib/roles";
@@ -23,7 +26,6 @@ function navActive(match: "exact" | "prefix" | "videos", path: string, bare: str
 
 export function AppShell({
   locale,
-  path,
   section,
   name,
   email,
@@ -32,7 +34,7 @@ export function AppShell({
   children,
 }: {
   locale: Locale;
-  path: string;
+  path?: string;
   section: "customer" | "admin";
   name: string;
   email: string;
@@ -40,6 +42,9 @@ export function AppShell({
   superadmin?: boolean;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const prefix = `/${locale}`;
+  const path = pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
   const dictionary = getDictionary(locale);
   const customer = [
     { href: `/${locale}/dashboard`, label: dictionary.office.overview, match: "exact" as const },
@@ -66,34 +71,42 @@ export function AppShell({
     items.push({ href: `/${locale}/admin`, label: dictionary.office.adminLink, active: false });
   }
   if (section === "admin") {
-    items.push({ href: `/${locale}/dashboard`, label: dictionary.office.customerLink, active: false });
+    items.push({ href: `/${locale}/dashboard`, label: dictionary.office.customerLink, active: path.startsWith("/dashboard") });
   }
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]" style={faintGrid}>
-      <aside className="hidden min-h-screen flex-col bg-[#1E3A8A] text-white md:flex">
-        <a href={`/${locale}/dashboard`} className="inline-flex px-5 py-5">
-          <BrandLockup tone="dark" className="h-8 w-auto" />
-        </a>
-        <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Account">
+    <div
+      className="min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]"
+      style={{
+        backgroundColor: "#F7FAFF",
+        backgroundImage:
+          "linear-gradient(rgba(37,99,235,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.08) 1px, transparent 1px)",
+        backgroundSize: "28px 28px",
+      }}
+    >
+      <aside className="hidden min-h-screen w-[220px] flex-col bg-[#1E3A8A] text-white md:flex">
+        <Link href={`/${locale}/dashboard`} className="inline-flex px-4 py-4">
+          <BrandLockup tone="dark" className="h-7 w-auto" />
+        </Link>
+        <nav className="flex flex-1 flex-col gap-0.5 px-2" aria-label="Account">
           {items.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className={
                 item.active
-                  ? "rounded-xl bg-white/15 px-3 py-2 text-sm font-medium text-white"
-                  : "rounded-xl px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
+                  ? "rounded-lg bg-white/15 px-2.5 py-1.5 text-sm font-medium text-white"
+                  : "rounded-lg px-2.5 py-1.5 text-sm text-white/75 hover:bg-white/10 hover:text-white"
               }
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
-        <div className="border-t border-white/15 px-5 py-4">
+        <div className="border-t border-white/15 px-4 py-3">
           <p className="truncate text-sm font-medium">{name}</p>
           <p className="truncate text-xs text-white/60">{email}</p>
-          <form action="/api/auth/logout" method="post" className="mt-3">
+          <form action="/api/auth/logout" method="post" className="mt-2">
             <input type="hidden" name="locale" value={locale} />
             <button type="submit" className="text-xs text-white/80 underline">
               {dictionary.office.logout}
@@ -102,11 +115,11 @@ export function AppShell({
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="relative sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 py-3 md:px-8">
+        <header className="relative sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 py-2 md:px-4">
           <div className="flex items-center gap-3">
-            <a href={`/${locale}/dashboard`} className="inline-flex md:hidden">
-              <BrandLockup tone="light" className="h-8 w-auto" />
-            </a>
+            <Link href={`/${locale}/dashboard`} className="inline-flex md:hidden">
+              <BrandLockup tone="light" className="h-7 w-auto" />
+            </Link>
             <MobileNav label={dictionary.office.menu} items={items}>
               <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
             </MobileNav>
@@ -114,7 +127,7 @@ export function AppShell({
           </div>
           <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
         </header>
-        <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
+        <div className="app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 text-sm md:px-4 md:py-4">{children}</div>
       </div>
     </div>
   );

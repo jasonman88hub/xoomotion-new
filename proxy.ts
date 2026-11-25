@@ -13,15 +13,13 @@ export function proxy(request: NextRequest) {
     const locale = saved && isLocale(saved) ? saved : pickLocale(request.headers.get("accept-language"));
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
   const segment = pathname.split("/")[1] ?? "";
-  if (isLocale(segment)) {
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-locale", segment);
-    const response = NextResponse.next({ request: { headers: requestHeaders } });
-    response.headers.set("Content-Language", segment);
-    return response;
-  }
-  return NextResponse.next();
+  if (isLocale(segment)) requestHeaders.set("x-locale", segment);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  if (isLocale(segment)) response.headers.set("Content-Language", segment);
+  return response;
 }
 
 export const config = {

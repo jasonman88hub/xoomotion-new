@@ -25,6 +25,7 @@ async function main() {
       email: "demo@xoomotion.test",
       name: "Demo",
       passwordHash: hashPassword("Xoomotion-demo-1"),
+      mustChangePassword: true,
       credits: 2,
       tier: "starter",
     },

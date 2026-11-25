@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { NotConfigured } from "@/components/app/not-configured";
-import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,15 +55,7 @@ async function UserDetail({
   const lastSelf = superadmin && self && user.role === "superadmin" && superadminCount <= 1;
   const roleChoices = lastSelf ? (["superadmin"] as const) : APP_ROLES;
   return (
-    <AppShell
-      locale={locale}
-      path={`/admin/users/${user.id}`}
-      section="admin"
-      name={displayName(gate.user)}
-      email={gate.user.email}
-      isAdmin
-      superadmin={isSuperAdmin(gate.user)}
-    >
+    <>
       <a href={`/${locale}/admin/users`} className="text-sm font-medium text-[#2563EB]">
         {dictionary.admin.backUsers}
       </a>
@@ -269,6 +260,6 @@ async function UserDetail({
           )}
         </div>
       </section>
-    </AppShell>
+    </>
   );
 }

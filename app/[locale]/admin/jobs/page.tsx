@@ -1,14 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
-import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { isMusicId, type MusicId } from "@/lib/music";
 import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
-import { isSuperAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminJobsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -32,10 +30,10 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
     take: 40,
   });
   return (
-    <AppShell locale={locale} path="/admin/jobs" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin superadmin={isSuperAdmin(gate.user)}>
+    <>
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.jobsTitle}</h1>
       <p className="mt-2 text-sm text-slate-600">{dictionary.admin.jobsIntro}</p>
-      <div className="mt-6 grid gap-3">
+      <div className="mt-4 grid gap-2 xl:grid-cols-2">
         {jobs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-500">{dictionary.admin.empty}</p>
         ) : (
@@ -92,7 +90,7 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
           ))
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
 

@@ -2,14 +2,12 @@ import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { NotConfigured } from "@/components/app/not-configured";
-import { AppShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
-import { isSuperAdmin } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -57,15 +55,7 @@ async function OrderDetail({
             ? dictionary.admin.confirmRequired
             : null;
   return (
-    <AppShell
-      locale={locale}
-      path={`/admin/orders/${order.id}`}
-      section="admin"
-      name={displayName(gate.user)}
-      email={gate.user.email}
-      isAdmin
-      superadmin={isSuperAdmin(gate.user)}
-    >
+    <>
       <a href={`/${locale}/admin/orders`} className="text-sm font-medium text-[#2563EB]">
         {dictionary.admin.backOrders}
       </a>
@@ -150,7 +140,7 @@ async function OrderDetail({
           )}
         </section>
       ) : null}
-    </AppShell>
+    </>
   );
 }
 

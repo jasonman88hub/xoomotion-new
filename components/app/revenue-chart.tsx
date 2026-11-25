@@ -19,7 +19,7 @@ export function RevenueChart({
         </div>
         <p className="text-sm text-slate-500">{formatMoney(peak)}</p>
       </div>
-      <div className="mt-6 flex h-40 items-end gap-1.5 sm:gap-2">
+      <div className="mt-3 flex h-24 items-end gap-1">
         {series.map((day, index) => (
           <div key={`${day.label}-${index}`} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2">
             <div

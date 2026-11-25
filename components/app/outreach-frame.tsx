@@ -1,59 +1,52 @@
-import { AppShell } from "@/components/app/shell";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
-import { displayName } from "@/lib/office";
-import { isSuperAdmin } from "@/lib/roles";
 
 export function OutreachFrame({
   locale,
-  path,
-  user,
   copy,
   children,
 }: {
   locale: Locale;
-  path: string;
-  user: { name: string | null; email: string; role: string };
+  path?: string;
+  user?: { name: string | null; email: string; role: string };
   copy: Dictionary["outreach"];
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const bare = pathname.startsWith(`/${locale}`) ? pathname.slice(locale.length + 1) : pathname;
   const items = [
-    { href: `/${locale}/admin/outreach`, label: copy.tabStats, active: path === "/admin/outreach" },
-    { href: `/${locale}/admin/outreach/leads`, label: copy.tabLeads, active: path.startsWith("/admin/outreach/leads") },
-    { href: `/${locale}/admin/outreach/crawls`, label: copy.tabCrawls, active: path.startsWith("/admin/outreach/crawls") },
+    { href: `/${locale}/admin/outreach`, label: copy.tabStats, active: bare === "/admin/outreach" },
+    { href: `/${locale}/admin/outreach/leads`, label: copy.tabLeads, active: bare.startsWith("/admin/outreach/leads") },
+    { href: `/${locale}/admin/outreach/crawls`, label: copy.tabCrawls, active: bare.startsWith("/admin/outreach/crawls") },
     {
       href: `/${locale}/admin/outreach/campaigns`,
       label: copy.tabCampaigns,
-      active: path.startsWith("/admin/outreach/campaigns"),
+      active: bare.startsWith("/admin/outreach/campaigns"),
     },
   ];
   return (
-    <AppShell
-      locale={locale}
-      path={path}
-      section="admin"
-      name={displayName(user)}
-      email={user.email}
-      isAdmin
-      superadmin={isSuperAdmin(user)}
-    >
-      <nav className="flex flex-wrap gap-2" aria-label={copy.statsTitle}>
+    <>
+      <nav className="flex flex-wrap gap-1.5" aria-label={copy.statsTitle}>
         {items.map((item) => (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             className={
               item.active
-                ? "rounded-full bg-[#2563EB] px-3 py-1.5 text-sm font-medium text-white"
-                : "rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm text-slate-700"
+                ? "rounded-full bg-[#2563EB] px-2.5 py-1 text-sm font-medium text-white"
+                : "rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-sm text-slate-700"
             }
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
-      <div className="mt-6">{children}</div>
-    </AppShell>
+      <div className="mt-4">{children}</div>
+    </>
   );
 }
 

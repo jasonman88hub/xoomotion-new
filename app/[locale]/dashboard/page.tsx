@@ -41,7 +41,7 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
         {dictionary.office.greeting.replace("{name}", name)}
       </h1>
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Stat label={dictionary.office.creditsLeft} value={String(user.credits)} />
         <Stat label={dictionary.office.videosMade} value={String(made)} />
         <Stat label={dictionary.office.inProgress} value={String(active)} />
@@ -53,7 +53,7 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
             {dictionary.office.newVideo}
           </a>
         </div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {pricing.plans.map((plan) => {
             const popular = plan.highlight === "popular";
             return (
@@ -106,7 +106,7 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
             {dictionary.office.emptyVideos}
           </p>
         ) : (
-          <div className="mt-4 grid gap-3">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {jobs.slice(0, 4).map((job) => (
               <VideoCard key={job.id} locale={locale} dictionary={dictionary} job={job} />
             ))}
