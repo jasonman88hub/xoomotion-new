@@ -17,7 +17,7 @@ export async function ensureOutreachSettings() {
   return prisma.outreachSetting.create({
     data: {
       id: "default",
-      physicalAddress: config.physicalAddress.slice(0, 500),
+      locationLine: config.locationLine.slice(0, 160),
       dailyCap: config.dailyCap,
       demoVideoUrl: config.demoVideoUrl.slice(0, 500),
     },
@@ -32,7 +32,7 @@ export async function saveOutreachSettings(form: FormData) {
   await prisma.outreachSetting.update({
     where: { id: "default" },
     data: {
-      physicalAddress: clean(form.get("physicalAddress"), 500),
+      locationLine: clean(form.get("locationLine"), 160),
       demoVideoUrl: clean(form.get("demoVideoUrl"), 500),
       dailyCap,
     },
@@ -164,7 +164,7 @@ export async function setCampaignSending(form: FormData, sending: boolean) {
     subject: current.subject,
     body: current.body,
     demoVideoUrl: current.demoVideoUrl,
-    physicalAddress: settings?.physicalAddress ?? "",
+    locationLine: settings?.locationLine ?? "",
     resendConfigured: resendConfigured(),
   });
   const problem = problems[0];

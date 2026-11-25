@@ -56,7 +56,7 @@ async function Campaign({
     subject: campaign.subject,
     body: campaign.body,
     demoUrl: campaign.demoVideoUrl,
-    physicalAddress: settings?.physicalAddress ?? "",
+    locationLine: settings?.locationLine ?? "",
     site: siteUrl(),
     leadId: sample?.id ?? "lead",
     sendId: "preview",

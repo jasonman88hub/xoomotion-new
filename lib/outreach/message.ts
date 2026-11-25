@@ -2,6 +2,8 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_SUBJECT = "A quick idea for your homepage";
 
+export const DEFAULT_LOCATION_LINE = "Hong Kong · Shanghai · New York";
+
 export const HOME_URL = "https://xoomotion.com";
 
 const PERSONALIZATION = /\{(?:Company|Domain|one_line|product|sender_name|tracking_link|demo_link|DEMO_VIDEO_URL)\}/;
@@ -110,19 +112,18 @@ export function wrapOutreachLinks(
   return next.split(homeToken).join(home).split(demoToken).join(trackedDemo);
 }
 
-export function appendCompliance(body: string, input: { physicalAddress: string; unsubscribeUrl: string }) {
-  const address = input.physicalAddress.trim();
-  const lines = [body.replace(/\s+$/, ""), ""];
-  if (address) lines.push(address, "");
-  lines.push(`Unsubscribe: ${input.unsubscribeUrl}`);
-  return lines.join("\n");
+export function appendCompliance(body: string, input: { locationLine: string; unsubscribeUrl: string }) {
+  const location = input.locationLine.trim();
+  const trimmed = body.replace(/\s+$/, "");
+  const withLocation = location ? `${trimmed}\n${location}` : trimmed;
+  return `${withLocation}\n\nUnsubscribe: ${input.unsubscribeUrl}`;
 }
 
 export function outgoingMessage(input: {
   subject: string;
   body: string;
   demoUrl: string;
-  physicalAddress: string;
+  locationLine: string;
   site: string;
   leadId: string;
   sendId: string;
@@ -132,7 +133,7 @@ export function outgoingMessage(input: {
   return {
     subject: input.subject.trim(),
     body: appendCompliance(wrapped, {
-      physicalAddress: input.physicalAddress,
+      locationLine: input.locationLine,
       unsubscribeUrl: unsubscribeUrl(input.site, input.token),
     }),
     unsubscribeUrl: unsubscribeUrl(input.site, input.token),
@@ -184,20 +185,20 @@ export function utcDayStart(now = new Date()) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
-export type StartProblem = "address" | "demo" | "resend" | "plain" | "empty" | "body";
+export type StartProblem = "location" | "demo" | "resend" | "plain" | "empty" | "body";
 
 export function startProblems(input: {
   subject: string;
   body: string;
   demoVideoUrl: string;
-  physicalAddress: string;
+  locationLine: string;
   resendConfigured: boolean;
 }) {
   const problems: StartProblem[] = [];
   if (!input.subject.trim() || !input.body.trim()) problems.push("empty");
   if (hasPersonalization(input.subject) || hasPersonalization(input.body)) problems.push("plain");
   if (!isPublicHttpUrl(input.demoVideoUrl) || !input.body.includes(input.demoVideoUrl.trim())) problems.push("demo");
-  if (!input.physicalAddress.trim()) problems.push("address");
+  if (!input.locationLine.trim()) problems.push("location");
   if (!input.resendConfigured) problems.push("resend");
   return problems;
 }

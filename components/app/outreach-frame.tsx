@@ -66,8 +66,8 @@ function noticeText(code: string | undefined, imported: string | undefined, copy
       return copy.started;
     case "paused":
       return copy.pausedNote;
-    case "address":
-      return copy.needAddress;
+    case "location":
+      return copy.needLocation;
     case "demo":
       return copy.needDemo;
     case "resend":

@@ -388,8 +388,8 @@ export type Dictionary = {
     clicked: string;
     unsubscribed: string;
     bounced: string;
-    address: string;
-    addressHint: string;
+    location: string;
+    locationHint: string;
     dailyCap: string;
     demoUrl: string;
     demoHint: string;
@@ -398,7 +398,7 @@ export type Dictionary = {
     queued: string;
     started: string;
     pausedNote: string;
-    needAddress: string;
+    needLocation: string;
     needDemo: string;
     needResend: string;
     needPlain: string;

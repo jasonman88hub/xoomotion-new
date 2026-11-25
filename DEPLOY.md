@@ -20,6 +20,7 @@ To apply only the SQL added for launch, in order:
 psql "$DATABASE_URL" -f prisma/migrations/20261125180000_refunds_and_account_disable/migration.sql
 psql "$DATABASE_URL" -f prisma/migrations/20261125193000_r2_keys_and_disputes/migration.sql
 psql "$DATABASE_URL" -f prisma/migrations/20261125210000_outreach/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20261125220000_outreach_location_line/migration.sql
 ```
 
 Both files are safe to re-run.
@@ -63,7 +64,7 @@ Environment for Production and Preview:
 | `RESEND_WEBHOOK_SECRET` | Svix secret for `POST /api/outreach/resend`. |
 | `CRON_SECRET` | Bearer token for `/api/cron/outreach`. Vercel Cron sends this as `Authorization: Bearer`. |
 | `FIRECRAWL_API_KEY` | Optional. Without it, outreach search is skipped and only pasted URLs are crawled. |
-| `OUTREACH_PHYSICAL_ADDRESS` | Optional starting postal address. The admin can save a different one. Sending is blocked until an address is saved. |
+| `OUTREACH_LOCATION` | Cities line under the signature. Default `Hong Kong · Shanghai · New York`. The admin can edit it. Sending is blocked while it is empty. |
 | R2 variables | Above. |
 
 If `SITE_URL` is empty, checkout and email links use `https://$VERCEL_PROJECT_PRODUCTION_URL`, then `https://$VERCEL_URL`. They do not use `127.0.0.1`.

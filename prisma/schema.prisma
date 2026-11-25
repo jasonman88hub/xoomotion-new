@@ -226,9 +226,9 @@ model OutreachSuppression {
 }
 
 model OutreachSetting {
-  id              String   @id @default("default")
-  physicalAddress String   @default("")
-  dailyCap        Int      @default(50)
-  demoVideoUrl    String   @default("")
-  updatedAt       DateTime @updatedAt
+  id           String   @id @default("default")
+  locationLine String   @default("Hong Kong · Shanghai · New York")
+  dailyCap     Int      @default(50)
+  demoVideoUrl String   @default("")
+  updatedAt    DateTime @updatedAt
 }

@@ -73,7 +73,7 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `OUTREACH_MAX_DOMAINS` | crawler | Domains per crawl job. Default 30. |
 | `OUTREACH_SEARCH_LIMIT` | lead search | Firecrawl result limit. Default 10. |
 | `OUTREACH_DEMO_VIDEO_URL` | new campaigns | Optional starting value for a campaign's `DEMO_VIDEO_URL`. |
-| `OUTREACH_PHYSICAL_ADDRESS` | CAN-SPAM | Optional starting postal address. Sending stays blocked until an address is saved. |
+| `OUTREACH_LOCATION` | outreach footer | Cities under the signature. Default `Hong Kong · Shanghai · New York`. Sending stays blocked until this line is non-empty. |
 | `CHROME_PATH` | worker | Default searches Chrome and Chromium. |
 | `STORAGE_DIR` | local files | Dev fallback when R2 is unset. Default `./storage`. On Vercel the fallback is `/tmp`, which does not survive the request. Production needs R2. |
 | `WORKER_POLL_MS` | worker | Default 4000. |
@@ -207,6 +207,6 @@ Vercel:
 
 Admin → Outreach is cold email for companies. An admin pastes website URLs, and can add an industry and region search when `FIRECRAWL_API_KEY` is set. The crawl runs in the worker, or from `GET /api/cron/outreach` with `Authorization: Bearer $CRON_SECRET`. It does not run inside the form request. The crawler reads robots.txt, waits between pages, and stores published business emails. Free webmail is dropped unless the admin asks to flag it. Each email domain is MX-checked.
 
-Campaigns open as drafts. The default subject and body are the same for every lead. There are no `{Company}` placeholders. `DEMO_VIDEO_URL` is a campaign field. When a message is sent, that URL and `https://xoomotion.com` are rewritten to click redirects that record the lead id, and the postal address plus an unsubscribe link are added under the copy. List-Unsubscribe is set for one-click unsubscribe.
+Campaigns open as drafts. The default subject and body are the same for every lead. There are no `{Company}` placeholders. `DEMO_VIDEO_URL` is a campaign field. When a message is sent, that URL and `https://xoomotion.com` are rewritten to click redirects that record the lead id. Under the signature the footer adds the cities line (default `Hong Kong · Shanghai · New York`) and an unsubscribe link. List-Unsubscribe is set for one-click unsubscribe. A reply of “no” is still the opt-out line in the message, and that address is suppressed.
 
 Nothing is sent until an admin checks the confirm box and presses Start sending. The daily cap defaults to 50 across campaigns, and a campaign can set a lower cap. Suppressed addresses (unsubscribed, bounced, complained, replied, or “no”) are never mailed. `POST /api/outreach/resend` turns Resend bounce and complaint events into suppressions after the Svix signature matches `RESEND_WEBHOOK_SECRET`.
