@@ -19,7 +19,7 @@ export const ko: Dictionary = {
     dashboard: "대시보드",
     language: "언어",
   },
-  common: { loading: "불러오는 중…" },
+  common: { loading: "불러오는 중…", comingSoon: "곧 공개", comingSoonBody: "먼저 둘러보세요. 구매, 계정, 새 영상은 나중에 열립니다." },
   notFound: {
     title: "이 페이지는 없습니다.",
     body: "링크가 오래되었을 수 있습니다. 언어를 고르고 홈에서 다시 시작하세요.",
@@ -333,4 +333,5 @@ export const ko: Dictionary = {
     upgrade: "업그레이드하면 열립니다",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

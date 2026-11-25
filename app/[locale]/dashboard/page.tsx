@@ -4,7 +4,7 @@ import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { VideoCard } from "@/components/app/video-card";
 import { PurchaseAction } from "@/components/marketing/purchase-action";
-import { isStripeConfigured } from "@/lib/env";
+import { isShowcaseMode, isStripeConfigured } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, requireCustomer } from "@/lib/office";
@@ -79,11 +79,12 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
                   locale={locale}
                   planId={plan.id}
                   tone={popular ? "inverse" : "default"}
-                  paymentsOpen={isStripeConfigured()}
+                  paymentsOpen={isStripeConfigured() && !isShowcaseMode()}
                   signedIn
+                  locked={isShowcaseMode()}
                   buyLabel={dictionary.pricing.cta}
                   signInLabel={dictionary.checkout.signInToBuy}
-                  soonLabel={dictionary.checkout.paymentsSoon}
+                  soonLabel={isShowcaseMode() ? dictionary.common.comingSoon : dictionary.checkout.paymentsSoon}
                   soonBody={dictionary.checkout.paymentsSoonBody}
                   className="mt-5"
                 />

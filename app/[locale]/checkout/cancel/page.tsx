@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { ComingSoon } from "@/components/marketing/coming-soon";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { isShowcaseMode } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { checkoutFailure, checkoutFailureCopy } from "@/lib/checkout";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -28,6 +30,7 @@ async function Cancel({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
+  if (isShowcaseMode()) return <ComingSoon locale={locale} />;
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const failure = checkoutFailure(query.error);

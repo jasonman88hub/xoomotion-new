@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { ComingSoon } from "@/components/marketing/coming-soon";
 import { currentUser } from "@/lib/auth";
+import { isShowcaseMode } from "@/lib/env";
 import { buyResumePath, startCheckout } from "@/lib/checkout";
 import { isLocale, type Locale } from "@/lib/locales";
 import { getPlan } from "@/lib/pricing";
@@ -30,6 +32,7 @@ async function Resume({
   await connection();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
+  if (isShowcaseMode()) return <ComingSoon locale={locale} />;
   const query = await searchParams;
   const plan = query.plan ? getPlan(query.plan) : null;
   if (!plan) redirect(`/${locale}#pricing`);

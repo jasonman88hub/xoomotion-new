@@ -19,7 +19,7 @@ export const ja: Dictionary = {
     dashboard: "ダッシュボード",
     language: "言語",
   },
-  common: { loading: "読み込み中…" },
+  common: { loading: "読み込み中…", comingSoon: "近日公開", comingSoonBody: "まずはご覧ください。購入、アカウント、新しい動画は後で開きます。" },
   notFound: {
     title: "ページが見つかりません。",
     body: "リンクが古い可能性があります。言語を選んで、ホームからやり直してください。",
@@ -405,4 +405,5 @@ export const ja: Dictionary = {
     upgrade: "アップグレードして使う",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

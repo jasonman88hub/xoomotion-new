@@ -18,7 +18,7 @@ export const zhCN: Dictionary = {
     dashboard: "工作台",
     language: "语言",
   },
-  common: { loading: "加载中…" },
+  common: { loading: "加载中…", comingSoon: "即将开放", comingSoonBody: "可以先看看。购买、账户和新视频稍后开放。" },
   notFound: {
     title: "没有这一页。",
     body: "链接可能过期了。选一种语言，从首页重新开始。",

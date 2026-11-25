@@ -19,7 +19,7 @@ export const ru: Dictionary = {
     dashboard: "Кабинет",
     language: "Язык",
   },
-  common: { loading: "Загрузка…" },
+  common: { loading: "Загрузка…", comingSoon: "Скоро", comingSoonBody: "Можно посмотреть. Покупка, аккаунты и новые ролики откроются позже." },
   notFound: {
     title: "Такой страницы нет.",
     body: "Ссылка могла устареть. Выберите язык и начните снова с главной.",
@@ -337,4 +337,5 @@ export const ru: Dictionary = {
     upgrade: "Откроется на старшем пакете",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

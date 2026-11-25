@@ -19,7 +19,7 @@ export const pt: Dictionary = {
     dashboard: "Painel",
     language: "Língua",
   },
-  common: { loading: "A carregar…" },
+  common: { loading: "A carregar…", comingSoon: "Em breve", comingSoonBody: "Pode ver o site. Compras, contas e vídeos novos abrem mais tarde." },
   notFound: {
     title: "Esta página não está aqui.",
     body: "A ligação pode estar desatualizada. Escolha uma língua e comece de novo na página inicial.",
@@ -337,4 +337,5 @@ export const pt: Dictionary = {
     upgrade: "Atualize para desbloquear",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

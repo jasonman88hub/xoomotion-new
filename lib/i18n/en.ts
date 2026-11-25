@@ -18,7 +18,7 @@ export const en: Dictionary = {
     dashboard: "Dashboard",
     language: "Language",
   },
-  common: { loading: "Loading…" },
+  common: { loading: "Loading…", comingSoon: "Coming soon", comingSoonBody: "You can look around. Buying, accounts, and new videos open later." },
   notFound: {
     title: "That page is not here.",
     body: "The link may be old. Choose a language and start again from the home page.",

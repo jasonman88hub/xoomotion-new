@@ -13,6 +13,7 @@ export function PurchaseAction({
   soonLabel,
   soonBody,
   className,
+  locked = false,
 }: {
   locale: Locale;
   planId: string;
@@ -24,8 +25,16 @@ export function PurchaseAction({
   soonLabel: string;
   soonBody: string;
   className?: string;
+  locked?: boolean;
 }) {
   const buttonClass = tone === "inverse" ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full";
+  if (locked) {
+    return (
+      <Button type="button" disabled className={`${buttonClass} ${className ?? ""}`}>
+        {soonLabel}
+      </Button>
+    );
+  }
   if (!paymentsOpen) {
     return (
       <div

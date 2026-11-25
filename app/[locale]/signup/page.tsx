@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isShowcaseMode } from "@/lib/env";
 import { signupError } from "@/lib/i18n/errors";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -44,6 +45,7 @@ async function SignupForm({
   const locale: Locale = isLocale(raw) ? raw : "en";
   const query = await searchParams;
   const dictionary = getDictionary(locale);
+  const showcase = isShowcaseMode();
   const next = query.next || `/${locale}/dashboard`;
   return (
     <>
@@ -51,17 +53,19 @@ async function SignupForm({
       <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.signupTitle}</h1>
         {query.error ? <p className="text-sm text-primary">{signupError(query.error, dictionary.auth)}</p> : null}
-        <form action="/api/auth/signup" method="post" className="grid gap-4">
+        <form action={showcase ? undefined : "/api/auth/signup"} method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="next" value={next} />
           <Label htmlFor="name">{dictionary.auth.name}</Label>
-          <Input id="name" name="name" autoComplete="name" />
+          <Input id="name" name="name" autoComplete="name" disabled={showcase} />
           <Label htmlFor="email">{dictionary.auth.email}</Label>
-          <Input id="email" name="email" type="email" required autoComplete="email" />
+          <Input id="email" name="email" type="email" required={!showcase} autoComplete="email" disabled={showcase} />
           <Label htmlFor="password">{dictionary.auth.password}</Label>
-          <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+          <Input id="password" name="password" type="password" required={!showcase} minLength={8} autoComplete="new-password" disabled={showcase} />
           <p className="text-xs text-muted-foreground">{dictionary.auth.passwordRule}</p>
-          <Button type="submit">{dictionary.auth.signupCta}</Button>
+          <Button type={showcase ? "button" : "submit"} disabled={showcase}>
+            {showcase ? dictionary.common.comingSoon : dictionary.auth.signupCta}
+          </Button>
         </form>
         <p className="text-sm">
           {dictionary.auth.hasAccount}{" "}

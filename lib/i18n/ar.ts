@@ -19,7 +19,7 @@ export const ar: Dictionary = {
     dashboard: "لوحة العمل",
     language: "اللغة",
   },
-  common: { loading: "جارٍ التحميل…" },
+  common: { loading: "جارٍ التحميل…", comingSoon: "قريبًا", comingSoonBody: "يمكنك التصفح الآن. الشراء والحسابات والفيديوهات الجديدة تُفتح لاحقًا." },
   notFound: {
     title: "هذه الصفحة غير موجودة.",
     body: "قد يكون الرابط قديمًا. اختر لغة وابدأ من جديد من الصفحة الرئيسية.",
@@ -337,4 +337,5 @@ export const ar: Dictionary = {
     upgrade: "رقِّ للاستخدام",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

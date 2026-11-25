@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, withUsdPrices, type PlanId } from "@/lib/pricing";
@@ -20,6 +21,7 @@ const palePattern = {
 
 export function LandingPage({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
+  const showcase = isShowcaseMode();
   return (
     <>
       <JsonLd data={jsonLdFor(locale, "home")} />
@@ -37,7 +39,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-slate-600">{dictionary.hero.subtitle}</p>
-              <form action={`/${locale}/start`} method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <form action={showcase ? undefined : `/${locale}/start`} method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <label className="sr-only" htmlFor="hero-url">
                   {dictionary.hero.urlLabel}
                 </label>
@@ -45,18 +47,25 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   id="hero-url"
                   name="url"
                   type="url"
-                  required
+                  required={!showcase}
+                  disabled={showcase}
                   placeholder={dictionary.hero.urlPlaceholder}
                   className="h-12 border-[#C5D4EE] bg-white sm:flex-1"
                 />
-                <Button type="submit" size="lg" className="rounded-full px-6">
-                  {dictionary.hero.urlCta}
+                <Button type={showcase ? "button" : "submit"} size="lg" className="rounded-full px-6" disabled={showcase}>
+                  {showcase ? dictionary.common.comingSoon : dictionary.hero.urlCta}
                 </Button>
               </form>
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Button asChild variant="outline">
-                  <a href={`/${locale}/start?mode=upload`}>{dictionary.hero.uploadCta}</a>
-                </Button>
+                {showcase ? (
+                  <Button type="button" variant="outline" disabled>
+                    {dictionary.common.comingSoon}
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <a href={`/${locale}/start?mode=upload`}>{dictionary.hero.uploadCta}</a>
+                  </Button>
+                )}
                 <p className="text-sm text-slate-500">{withUsdPrices(dictionary.hero.note, locale)}</p>
               </div>
             </div>

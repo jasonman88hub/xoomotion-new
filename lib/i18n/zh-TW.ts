@@ -18,7 +18,7 @@ export const zhTW: Dictionary = {
     dashboard: "工作台",
     language: "語言",
   },
-  common: { loading: "載入中…" },
+  common: { loading: "載入中…", comingSoon: "即將開放", comingSoonBody: "可以先看看。購買、帳戶和新影片稍後開放。" },
   notFound: {
     title: "沒有這一頁。",
     body: "連結可能過期了。選一種語言，從首頁重新開始。",

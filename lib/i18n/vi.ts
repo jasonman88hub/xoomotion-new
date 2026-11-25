@@ -19,7 +19,7 @@ export const vi: Dictionary = {
     dashboard: "Bảng điều khiển",
     language: "Ngôn ngữ",
   },
-  common: { loading: "Đang tải…" },
+  common: { loading: "Đang tải…", comingSoon: "Sắp ra mắt", comingSoonBody: "Bạn có thể xem trước. Mua hàng, tài khoản và video mới sẽ mở sau." },
   notFound: {
     title: "Không có trang này.",
     body: "Liên kết có thể đã cũ. Chọn ngôn ngữ và bắt đầu lại từ trang chủ.",
@@ -405,4 +405,5 @@ export const vi: Dictionary = {
     upgrade: "Nâng cấp để mở",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

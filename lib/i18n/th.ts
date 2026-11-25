@@ -19,7 +19,7 @@ export const th: Dictionary = {
     dashboard: "แดชบอร์ด",
     language: "ภาษา",
   },
-  common: { loading: "กำลังโหลด…" },
+  common: { loading: "กำลังโหลด…", comingSoon: "เร็ว ๆ นี้", comingSoonBody: "ดูได้ก่อน ซื้อ บัญชี และวิดีโอใหม่จะเปิดภายหลัง" },
   notFound: {
     title: "ไม่พบหน้านี้",
     body: "ลิงก์อาจเก่าแล้ว เลือกภาษา แล้วเริ่มใหม่จากหน้าแรก",
@@ -405,4 +405,5 @@ export const th: Dictionary = {
     upgrade: "อัปเกรดเพื่อใช้",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

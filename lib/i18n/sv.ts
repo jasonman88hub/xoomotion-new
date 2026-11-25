@@ -19,7 +19,7 @@ export const sv: Dictionary = {
     dashboard: "Översikt",
     language: "Språk",
   },
-  common: { loading: "Laddar…" },
+  common: { loading: "Laddar…", comingSoon: "Kommer snart", comingSoonBody: "Du kan titta runt. Köp, konton och nya videor öppnar senare." },
   notFound: {
     title: "Den sidan finns inte.",
     body: "Länken kan vara gammal. Välj språk och börja om från startsidan.",
@@ -337,4 +337,5 @@ export const sv: Dictionary = {
     upgrade: "Uppgradera för att låsa upp",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

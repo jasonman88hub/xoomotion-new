@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isShowcaseMode } from "@/lib/env";
 import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/locale") && isShowcaseMode()) {
+    return NextResponse.json({ error: "coming_soon" }, { status: 503 });
+  }
   if (pathname === "/") {
     const saved = request.cookies.get(LOCALE_COOKIE)?.value;
     const locale = saved && isLocale(saved) ? saved : pickLocale(request.headers.get("accept-language"));

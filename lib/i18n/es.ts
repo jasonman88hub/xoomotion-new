@@ -19,7 +19,7 @@ export const es: Dictionary = {
     dashboard: "Panel",
     language: "Idioma",
   },
-  common: { loading: "Cargando…" },
+  common: { loading: "Cargando…", comingSoon: "Próximamente", comingSoonBody: "Puedes mirar. La compra, las cuentas y los vídeos nuevos se abren más adelante." },
   notFound: {
     title: "Esa página no está.",
     body: "El enlace puede estar anticuado. Elige un idioma y vuelve a empezar desde el inicio.",
@@ -337,4 +337,5 @@ export const es: Dictionary = {
     upgrade: "Mejora el plan para usarlo",
   },
   admin: en.admin,
+  outreach: en.outreach,
 };

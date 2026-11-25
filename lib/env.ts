@@ -29,3 +29,15 @@ export function isHeygenConfigured() {
 export function isLlmConfigured() {
   return Boolean(readEnv("OPENAI_API_KEY"));
 }
+
+/**
+ * Showcase keeps the public site up with purchasing turned off.
+ * NEXT_PUBLIC_SHOWCASE_MODE=1 forces it on. 0 forces it off.
+ * When the flag is unset, showcase is on if Stripe or the database is missing.
+ */
+export function isShowcaseMode() {
+  const flag = (readEnv("NEXT_PUBLIC_SHOWCASE_MODE") ?? "").toLowerCase();
+  if (flag === "1" || flag === "true" || flag === "on") return true;
+  if (flag === "0" || flag === "false" || flag === "off") return false;
+  return !isDatabaseConfigured() || !isStripeConfigured();
+}

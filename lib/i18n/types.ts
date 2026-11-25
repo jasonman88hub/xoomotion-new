@@ -21,7 +21,7 @@ export type Dictionary = {
     dashboard: string;
     language: string;
   };
-  common: { loading: string };
+  common: { loading: string; comingSoon: string; comingSoonBody: string };
   notFound: { title: string; body: string; home: string };
   hero: {
     eyebrow: string;
