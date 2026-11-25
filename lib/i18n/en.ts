@@ -180,7 +180,8 @@ export const en: Dictionary = {
     ],
   },
   footer: {
-    blurb: "Narrated explainers from a URL or a deck. Landscape and vertical, Chinese and English.",
+    blurb:
+      "XOOMOTION is a multilingual AI video platform and an AI explainer video generator. Paste a website and it writes the script, adds AI voiceover, and builds the animation, turning the page into a website\u2011to\u2011video cut. Use it for product demo videos, SaaS and startup explainer videos, and marketing videos for SMBs and brands. Voiceover comes in English, Chinese, Thai, Vietnamese, and more languages, with a fast turnaround.",
     member: "a XOOCITY Member",
     rights: "© 2026 XOOMOTION",
     terms: "Terms",

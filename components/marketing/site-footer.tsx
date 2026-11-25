@@ -38,7 +38,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="bg-[#0F172A] py-12 text-gray-300">
       <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
         <div className="mb-10 flex flex-col justify-between gap-10 lg:flex-row lg:gap-12">
-          <div className="max-w-sm shrink-0">
+          <div className="max-w-md shrink-0">
             <a href={`/${locale}`} className="inline-flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2563EB] text-xs font-semibold text-white">
                 X

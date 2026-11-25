@@ -180,7 +180,8 @@ export const zhCN: Dictionary = {
     ],
   },
   footer: {
-    blurb: "把网址或文稿做成有旁白的讲解。横版和竖版，中文和英文。",
+    blurb:
+      "XOOMOTION 是多语言 AI 视频平台，也是 AI 解说视频生成工具。贴上网站，它会写出脚本、加上 AI 配音并完成动画，把网页做成网站转视频。适合产品演示视频、SaaS 与初创公司的解说，以及中小企业和品牌的营销视频、企业宣传视频。配音涵盖英文、中文、泰语、越南语等更多语言，交付也很快。",
     member: "XOOCITY 成员",
     rights: "© 2026 XOOMOTION",
     terms: "服务条款",

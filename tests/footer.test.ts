@@ -25,6 +25,31 @@ test("footer keeps the membership line, XOOMOTION copyright, and no personal con
   }
   assert.equal(en.footer.member, "a XOOCITY Member");
   assert.equal(en.footer.rights, "© 2026 XOOMOTION");
+  const words = en.footer.blurb.trim().split(/\s+/);
+  const sentences = en.footer.blurb.split(/[.!?]/).filter((part) => part.trim().length > 0);
+  assert.ok(words.length >= 50 && words.length <= 80, `en blurb is ${words.length} words`);
+  assert.ok(sentences.length >= 2 && sentences.length <= 4, `en blurb has ${sentences.length} sentences`);
+  assert.match(en.footer.blurb, /multilingual AI video platform/);
+  assert.match(en.footer.blurb, /AI explainer video generator/);
+  assert.match(en.footer.blurb, /website\u2011to\u2011video/);
+  assert.match(en.footer.blurb, /AI voiceover/);
+  assert.match(en.footer.blurb, /product demo videos/);
+  assert.match(en.footer.blurb, /startup explainer videos/);
+  assert.match(en.footer.blurb, /marketing videos for SMBs and brands/);
+  assert.match(en.footer.blurb, /English, Chinese, Thai, Vietnamese/);
+  assert.match(en.footer.blurb, /fast turnaround/);
+  assert.doesNotMatch(en.footer.blurb, /\d/);
+  assert.match(zhCN.footer.blurb, /多语言 AI 视频平台/);
+  assert.match(zhCN.footer.blurb, /AI 解说视频/);
+  assert.match(zhCN.footer.blurb, /网站转视频/);
+  assert.match(zhCN.footer.blurb, /AI 配音/);
+  assert.match(zhCN.footer.blurb, /产品演示视频/);
+  assert.match(zhCN.footer.blurb, /企业宣传视频/);
+  assert.match(zhTW.footer.blurb, /多語言 AI 影片平台/);
+  assert.match(zhTW.footer.blurb, /網站轉影片/);
+  assert.match(zhTW.footer.blurb, /企業宣傳影片/);
+  assert.doesNotMatch(zhCN.footer.blurb, /\d/);
+  assert.doesNotMatch(zhTW.footer.blurb, /\d/);
 });
 
 test("public copy does not name a person or publish a contact address", () => {
