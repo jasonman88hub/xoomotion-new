@@ -46,7 +46,7 @@ export const ar: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "و9:16 في كل فيديو" },
+    { value: "16:9 + 9:16", label: "كل فيديو بالأفقي والعمودي" },
     { value: "12", label: "لغة للفيديو" },
     { value: "{pack1}", label: "للنسخة الأولى" },
     { value: "أنت", label: "تراجع النص أولًا" },
@@ -56,9 +56,11 @@ export const ar: Dictionary = {
     eyebrow: "نماذج",
     title: "فيلم حقيقي، صُنع بالطريقة نفسها التي سيُصنع بها فيديوك.",
     intro:
-      "هذا عرض منتج XOOER: إبراز، ترجمة، تعليق بالإنجليزية، وبطاقة ختام. XOOER (xooer.com) منصة GEO (تحسين محركات التوليد) من هونغ كونغ.",
-    landscapeTitle: "XOOER · أفقي",
+      "هذا عرض منتج XOOER بصيغتي 16:9 و9:16: إبراز، ترجمة، تعليق بالإنجليزية، وبطاقة ختام. XOOER (xooer.com) منصة GEO (تحسين محركات التوليد) من هونغ كونغ.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · تعليق بالإنجليزية",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · تعليق بالإنجليزية",
   },
   features: {
     eyebrow: "المزايا",

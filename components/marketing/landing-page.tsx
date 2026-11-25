@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { xooerDemo } from "@/lib/demo-video";
+import { xooerDemos } from "@/lib/demo-video";
 import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
@@ -83,7 +83,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 pb-10 md:grid-cols-4 md:px-6">
             {dictionary.stats.map((stat) => (
               <div key={stat.label}>
-                <dt className="font-display text-3xl font-semibold text-[#2563EB]">{withUsdPrices(stat.value, locale)}</dt>
+                <dt className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap text-[#2563EB] sm:text-3xl">
+                  {withUsdPrices(stat.value, locale)}
+                </dt>
                 <dd className="mt-1 text-sm text-slate-600">{stat.label}</dd>
               </div>
             ))}
@@ -99,12 +101,20 @@ export function LandingPage({ locale }: { locale: Locale }) {
               {dictionary.demo.title}
             </h2>
             <p className="mt-3 max-w-2xl text-[#D6E2F5]">{dictionary.demo.intro}</p>
-            <div className="mt-10">
+            <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(220px,0.6fr)]">
               <DemoPlayer
-                src={xooerDemo.src}
-                poster={xooerDemo.poster}
+                src={xooerDemos.landscape.src}
+                poster={xooerDemos.landscape.poster}
                 label={dictionary.demo.landscapeTitle}
                 caption={dictionary.demo.landscapeCaption}
+                orientation="landscape"
+              />
+              <DemoPlayer
+                src={xooerDemos.portrait.src}
+                poster={xooerDemos.portrait.poster}
+                label={dictionary.demo.portraitTitle}
+                caption={dictionary.demo.portraitCaption}
+                orientation="portrait"
               />
             </div>
           </div>

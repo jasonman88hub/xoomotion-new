@@ -54,7 +54,7 @@ export const en: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "and 9:16 on every video" },
+    { value: "16:9 + 9:16", label: "Every video in landscape and portrait" },
     { value: "12", label: "voice languages" },
     { value: "{pack1}", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
@@ -69,9 +69,11 @@ export const en: Dictionary = {
     eyebrow: "Demo",
     title: "A real film, made the same way yours will be.",
     intro:
-      "This is the XOOER product demo: a highlight, captions, English voice-over, and an end card. XOOER (xooer.com) is a Hong Kong GEO platform.",
-    landscapeTitle: "XOOER · landscape",
+      "This is the XOOER product demo in 16:9 and 9:16: a highlight, captions, English voice-over, and an end card. XOOER (xooer.com) is a Hong Kong GEO platform.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · English voice-over",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · English voice-over",
   },
   features: {
     eyebrow: "Features",

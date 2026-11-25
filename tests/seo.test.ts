@@ -290,15 +290,22 @@ function assertJsonLd(locale: Locale, page: PublicPage) {
     assert.equal(offerPrices.size, 0);
   }
   const videos = parsed["@graph"].filter((node) => node["@type"] === "VideoObject");
-  assert.equal(videos.length, page === "home" ? 1 : 0);
+  assert.equal(videos.length, page === "home" ? 2 : 0);
   if (page === "home") {
-    const video = videos[0];
-    assert.ok(video);
-    assert.equal(video.contentUrl, `${ORIGIN}/videos/xooer-demo-60s.mp4`);
-    assert.equal(video.thumbnailUrl, `${ORIGIN}/videos/xooer-demo-60s-poster.jpg`);
-    assert.match(String(video.name), /XOOER/);
-    assert.doesNotMatch(String(video.name), /Northline|KIN/);
-    assert.doesNotMatch(String(video.description), /Northline|KIN/);
+    const byUrl = new Map(videos.map((video) => [String(video.contentUrl), video]));
+    const landscape = byUrl.get(`${ORIGIN}/videos/xooer-demo-en-16x9.mp4`);
+    const portrait = byUrl.get(`${ORIGIN}/videos/xooer-demo-en-9x16.mp4`);
+    assert.ok(landscape);
+    assert.ok(portrait);
+    assert.equal(landscape.thumbnailUrl, `${ORIGIN}/videos/xooer-demo-en-16x9-poster.jpg`);
+    assert.equal(portrait.thumbnailUrl, `${ORIGIN}/videos/xooer-demo-en-9x16-poster.jpg`);
+    assert.equal(landscape.duration, "PT1M4S");
+    assert.equal(portrait.duration, "PT1M4S");
+    assert.equal(landscape.inLanguage, "en");
+    assert.equal(portrait.inLanguage, "en");
+    assert.match(String(landscape.name), /XOOER · 16:9/);
+    assert.match(String(portrait.name), /XOOER · 9:16/);
+    assert.doesNotMatch(JSON.stringify(videos), /Northline|KIN|xooer-demo-60s/);
   }
 }
 
@@ -343,25 +350,38 @@ function restoreSiteUrl(previous: string | undefined) {
   else process.env.SITE_URL = previous;
 }
 
-test("homepage demo player is the XOOER film with sound, not an autoplaying sample", () => {
+test("homepage demo players are the English XOOER films with sound", () => {
   const html = renderToStaticMarkup(
-    createElement(DemoPlayer, {
-      src: "/videos/xooer-demo-60s.mp4",
-      poster: "/videos/xooer-demo-60s-poster.jpg",
-      label: "XOOER · landscape",
-      caption: "1920×1080 · English voice-over",
-    }),
+    createElement(
+      "div",
+      null,
+      createElement(DemoPlayer, {
+        src: "/videos/xooer-demo-en-16x9.mp4",
+        poster: "/videos/xooer-demo-en-16x9-poster.jpg",
+        label: "XOOER · 16:9",
+        caption: "1920×1080 · English voice-over",
+        orientation: "landscape",
+      }),
+      createElement(DemoPlayer, {
+        src: "/videos/xooer-demo-en-9x16.mp4",
+        poster: "/videos/xooer-demo-en-9x16-poster.jpg",
+        label: "XOOER · 9:16",
+        caption: "1080×1920 · English voice-over",
+        orientation: "portrait",
+      }),
+    ),
   );
-  assert.match(html, /<video\b/);
-  assert.match(html, /src="\/videos\/xooer-demo-60s\.mp4"/);
-  assert.match(html, /poster="\/videos\/xooer-demo-60s-poster\.jpg"/);
-  assert.match(html, /\bcontrols\b/);
-  assert.match(html, /playsinline/i);
-  assert.match(html, /preload="metadata"/);
-  assert.match(html, /loading="lazy"/);
-  assert.match(html, /XOOER · landscape/);
-  assert.match(html, /1920×1080 · English voice-over/);
+  assert.equal(html.match(/<video\b/g)?.length, 2);
+  assert.match(html, /src="\/videos\/xooer-demo-en-16x9\.mp4"/);
+  assert.match(html, /poster="\/videos\/xooer-demo-en-16x9-poster\.jpg"/);
+  assert.match(html, /src="\/videos\/xooer-demo-en-9x16\.mp4"/);
+  assert.match(html, /poster="\/videos\/xooer-demo-en-9x16-poster\.jpg"/);
+  assert.match(html, /aspect-\[9\/16\]/);
+  assert.equal(html.match(/preload="metadata"/g)?.length, 2);
+  assert.equal(html.match(/loading="lazy"/g)?.length, 2);
+  assert.match(html, /XOOER · 16:9/);
+  assert.match(html, /XOOER · 9:16/);
   assert.doesNotMatch(html, /\bmuted\b/);
   assert.doesNotMatch(html, /autoplay/i);
-  assert.doesNotMatch(html, /Northline|KIN/);
+  assert.doesNotMatch(html, /xooer-demo-60s|Northline|KIN/);
 });

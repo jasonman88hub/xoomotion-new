@@ -46,7 +46,7 @@ export const ko: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "모든 영상에 9:16" },
+    { value: "16:9 + 9:16", label: "모든 영상에 가로와 세로" },
     { value: "12", label: "영상 언어" },
     { value: "{pack1}", label: "첫 한 편" },
     { value: "직접", label: "대본을 먼저 확인" },
@@ -56,9 +56,11 @@ export const ko: Dictionary = {
     eyebrow: "샘플",
     title: "실제 영상 한 편. 당신 영상과 같은 방식입니다.",
     intro:
-      "XOOER 제품 데모입니다. 하이라이트, 자막, 영어 내레이션, 엔드 카드. XOOER(xooer.com)는 홍콩의 GEO(생성 엔진 최적화) 플랫폼입니다.",
-    landscapeTitle: "XOOER · 가로",
+      "XOOER 제품 데모입니다. 16:9과 9:16, 하이라이트, 자막, 영어 내레이션, 엔드 카드. XOOER(xooer.com)는 홍콩의 GEO(생성 엔진 최적화) 플랫폼입니다.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · 영어 내레이션",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · 영어 내레이션",
   },
   features: {
     eyebrow: "기능",

@@ -46,7 +46,7 @@ export const sv: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "och 9:16 i varje film" },
+    { value: "16:9 + 9:16", label: "Varje film i liggande och stående" },
     { value: "12", label: "filmspråk" },
     { value: "{pack1}", label: "för första versionen" },
     { value: "Du", label: "godkänner manuset först" },
@@ -56,9 +56,11 @@ export const sv: Dictionary = {
     eyebrow: "Exempel",
     title: "En riktig film, gjord på samma sätt som din blir.",
     intro:
-      "Det här är XOOERs produktdemo: en markering, text, engelskt tal och ett slutkort. XOOER (xooer.com) är en GEO-plattform (generativ sökmotoroptimering) från Hongkong.",
-    landscapeTitle: "XOOER · liggande",
+      "Det här är XOOERs produktdemo i 16:9 och 9:16: en markering, text, engelskt tal och ett slutkort. XOOER (xooer.com) är en GEO-plattform (generativ sökmotoroptimering) från Hongkong.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · engelskt tal",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · engelskt tal",
   },
   features: {
     eyebrow: "Funktioner",

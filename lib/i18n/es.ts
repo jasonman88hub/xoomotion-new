@@ -46,7 +46,7 @@ export const es: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "y 9:16 en cada vídeo" },
+    { value: "16:9 + 9:16", label: "Cada vídeo en horizontal y vertical" },
     { value: "12", label: "idiomas de vídeo" },
     { value: "{pack1}", label: "el primer corte" },
     { value: "Tú", label: "apruebas el guion antes" },
@@ -56,9 +56,11 @@ export const es: Dictionary = {
     eyebrow: "Muestra",
     title: "Un vídeo real, hecho igual que el tuyo.",
     intro:
-      "Es la demo de producto de XOOER: un destaque, subtítulos, narración en inglés y tarjeta final. XOOER (xooer.com) es una plataforma GEO (optimización para motores generativos) de Hong Kong.",
-    landscapeTitle: "XOOER · horizontal",
+      "Es la demo de producto de XOOER en 16:9 y 9:16: un destaque, subtítulos, narración en inglés y tarjeta final. XOOER (xooer.com) es una plataforma GEO (optimización para motores generativos) de Hong Kong.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · narración en inglés",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · narración en inglés",
   },
   features: {
     eyebrow: "Funciones",

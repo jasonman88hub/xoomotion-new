@@ -55,7 +55,7 @@ export const vi: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "và 9:16 trên mỗi video" },
+    { value: "16:9 + 9:16", label: "Mỗi video có cả khung ngang và khung dọc" },
     { value: "12", label: "ngôn ngữ video" },
     { value: "{pack1}", label: "cho bản đầu tiên" },
     { value: "Bạn", label: "duyệt kịch bản trước" },
@@ -70,9 +70,11 @@ export const vi: Dictionary = {
     eyebrow: "Mẫu",
     title: "Một video thật, làm đúng cách video của bạn sẽ được làm.",
     intro:
-      "Đây là video demo sản phẩm của XOOER: điểm nhấn, phụ đề, lời dẫn tiếng Anh và thẻ kết. XOOER (xooer.com) là nền tảng GEO (tối ưu công cụ sinh nội dung) tại Hồng Kông.",
-    landscapeTitle: "XOOER · ngang",
+      "Đây là video demo sản phẩm của XOOER ở cả 16:9 và 9:16: điểm nhấn, phụ đề, lời dẫn tiếng Anh và thẻ kết. XOOER (xooer.com) là nền tảng GEO (tối ưu công cụ sinh nội dung) tại Hồng Kông.",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · lời dẫn tiếng Anh",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · lời dẫn tiếng Anh",
   },
   features: {
     eyebrow: "Tính năng",

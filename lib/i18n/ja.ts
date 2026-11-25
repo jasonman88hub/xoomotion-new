@@ -55,7 +55,7 @@ export const ja: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "どの動画にも9:16" },
+    { value: "16:9 + 9:16", label: "どの動画も横と縦" },
     { value: "12", label: "選べる動画の言語" },
     { value: "{pack1}", label: "最初の1本" },
     { value: "あなた", label: "先に台本を確認" },
@@ -70,9 +70,11 @@ export const ja: Dictionary = {
     eyebrow: "サンプル",
     title: "本物の一本。作り方は、あなたの動画と同じです。",
     intro:
-      "これは XOOER の製品デモです。ハイライト、字幕、英語ナレーション、エンドカード。XOOER（xooer.com）は香港の GEO（生成エンジン最適化）プラットフォームです。",
-    landscapeTitle: "XOOER · 横",
+      "これは XOOER の製品デモです。16:9 と 9:16、ハイライト、字幕、英語ナレーション、エンドカード。XOOER（xooer.com）は香港の GEO（生成エンジン最適化）プラットフォームです。",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · 英語ナレーション",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · 英語ナレーション",
   },
   features: {
     eyebrow: "機能",

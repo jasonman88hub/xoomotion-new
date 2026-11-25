@@ -1,4 +1,4 @@
-import { xooerDemo } from "@/lib/demo-video";
+import { xooerDemos } from "@/lib/demo-video";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { pricing, withUsdPrices } from "@/lib/pricing";
@@ -129,16 +129,27 @@ function howToNode(locale: Locale): JsonObject {
 
 function videoNodes(locale: Locale, origin: string): JsonObject[] {
   const dictionary = getDictionary(locale);
+  const shared = {
+    uploadDate: xooerDemos.uploadDate,
+    duration: xooerDemos.duration,
+    inLanguage: "en",
+  };
   return [
     {
       "@type": "VideoObject",
       name: dictionary.demo.landscapeTitle,
-      description: dictionary.demo.intro,
-      thumbnailUrl: `${origin}${xooerDemo.poster}`,
-      contentUrl: `${origin}${xooerDemo.src}`,
-      uploadDate: xooerDemo.uploadDate,
-      duration: xooerDemo.duration,
-      inLanguage: "en",
+      description: dictionary.demo.landscapeCaption,
+      thumbnailUrl: `${origin}${xooerDemos.landscape.poster}`,
+      contentUrl: `${origin}${xooerDemos.landscape.src}`,
+      ...shared,
+    },
+    {
+      "@type": "VideoObject",
+      name: dictionary.demo.portraitTitle,
+      description: dictionary.demo.portraitCaption,
+      thumbnailUrl: `${origin}${xooerDemos.portrait.poster}`,
+      contentUrl: `${origin}${xooerDemos.portrait.src}`,
+      ...shared,
     },
   ];
 }

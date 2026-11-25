@@ -54,7 +54,7 @@ export const zhTW: Dictionary = {
     ],
   },
   stats: [
-    { value: "16:9", label: "每支影片都含 9:16" },
+    { value: "16:9 + 9:16", label: "每支影片都有橫式和直式" },
     { value: "12", label: "種配音語言" },
     { value: "{pack1}", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
@@ -69,9 +69,11 @@ export const zhTW: Dictionary = {
     eyebrow: "示範",
     title: "一支真實成片，做法和你的一樣。",
     intro:
-      "這是 XOOER 的產品示範：重點、字幕、英文配音和片尾。XOOER（xooer.com）是香港的 GEO（生成式引擎優化）平台。",
-    landscapeTitle: "XOOER · 橫式",
+      "這是 XOOER 的產品示範，橫式 16:9 和直式 9:16：重點、字幕、英文配音和片尾。XOOER（xooer.com）是香港的 GEO（生成式引擎優化）平台。",
+    landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · 英文配音",
+    portraitTitle: "XOOER · 9:16",
+    portraitCaption: "1080×1920 · 英文配音",
   },
   features: {
     eyebrow: "功能",
