@@ -1,5 +1,23 @@
 import { readEnv } from "@/lib/env";
 import { videoScriptSchema, type DraftInput, type VideoScript } from "@/lib/script/types";
+import { videoLanguageProfiles } from "@/lib/video-language";
+
+export function scriptSystemPrompt(input: DraftInput): string {
+  const name = videoLanguageProfiles[input.language].englishName;
+  const style = input.style ?? "professional";
+  return [
+    `You write short explainer-video scripts natively in ${name} (${input.language}).`,
+    "Return JSON only with title, language, scenes, and endCard.",
+    "scenes is an array of {id, narration, caption, focusText, zoom}.",
+    "Narration is spoken aloud, one or two sentences. caption is under 80 characters.",
+    `Write the title, narration, captions, and end-card headline as a native ${name} speaker would explain this product.`,
+    "Do not translate an English script word by word, and do not leave those fields in English unless the requested language is English.",
+    "Keep brand names, product names, URLs, and email addresses as they appear in the outline.",
+    "focusText must be copied from the outline headings so the on-screen highlight still matches the page.",
+    `Style: ${style}. Professional is crisp and businesslike. Friendly is casual and upbeat. Storytelling opens with a narrative hook.`,
+    "Do not invent customer claims that are not in the outline.",
+  ].join(" ");
+}
 
 export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
   const key = readEnv("OPENAI_API_KEY");
@@ -18,8 +36,7 @@ export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
       messages: [
         {
           role: "system",
-          content:
-            `You write short explainer-video scripts. Return JSON only with title, language, scenes, and endCard. scenes is an array of {id, narration, caption, focusText, zoom}. Narration is spoken aloud, one or two sentences. caption is under 80 characters. Write in the requested language. Style: ${input.style ?? "professional"}. Professional is crisp and businesslike. Friendly is casual and upbeat. Storytelling opens with a narrative hook. Do not invent customer claims that are not in the outline.`,
+          content: scriptSystemPrompt(input),
         },
         {
           role: "user",

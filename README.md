@@ -1,6 +1,6 @@
 # XOOMOTION
 
-XOOMOTION turns a public website URL, or a PPT/PDF deck, into a narrated explainer. Each paid video includes landscape 16:9 and vertical 9:16. Voice-over is English, Simplified Chinese, or Traditional Chinese. Pro can render Chinese and English from one job.
+XOOMOTION turns a public website URL, or a PPT/PDF deck, into a narrated explainer. Each paid video includes landscape 16:9 and vertical 9:16. The video language is chosen per job and does not follow the site language. One video uses one language.
 
 It is a product of XOOCITY Meta Technology Ltd., Hong Kong. Jason Wan is the owner.
 
@@ -42,10 +42,21 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `STRIPE_SECRET_KEY` | Checkout and webhooks | `sk_test_...` until you go live. |
 | `STRIPE_WEBHOOK_SECRET` | `POST /api/stripe/webhook` | From the Stripe CLI or the Dashboard endpoint. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Checkout client | Stored for the live switch. The server creates the Checkout Session. |
-| `HEYGEN_API_KEY` | spoken voice | Absent: the worker uses `espeak-ng`. |
+| `HEYGEN_API_KEY` | spoken voice | Absent: the worker uses `espeak-ng` with a voice for the job language. |
 | `HEYGEN_TTS_MODEL` | voice model | Default `heygen-voice-1-turbo-free`. |
-| `HEYGEN_VOICE_EN` | English voice id | Default public voice Nadine. |
-| `HEYGEN_VOICE_ZH` | Chinese voice id | HeyGen language code is `zh` for both Mandarin locales. |
+| `HEYGEN_VOICE_EN` | English voice id | Unset: first public HeyGen voice for `en` / `en-US`. |
+| `HEYGEN_VOICE_ZH` | Chinese voice id | Fallback for both `zh-CN` and `zh-TW` when the locale-specific variable is unset. |
+| `HEYGEN_VOICE_ZH_CN` | Simplified Chinese voice id | Unset: public list filtered by `zh` and `zh-CN`. |
+| `HEYGEN_VOICE_ZH_TW` | Traditional Chinese voice id | Unset: `HEYGEN_VOICE_ZH`, then the public Mandarin list. |
+| `HEYGEN_VOICE_JA` | Japanese voice id | Unset: public list filtered by `ja` / `ja-JP`. |
+| `HEYGEN_VOICE_KO` | Korean voice id | Unset: public list filtered by `ko`. Empty list uses espeak `ko`. |
+| `HEYGEN_VOICE_TH` | Thai voice id | Unset: public list filtered by `th` / `th-TH`. |
+| `HEYGEN_VOICE_VI` | Vietnamese voice id | Unset: public list filtered by `vi`. Empty list uses espeak `vi`. |
+| `HEYGEN_VOICE_ES` | Spanish voice id | Unset: public list filtered by `es` / `es-ES`. |
+| `HEYGEN_VOICE_PT` | Portuguese voice id | Unset: public list filtered by `pt`. |
+| `HEYGEN_VOICE_AR` | Arabic voice id | Unset: public list filtered by `ar` / `ar-001`. |
+| `HEYGEN_VOICE_RU` | Russian voice id | Unset: public list filtered by `ru` / `ru-RU`. |
+| `HEYGEN_VOICE_SV` | Swedish voice id | Unset: public list filtered by `sv`. Empty list uses espeak `sv`. |
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
@@ -136,7 +147,7 @@ npm run sample:render
 
 `sample:render` drafts a job against `{SITE_URL}/sample/lumen` and renders it in this process. The dev server has to be up so Chrome can open that page.
 
-HeyGen speech is `POST https://api.heygen.com/v3/models/audio/tts`. Without `HEYGEN_API_KEY`, narration falls back to `espeak-ng` (`en-us` and `cmn`).
+HeyGen speech is `POST https://api.heygen.com/v3/models/audio/tts`. The voice id comes from `HEYGEN_VOICE_<LANG>` (`HEYGEN_VOICE_EN`, `HEYGEN_VOICE_ZH_CN`, `HEYGEN_VOICE_ZH_TW`, `HEYGEN_VOICE_JA`, `HEYGEN_VOICE_KO`, `HEYGEN_VOICE_TH`, `HEYGEN_VOICE_VI`, `HEYGEN_VOICE_ES`, `HEYGEN_VOICE_PT`, `HEYGEN_VOICE_AR`, `HEYGEN_VOICE_RU`, `HEYGEN_VOICE_SV`). `HEYGEN_VOICE_ZH` still covers both Chinese locales when the specific variable is unset. With a key and no id, the worker calls `GET https://api.heygen.com/v3/models/audio/voices?type=public&language=<code>` and uses the first active voice, preferring the locale when HeyGen publishes one. If that list is empty, narration uses `espeak-ng` (`en-us`, `cmn`, `ja`, `ko`, `th`, `vi`, `es`, `pt`, `ar`, `ru`, `sv`). Without `HEYGEN_API_KEY`, every language uses espeak.
 
 ### Deploy the worker
 
@@ -147,13 +158,13 @@ docker build -f worker/Dockerfile -t xoomotion-worker .
 docker run --env-file .env.local -e CHROME_PATH=/usr/bin/chromium xoomotion-worker
 ```
 
-The image is Debian with Chromium, ffmpeg, Noto CJK fonts, espeak-ng, and poppler.
+The image is Debian with Chromium, ffmpeg, espeak-ng, poppler, and Noto fonts: Noto Sans (Latin, Vietnamese, Cyrillic), Noto Sans Thai, Noto Sans CJK, and Noto Sans Arabic / Noto Naskh Arabic. Arabic captions are laid out right to left. Thai and CJK captions break on words, not on spaces.
 
 On Fly.io, Render, or Railway:
 
 - Use `worker/Dockerfile` as the Docker build file and the repo root as the context.
 - Set `DATABASE_URL` to the same Neon database as the web app.
-- Set `HEYGEN_API_KEY`, `HEYGEN_VOICE_EN`, and `HEYGEN_VOICE_ZH` when you want HeyGen voices.
+- Set `HEYGEN_API_KEY` and any `HEYGEN_VOICE_<LANG>` ids you want to pin. Unset languages use the public HeyGen voice list, then espeak-ng.
 - Set `CHROME_PATH=/usr/bin/chromium`.
 - Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET` on both the web app and the worker. The web app stores style previews and uploaded decks there. The worker downloads the deck, renders, and uploads the MP4s. Downloads use a signed URL, or `R2_PUBLIC_BASE_URL` when that is set.
 - Without R2, local dev uses `STORAGE_DIR` (default `./storage`). Vercel’s disk is read-only aside from `/tmp`, so a deployed web app needs R2. See `DEPLOY.md`.

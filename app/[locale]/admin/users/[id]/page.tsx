@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
-import { displayName, formatWhen, requireAdmin } from "@/lib/office";
+import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -220,7 +220,9 @@ async function UserDetail({
               <article key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">
                 <div>
                   <p className="font-medium text-slate-900">{job.title}</p>
-                  <p className="text-xs text-slate-500">{formatWhen(job.updatedAt, locale)}</p>
+                  <p className="text-xs text-slate-500">
+                    {dictionary.office.language}: {formatJobLanguages(job.languages, dictionary.start.videoLanguageNames)} · {formatWhen(job.updatedAt, locale)}
+                  </p>
                 </div>
                 <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
               </article>

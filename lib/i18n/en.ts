@@ -48,7 +48,7 @@ export const en: Dictionary = {
   },
   stats: [
     { value: "16:9", label: "and 9:16 on every video" },
-    { value: "EN+", label: "Chinese, Thai, Vietnamese, and more" },
+    { value: "12", label: "voice languages" },
     { value: "$9.90", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
   ],
@@ -82,7 +82,7 @@ export const en: Dictionary = {
       },
       {
         title: "Multilingual AI video",
-        body: "English, Chinese, Thai, Vietnamese, and more. Each video uses one language. Another language uses another credit.",
+        body: "Choose the video language on each job. It stays independent of this site's language. English, Chinese, Thai, Vietnamese, and more. One language per video.",
       },
       {
         title: "Both aspect ratios",
@@ -139,7 +139,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which voice-over languages are included?",
-        a: "English, Chinese, Thai, Vietnamese, and more. Each video uses one language. Render another language with another credit.",
+        a: "English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish. You pick the video language per job, separate from the site language. Each video uses one language. Another language takes another credit.",
       },
       {
         q: "Do you film the live website?",
@@ -282,8 +282,22 @@ export const en: Dictionary = {
     intro: "We draft a script from the page or the deck. You can edit every line before rendering.",
     urlLabel: "Website URL",
     fileLabel: "PPT, PPTX, or PDF",
-    languages: "Voice-over",
-    languageHint: "Each video uses one language and must finish within 60 seconds, including the end card.",
+    languages: "Video language",
+    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language and must finish within 60 seconds, including the end card.",
+    videoLanguageNames: {
+      en: "English",
+      "zh-CN": "Simplified Chinese",
+      "zh-TW": "Traditional Chinese",
+      ja: "Japanese",
+      ko: "Korean",
+      th: "Thai",
+      vi: "Vietnamese",
+      es: "Spanish",
+      pt: "Portuguese",
+      ar: "Arabic",
+      ru: "Russian",
+      sv: "Swedish",
+    },
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
   },

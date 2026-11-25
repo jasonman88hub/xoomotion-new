@@ -1,4 +1,6 @@
 import sharp from "sharp";
+import { captionFontFamily, textDirection } from "@/lib/video-language";
+import { wrapCaption } from "@/worker/line-break";
 
 export type Box = { x: number; y: number; width: number; height: number };
 export type FrameSize = { width: number; height: number };
@@ -7,6 +9,7 @@ export async function frameScene(input: {
   png: Buffer;
   caption: string;
   size: FrameSize;
+  language?: string;
   box?: Box | null;
 }) {
   const { width, height } = input.size;
@@ -18,6 +21,7 @@ export async function frameScene(input: {
     width,
     height,
     caption: input.caption,
+    language: input.language,
     box: input.box,
   });
   return sharp(base).composite([{ input: overlay, top: 0, left: 0 }]).png().toBuffer();
@@ -29,17 +33,31 @@ export async function endCardPng(input: {
   url: string;
   contact: string;
   logoText: string;
+  language?: string;
   logoPng?: Buffer | null;
 }) {
   const { width, height } = input.size;
+  const rtl = textDirection(input.language) === "rtl";
+  const portrait = height > width;
+  const segmented = /[\u0E00-\u0E7F\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(input.headline);
+  const headlineLimit = portrait ? (segmented ? 12 : 22) : segmented ? 16 : 32;
+  const headlineLines = wrapCaption(input.headline, headlineLimit, input.language).slice(0, 2);
+  const headlineSize = portrait ? 56 : 72;
+  const anchorX = rtl ? width - 96 : 96;
+  const headline = headlineLines
+    .map((line, index) => {
+      const y = Math.round(height * 0.46) + index * (headlineSize + 8);
+      return `<text ${textAnchor(rtl, anchorX)} y="${y}" fill="#f8fafc" font-family="${captionFontFamily}" font-size="${headlineSize}">${xml(line)}</text>`;
+    })
+    .join("");
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#07111f"/>
   <rect x="48" y="48" width="${width - 96}" height="${height - 96}" rx="28" fill="none" stroke="#2563eb" stroke-width="4"/>
-  <text x="96" y="${Math.round(height * 0.38)}" fill="#67e8f9" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 28 : 24}" letter-spacing="4">${xml(input.logoText)}</text>
-  <text x="96" y="${Math.round(height * 0.5)}" fill="#f8fafc" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 72 : 56}">${xml(input.headline)}</text>
-  <text x="96" y="${Math.round(height * 0.64)}" fill="#f4efe6" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 32 : 28}">${xml(input.url)}</text>
-  <text x="96" y="${Math.round(height * 0.72)}" fill="#d9d0c2" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="${width > height ? 28 : 24}">${xml(input.contact)}</text>
+  <text x="96" y="${Math.round(height * 0.32)}" fill="#67e8f9" font-family="${captionFontFamily}" font-size="${portrait ? 24 : 28}" letter-spacing="4">${xml(input.logoText)}</text>
+  ${headline}
+  <text ${ltrAnchor(rtl, anchorX)} y="${Math.round(height * 0.68)}" fill="#f4efe6" font-family="${captionFontFamily}" font-size="${portrait ? 28 : 32}">${xml(input.url)}</text>
+  <text ${ltrAnchor(rtl, anchorX)} y="${Math.round(height * 0.76)}" fill="#d9d0c2" font-family="${captionFontFamily}" font-size="${portrait ? 24 : 28}">${xml(input.contact)}</text>
 </svg>`;
   let image = sharp(Buffer.from(svg)).png();
   if (input.logoPng) {
@@ -49,15 +67,18 @@ export async function endCardPng(input: {
   return image.png().toBuffer();
 }
 
-function captionSvg(input: { width: number; height: number; caption: string; box?: Box | null }) {
+function captionSvg(input: { width: number; height: number; caption: string; language?: string; box?: Box | null }) {
   const portrait = input.height > input.width;
-  const bar = portrait ? Math.round(input.height * 0.16) : 140;
   const fontSize = portrait ? 40 : 36;
-  const lines = wrap(input.caption, portrait ? 16 : 40).slice(0, 3);
+  const lineHeight = fontSize + 12;
+  const lines = wrapCaption(input.caption, portrait ? 16 : 40, input.language).slice(0, 3);
+  const bar = Math.max(portrait ? Math.round(input.height * 0.16) : 140, 36 + lines.length * lineHeight);
+  const rtl = textDirection(input.language) === "rtl";
+  const anchorX = rtl ? input.width - 64 : 64;
   const text = lines
     .map((line, index) => {
-      const y = input.height - bar + 70 + index * (fontSize + 12);
-      return `<text x="64" y="${y}" fill="#f4efe6" font-family="Noto Sans CJK SC, Noto Sans CJK TC, Noto Sans, sans-serif" font-size="${fontSize}">${xml(line)}</text>`;
+      const y = input.height - bar + 70 + index * lineHeight;
+      return `<text ${textAnchor(rtl, anchorX)} y="${y}" fill="#f4efe6" font-family="${captionFontFamily}" font-size="${fontSize}">${xml(line)}</text>`;
     })
     .join("");
   const highlight = input.box
@@ -71,27 +92,14 @@ function captionSvg(input: { width: number; height: number; caption: string; box
 </svg>`);
 }
 
-function wrap(text: string, maxChars: number) {
-  const value = text.replace(/\s+/g, " ").trim();
-  if (!value) return [""];
-  const cjk = (value.match(/[^\u0000-\u007f]/g) ?? []).length > value.length * 0.3;
-  if (cjk) {
-    const lines = [];
-    for (let index = 0; index < value.length; index += maxChars) lines.push(value.slice(index, index + maxChars));
-    return lines;
-  }
-  const words = value.split(" ");
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const next = current ? `${current} ${word}` : word;
-    if (next.length > maxChars && current) {
-      lines.push(current);
-      current = word;
-    } else current = next;
-  }
-  if (current) lines.push(current);
-  return lines;
+function textAnchor(rtl: boolean, x: number) {
+  if (!rtl) return `x="${x}" text-anchor="start"`;
+  return `x="${x}" text-anchor="end" direction="rtl" unicode-bidi="embed"`;
+}
+
+function ltrAnchor(rtl: boolean, x: number) {
+  if (!rtl) return `x="${x}" text-anchor="start"`;
+  return `x="${x}" text-anchor="end" direction="ltr"`;
 }
 
 function xml(value: string) {

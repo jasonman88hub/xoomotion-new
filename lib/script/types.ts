@@ -1,6 +1,19 @@
 import { z } from "zod";
 
-export const videoLanguages = ["en", "zh-CN", "zh-TW"] as const;
+export const videoLanguages = [
+  "en",
+  "zh-CN",
+  "zh-TW",
+  "ja",
+  "ko",
+  "th",
+  "vi",
+  "es",
+  "pt",
+  "ar",
+  "ru",
+  "sv",
+] as const;
 export type VideoLanguage = (typeof videoLanguages)[number];
 
 export const sceneSchema = z.object({
@@ -59,18 +72,4 @@ export type DraftInput = {
 
 export function isVideoLanguage(value: string): value is VideoLanguage {
   return (videoLanguages as readonly string[]).includes(value);
-}
-
-export function heygenLanguage(language: VideoLanguage): "en" | "zh" {
-  switch (language) {
-    case "en":
-      return "en";
-    case "zh-CN":
-    case "zh-TW":
-      return "zh";
-    default: {
-      const exhaustive: never = language;
-      return exhaustive;
-    }
-  }
 }

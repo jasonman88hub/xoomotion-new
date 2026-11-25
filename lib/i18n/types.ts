@@ -1,3 +1,5 @@
+import type { VideoLanguage } from "@/lib/script/types";
+
 export type PageCopy = {
   title: string;
   description: string;
@@ -309,6 +311,7 @@ export type Dictionary = {
     fileLabel: string;
     languages: string;
     languageHint: string;
+    videoLanguageNames: Record<VideoLanguage, string>;
     submit: string;
     needAccount: string;
   };

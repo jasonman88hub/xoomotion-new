@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import sharp from "sharp";
+import { captionFontFamily } from "@/lib/video-language";
 import { run } from "@/worker/exec";
 
 export async function deckFrames(file: string, dir: string) {
@@ -38,14 +39,14 @@ async function pptxPages(file: string, dir: string) {
 <svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
   <rect width="1920" height="1080" fill="#f7f1e8"/>
   <rect x="0" y="0" width="18" height="1080" fill="#e23d2b"/>
-  <text x="96" y="220" font-family="Noto Serif CJK SC, serif" font-size="72" fill="#1c1915">${escapeXml(title)}</text>
+  <text x="96" y="220" font-family="${captionFontFamily}" font-size="72" fill="#1c1915">${escapeXml(title)}</text>
   ${bullets
     .map(
       (line, lineIndex) =>
-        `<text x="110" y="${360 + lineIndex * 90}" font-family="Noto Sans CJK SC, sans-serif" font-size="36" fill="#3d3832">${escapeXml(line)}</text>`,
+        `<text x="110" y="${360 + lineIndex * 90}" font-family="${captionFontFamily}" font-size="36" fill="#3d3832">${escapeXml(line)}</text>`,
     )
     .join("")}
-  <text x="96" y="1000" font-family="Noto Sans, sans-serif" font-size="24" fill="#5c564c">XOOMOTION · slide ${index + 1}</text>
+  <text x="96" y="1000" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · slide ${index + 1}</text>
 </svg>`;
     const target = path.join(dir, `deck-${index + 1}.png`);
     await writeFile(target, await sharp(Buffer.from(svg)).png().toBuffer());
