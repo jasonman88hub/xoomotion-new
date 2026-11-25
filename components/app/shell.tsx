@@ -1,7 +1,8 @@
 import { MobileNav } from "@/components/app/mobile-nav";
+import { LanguageMenu } from "@/components/marketing/language-menu";
 import { faintGrid } from "@/lib/office";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { LOCALES, type Locale } from "@/lib/locales";
+import type { Locale } from "@/lib/locales";
 import { SITE_NAME } from "@/lib/site";
 
 function navActive(match: "exact" | "prefix" | "videos", path: string, bare: string) {
@@ -18,12 +19,6 @@ function navActive(match: "exact" | "prefix" | "videos", path: string, bare: str
     }
   }
 }
-
-const localeLabel: Record<Locale, string> = {
-  en: "EN",
-  "zh-CN": "简体",
-  "zh-TW": "繁體",
-};
 
 export function AppShell({
   locale,
@@ -109,24 +104,12 @@ export function AppShell({
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] text-white">X</span>
               {SITE_NAME}
             </a>
-            <MobileNav label={dictionary.office.menu} items={items} />
+            <MobileNav label={dictionary.office.menu} items={items}>
+              <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
+            </MobileNav>
             <p className="hidden text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>
           </div>
-          <nav aria-label="Language" className="flex items-center rounded-full border border-[#E2E8F0] bg-white p-1 text-xs">
-            {LOCALES.map((item) => (
-              <a
-                key={item}
-                href={`/${item}${path}`}
-                className={
-                  item === locale
-                    ? "rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
-                    : "rounded-full px-2.5 py-1 text-slate-600"
-                }
-              >
-                {localeLabel[item]}
-              </a>
-            ))}
-          </nav>
+          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
         </header>
         <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>

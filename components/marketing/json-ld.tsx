@@ -1,6 +1,6 @@
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { pricing } from "@/lib/pricing";
+import { pricing, withUsdPrices } from "@/lib/pricing";
 import { COMPANY, CONTACT_EMAIL, FOUNDER, SITE_NAME, siteUrl } from "@/lib/site";
 
 export function JsonLd({ locale }: { locale: Locale }) {
@@ -43,7 +43,7 @@ export function JsonLd({ locale }: { locale: Locale }) {
         mainEntity: dictionary.faq.items.map((item) => ({
           "@type": "Question",
           name: item.q,
-          acceptedAnswer: { "@type": "Answer", text: item.a },
+          acceptedAnswer: { "@type": "Answer", text: withUsdPrices(item.a, locale) },
         })),
       },
     ],

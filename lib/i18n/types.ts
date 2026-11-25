@@ -11,7 +11,10 @@ export type Dictionary = {
     login: string;
     signup: string;
     dashboard: string;
+    language: string;
   };
+  common: { loading: string };
+  notFound: { title: string; body: string; home: string };
   hero: {
     eyebrow: string;
     title: string;
@@ -80,6 +83,19 @@ export type Dictionary = {
     disabled: string;
     magicLocal: string;
     passwordRule: string;
+    errorInvalid: string;
+    errorExists: string;
+    errorConfig: string;
+  };
+  email: {
+    magicSubject: string;
+    magicBody: string;
+    purchaseSubject: string;
+    purchaseOne: string;
+    purchaseMany: string;
+    purchaseDashboard: string;
+    readySubject: string;
+    readyBody: string;
   };
   app: {
     credits: string;
@@ -290,6 +306,11 @@ export type Dictionary = {
     videoLanguageNames: Record<VideoLanguage, string>;
     submit: string;
     needAccount: string;
+    errorUrl: string;
+    errorFile: string;
+    errorSize: string;
+    errorType: string;
+    errorGeneric: string;
   };
   job: {
     scriptTitle: string;

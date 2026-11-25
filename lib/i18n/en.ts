@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: "XOOMOTION — URL or deck to narrated explainer",
     description:
-      "XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video with Chinese or English voice-over, in 16:9 and 9:16. A product of XOOCITY Meta Technology Ltd., Hong Kong.",
+      "XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video. Pick the video language per job. Every video includes 16:9 and 9:16. A product of XOOCITY Meta Technology Ltd., Hong Kong.",
     ogTitle: "Turn a URL or a deck into a narrated explainer",
   },
   nav: {
@@ -16,17 +16,24 @@ export const en: Dictionary = {
     login: "Log in",
     signup: "Create account",
     dashboard: "Dashboard",
+    language: "Language",
+  },
+  common: { loading: "Loading…" },
+  notFound: {
+    title: "That page is not here.",
+    body: "The link may be old. Choose a language and start again from the home page.",
+    home: "Go to the home page",
   },
   hero: {
     eyebrow: "Hong Kong · XOOCITY Meta Technology Ltd.",
     title: "Turn a website or a deck into a narrated explainer.",
     subtitle:
-      "Paste a URL or upload a PPT/PDF. XOOMOTION drafts the script from the real pages, waits for your edit, then delivers landscape 16:9 and vertical 9:16 with Chinese or English voice-over.",
+      "Paste a URL or upload a PPT/PDF. XOOMOTION drafts the script from the real pages, waits for your edit, then delivers landscape 16:9 and vertical 9:16. You choose the video language on the next step.",
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
     uploadCta: "Upload a PPT or PDF",
-    note: "Credit packs from $9.90. Both formats. 60 seconds max. You approve the script first.",
+    note: "Credit packs from {pack1}. Both formats. 60 seconds max. You approve the script first.",
   },
   how: {
     eyebrow: "How it works",
@@ -49,7 +56,7 @@ export const en: Dictionary = {
   stats: [
     { value: "16:9", label: "and 9:16 on every video" },
     { value: "12", label: "voice languages" },
-    { value: "$9.90", label: "for the first cut" },
+    { value: "{pack1}", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
   ],
   flow: {
@@ -167,7 +174,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is $9.90. 3 videos are $24.90, about $8.30 each. 6 videos are $39.90, about $6.65 each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 6 videos are {pack6}, about {each6} each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
@@ -201,6 +208,19 @@ export const en: Dictionary = {
     disabled: "This account is disabled.",
     magicLocal: "Email delivery is not configured. This one-time link signs you in:",
     passwordRule: "At least 8 characters.",
+    errorInvalid: "Check the email, and use a password of at least 8 characters.",
+    errorExists: "An account with that email already exists. Log in instead.",
+    errorConfig: "Accounts are not available yet. The database is not configured.",
+  },
+  email: {
+    magicSubject: "Your XOOMOTION sign-in link",
+    magicBody: "Sign in to XOOMOTION:\n{link}\nThis link expires in 30 minutes.",
+    purchaseSubject: "Your XOOMOTION credits are ready",
+    purchaseOne: "1 video credit is on your account.",
+    purchaseMany: "{count} video credits are on your account.",
+    purchaseDashboard: "Open the dashboard: {dashboard}",
+    readySubject: "Your XOOMOTION video is ready",
+    readyBody: "{title} is ready to download.\n\n{url}",
   },
   app: {
     credits: "Videos left",
@@ -247,6 +267,11 @@ export const en: Dictionary = {
     },
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
+    errorUrl: "That URL could not be read. Use a public http or https link.",
+    errorFile: "That file could not be read. Upload a PPT, PPTX, or PDF.",
+    errorSize: "That file is too large to upload.",
+    errorType: "Upload a PPT, PPTX, or PDF.",
+    errorGeneric: "The draft could not be started. Try again in a moment.",
   },
   job: {
     scriptTitle: "Script",

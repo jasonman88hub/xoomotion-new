@@ -4,7 +4,7 @@ export const zhCN: Dictionary = {
   meta: {
     title: "XOOMOTION — 把网址或演示文稿做成讲解视频",
     description:
-      "XOOMOTION 把网站网址或 PPT/PDF 演示文稿做成带旁白的讲解视频，支持中文或英文配音，同时输出 16:9 与 9:16。由香港 XOOCITY Meta Technology Ltd. 出品。",
+      "XOOMOTION 把网站网址或 PPT/PDF 演示文稿做成带旁白的讲解视频。成片语言按每条视频选择，同时输出 16:9 与 9:16。由香港 XOOCITY Meta Technology Ltd. 出品。",
     ogTitle: "把网址或演示文稿做成有旁白的讲解视频",
   },
   nav: {
@@ -16,17 +16,24 @@ export const zhCN: Dictionary = {
     login: "登录",
     signup: "注册",
     dashboard: "工作台",
+    language: "语言",
+  },
+  common: { loading: "加载中…" },
+  notFound: {
+    title: "没有这一页。",
+    body: "链接可能过期了。选一种语言，从首页重新开始。",
+    home: "回到首页",
   },
   hero: {
     eyebrow: "香港 · XOOCITY Meta Technology Ltd.",
     title: "把网站或演示文稿，做成有旁白的讲解视频。",
     subtitle:
-      "贴上网址，或上传 PPT/PDF。XOOMOTION 按真实页面起草分镜脚本，等你改完，再交付横版 16:9 和竖版 9:16，中文或英文配音。",
+      "贴上网址，或上传 PPT/PDF。XOOMOTION 按真实页面起草分镜脚本，等你改完，再交付横版 16:9 和竖版 9:16。成片语言在下一步选择。",
     urlLabel: "网站网址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用这个网址起草",
     uploadCta: "上传 PPT 或 PDF",
-    note: "额度包 $9.90 起。两种画幅。最长 60 秒。渲染前你可以改脚本。",
+    note: "额度包 {pack1} 起。两种画幅。最长 60 秒。渲染前你可以改脚本。",
   },
   how: {
     eyebrow: "如何运作",
@@ -49,7 +56,7 @@ export const zhCN: Dictionary = {
   stats: [
     { value: "16:9", label: "每条视频都含 9:16" },
     { value: "12", label: "种配音语言" },
-    { value: "$9.90", label: "做出第一条" },
+    { value: "{pack1}", label: "做出第一条" },
     { value: "你", label: "先改完脚本再渲染" },
   ],
   flow: {
@@ -167,7 +174,7 @@ export const zhCN: Dictionary = {
       },
       {
         q: "怎么付款？",
-        a: "一次性付款，美元计价，没有订阅。1 条 $9.90。3 条 $24.90，大约每条 $8.30。6 条 $39.90，大约每条 $6.65。每条最长 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元计价，没有订阅。1 条 {pack1}。3 条 {pack3}，大约每条 {each3}。6 条 {pack6}，大约每条 {each6}。每条最长 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "旁白风格怎么算？",
@@ -201,6 +208,19 @@ export const zhCN: Dictionary = {
     disabled: "这个账户已停用。",
     magicLocal: "邮件发送尚未配置。用下面的一次性链接登录：",
     passwordRule: "至少 8 个字符。",
+    errorInvalid: "请检查邮箱，密码至少 8 个字符。",
+    errorExists: "这个邮箱已经注册。请直接登录。",
+    errorConfig: "账户功能还不可用，数据库尚未配置。",
+  },
+  email: {
+    magicSubject: "你的 XOOMOTION 登录链接",
+    magicBody: "登录 XOOMOTION：\n{link}\n链接 30 分钟后失效。",
+    purchaseSubject: "你的 XOOMOTION 额度已到账",
+    purchaseOne: "账户里有 1 条视频额度。",
+    purchaseMany: "账户里有 {count} 条视频额度。",
+    purchaseDashboard: "打开工作台：{dashboard}",
+    readySubject: "你的 XOOMOTION 视频做好了",
+    readyBody: "{title} 可以下载了。\n\n{url}",
   },
   app: {
     credits: "剩余条数",
@@ -247,6 +267,11 @@ export const zhCN: Dictionary = {
     },
     submit: "起草脚本",
     needAccount: "请先注册或登录。你填的网址会留在这一页。",
+    errorUrl: "这个网址读不了。请用公开的 http 或 https 链接。",
+    errorFile: "这个文件读不了。请上传 PPT、PPTX 或 PDF。",
+    errorSize: "文件太大，无法上传。",
+    errorType: "请上传 PPT、PPTX 或 PDF。",
+    errorGeneric: "草稿没能开始。请稍后再试。",
   },
   job: {
     scriptTitle: "脚本",

@@ -1,3 +1,4 @@
+import { LOCALES, nativeName } from "@/lib/locales";
 import { pricing, formatMoney } from "@/lib/pricing";
 import { COMPANY, CONTACT_EMAIL, FOUNDER, siteUrl } from "@/lib/site";
 
@@ -17,9 +18,7 @@ export async function GET() {
     "",
     "## Pages",
     "",
-    `- [English](${origin}/en)`,
-    `- [简体中文](${origin}/zh-CN)`,
-    `- [繁體中文](${origin}/zh-TW)`,
+    ...LOCALES.map((locale) => `- [${nativeName(locale)}](${origin}/${locale})`),
     "",
     "## How it works",
     "",
@@ -36,7 +35,7 @@ export async function GET() {
     "",
     "## Notes for crawlers",
     "",
-    "Marketing pages are server-rendered in three locales with hreflang, FAQPage JSON-LD, and a SoftwareApplication offer graph.",
+    "Marketing pages are server-rendered in every site locale with hreflang, FAQPage JSON-LD, and a SoftwareApplication offer graph.",
     "Do not treat sample frames on the marketing page as customer videos.",
     "",
   ];

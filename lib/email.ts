@@ -1,4 +1,7 @@
 import { readEnv } from "@/lib/env";
+import { fill } from "@/lib/i18n/fill";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { isLocale, type Locale } from "@/lib/locales";
 import { siteUrl } from "@/lib/site";
 
 export async function sendEmail(input: { to: string; subject: string; text: string }) {
@@ -21,20 +24,38 @@ export async function sendEmail(input: { to: string; subject: string; text: stri
   return { sent: response.ok as boolean };
 }
 
-export async function sendPurchaseEmail(input: { to: string; videos: number }) {
-  const dashboard = `${siteUrl()}/en/dashboard`;
+function asLocale(locale: string | null | undefined): Locale {
+  return locale && isLocale(locale) ? locale : "en";
+}
+
+export async function sendMagicLinkEmail(input: { to: string; link: string; locale: string }) {
+  const email = getDictionary(asLocale(input.locale)).email;
   return sendEmail({
     to: input.to,
-    subject: "Your XOOMOTION credits are ready",
-    text: `${input.videos} video credit${input.videos === 1 ? "" : "s"} are on your account.\n\nOpen the dashboard: ${dashboard}\n`,
+    subject: email.magicSubject,
+    text: fill(email.magicBody, { link: input.link }),
   });
 }
 
-export async function sendVideoReadyEmail(input: { to: string; title: string; jobId: string }) {
-  const url = `${siteUrl()}/en/dashboard/jobs/${input.jobId}`;
+export async function sendPurchaseEmail(input: { to: string; videos: number; locale?: string | null }) {
+  const locale = asLocale(input.locale);
+  const email = getDictionary(locale).email;
+  const dashboard = `${siteUrl()}/${locale}/dashboard`;
+  const line = input.videos === 1 ? email.purchaseOne : fill(email.purchaseMany, { count: input.videos });
   return sendEmail({
     to: input.to,
-    subject: "Your XOOMOTION video is ready",
-    text: `${input.title} is ready to download.\n\n${url}\n`,
+    subject: email.purchaseSubject,
+    text: `${line}\n\n${fill(email.purchaseDashboard, { dashboard })}\n`,
+  });
+}
+
+export async function sendVideoReadyEmail(input: { to: string; title: string; jobId: string; locale?: string | null }) {
+  const locale = asLocale(input.locale);
+  const email = getDictionary(locale).email;
+  const url = `${siteUrl()}/${locale}/dashboard/jobs/${input.jobId}`;
+  return sendEmail({
+    to: input.to,
+    subject: email.readySubject,
+    text: fill(email.readyBody, { title: input.title, url }),
   });
 }

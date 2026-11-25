@@ -70,10 +70,10 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
                 <h3 className="mt-2 font-display text-2xl font-semibold">{dictionary.pricing.names[plan.id]}</h3>
                 <p className={popular ? "mt-1 text-sm text-white/80" : "mt-1 text-sm text-slate-500"}>{dictionary.pricing.blurbs[plan.id]}</p>
                 <p className={popular ? "mt-2 text-sm font-medium text-white" : "mt-2 text-sm font-medium text-[#1D4ED8]"}>{dictionary.pricing.includes[plan.id]}</p>
-                <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount)}</p>
+                <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount, "usd", locale)}</p>
                 <p className={popular ? "text-sm text-white/75" : "text-sm text-slate-500"}>
                   {dictionary.pricing.oneTime}
-                  {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}` : ""}
+                  {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount, "usd", locale))}` : ""}
                 </p>
                 <PurchaseAction
                   locale={locale}

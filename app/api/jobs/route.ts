@@ -47,6 +47,7 @@ export async function POST(request: Request) {
         languages,
         voice,
         musicId,
+        uiLocale: locale,
         outline,
         slideCount: outline.slideCount,
       });
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
       languages,
       voice,
       musicId,
+      uiLocale: locale,
       outline,
     });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { draftError } from "@/lib/i18n/errors";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { MusicPicker } from "@/components/app/music-picker";
@@ -56,7 +57,7 @@ async function NewVideo({
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.newTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
       <p className="mt-2 text-sm text-slate-500">{dictionary.start.languageHint}</p>
-      {query.error ? <p className="mt-4 text-sm text-rose-600">{query.error}</p> : null}
+      {query.error ? <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start)}</p> : null}
       <MusicPicker
         labels={{
           title: dictionary.office.musicTitle,

@@ -4,7 +4,7 @@ export const zhTW: Dictionary = {
   meta: {
     title: "XOOMOTION — 把網址或簡報做成解說影片",
     description:
-      "XOOMOTION 把網站網址或 PPT/PDF 簡報做成有旁白的解說影片，支援中文或英文配音，同時輸出 16:9 與 9:16。由香港 XOOCITY Meta Technology Ltd. 製作。",
+      "XOOMOTION 把網站網址或 PPT/PDF 簡報做成有旁白的解說影片。成片語言按每支影片選擇，同時輸出 16:9 與 9:16。由香港 XOOCITY Meta Technology Ltd. 製作。",
     ogTitle: "把網址或簡報做成有旁白的解說影片",
   },
   nav: {
@@ -16,17 +16,24 @@ export const zhTW: Dictionary = {
     login: "登入",
     signup: "註冊",
     dashboard: "工作台",
+    language: "語言",
+  },
+  common: { loading: "載入中…" },
+  notFound: {
+    title: "沒有這一頁。",
+    body: "連結可能過期了。選一種語言，從首頁重新開始。",
+    home: "回到首頁",
   },
   hero: {
     eyebrow: "香港 · XOOCITY Meta Technology Ltd.",
     title: "把網站或簡報，做成有旁白的解說影片。",
     subtitle:
-      "貼上網址，或上傳 PPT/PDF。XOOMOTION 依照真實頁面起草分鏡腳本，等你改完，再交付橫式 16:9 和直式 9:16，中文或英文配音。",
+      "貼上網址，或上傳 PPT/PDF。XOOMOTION 依照真實頁面起草分鏡腳本，等你改完，再交付橫式 16:9 和直式 9:16。成片語言在下一步選擇。",
     urlLabel: "網站網址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
     uploadCta: "上傳 PPT 或 PDF",
-    note: "額度包 $9.90 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
+    note: "額度包 {pack1} 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
   },
   how: {
     eyebrow: "如何運作",
@@ -49,7 +56,7 @@ export const zhTW: Dictionary = {
   stats: [
     { value: "16:9", label: "每支影片都含 9:16" },
     { value: "12", label: "種配音語言" },
-    { value: "$9.90", label: "做出第一支" },
+    { value: "{pack1}", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
   ],
   flow: {
@@ -167,7 +174,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "怎麼付款？",
-        a: "一次性付款，美元計價，沒有訂閱。1 支 $9.90。3 支 $24.90，大約每支 $8.30。6 支 $39.90，大約每支 $6.65。每支最長 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。6 支 {pack6}，大約每支 {each6}。每支最長 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "旁白風格怎麼算？",
@@ -201,6 +208,19 @@ export const zhTW: Dictionary = {
     disabled: "這個帳戶已停用。",
     magicLocal: "郵件寄送尚未設定。用下面的一次性連結登入：",
     passwordRule: "至少 8 個字元。",
+    errorInvalid: "請檢查電子郵件，密碼至少 8 個字元。",
+    errorExists: "這個電子郵件已經註冊。請直接登入。",
+    errorConfig: "帳戶功能還不可用，資料庫尚未設定。",
+  },
+  email: {
+    magicSubject: "你的 XOOMOTION 登入連結",
+    magicBody: "登入 XOOMOTION：\n{link}\n連結 30 分鐘後失效。",
+    purchaseSubject: "你的 XOOMOTION 額度已入帳",
+    purchaseOne: "帳戶裡有 1 支影片額度。",
+    purchaseMany: "帳戶裡有 {count} 支影片額度。",
+    purchaseDashboard: "打開工作台：{dashboard}",
+    readySubject: "你的 XOOMOTION 影片做好了",
+    readyBody: "{title} 可以下載了。\n\n{url}",
   },
   app: {
     credits: "剩餘支數",
@@ -247,6 +267,11 @@ export const zhTW: Dictionary = {
     },
     submit: "起草腳本",
     needAccount: "請先註冊或登入。你填的網址會留在這一頁。",
+    errorUrl: "這個網址讀不了。請用公開的 http 或 https 連結。",
+    errorFile: "這個檔案讀不了。請上傳 PPT、PPTX 或 PDF。",
+    errorSize: "檔案太大，無法上傳。",
+    errorType: "請上傳 PPT、PPTX 或 PDF。",
+    errorGeneric: "草稿沒能開始。請稍後再試。",
   },
   job: {
     scriptTitle: "腳本",

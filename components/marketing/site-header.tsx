@@ -1,13 +1,8 @@
+import { LanguageMenu } from "@/components/marketing/language-menu";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { LOCALES, type Locale } from "@/lib/locales";
+import type { Locale } from "@/lib/locales";
 import { SITE_NAME } from "@/lib/site";
-
-const labels: Record<Locale, string> = {
-  en: "EN",
-  "zh-CN": "简体",
-  "zh-TW": "繁體",
-};
 
 export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: string }) {
   const dictionary = getDictionary(locale);
@@ -36,23 +31,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <nav aria-label="Language" className="flex items-center rounded-full border border-border bg-card p-1 text-xs">
-            {LOCALES.map((item) => (
-              <a
-                key={item}
-                href={`/${item}${path}`}
-                hrefLang={item}
-                aria-current={item === locale ? "page" : undefined}
-                className={
-                  item === locale
-                    ? "rounded-full bg-[#0f172a] px-2 py-1 text-white"
-                    : "rounded-full px-2 py-1 text-muted-foreground"
-                }
-              >
-                {labels[item]}
-              </a>
-            ))}
-          </nav>
+          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
             <a href={`/${locale}/login`}>{dictionary.nav.login}</a>
           </Button>
@@ -70,6 +49,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
             </a>
           ))}
           <a href={`/${locale}/login`}>{dictionary.nav.login}</a>
+          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
         </div>
       </details>
     </header>

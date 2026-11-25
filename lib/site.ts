@@ -1,5 +1,5 @@
 import { readEnv } from "@/lib/env";
-import { LOCALES, type Locale } from "@/lib/locales";
+import { hreflang, LOCALES, type Locale } from "@/lib/locales";
 
 export const SITE_NAME = "XOOMOTION";
 export const COMPANY = "XOOCITY Meta Technology Ltd.";
@@ -43,7 +43,7 @@ export function localeAlternates(locale: Locale) {
   return {
     canonical: `${origin}/${locale}`,
     languages: {
-      ...Object.fromEntries(LOCALES.map((item) => [item, `${origin}/${item}`])),
+      ...Object.fromEntries(LOCALES.map((item) => [hreflang(item), `${origin}/${item}`])),
       "x-default": `${origin}/en`,
     },
   };

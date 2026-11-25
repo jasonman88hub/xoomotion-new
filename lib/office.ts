@@ -60,7 +60,13 @@ export function displayName(user: { name: string | null; email: string }) {
 }
 
 export function formatWhen(date: Date, locale: string) {
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(date);
+  const tag = locale === "en" ? "en-US" : locale;
+  return new Intl.DateTimeFormat(tag, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    numberingSystem: "latn",
+  }).format(date);
 }
 
 export async function requireCustomer(locale: Locale, nextPath: string) {

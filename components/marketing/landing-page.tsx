@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { formatMoney, pricing, type PlanId } from "@/lib/pricing";
+import { formatMoney, pricing, withUsdPrices, type PlanId } from "@/lib/pricing";
 
 const palePattern = {
   backgroundColor: "#F7FAFF",
@@ -56,7 +56,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 <Button asChild variant="outline">
                   <a href={`/${locale}/start?mode=upload`}>{dictionary.hero.uploadCta}</a>
                 </Button>
-                <p className="text-sm text-slate-500">{dictionary.hero.note}</p>
+                <p className="text-sm text-slate-500">{withUsdPrices(dictionary.hero.note, locale)}</p>
               </div>
             </div>
             <ProductFlow
@@ -72,7 +72,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 pb-10 md:grid-cols-4 md:px-6">
             {dictionary.stats.map((stat) => (
               <div key={stat.label}>
-                <dt className="font-display text-3xl font-semibold text-[#2563EB]">{stat.value}</dt>
+                <dt className="font-display text-3xl font-semibold text-[#2563EB]">{withUsdPrices(stat.value, locale)}</dt>
                 <dd className="mt-1 text-sm text-slate-600">{stat.label}</dd>
               </div>
             ))}
@@ -165,11 +165,11 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     </p>
                     <h3 className="mt-2 font-display text-3xl font-semibold">{dictionary.pricing.names[planId]}</h3>
                     <p className={popular ? "mt-2 text-sm text-white/85" : "mt-2 text-sm text-slate-600"}>{dictionary.pricing.blurbs[planId]}</p>
-                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount)}</p>
+                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount, "usd", locale)}</p>
                     <p className={popular ? "text-sm text-white/80" : "text-sm text-slate-500"}>
                       {dictionary.pricing.oneTime}
                       {plan.videos > 1
-                        ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}`
+                        ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount, "usd", locale))}`
                         : ""}
                     </p>
                     <ul className={popular ? "mt-6 flex-1 space-y-2 text-sm text-white" : "mt-6 flex-1 space-y-2 text-sm text-slate-700"}>
@@ -204,7 +204,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       <span className="text-[#2563EB] group-open:rotate-45">+</span>
                     </span>
                   </summary>
-                  <p className="pt-3 text-sm leading-6 text-slate-600">{item.a}</p>
+                  <p className="pt-3 text-sm leading-6 text-slate-600">{withUsdPrices(item.a, locale)}</p>
                 </details>
               ))}
             </div>

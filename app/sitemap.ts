@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { LOCALES } from "@/lib/locales";
+import { hreflang, LOCALES } from "@/lib/locales";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl();
-  const languages = Object.fromEntries(LOCALES.map((locale) => [locale, `${origin}/${locale}`]));
+  const languages = Object.fromEntries(LOCALES.map((locale) => [hreflang(locale), `${origin}/${locale}`]));
   return LOCALES.map((locale) => ({
     url: `${origin}/${locale}`,
     lastModified: "2026-11-23",
