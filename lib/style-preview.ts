@@ -11,9 +11,17 @@ export function previewFileName(style: NarrationStyle) {
 }
 
 export async function loadPreviewBase() {
-  const file = path.join(process.cwd(), "public/demos/northline-16x9.jpg");
-  const bytes = await readFile(file);
-  return sharp(bytes).resize(WIDTH, HEIGHT, { fit: "cover", position: "attention" }).png().toBuffer();
+  try {
+    const file = path.join(process.cwd(), "public/demos/northline-16x9.jpg");
+    const bytes = await readFile(file);
+    return sharp(bytes).resize(WIDTH, HEIGHT, { fit: "cover", position: "attention" }).png().toBuffer();
+  } catch {
+    return sharp({
+      create: { width: WIDTH, height: HEIGHT, channels: 3, background: "#1E3A8A" },
+    })
+      .png()
+      .toBuffer();
+  }
 }
 
 export async function renderStylePreview(style: NarrationStyle, caption: string, base?: Buffer) {

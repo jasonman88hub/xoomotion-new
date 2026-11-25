@@ -4,6 +4,7 @@ import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
+import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireCustomer } from "@/lib/office";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -63,7 +64,7 @@ async function Orders({ params }: { params: Promise<{ locale: string }> }) {
                     <td className="px-4 py-3 text-slate-700">{formatWhen(order.paidAt ?? order.createdAt, locale)}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">{planName}</td>
                     <td className="px-4 py-3">{formatMoney(order.amount)}</td>
-                    <td className="px-4 py-3">{order.status === "paid" ? dictionary.office.paid : dictionary.office.pending}</td>
+                    <td className="px-4 py-3">{orderStatusLabel(order.status, dictionary.office)}</td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-500">{order.id.slice(0, 10)}</td>
                   </tr>
                 );

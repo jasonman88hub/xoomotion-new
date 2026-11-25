@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BuyControl } from "@/components/marketing/buy-control";
 import { DemoPlayer } from "@/components/marketing/demo-player";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -7,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, type PlanId } from "@/lib/pricing";
+import { jsonLdFor } from "@/lib/seo/schema";
 
 const palePattern = {
   backgroundColor: "#F7FAFF",
@@ -19,7 +22,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   return (
     <>
-      <JsonLd locale={locale} />
+      <JsonLd data={jsonLdFor(locale, "home")} />
       <SiteHeader locale={locale} />
       <main>
         <section className="relative overflow-hidden" style={palePattern}>
@@ -77,23 +80,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </dl>
         </section>
 
-        <section id="how" className="px-4 py-16 md:px-6" style={palePattern}>
-          <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.how.eyebrow}</p>
-          <h2 className="rise mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
-            {dictionary.how.title}
-          </h2>
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {dictionary.how.steps.map((step, index) => (
-              <li key={step.title} className="rounded-3xl border border-[#C5D4EE] bg-white p-6">
-                <p className="font-display text-3xl font-semibold text-[#2563EB]">0{index + 1}</p>
-                <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          </div>
-        </section>
+        <HowSection locale={locale} />
 
         <section id="demo" className="bg-[#1E3A8A] text-white">
           <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
@@ -138,86 +125,137 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="pricing" className="px-4 py-16 md:px-6" style={palePattern}>
-          <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">{dictionary.pricing.eyebrow}</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">{dictionary.pricing.title}</h2>
-          <p className="mt-3 max-w-2xl text-sm text-slate-600">{dictionary.pricing.note}</p>
-          <div className="mt-8 grid gap-5 lg:grid-cols-3">
-            {pricing.plans.map((plan) => {
-              const planId = plan.id as PlanId;
-              const popular = plan.highlight === "popular";
-              const value = plan.highlight === "value";
-              return (
-                <article
-                  key={plan.id}
-                  className={
-                    popular
-                      ? "relative flex flex-col rounded-[28px] border border-[#2563EB] bg-[#2563EB] p-6 text-white"
-                      : "flex flex-col rounded-[28px] border border-[#BFDBFE] bg-white p-6 text-slate-900"
-                  }
-                >
-                  <div className="flex h-full flex-col">
-                    <p className={popular ? "text-xs font-semibold tracking-wide text-white uppercase" : "text-xs font-semibold tracking-wide text-[#2563EB] uppercase"}>
-                      {popular ? dictionary.pricing.popular : value ? dictionary.pricing.bestValue : "\u00a0"}
-                    </p>
-                    <h3 className="mt-2 font-display text-3xl font-semibold">{dictionary.pricing.names[planId]}</h3>
-                    <p className={popular ? "mt-2 text-sm text-white/85" : "mt-2 text-sm text-slate-600"}>{dictionary.pricing.blurbs[planId]}</p>
-                    <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount)}</p>
-                    <p className={popular ? "text-sm text-white/80" : "text-sm text-slate-500"}>
-                      {dictionary.pricing.oneTime}
-                      {plan.videos > 1
-                        ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}`
-                        : ""}
-                    </p>
-                    <ul className={popular ? "mt-6 flex-1 space-y-2 text-sm text-white" : "mt-6 flex-1 space-y-2 text-sm text-slate-700"}>
-                      <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
-                      <li>{dictionary.pricing.oneLanguage}</li>
-                      <li>{dictionary.pricing.bothFormats}</li>
-                      <li>{dictionary.pricing.maxLength}</li>
-                      <li>{dictionary.pricing.endCard}</li>
-                      <li>{dictionary.pricing.includes[plan.id]}</li>
-                    </ul>
-                    <form action="/api/checkout" method="post" className="mt-6">
-                      <input type="hidden" name="planId" value={plan.id} />
-                      <input type="hidden" name="locale" value={locale} />
-                      <Button
-                        type="submit"
-                        className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}
-                      >
-                        {dictionary.pricing.cta}
-                      </Button>
-                    </form>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          </div>
-        </section>
-
-        <section id="faq" className="border-t border-[#D6E2F5]" style={palePattern}>
-          <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.faq.eyebrow}</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold">{dictionary.faq.title}</h2>
-            <div className="mt-8 divide-y divide-[#dbe7ff]">
-              {dictionary.faq.items.map((item) => (
-                <details key={item.q} className="group py-4">
-                  <summary className="cursor-pointer list-none font-medium">
-                    <span className="flex items-start justify-between gap-4">
-                      {item.q}
-                      <span className="text-[#2563EB] group-open:rotate-45">+</span>
-                    </span>
-                  </summary>
-                  <p className="pt-3 text-sm leading-6 text-slate-600">{item.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <PricingSection locale={locale} />
+        <FaqSection locale={locale} />
       </main>
       <SiteFooter locale={locale} />
     </>
+  );
+}
+
+export function HowSection({ locale, showHeading = true }: { locale: Locale; showHeading?: boolean }) {
+  const dictionary = getDictionary(locale);
+  return (
+    <section id="how" className="px-4 py-16 md:px-6" style={palePattern}>
+      <div className="mx-auto max-w-6xl">
+        {showHeading ? (
+          <>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.how.eyebrow}</p>
+            <h2 className="rise mt-3 max-w-xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
+              {dictionary.how.title}
+            </h2>
+          </>
+        ) : null}
+        <ol className="mt-10 grid gap-5 md:grid-cols-3">
+          {dictionary.how.steps.map((step, index) => (
+            <li id={`how-step-${index + 1}`} key={step.title} className="rounded-3xl border border-[#C5D4EE] bg-white p-6">
+              <p className="font-display text-3xl font-semibold text-[#2563EB]">0{index + 1}</p>
+              <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export function PricingSection({ locale, showHeading = true }: { locale: Locale; showHeading?: boolean }) {
+  const dictionary = getDictionary(locale);
+  return (
+    <section id="pricing" className="px-4 py-16 md:px-6" style={palePattern}>
+      <div className="mx-auto max-w-6xl">
+        {showHeading ? (
+          <>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#2563EB] uppercase">{dictionary.pricing.eyebrow}</p>
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
+              {dictionary.pricing.title}
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm text-slate-600">{dictionary.pricing.note}</p>
+          </>
+        ) : null}
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          {pricing.plans.map((plan) => {
+            const planId = plan.id as PlanId;
+            const popular = plan.highlight === "popular";
+            const value = plan.highlight === "value";
+            return (
+              <article
+                key={plan.id}
+                className={
+                  popular
+                    ? "relative flex flex-col rounded-[28px] border border-[#2563EB] bg-[#2563EB] p-6 text-white"
+                    : "flex flex-col rounded-[28px] border border-[#BFDBFE] bg-white p-6 text-slate-900"
+                }
+              >
+                <div className="flex h-full flex-col">
+                  <p
+                    className={
+                      popular
+                        ? "text-xs font-semibold tracking-wide text-white uppercase"
+                        : "text-xs font-semibold tracking-wide text-[#2563EB] uppercase"
+                    }
+                  >
+                    {popular ? dictionary.pricing.popular : value ? dictionary.pricing.bestValue : "\u00a0"}
+                  </p>
+                  <h3 className="mt-2 font-display text-3xl font-semibold">{dictionary.pricing.names[planId]}</h3>
+                  <p className={popular ? "mt-2 text-sm text-white/85" : "mt-2 text-sm text-slate-600"}>
+                    {dictionary.pricing.blurbs[planId]}
+                  </p>
+                  <p className="mt-6 font-display text-5xl font-semibold tracking-tight">{formatMoney(plan.unitAmount)}</p>
+                  <p className={popular ? "text-sm text-white/80" : "text-sm text-slate-500"}>
+                    {dictionary.pricing.oneTime}
+                    {plan.videos > 1
+                      ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}`
+                      : ""}
+                  </p>
+                  <ul className={popular ? "mt-6 flex-1 space-y-2 text-sm text-white" : "mt-6 flex-1 space-y-2 text-sm text-slate-700"}>
+                    <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
+                    <li>{dictionary.pricing.oneLanguage}</li>
+                    <li>{dictionary.pricing.bothFormats}</li>
+                    <li>{dictionary.pricing.maxLength}</li>
+                    <li>{dictionary.pricing.endCard}</li>
+                    <li>{dictionary.pricing.includes[plan.id]}</li>
+                  </ul>
+                  <Suspense fallback={<div className="mt-6 h-11" />}>
+                    <BuyControl locale={locale} planId={plan.id} tone={popular ? "inverse" : "default"} className="mt-6" />
+                  </Suspense>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FaqSection({ locale, showHeading = true }: { locale: Locale; showHeading?: boolean }) {
+  const dictionary = getDictionary(locale);
+  return (
+    <section id="faq" className="border-t border-[#D6E2F5]" style={palePattern}>
+      <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
+        {showHeading ? (
+          <>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#0891b2] uppercase">{dictionary.faq.eyebrow}</p>
+            <h2 className="mt-3 font-display text-4xl font-semibold">{dictionary.faq.title}</h2>
+          </>
+        ) : null}
+        <div className="mt-8 divide-y divide-[#dbe7ff]">
+          {dictionary.faq.items.map((item) => (
+            <details key={item.q} className="group py-4">
+              <summary className="cursor-pointer list-none font-medium">
+                <span className="flex items-start justify-between gap-4">
+                  {item.q}
+                  <span className="text-[#2563EB] group-open:rotate-45">+</span>
+                </span>
+              </summary>
+              <p className="pt-3 text-sm leading-6 text-slate-600">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

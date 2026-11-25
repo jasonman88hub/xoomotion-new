@@ -1,15 +1,17 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
+import path from "node:path";
 import { Readable } from "node:stream";
+import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
-import { jobDir } from "@/lib/storage";
-import path from "node:path";
+import { isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  await connection();
   const { id } = await context.params;
   const user = await currentUser();
   if (!user) return new Response("Sign in required", { status: 401 });
@@ -24,9 +26,14 @@ export async function GET(
   if (!allowed.has(name) || name.includes("/") || name.includes("..")) {
     return new Response("Unknown file", { status: 404 });
   }
+  const download = url.searchParams.get("download") === "1";
+  if (isR2Configured()) {
+    const remote = await renderedDownloadUrl(job.id, name, download);
+    if (!remote) return new Response("Storage is not available", { status: 503 });
+    return NextResponse.redirect(remote, 302);
+  }
   const full = path.join(jobDir(job.id), name);
   const info = await stat(full);
-  const download = url.searchParams.get("download") === "1";
   const headers = new Headers({
     "content-type": "video/mp4",
     "accept-ranges": "bytes",

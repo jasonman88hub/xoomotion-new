@@ -11,7 +11,8 @@ const geist = Geist({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://127.0.0.1:43123"),
   title: "XOOMOTION",
-  description: "Narrated explainer videos from a URL or a deck.",
+  description:
+    "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer video.",
   applicationName: "XOOMOTION",
 };
 

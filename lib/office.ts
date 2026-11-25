@@ -132,6 +132,22 @@ export async function loadAdminMetrics() {
   };
 }
 
+export async function setAccountDisabled(input: { actorId: string; userId: string; disabled: boolean }) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  if (input.actorId === input.userId && input.disabled) return { ok: false as const, reason: "self" as const };
+  const user = await prisma.user.findUnique({ where: { id: input.userId } });
+  if (!user) return { ok: false as const, reason: "missing" as const };
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: user.id },
+      data: { disabled: input.disabled, disabledAt: input.disabled ? new Date() : null },
+    });
+    if (input.disabled) await tx.session.deleteMany({ where: { userId: user.id } });
+  });
+  return { ok: true as const };
+}
+
 export async function adjustCredits(input: {
   actorId: string;
   userId: string;

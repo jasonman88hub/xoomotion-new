@@ -1,5 +1,4 @@
 import { scriptFitsLimit } from "@/lib/duration";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { getPrisma } from "@/lib/prisma";
@@ -14,7 +13,7 @@ import {
 } from "@/lib/script/types";
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
 import { allocateCredits, creditBalances, DEFAULT_STYLE, requiredTier } from "@/lib/tiers";
-import { jobDir } from "@/lib/storage";
+import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 
 const styleNames: Record<NarrationStyle, string> = {
   professional: "Professional",
@@ -61,13 +60,17 @@ export async function createDraftJob(input: {
       variantsJson: JSON.stringify(variants),
     },
   });
-  await writeStylePreviews(job.id, variants);
-  if (input.fileBytes && input.filename) {
-    const dir = jobDir(job.id);
-    await mkdir(dir, { recursive: true });
-    const stored = path.join(dir, safeName(input.filename));
-    await writeFile(stored, input.fileBytes);
-    await prisma.job.update({ where: { id: job.id }, data: { sourceFile: stored } });
+  const previewJson = await writeStylePreviews(job.id, variants);
+  const sourceFile =
+    input.fileBytes && input.filename ? await storeDeck(job.id, input.filename, input.fileBytes) : undefined;
+  if (previewJson || sourceFile) {
+    await prisma.job.update({
+      where: { id: job.id },
+      data: {
+        ...(previewJson ? { previewJson } : {}),
+        ...(sourceFile ? { sourceFile } : {}),
+      },
+    });
   }
   return job;
 }
@@ -112,6 +115,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     const job = await tx.job.findFirst({ where: { id: jobId, userId } });
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user || job.status !== "choosing") return { ok: false as const, reason: "missing" as const };
+    if (user.disabled) return { ok: false as const, reason: "disabled" as const };
     const variants = readStyleVariants(job.variantsJson);
     if (!variants) return { ok: false as const, reason: "script" as const };
     if (styles.some((style) => !scriptFitsLimit(variants[style]).ok)) {
@@ -176,6 +180,7 @@ export async function queueRender(jobId: string, userId: string) {
     const job = await tx.job.findFirst({ where: { id: jobId, userId } });
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user) return { ok: false as const, reason: "missing" as const };
+    if (user.disabled) return { ok: false as const, reason: "disabled" as const };
     if (!job.scriptJson) return { ok: false as const, reason: "script" as const };
     const stored = readStoredScript(job.scriptJson);
     if (!stored || !scriptFitsLimit(stored).ok) {
@@ -224,16 +229,26 @@ export async function refundRenderCredit(jobId: string) {
 }
 
 async function writeStylePreviews(jobId: string, variants: Record<NarrationStyle, StoredScript>) {
-  const dir = jobDir(jobId);
-  await mkdir(dir, { recursive: true });
   const base = await loadPreviewBase();
+  const keys: Record<string, string> = {};
   await Promise.all(
     narrationStyles.map(async (style) => {
       const caption = variants[style].versions[0]?.scenes[0]?.caption || styleNames[style];
       const png = await renderStylePreview(style, caption, base);
-      await writeFile(path.join(dir, previewFileName(style)), png);
+      const name = previewFileName(style);
+      const key = outputObjectKey(jobId, name);
+      await putStoredObject(key, png, "image/png");
+      keys[style] = key;
     }),
   );
+  return JSON.stringify(keys);
+}
+
+async function storeDeck(jobId: string, filename: string, bytes: Buffer) {
+  const name = safeName(filename);
+  const key = outputObjectKey(jobId, name);
+  await putStoredObject(key, bytes, contentTypeFor(name));
+  return key;
 }
 
 function safeName(filename: string) {

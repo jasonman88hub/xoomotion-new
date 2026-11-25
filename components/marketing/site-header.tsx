@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { LOCALES, type Locale } from "@/lib/locales";
+import { htmlLang, LOCALES, type Locale } from "@/lib/locales";
 import { SITE_NAME } from "@/lib/site";
 
 const labels: Record<Locale, string> = {
@@ -12,11 +12,11 @@ const labels: Record<Locale, string> = {
 export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: string }) {
   const dictionary = getDictionary(locale);
   const links = [
-    ["#how", dictionary.nav.how],
-    ["#demo", dictionary.nav.samples],
-    ["#features", dictionary.nav.features],
-    ["#pricing", dictionary.nav.pricing],
-    ["#faq", dictionary.nav.faq],
+    [`/${locale}/how`, dictionary.nav.how],
+    [`/${locale}#demo`, dictionary.nav.samples],
+    [`/${locale}#features`, dictionary.nav.features],
+    [`/${locale}/pricing`, dictionary.nav.pricing],
+    [`/${locale}/faq`, dictionary.nav.faq],
   ] as const;
 
   return (
@@ -29,8 +29,8 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
           {SITE_NAME}
         </a>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex" aria-label="Primary">
-          {links.map(([href, label]) => (
-            <a key={href} href={`/${locale}${href}`} className="hover:text-foreground">
+            {links.map(([href, label]) => (
+            <a key={href} href={href} className="hover:text-foreground">
               {label}
             </a>
           ))}
@@ -41,7 +41,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
               <a
                 key={item}
                 href={`/${item}${path}`}
-                hrefLang={item}
+                hrefLang={htmlLang(item)}
                 aria-current={item === locale ? "page" : undefined}
                 className={
                   item === locale
@@ -65,7 +65,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
         <summary className="cursor-pointer text-sm text-muted-foreground">{dictionary.nav.how}</summary>
         <div className="flex flex-col gap-2 py-3 text-sm">
           {links.map(([href, label]) => (
-            <a key={href} href={`/${locale}${href}`}>
+            <a key={href} href={href}>
               {label}
             </a>
           ))}

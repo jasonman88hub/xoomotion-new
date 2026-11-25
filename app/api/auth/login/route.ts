@@ -17,6 +17,12 @@ export async function POST(request: Request) {
   if (!prisma) return fail;
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user?.passwordHash || !verifyPassword(password, user.passwordHash)) return fail;
+  if (user.disabled) {
+    return NextResponse.redirect(
+      absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`),
+      303,
+    );
+  }
   const session = await createSession(user.id);
   const response = NextResponse.redirect(absolute(next), 303);
   response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));

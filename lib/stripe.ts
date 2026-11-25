@@ -2,12 +2,14 @@ import Stripe from "stripe";
 import { readEnv } from "@/lib/env";
 import { getPlan } from "@/lib/pricing";
 
+export const STRIPE_API_VERSION = "2026-11-18.endive";
+
 let client: Stripe | null = null;
 
 export function getStripe() {
   const key = readEnv("STRIPE_SECRET_KEY");
   if (!key) return null;
-  if (!client) client = new Stripe(key, { typescript: true });
+  if (!client) client = new Stripe(key, { apiVersion: STRIPE_API_VERSION, typescript: true });
   return client;
 }
 

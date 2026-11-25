@@ -17,6 +17,8 @@ model User {
   tier             String         @default("free")
   customBranding   Boolean        @default(false)
   stripeCustomerId String?
+  disabled         Boolean        @default(false)
+  disabledAt       DateTime?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -57,8 +59,19 @@ model Order {
   stripePaymentIntentId   String?
   stripeSubscriptionId    String?
   stripeInvoiceId         String?   @unique
+  refundedAt              DateTime?
+  refundReason            String?
+  refundShortfall         Int       @default(0)
+  stripeRefundId          String?
+  refundActorId           String?
+  refundedAmount          Int       @default(0)
+  disputedAt              DateTime?
+  stripeDisputeId         String?
   createdAt               DateTime  @default(now())
   paidAt                  DateTime?
+
+  @@index([status, createdAt])
+  @@index([email])
 }
 
 model MusicTrack {
@@ -101,6 +114,7 @@ model Job {
   sourceType    String
   sourceUrl     String?
   sourceFile    String?
+  previewJson   String?
   languages     String
   voice         String?
   style         String?

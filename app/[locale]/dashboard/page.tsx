@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { VideoCard } from "@/components/app/video-card";
-import { Button } from "@/components/ui/button";
+import { PurchaseAction } from "@/components/marketing/purchase-action";
+import { isStripeConfigured } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, requireCustomer } from "@/lib/office";
@@ -74,13 +75,18 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
                   {dictionary.pricing.oneTime}
                   {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}` : ""}
                 </p>
-                <form action="/api/checkout" method="post" className="mt-5">
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="planId" value={plan.id} />
-                  <Button type="submit" className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}>
-                    {dictionary.pricing.cta}
-                  </Button>
-                </form>
+                <PurchaseAction
+                  locale={locale}
+                  planId={plan.id}
+                  tone={popular ? "inverse" : "default"}
+                  paymentsOpen={isStripeConfigured()}
+                  signedIn
+                  buyLabel={dictionary.pricing.cta}
+                  signInLabel={dictionary.checkout.signInToBuy}
+                  soonLabel={dictionary.checkout.paymentsSoon}
+                  soonBody={dictionary.checkout.paymentsSoonBody}
+                  className="mt-5"
+                />
               </article>
             );
           })}

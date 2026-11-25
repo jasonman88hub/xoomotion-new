@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#1E3A8A"/>
+  <rect width="18" height="630" fill="#06B6D4"/>
+  <rect x="72" y="168" width="88" height="88" rx="20" fill="#2563EB"/>
+  <path d="M90 188h18l10 22 10-22h18l-20 36 22 32h-18l-9-22-9 22h-18l22-32-16-36z" fill="#ffffff"/>
+  <text x="180" y="232" fill="#ffffff" font-family="Inter, sans-serif" font-size="64" font-weight="700">XOOMOTION</text>
+  <text x="72" y="340" fill="#93C5FD" font-family="Inter, sans-serif" font-size="36">A XOOCITY Member</text>
+  <text x="72" y="420" fill="#ffffff" font-family="Inter, sans-serif" font-size="32">Multilingual AI explainer videos</text>
+</svg>

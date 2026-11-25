@@ -1,3 +1,11 @@
+export type PageCopy = {
+  title: string;
+  description: string;
+  ogTitle: string;
+  crumb: string;
+  intro: string;
+};
+
 export type Dictionary = {
   meta: { title: string; description: string; ogTitle: string };
   nav: {
@@ -62,6 +70,12 @@ export type Dictionary = {
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   footer: { blurb: string; company: string; rights: string; contact: string };
+  pages: {
+    homeCrumb: string;
+    how: PageCopy;
+    pricing: PageCopy;
+    faq: PageCopy;
+  };
   auth: {
     loginTitle: string;
     signupTitle: string;
@@ -75,6 +89,7 @@ export type Dictionary = {
     noAccount: string;
     hasAccount: string;
     badLogin: string;
+    disabled: string;
     magicLocal: string;
     passwordRule: string;
   };
@@ -122,6 +137,11 @@ export type Dictionary = {
     receipt: string;
     paid: string;
     pending: string;
+    refunded: string;
+    partialRefund: string;
+    disputed: string;
+    expired: string;
+    paymentFailed: string;
     pack: string;
     amount: string;
     date: string;
@@ -215,6 +235,54 @@ export type Dictionary = {
     owner: string;
     empty: string;
     saved: string;
+    search: string;
+    searchUsers: string;
+    searchOrders: string;
+    view: string;
+    accountOn: string;
+    accountOff: string;
+    disable: string;
+    enable: string;
+    disableIntro: string;
+    disableConfirm: string;
+    enableConfirm: string;
+    savedAccount: string;
+    cannotDisableSelf: string;
+    confirmRequired: string;
+    ledger: string;
+    userJobs: string;
+    filter: string;
+    clear: string;
+    statusAll: string;
+    packAll: string;
+    from: string;
+    to: string;
+    exportCsv: string;
+    prev: string;
+    next: string;
+    pageLabel: string;
+    results: string;
+    stripeSession: string;
+    stripePayment: string;
+    stripeRefund: string;
+    orderTitle: string;
+    refundAction: string;
+    refundTitle: string;
+    refundBody: string;
+    refundReason: string;
+    refundReasonPlaceholder: string;
+    refundConfirm: string;
+    refundedOk: string;
+    refundShortfall: string;
+    refundClawed: string;
+    refundNoPayment: string;
+    refundFailed: string;
+    refundNotPaid: string;
+    disputeFlag: string;
+    backOrders: string;
+    backUsers: string;
+    granted: string;
+    userOrders: string;
     musicTitle: string;
     musicIntro: string;
     musicMood: string;
@@ -262,7 +330,16 @@ export type Dictionary = {
     successBody: string;
     cancelTitle: string;
     cancelBody: string;
+    errorTitle: string;
+    errorStripe: string;
+    errorPrice: string;
+    errorSession: string;
+    signInToBuy: string;
+    paymentsSoon: string;
+    paymentsSoonBody: string;
     stripeMissing: string;
+    unpaid: string;
+    wrongAccount: string;
     backPricing: string;
     toDashboard: string;
   };

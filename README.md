@@ -25,7 +25,9 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
-`npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers.
+`npm run db:push` applies `schema.prisma`, including account disable and refund columns. The same SQL is in `prisma/migrations/20261125180000_refunds_and_account_disable/migration.sql` if you apply it with `psql` instead.
+
+`npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers. `paused@xoomotion.test` is a disabled account with the same password.
 
 `npm test` checks pricing, the three dictionaries, locale detection, and the template script.
 
@@ -36,7 +38,7 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | Variable | Required for | Notes |
 | --- | --- | --- |
 | `DATABASE_URL` | accounts, checkout, jobs, worker | Neon pooled URL is fine. Absent: build still passes. |
-| `SITE_URL` | canonical, sitemap, Stripe return URLs | No trailing slash. Set it before `next build` so metadata matches the host. |
+| `SITE_URL` | canonical, sitemap, Stripe return URLs | No trailing slash. On Vercel, if this is unset, the app uses `https://$VERCEL_PROJECT_PRODUCTION_URL`, then `https://$VERCEL_URL`. It does not use `127.0.0.1` on a deployment. |
 | `STRIPE_SECRET_KEY` | Checkout and webhooks | `sk_test_...` until you go live. |
 | `STRIPE_WEBHOOK_SECRET` | `POST /api/stripe/webhook` | From the Stripe CLI or the Dashboard endpoint. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Checkout client | Stored for the live switch. The server creates the Checkout Session. |
@@ -47,11 +49,16 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
-| `RESEND_API_KEY` | magic-link email | Absent: the one-time link is shown on screen. |
-| `RESEND_FROM` | magic-link from address | Optional. |
+| `RESEND_API_KEY` | email | Magic links, purchase receipts, and “video ready” mail. Absent: magic links are shown on screen, and the other mail is skipped. |
+| `RESEND_FROM` | email from address | Optional. Default `XOOMOTION <hello@xoomotion.com>`. |
 | `CHROME_PATH` | worker | Default searches Chrome and Chromium. |
-| `STORAGE_DIR` | uploads and MP4s | Default `./storage`. |
+| `STORAGE_DIR` | local files | Dev fallback when R2 is unset. Default `./storage`. On Vercel the fallback is `/tmp`, which does not survive the request. Production needs R2. |
 | `WORKER_POLL_MS` | worker | Default 4000. |
+| `R2_ACCOUNT_ID` | finished MP4s | With the three variables below, the worker uploads to Cloudflare R2. |
+| `R2_ACCESS_KEY_ID` | R2 upload and signed download | S3-compatible access key. Not a secret in git. |
+| `R2_SECRET_ACCESS_KEY` | R2 upload and signed download | S3-compatible secret. Keep it out of git. |
+| `R2_BUCKET` | R2 upload and signed download | Bucket name. |
+| `R2_PUBLIC_BASE_URL` | optional public downloads | No trailing slash. When set, download links use this base instead of a signed URL. The bucket must allow public reads. |
 
 Copy `.env.example` for the full list.
 
@@ -81,7 +88,7 @@ stripe listen --forward-to localhost:43123/api/stripe/webhook
 
 Put the printed signing secret in `STRIPE_WEBHOOK_SECRET`. `npx tsx scripts/verify-webhook.ts` posts a locally signed `checkout.session.completed` event at the running app and checks that a paid order and a credit land on `demo@xoomotion.test`. It does not call Stripe's API.
 
-Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `checkout.session.completed` and `invoice.paid`. The success page also retrieves the Checkout Session and grants credits, so a delayed webhook does not leave a paid customer without videos. Grants are idempotent on the Checkout Session id and, for renewals, the invoice id.
+Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `refund.created`, and `charge.dispute.created`. `invoice.paid` is accepted and ignored. Credits are granted only when `payment_status` is `paid`. A preview deployment behind Vercel protection needs `?x-vercel-protection-bypass=SECRET` on that endpoint URL. See `DEPLOY.md`.
 
 ### Go live
 
@@ -92,7 +99,7 @@ Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `che
 5. Set `SITE_URL` to the production origin and rebuild the web app.
 6. Redeploy the worker with the same `DATABASE_URL`. No code change is required.
 
-In the Dashboard, enable the customer billing portal if you want “Manage billing” on the dashboard. That button opens a Stripe portal session for users who already have a Stripe customer id.
+Packs are one-time payments, so the app does not open the Stripe customer billing portal.
 
 ## What a customer does
 
@@ -136,7 +143,8 @@ On Fly.io, Render, or Railway:
 - Set `DATABASE_URL` to the same Neon database as the web app.
 - Set `HEYGEN_API_KEY`, `HEYGEN_VOICE_EN`, and `HEYGEN_VOICE_ZH` when you want HeyGen voices.
 - Set `CHROME_PATH=/usr/bin/chromium`.
-- Give the service a persistent disk if you want MP4s to survive restarts, and set `STORAGE_DIR` to that mount. The web app and the worker must share storage for downloads to work. On two machines, point `STORAGE_DIR` at the same volume, or run the worker where the web app can read the files. Locally, both use `./storage`.
+- Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET` on both the web app and the worker. The web app stores style previews and uploaded decks there. The worker downloads the deck, renders, and uploads the MP4s. Downloads use a signed URL, or `R2_PUBLIC_BASE_URL` when that is set.
+- Without R2, local dev uses `STORAGE_DIR` (default `./storage`). Vercel’s disk is read-only aside from `/tmp`, so a deployed web app needs R2. See `DEPLOY.md`.
 - Scale to one worker unless you are comfortable with the row lock. The claim query skips locked rows, so two workers are safe, but they will fight over Chrome memory.
 
 Fly.io sketch:
@@ -150,6 +158,8 @@ fly deploy --dockerfile worker/Dockerfile
 Render and Railway: new Web Service, Docker, Dockerfile path `worker/Dockerfile`, the same environment variables, and a disk mounted at `/data` with `STORAGE_DIR=/data`.
 
 ## Deploy the web app
+
+The hosted layout is Vercel for the site and Fly.io for the worker. Steps, R2, and the Stripe webhook bypass are in [DEPLOY.md](DEPLOY.md).
 
 Vercel:
 

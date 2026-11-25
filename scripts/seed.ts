@@ -200,7 +200,14 @@ async function main() {
     const when = daysAgo(pack.days);
     await prisma.order.upsert({
       where: { stripeCheckoutSessionId: pack.id },
-      update: { paidAt: when, createdAt: when, status: "paid", amount: pack.amount, planId: pack.planId },
+      update: {
+        paidAt: when,
+        createdAt: when,
+        status: "paid",
+        amount: pack.amount,
+        planId: pack.planId,
+        stripePaymentIntentId: `pi_${pack.id}`,
+      },
       create: {
         userId: pack.user.id,
         email: pack.user.email,
@@ -210,11 +217,77 @@ async function main() {
         status: "paid",
         videosGranted: pack.planId === "pack6" ? 6 : pack.planId === "pack3" ? 3 : 1,
         stripeCheckoutSessionId: pack.id,
+        stripePaymentIntentId: `pi_${pack.id}`,
         paidAt: when,
         createdAt: when,
       },
     });
   }
+  const refundedWhen = daysAgo(2);
+  const refunded = await prisma.order.upsert({
+    where: { stripeCheckoutSessionId: "seed_priya_refund" },
+    update: {
+      status: "refunded",
+      amount: 2490,
+      planId: "pack3",
+      videosGranted: 3,
+      refundShortfall: 2,
+      refundReason: "Customer asked to undo a pack they had already started.",
+      refundedAt: refundedWhen,
+      stripePaymentIntentId: "pi_seed_priya_refund",
+      stripeRefundId: "re_seed_priya_refund",
+      paidAt: refundedWhen,
+      createdAt: refundedWhen,
+    },
+    create: {
+      userId: priya.id,
+      email: priya.email,
+      planId: "pack3",
+      amount: 2490,
+      currency: "usd",
+      status: "refunded",
+      videosGranted: 3,
+      refundShortfall: 2,
+      refundReason: "Customer asked to undo a pack they had already started.",
+      refundedAt: refundedWhen,
+      stripeCheckoutSessionId: "seed_priya_refund",
+      stripePaymentIntentId: "pi_seed_priya_refund",
+      stripeRefundId: "re_seed_priya_refund",
+      paidAt: refundedWhen,
+      createdAt: refundedWhen,
+    },
+  });
+  await prisma.creditLedger.deleteMany({ where: { orderId: refunded.id, reason: "refund" } });
+  await prisma.creditLedger.create({
+    data: {
+      userId: priya.id,
+      delta: -1,
+      tier: "pack3",
+      reason: "refund",
+      note: "Removed 1. Shortfall 2. Customer asked to undo a pack they had already started.",
+      orderId: refunded.id,
+      actorId: admin.id,
+    },
+  });
+  await prisma.user.upsert({
+    where: { email: "paused@xoomotion.test" },
+    update: {
+      name: "Paused Account",
+      passwordHash: hashPassword("Xoomotion-demo-1"),
+      role: "customer",
+      disabled: true,
+      disabledAt: daysAgo(1),
+    },
+    create: {
+      email: "paused@xoomotion.test",
+      name: "Paused Account",
+      passwordHash: hashPassword("Xoomotion-demo-1"),
+      credits: 1,
+      role: "customer",
+      disabled: true,
+      disabledAt: daysAgo(1),
+    },
+  });
   for (const track of musicCatalog) {
     await prisma.musicTrack.upsert({
       where: { id: track.id },

@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
+import { currentUser } from "@/lib/auth";
+import { grantPaidCheckout } from "@/lib/billing";
+import { sendPurchaseEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { grantPaidCheckout } from "@/lib/billing";
+import { entitlementFor } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { getStripe, stripeId } from "@/lib/stripe";
 
@@ -28,28 +32,40 @@ async function Success({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ session_id?: string }>;
 }) {
+  await connection();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const stripe = getStripe();
   const prisma = getPrisma();
-  let confirmed = false;
-  if (stripe && prisma && query.session_id) {
+  const user = await currentUser();
+  let detail = dictionary.checkout.stripeMissing;
+  if (stripe && prisma && query.session_id && user) {
     const session = await stripe.checkout.sessions.retrieve(query.session_id);
-    if (session.status === "complete" && session.metadata?.planId) {
-      await grantPaidCheckout(prisma, {
+    const sessionUser = session.metadata?.userId;
+    if (session.payment_status !== "paid") {
+      detail = dictionary.checkout.unpaid;
+    } else if (!sessionUser || sessionUser !== user.id || !session.metadata?.planId) {
+      detail = dictionary.checkout.wrongAccount;
+    } else {
+      const email = session.customer_details?.email || session.customer_email || user.email;
+      const result = await grantPaidCheckout(prisma, {
         sessionId: session.id,
         planId: session.metadata.planId,
-        email: session.customer_details?.email || session.customer_email || "",
-        userId: session.metadata.userId,
+        email,
+        userId: sessionUser,
         amount: session.amount_total ?? 0,
         currency: session.currency ?? "usd",
         paymentIntentId: stripeId(session.payment_intent),
         subscriptionId: stripeId(session.subscription),
         customerId: stripeId(session.customer),
       });
-      confirmed = true;
+      if (result.granted) {
+        const videos = entitlementFor(session.metadata.planId)?.videos ?? 0;
+        await sendPurchaseEmail({ to: email, videos }).catch(() => undefined);
+      }
+      detail = dictionary.checkout.successBody;
     }
   }
   return (
@@ -57,9 +73,7 @@ async function Success({
       <SiteHeader locale={locale} path="/checkout/success" />
       <main className="mx-auto max-w-xl px-4 py-16">
         <h1 className="font-display text-5xl">{dictionary.checkout.successTitle}</h1>
-        <p className="mt-4 text-muted-foreground">
-          {confirmed ? dictionary.checkout.successBody : dictionary.checkout.stripeMissing}
-        </p>
+        <p className="mt-4 text-muted-foreground">{detail}</p>
         <Button asChild className="mt-8">
           <a href={`/${locale}/dashboard`}>{dictionary.checkout.toDashboard}</a>
         </Button>

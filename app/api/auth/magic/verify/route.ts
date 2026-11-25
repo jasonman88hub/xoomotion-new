@@ -22,6 +22,9 @@ export async function GET(request: Request) {
     update: {},
     create: { email: link.email },
   });
+  if (user.disabled) {
+    return NextResponse.redirect(absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`), 303);
+  }
   await prisma.magicLink.update({ where: { id: link.id }, data: { usedAt: new Date() } });
   const session = await createSession(user.id);
   const response = NextResponse.redirect(absolute(next), 303);
