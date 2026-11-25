@@ -1,4 +1,5 @@
 import { readEnv } from "@/lib/env";
+import { DEFAULT_LOCATION_LINE } from "@/lib/outreach/message";
 
 function num(name: string, fallback: number, min: number, max: number) {
   const raw = readEnv(name);
@@ -16,7 +17,7 @@ export function outreachConfig() {
     searchLimit: num("OUTREACH_SEARCH_LIMIT", 10, 1, 25),
     dailyCap: num("OUTREACH_DAILY_CAP", 50, 1, 2000),
     demoVideoUrl: readEnv("OUTREACH_DEMO_VIDEO_URL") ?? "",
-    physicalAddress: readEnv("OUTREACH_PHYSICAL_ADDRESS") ?? "",
+    locationLine: readEnv("OUTREACH_LOCATION") ?? DEFAULT_LOCATION_LINE,
   };
 }
 

@@ -9,6 +9,7 @@ import {
   applyDemoUrl,
   campaignMaySend,
   canEmailLead,
+  DEFAULT_LOCATION_LINE,
   DEFAULT_SUBJECT,
   defaultOutreachBody,
   hasPersonalization,
@@ -77,7 +78,7 @@ test("only the demo and homepage links are wrapped, and the footer is added unde
     subject: DEFAULT_SUBJECT,
     body,
     demoUrl: demo,
-    physicalAddress: "1 Harbour Road, Hong Kong",
+    locationLine: DEFAULT_LOCATION_LINE,
     site: "https://xoomotion.com",
     leadId: "lead_1",
     sendId: "send_1",
@@ -89,8 +90,12 @@ test("only the demo and homepage links are wrapped, and the footer is added unde
   assert.match(message.body, /\/api\/outreach\/c\?lead=lead_1/);
   assert.match(message.body, /kind=demo/);
   assert.match(message.body, /kind=home/);
-  assert.match(message.body, /1 Harbour Road, Hong Kong/);
-  assert.match(message.body, /Unsubscribe: https:\/\/xoomotion\.com\/api\/outreach\/u\?token=token_1/);
+  assert.match(message.body, /reply "no"/);
+  assert.match(
+    message.body,
+    /XOOMOTION, a XOOCITY member company\.\nHong Kong · Shanghai · New York\n\nUnsubscribe: https:\/\/xoomotion\.com\/api\/outreach\/u\?token=token_1/,
+  );
+  assert.equal(/\b(Road|Street|Avenue|Suite)\b/.test(message.body), false);
   assert.equal(homeDestination("lead_1"), "https://xoomotion.com/?lead=lead_1");
   const headers = listUnsubscribeHeaders(message.unsubscribeUrl);
   assert.match(headers["List-Unsubscribe"], /^<https:\/\/xoomotion\.com\/api\/outreach\/u/);
@@ -155,18 +160,18 @@ test("daily cap slots and start checks block an incomplete campaign", () => {
     subject: DEFAULT_SUBJECT,
     body: defaultOutreachBody(""),
     demoVideoUrl: "",
-    physicalAddress: "",
+    locationLine: "",
     resendConfigured: false,
   });
   assert.equal(problems.includes("demo"), true);
-  assert.equal(problems.includes("address"), true);
+  assert.equal(problems.includes("location"), true);
   assert.equal(problems.includes("resend"), true);
   assert.deepEqual(
     startProblems({
       subject: "Hi {Company}",
       body: defaultOutreachBody(demo),
       demoVideoUrl: demo,
-      physicalAddress: "Hong Kong",
+      locationLine: DEFAULT_LOCATION_LINE,
       resendConfigured: true,
     }),
     ["plain"],

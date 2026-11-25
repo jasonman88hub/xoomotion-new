@@ -5,7 +5,6 @@ import { OutreachFrame, OutreachNotice } from "@/components/app/outreach-frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { ensureOutreachSettings } from "@/lib/outreach/actions";
@@ -73,9 +72,9 @@ async function Stats({
         <input type="hidden" name="next" value={`/${locale}/admin/outreach`} />
         <input type="hidden" name="action" value="settings" />
         <div>
-          <Label htmlFor="physicalAddress">{copy.address}</Label>
-          <Textarea id="physicalAddress" name="physicalAddress" defaultValue={settings?.physicalAddress ?? ""} className="mt-2 min-h-24" />
-          <p className="mt-2 text-xs text-slate-500">{copy.addressHint}</p>
+          <Label htmlFor="locationLine">{copy.location}</Label>
+          <Input id="locationLine" name="locationLine" defaultValue={settings?.locationLine ?? ""} className="mt-2" />
+          <p className="mt-2 text-xs text-slate-500">{copy.locationHint}</p>
         </div>
         <div>
           <Label htmlFor="demoVideoUrl">{copy.demoUrl}</Label>

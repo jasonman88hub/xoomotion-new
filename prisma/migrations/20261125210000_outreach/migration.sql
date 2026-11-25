@@ -95,7 +95,7 @@ CREATE INDEX IF NOT EXISTS "OutreachSuppression_reason_idx" ON "OutreachSuppress
 
 CREATE TABLE IF NOT EXISTS "OutreachSetting" (
   "id" TEXT NOT NULL DEFAULT 'default',
-  "physicalAddress" TEXT NOT NULL DEFAULT '',
+  "locationLine" TEXT NOT NULL DEFAULT 'Hong Kong · Shanghai · New York',
   "dailyCap" INTEGER NOT NULL DEFAULT 50,
   "demoVideoUrl" TEXT NOT NULL DEFAULT '',
   "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

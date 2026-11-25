@@ -44,7 +44,7 @@ async function ensureSettings(prisma: PrismaClient) {
   return prisma.outreachSetting.create({
     data: {
       id: "default",
-      physicalAddress: config.physicalAddress.slice(0, 500),
+      locationLine: config.locationLine.slice(0, 160),
       dailyCap: config.dailyCap,
       demoVideoUrl: config.demoVideoUrl.slice(0, 500),
     },
@@ -220,7 +220,7 @@ async function advanceSend(prisma: PrismaClient) {
     subject: campaign.subject,
     body: campaign.body,
     demoVideoUrl: campaign.demoVideoUrl,
-    physicalAddress: settings.physicalAddress,
+    locationLine: settings.locationLine,
     resendConfigured: resendConfigured(),
   });
   if (problems.length > 0) return 0;
@@ -292,7 +292,7 @@ async function advanceSend(prisma: PrismaClient) {
         subject: campaign.subject,
         body: campaign.body,
         demoUrl: campaign.demoVideoUrl,
-        physicalAddress: settings.physicalAddress,
+        locationLine: settings.locationLine,
         site: siteUrl(),
         leadId: lead.id,
         sendId: created.id,
