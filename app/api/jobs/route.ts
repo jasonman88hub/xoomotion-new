@@ -1,5 +1,6 @@
 import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
 import { createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
         outline,
         slideCount: outline.slideCount,
       });
+      await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: "upload" } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
     }
 
@@ -75,6 +77,7 @@ export async function POST(request: Request) {
       uiLocale: locale,
       outline,
     });
+    await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
   } catch (error) {
     const message = error instanceof Error ? error.message : "draft failed";

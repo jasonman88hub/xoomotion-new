@@ -5,13 +5,16 @@ import { NotConfigured } from "@/components/app/not-configured";
 import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatLocation } from "@/lib/geo";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { activityTimeline, type TimelineKind } from "@/lib/insights";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
 import { APP_ROLES, isAppRole, isSuperAdmin, roleLabel } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
+import { accountUsage, usageTotal } from "@/lib/usage";
 
 export default function AdminUserPage({
   params,
@@ -44,11 +47,40 @@ async function UserDetail({
   const prisma = getPrisma()!;
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) notFound();
-  const [orders, ledger, jobs] = await Promise.all([
-    prisma.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+  const [orders, ledger, jobs, events, usageLedger] = await Promise.all([
+    prisma.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
     prisma.creditLedger.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 30 }),
-    prisma.job.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, take: 20 }),
+    prisma.job.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } }),
+    prisma.event.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" }, take: 80 }),
+    prisma.creditLedger.findMany({ where: { userId: user.id }, select: { delta: true, reason: true } }),
   ]);
+  const usage = accountUsage({ credits: user.credits, orders, jobs, ledger: usageLedger });
+  const total = usageTotal(usage);
+  const usedWidth = total === 0 ? 0 : Math.min(100, Math.round((usage.used / total) * 100));
+  const location = formatLocation(
+    {
+      country: user.country,
+      region: user.region,
+      city: user.city,
+      billingCountry: orders.find((order) => order.billingCountry)?.billingCountry,
+    },
+    dictionary.admin.locationUnknown,
+  );
+  const timeline = activityTimeline({
+    signup: user.createdAt,
+    events,
+    jobs,
+    orders,
+  });
+  const timelineLabel: Record<TimelineKind, string> = {
+    signup: dictionary.admin.funnelSignup,
+    login: dictionary.auth.loginTitle,
+    draft: dictionary.admin.funnelDraft,
+    purchase: dictionary.admin.funnelPurchase,
+    render: dictionary.admin.funnelRender,
+    download: dictionary.admin.funnelDownload,
+    refund: dictionary.admin.markRefunded,
+  };
   const self = gate.user.id === user.id;
   const superadmin = isSuperAdmin(gate.user);
   const superadminCount = superadmin ? await prisma.user.count({ where: { role: "superadmin" } }) : 0;
@@ -71,7 +103,39 @@ async function UserDetail({
           {user.disabled ? dictionary.admin.accountOff : dictionary.admin.accountOn}
         </span>
       </div>
-      <p className="mt-2 text-sm text-slate-600">{user.email}</p>
+      <p className="mt-2 text-sm text-slate-600">
+        {user.email} · {location}
+        {user.adminTag ? ` · ${user.adminTag}` : ""}
+      </p>
+      <section className="mt-3 rounded-xl border border-[#E2E8F0] bg-white p-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <p className="text-sm text-slate-600">
+            {dictionary.admin.colBought} <span className="font-semibold text-slate-900">{usage.bought}</span>
+          </p>
+          <p className="text-sm text-slate-600">
+            {dictionary.admin.colUsed} <span className="font-semibold text-slate-900">{usage.used}</span>
+          </p>
+          <p className="text-sm text-slate-600">
+            {dictionary.admin.colRemaining} <span className="font-semibold text-slate-900">{usage.remaining}</span>
+          </p>
+          <p className="text-sm text-slate-600">
+            {dictionary.admin.colRendered} <span className="font-semibold text-slate-900">{usage.rendered}</span>
+          </p>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EFF6FF]">
+          <div className="h-full bg-[#2563EB]" style={{ width: `${usedWidth}%` }} />
+        </div>
+      </section>
+      <form action="/api/admin/users/note" method="post" className="mt-3 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="userId" value={user.id} />
+        <Input name="tag" defaultValue={user.adminTag ?? ""} placeholder={dictionary.admin.tagLabel} aria-label={dictionary.admin.tagLabel} className="h-9 max-w-[8rem]" />
+        <Input name="note" defaultValue={user.adminNote ?? ""} placeholder={dictionary.admin.noteLabel} aria-label={dictionary.admin.noteLabel} className="h-9 max-w-md" />
+        <Button type="submit" size="sm" variant="outline">
+          {dictionary.admin.saveMeta}
+        </Button>
+      </form>
+      {user.adminNote ? <p className="mt-2 text-sm text-slate-600">{user.adminNote}</p> : null}
       <p className="mt-2 text-sm text-slate-600">
         {dictionary.admin.credits}: <span className="font-semibold text-slate-900">{user.credits}</span>
         {" · "}
@@ -205,6 +269,22 @@ async function UserDetail({
       </section>
 
       <section className="mt-6">
+        <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.admin.timeline}</h2>
+        <ol className="mt-3 space-y-1 rounded-xl border border-[#E2E8F0] bg-white p-3 text-sm">
+          {timeline.map((item, index) => {
+            const title = jobs.find((job) => job.id === item.detail)?.title;
+            return (
+              <li key={`${item.type}-${item.at.toISOString()}-${index}`} className="flex flex-wrap gap-2">
+                <span className="w-28 text-slate-500">{formatWhen(item.at, locale)}</span>
+                <span className="font-medium text-slate-900">{timelineLabel[item.type]}</span>
+                {title || item.detail ? <span className="text-slate-500">{title ?? item.detail}</span> : null}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="mt-6">
         <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.admin.ledger}</h2>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -249,7 +329,9 @@ async function UserDetail({
             jobs.map((job) => (
               <article key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">
                 <div>
-                  <p className="font-medium text-slate-900">{job.title}</p>
+                  <a className="font-medium text-[#1D4ED8]" href={`/${locale}/admin/jobs/${job.id}`}>
+                    {job.title}
+                  </a>
                   <p className="text-xs text-slate-500">
                     {dictionary.office.language}: {formatJobLanguages(job.languages, dictionary.start.videoLanguageNames)} · {formatWhen(job.updatedAt, locale)}
                   </p>

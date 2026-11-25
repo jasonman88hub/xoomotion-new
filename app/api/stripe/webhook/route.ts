@@ -2,6 +2,8 @@ import type { PrismaClient } from "@prisma/client";
 import { connection } from "next/server";
 import type Stripe from "stripe";
 import { grantPaidCheckout } from "@/lib/billing";
+import { recordEvent } from "@/lib/events";
+import { rememberBillingCountry } from "@/lib/geo";
 import { sendPurchaseEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { entitlementFor } from "@/lib/pricing";
@@ -85,8 +87,12 @@ async function grantSession(prisma: PrismaClient, session: Stripe.Checkout.Sessi
     paymentIntentId: stripeId(session.payment_intent),
     subscriptionId: stripeId(session.subscription),
     customerId: stripeId(session.customer),
+    billingCountry: session.customer_details?.address?.country ?? null,
   });
   if (!result.granted) return;
+  const userId = session.metadata?.userId;
+  if (userId) await rememberBillingCountry(userId, session.customer_details?.address?.country ?? null);
+  await recordEvent({ type: "purchase", userId, meta: { planId } });
   const videos = entitlementFor(planId)?.videos ?? 0;
   await sendPurchaseEmail({ to: email, videos, locale: session.metadata?.locale }).catch(() => undefined);
 }

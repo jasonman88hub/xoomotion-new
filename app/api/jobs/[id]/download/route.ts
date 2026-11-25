@@ -4,6 +4,8 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
+import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 import { isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
 
@@ -17,7 +19,8 @@ export async function GET(
   if (!user) return new Response("Sign in required", { status: 401 });
   const prisma = getPrisma();
   if (!prisma) return new Response("Database is not configured", { status: 503 });
-  const job = await prisma.job.findFirst({ where: { id, userId: user.id } });
+  const userId = user.id;
+  const job = await prisma.job.findFirst({ where: isAdmin(user) ? { id } : { id, userId } });
   if (!job?.outputJson) return new Response("Not ready", { status: 404 });
   const url = new URL(request.url);
   const name = url.searchParams.get("file") ?? "";
@@ -27,6 +30,7 @@ export async function GET(
     return new Response("Unknown file", { status: 404 });
   }
   const download = url.searchParams.get("download") === "1";
+  await recordEvent({ type: "download", userId: user.id, jobId: job.id, meta: { file: name } });
   if (isR2Configured()) {
     const remote = await renderedDownloadUrl(job.id, name, download);
     if (!remote) return new Response("Storage is not available", { status: 503 });

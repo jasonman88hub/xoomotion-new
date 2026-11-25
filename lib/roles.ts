@@ -6,7 +6,7 @@ import { getPrisma } from "@/lib/prisma";
 export const APP_ROLES = ["customer", "admin", "superadmin"] as const;
 export type AppRole = (typeof APP_ROLES)[number];
 
-const ADMIN_NAV = ["overview", "orders", "users", "jobs", "music"] as const;
+const ADMIN_NAV = ["overview", "orders", "users", "jobs", "music", "insights"] as const;
 export const ADMIN_NAV_IDS = [...ADMIN_NAV, "outreach"] as const;
 export type AdminNavId = (typeof ADMIN_NAV_IDS)[number];
 

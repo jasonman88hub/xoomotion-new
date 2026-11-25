@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
 import { readStoredScript, saveScript } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -45,5 +46,6 @@ export async function POST(
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=script`), 303);
   }
   await saveScript(id, user.id, parsed.data);
+  await recordEvent({ type: "script_edit", userId: user.id, jobId: id, meta: { scenes: parsed.data.versions.reduce((sum, version) => sum + version.scenes.length, 0) } });
   return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}`), 303);
 }

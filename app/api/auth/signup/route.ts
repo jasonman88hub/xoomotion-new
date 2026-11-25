@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSession, hashPassword, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
+import { readVercelGeo, rememberGeo } from "@/lib/geo";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 
@@ -23,9 +25,20 @@ export async function POST(request: Request) {
   if (existing) {
     return NextResponse.redirect(absolute(`/${locale}/signup?error=exists&next=${encodeURIComponent(next)}`), 303);
   }
+  const place = readVercelGeo((name) => request.headers.get(name));
   const user = await prisma.user.create({
-    data: { email, passwordHash: hashPassword(password), name: name || null },
+    data: {
+      email,
+      passwordHash: hashPassword(password),
+      name: name || null,
+      country: place.country,
+      region: place.region,
+      city: place.city,
+    },
   });
+  await rememberGeo(user.id, place);
+  await recordEvent({ type: "signup", userId: user.id });
+  await recordEvent({ type: "visit", userId: user.id });
   const session = await createSession(user.id);
   const response = NextResponse.redirect(absolute(next), 303);
   response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));

@@ -1,4 +1,5 @@
 import { scriptFitsLimit } from "@/lib/duration";
+import { recordEvent } from "@/lib/events";
 import path from "node:path";
 import { z } from "zod";
 import { getPrisma } from "@/lib/prisma";
@@ -172,6 +173,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
         data: { userId, delta: -1, tier: allocation.spent[index], reason: "render", jobId: saved.id },
       });
     }
+    await recordEvent({ type: "render", userId, jobId: ids[0], meta: { count: styles.length } });
     return { ok: true as const, ids, count: styles.length };
   });
 }
@@ -206,6 +208,7 @@ export async function queueRender(jobId: string, userId: string) {
       where: { id: jobId },
       data: { status: "queued", creditCharged: true, error: null, progress: 0 },
     });
+    await recordEvent({ type: "render", userId, jobId, meta: { count: 1 } });
     return { ok: true as const, job: updated };
   });
 }
@@ -228,6 +231,7 @@ export async function refundRenderCredit(jobId: string) {
       data: { userId: job.userId, delta: 1, tier: spent?.tier ?? "pack1", reason: "render_failed", jobId },
     });
     await tx.job.update({ where: { id: jobId }, data: { creditCharged: false } });
+    await recordEvent({ type: "refund", userId: job.userId, jobId, meta: { reason: "render_failed" } });
   });
 }
 

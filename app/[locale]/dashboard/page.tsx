@@ -6,11 +6,13 @@ import { VideoCard } from "@/components/app/video-card";
 import { PurchaseAction } from "@/components/marketing/purchase-action";
 import { isShowcaseMode, isStripeConfigured } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { videoSteps } from "@/lib/insights";
 import { isLocale, type Locale } from "@/lib/locales";
-import { displayName, requireCustomer } from "@/lib/office";
+import { displayName, parseOutput, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { formatMoney, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
+import { accountUsage, usageTotal } from "@/lib/usage";
 
 export default function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   return (
@@ -28,24 +30,42 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
   const gate = await requireCustomer(locale, `/${locale}/dashboard`);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const user = gate.user;
-  const jobs = await getPrisma()!.job.findMany({
-    where: { userId: user.id },
-    orderBy: { updatedAt: "desc" },
-  });
-  const made = jobs.filter((job) => job.status === "done").length;
+  const prisma = getPrisma()!;
+  const [jobs, orders, ledger, downloads] = await Promise.all([
+    prisma.job.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } }),
+    prisma.order.findMany({ where: { userId: user.id }, select: { status: true, videosGranted: true, amount: true } }),
+    prisma.creditLedger.findMany({ where: { userId: user.id }, select: { delta: true, reason: true } }),
+    prisma.event.findMany({ where: { userId: user.id, type: "download" }, select: { jobId: true } }),
+  ]);
+  const usage = accountUsage({ credits: user.credits, orders, jobs, ledger });
+  const total = usageTotal(usage);
+  const usedWidth = total === 0 ? 0 : Math.min(100, Math.round((usage.used / total) * 100));
+  const downloaded = new Set(downloads.map((event) => event.jobId).filter((id): id is string => Boolean(id)));
   const active = jobs.filter((job) => ["draft", "script_ready", "queued", "rendering"].includes(job.status)).length;
   const name = displayName(user);
+  const stepLabel = {
+    draft: dictionary.office.stepDraft,
+    purchased: dictionary.office.stepPurchased,
+    rendered: dictionary.office.stepRendered,
+    downloaded: dictionary.office.stepDownloaded,
+  };
   return (
     <AppShell locale={locale} path="/dashboard" section="customer" name={name} email={user.email} isAdmin={isAdmin(user)}>
       <p className="text-xs font-semibold tracking-[0.18em] text-[#2563EB] uppercase">{dictionary.office.overview}</p>
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
         {dictionary.office.greeting.replace("{name}", name)}
       </h1>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Stat label={dictionary.office.creditsLeft} value={String(user.credits)} />
-        <Stat label={dictionary.office.videosMade} value={String(made)} />
-        <Stat label={dictionary.office.inProgress} value={String(active)} />
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+        <Stat label={dictionary.office.creditsBought} value={String(usage.bought)} />
+        <Stat label={dictionary.office.creditsUsed} value={String(usage.used)} />
+        <Stat label={dictionary.office.creditsRemaining} value={String(usage.remaining)} />
+        <Stat label={dictionary.office.videosPurchased} value={String(usage.bought)} />
+        <Stat label={dictionary.office.videosRendered} value={String(usage.rendered)} />
       </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EFF6FF]">
+        <div className="h-full bg-[#2563EB]" style={{ width: `${usedWidth}%` }} />
+      </div>
+      <p className="mt-2 text-sm text-slate-500">{dictionary.office.inProgress}: {active}</p>
       <section className="mt-10">
         <div id="packs" className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.buyTitle}</h2>
@@ -106,10 +126,49 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
             {dictionary.office.emptyVideos}
           </p>
         ) : (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {jobs.slice(0, 4).map((job) => (
-              <VideoCard key={job.id} locale={locale} dictionary={dictionary} job={job} />
-            ))}
+          <div className="mt-3 grid gap-2">
+            {jobs.map((job) => {
+              const steps = videoSteps({
+                created: true,
+                charged: job.creditCharged,
+                rendered: job.status === "done",
+                downloaded: downloaded.has(job.id),
+              });
+              const file = parseOutput(job.outputJson, job.id).files[0];
+              return (
+                <article key={job.id} className="rounded-xl border border-[#E2E8F0] bg-white p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <VideoCard locale={locale} dictionary={dictionary} job={job} />
+                    <div className="flex flex-wrap gap-1">
+                      {steps.map((step) => (
+                        <span
+                          key={step.id}
+                          className={
+                            step.done
+                              ? "rounded-full bg-[#EFF6FF] px-2 py-0.5 text-xs font-medium text-[#1D4ED8]"
+                              : "rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-400"
+                          }
+                        >
+                          {stepLabel[step.id]}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-3 text-sm">
+                    {file ? (
+                      <a className="font-medium text-[#2563EB]" href={`${file.href}${file.href.includes("?") ? "&" : "?"}download=1`}>
+                        {dictionary.admin.redownload}
+                      </a>
+                    ) : null}
+                    {job.sourceUrl ? (
+                      <a className="font-medium text-[#2563EB]" href={`/${locale}/dashboard/new?url=${encodeURIComponent(job.sourceUrl)}`}>
+                        {dictionary.office.makeAnother}
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

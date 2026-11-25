@@ -20,6 +20,11 @@ model User {
   disabled         Boolean        @default(false)
   disabledAt       DateTime?
   mustChangePassword Boolean     @default(false)
+  country          String?
+  region           String?
+  city             String?
+  adminNote        String?
+  adminTag         String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -70,6 +75,7 @@ model Order {
   stripeDisputeId         String?
   createdAt               DateTime  @default(now())
   paidAt                  DateTime?
+  billingCountry          String?
 
   @@index([status, createdAt])
   @@index([email])
@@ -91,6 +97,19 @@ model StripeEvent {
   id        String   @id
   type      String
   createdAt DateTime @default(now())
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  userId    String?
+  jobId     String?
+  type      String
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([userId, createdAt])
+  @@index([jobId])
 }
 
 model CreditLedger {

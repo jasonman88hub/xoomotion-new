@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { recordEvent } from "@/lib/events";
 import { creditBalances, isCreditTier, type CreditTier } from "@/lib/tiers";
 
 export function planClawback(input: { granted: number; tierBalance: number; userCredits: number }) {
@@ -208,6 +209,7 @@ export async function settleOrderRefund(prisma: PrismaClient, input: SettleInput
       data: { refundShortfall: shortfall },
     });
 
+    await recordEvent({ type: "refund", userId: order.userId, meta: { orderId: order.id, clawed } });
     return { ok: true as const, already: false, orderId: order.id, shortfall, clawed };
   });
 }

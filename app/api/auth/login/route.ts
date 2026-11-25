@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSession, SESSION_COOKIE, sessionCookieOptions, verifyPassword } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
+import { readVercelGeo, rememberGeo } from "@/lib/geo";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 
@@ -23,6 +25,9 @@ export async function POST(request: Request) {
       303,
     );
   }
+  await rememberGeo(user.id, readVercelGeo((name) => request.headers.get(name)));
+  await recordEvent({ type: "login", userId: user.id });
+  await recordEvent({ type: "visit", userId: user.id });
   const session = await createSession(user.id);
   const destination = user.mustChangePassword ? `/${locale}/account/password` : next;
   const response = NextResponse.redirect(absolute(destination), 303);

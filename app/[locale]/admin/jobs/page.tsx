@@ -3,36 +3,70 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { StatusPill } from "@/components/app/status-pill";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { isMusicId, type MusicId } from "@/lib/music";
 import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
-export default function AdminJobsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default function AdminJobsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
-      <Jobs params={params} />
+      <Jobs params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
+async function Jobs({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
   await connection();
   const { locale: raw } = await params;
+  const query = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dictionary = getDictionary(locale);
   const gate = await requireAdmin(locale);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
+  const from = parseDay(query.from, false);
+  const to = parseDay(query.to, true);
   const jobs = await getPrisma()!.job.findMany({
+    where: from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : undefined,
     include: { user: true },
     orderBy: { updatedAt: "desc" },
     take: 40,
   });
+  const exportQuery = new URLSearchParams();
+  if (query.from) exportQuery.set("from", query.from);
+  if (query.to) exportQuery.set("to", query.to);
   return (
     <>
-      <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.jobsTitle}</h1>
-      <p className="mt-2 text-sm text-slate-600">{dictionary.admin.jobsIntro}</p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.jobsTitle}</h1>
+          <p className="mt-1 text-sm text-slate-600">{dictionary.admin.jobsIntro}</p>
+        </div>
+        <a className="text-sm font-medium text-[#2563EB]" href={`/api/admin/jobs/export${exportQuery.size ? `?${exportQuery}` : ""}`}>
+          {dictionary.admin.exportCsv}
+        </a>
+      </div>
+      <form method="get" className="mt-3 flex flex-wrap items-center gap-2">
+        <Input name="from" type="date" defaultValue={query.from ?? ""} aria-label={dictionary.admin.from} className="h-9 max-w-[10rem]" />
+        <Input name="to" type="date" defaultValue={query.to ?? ""} aria-label={dictionary.admin.to} className="h-9 max-w-[10rem]" />
+        <Button type="submit" size="sm">
+          {dictionary.admin.filter}
+        </Button>
+      </form>
       <div className="mt-4 grid gap-2 xl:grid-cols-2">
         {jobs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-500">{dictionary.admin.empty}</p>
@@ -45,7 +79,11 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
                     <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
                     <span className="text-xs text-slate-500">{job.progress}%</span>
                   </div>
-                  <h2 className="mt-2 font-display text-xl font-semibold text-slate-900">{job.title}</h2>
+                  <h2 className="mt-2 font-display text-xl font-semibold text-slate-900">
+                    <a className="hover:text-[#1D4ED8]" href={`/${locale}/admin/jobs/${job.id}`}>
+                      {job.title}
+                    </a>
+                  </h2>
                   <p className="text-sm text-slate-500">
                     {displayName(job.user)} · {job.user.email} · {formatWhen(job.updatedAt, locale)}
                   </p>
@@ -65,6 +103,17 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
                       <input type="hidden" name="action" value="retry" />
                       <Button type="submit" size="sm">
                         {dictionary.admin.retry}
+                      </Button>
+                    </form>
+                  ) : null}
+                  {job.creditCharged ? (
+                    <form action="/api/admin/jobs" method="post">
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="jobId" value={job.id} />
+                      <input type="hidden" name="action" value="refund" />
+                      <input type="hidden" name="next" value={`/${locale}/admin/jobs${exportQuery.size ? `?${exportQuery}` : ""}`} />
+                      <Button type="submit" size="sm" variant="outline">
+                        {dictionary.admin.markRefunded}
                       </Button>
                     </form>
                   ) : null}
@@ -92,6 +141,13 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
       </div>
     </>
   );
+}
+
+function parseDay(value: string | undefined, end: boolean) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  return end ? new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999)) : new Date(Date.UTC(year, month - 1, day));
 }
 
 function musicName(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {

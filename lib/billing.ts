@@ -11,6 +11,7 @@ export type PaidCheckout = {
   paymentIntentId?: string | null;
   subscriptionId?: string | null;
   customerId?: string | null;
+  billingCountry?: string | null;
 };
 
 type Tx = Prisma.TransactionClient;
@@ -79,6 +80,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
             currency: input.currency,
             stripePaymentIntentId: input.paymentIntentId ?? undefined,
             stripeSubscriptionId: input.subscriptionId ?? undefined,
+            billingCountry: input.billingCountry ?? undefined,
             userId: user?.id,
           },
         })
@@ -94,6 +96,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
             stripeCheckoutSessionId: input.sessionId,
             stripePaymentIntentId: input.paymentIntentId ?? undefined,
             stripeSubscriptionId: input.subscriptionId ?? undefined,
+            billingCountry: input.billingCountry ?? undefined,
             paidAt: new Date(),
           },
         });
