@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ComingSoon } from "@/components/marketing/coming-soon";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { noIndexMetadata } from "@/lib/seo/metadata";
@@ -38,6 +40,7 @@ async function MagicNotice({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
+  if (isShowcaseMode()) return <ComingSoon locale={locale} />;
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const href = query.token

@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isShowcaseMode } from "@/lib/env";
 import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
+import { showcaseBlocksApi } from "@/lib/showcase-api";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/locale") && isShowcaseMode()) {
+  if (showcaseBlocksApi(pathname, isShowcaseMode())) {
     return NextResponse.json({ error: "coming_soon" }, { status: 503 });
   }
   if (pathname === "/") {

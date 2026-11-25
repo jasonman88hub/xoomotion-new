@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { noIndexMetadata } from "@/lib/seo/metadata";
@@ -44,6 +45,7 @@ async function LoginForm({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const next = query.next || `/${locale}/dashboard`;
+  const showcase = isShowcaseMode();
   return (
     <>
       <SiteHeader locale={locale} path="/login" />
@@ -60,16 +62,18 @@ async function LoginForm({
           <Input id="password" name="password" type="password" required autoComplete="current-password" />
           <Button type="submit">{dictionary.auth.loginCta}</Button>
         </form>
-        <form action="/api/auth/magic" method="post" className="grid gap-3 rounded-3xl border border-border bg-card p-4">
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="next" value={next} />
-          <p className="text-sm text-muted-foreground">{dictionary.auth.magicHint}</p>
-          <Label htmlFor="magic-email">{dictionary.auth.email}</Label>
-          <Input id="magic-email" name="email" type="email" required />
-          <Button type="submit" variant="outline">
-            {dictionary.auth.magicCta}
-          </Button>
-        </form>
+        {showcase ? null : (
+          <form action="/api/auth/magic" method="post" className="grid gap-3 rounded-3xl border border-border bg-card p-4">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="next" value={next} />
+            <p className="text-sm text-muted-foreground">{dictionary.auth.magicHint}</p>
+            <Label htmlFor="magic-email">{dictionary.auth.email}</Label>
+            <Input id="magic-email" name="email" type="email" required />
+            <Button type="submit" variant="outline">
+              {dictionary.auth.magicCta}
+            </Button>
+          </form>
+        )}
         <p className="text-sm">
           {dictionary.auth.noAccount}{" "}
           <a className="text-primary underline" href={`/${locale}/signup?next=${encodeURIComponent(next)}`}>
