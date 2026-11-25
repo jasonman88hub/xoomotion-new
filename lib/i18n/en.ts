@@ -2,10 +2,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
   meta: {
-    title: "XOOMOTION — URL or deck to narrated explainer",
+    title: "XOOMOTION — AI video generator for multilingual explainer videos",
     description:
-      "XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video. Pick the video language per job. Every video includes 16:9 and 9:16. A product of XOOCITY Meta Technology Ltd., Hong Kong.",
-    ogTitle: "Turn a URL or a deck into a narrated explainer",
+      "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer with script, AI voiceover, and animation. Choose the video language per job.",
+    ogTitle: "Website to video: a polished AI explainer in twelve languages",
   },
   nav: {
     how: "How it works",
@@ -25,10 +25,10 @@ export const en: Dictionary = {
     home: "Go to the home page",
   },
   hero: {
-    eyebrow: "Hong Kong · XOOCITY Meta Technology Ltd.",
-    title: "Turn a website or a deck into a narrated explainer.",
+    eyebrow: "A XOOCITY Member",
+    title: "A multilingual AI video maker for business explainers.",
     subtitle:
-      "Paste a URL or upload a PPT/PDF. XOOMOTION drafts the script from the real pages, waits for your edit, then delivers landscape 16:9 and vertical 9:16. You choose the video language on the next step.",
+      "Paste a website or URL, or upload a deck. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer. You choose the video language on the next step.",
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
@@ -37,7 +37,7 @@ export const en: Dictionary = {
   },
   how: {
     eyebrow: "How it works",
-    title: "Three steps from a link to a video.",
+    title: "Three steps to an AI explainer video.",
     steps: [
       {
         title: "Bring the source",
@@ -48,7 +48,7 @@ export const en: Dictionary = {
         body: "An AI draft lands scene by scene: narration, on-screen caption, and what to highlight. Change any line before you spend a credit.",
       },
       {
-        title: "Render both frames",
+        title: "Render the AI voiceover video",
         body: "We capture the real pages, speak the script, add captions, a zoom, and an end card, then deliver 1920×1080 and 1080×1920.",
       },
     ],
@@ -77,18 +77,18 @@ export const en: Dictionary = {
   },
   features: {
     eyebrow: "Features",
-    title: "A video of the thing you already made.",
+    title: "An AI video generator for a product demo video or a SaaS explainer video.",
     items: [
       {
-        title: "Real pages",
-        body: "We open the URL and capture the sections your script points at.",
+        title: "Website to video",
+        body: "We open the URL and capture the sections your script points at. It is an explainer video for SMBs that already have a site or a deck.",
       },
       {
         title: "Decks too",
         body: "PPT, PPTX, and PDF pages become frames when the source is a file instead of a site.",
       },
       {
-        title: "Twelve languages",
+        title: "Multilingual AI video",
         body: "Choose the video language on each job. It stays independent of this site’s language. One language per video.",
       },
       {
@@ -182,7 +182,7 @@ export const en: Dictionary = {
       },
       {
         q: "Who operates XOOMOTION?",
-        a: "XOOMOTION is a product of XOOCITY Meta Technology Ltd., Hong Kong, built for Jason Wan. Write to hello@xoomotion.com.",
+        a: "XOOMOTION is a XOOCITY Member, a product of XOOCITY Meta Technology Ltd. in Hong Kong.",
       },
     ],
   },
@@ -191,6 +191,30 @@ export const en: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · Hong Kong",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "Home",
+    how: {
+      title: "How to create an AI explainer video",
+      description: "Create a multilingual explainer in three steps: bring a website or deck, edit the script, then render an AI voiceover video in 16:9 and 9:16.",
+      ogTitle: "Create an AI explainer video from a URL or a deck",
+      crumb: "How it works",
+      intro: "This is the website to video flow. You approve the script, then one credit renders both frames, up to 60 seconds.",
+    },
+    pricing: {
+      title: "AI video generator pricing",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $39.90. Each video includes 16:9 and 9:16.",
+      ogTitle: "Credit packs from $9.90, no subscription",
+      crumb: "Pricing",
+      intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",
+    },
+    faq: {
+      title: "FAQ — multilingual AI video",
+      description: "Answers about XOOMOTION: languages, script edits, website capture, uploads, render time, and credit-pack pricing from $9.90.",
+      ogTitle: "Questions about the multilingual AI video tool",
+      crumb: "FAQ",
+      intro: "Practical answers before you buy a credit pack.",
+    },
   },
   auth: {
     loginTitle: "Log in",

@@ -2,10 +2,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const zhCN: Dictionary = {
   meta: {
-    title: "XOOMOTION — 把网址或演示文稿做成讲解视频",
+    title: "XOOMOTION — 多语言 AI视频生成与 AI解说视频",
     description:
-      "XOOMOTION 把网站网址或 PPT/PDF 演示文稿做成带旁白的讲解视频。成片语言按每条视频选择，同时输出 16:9 与 9:16。由香港 XOOCITY Meta Technology Ltd. 出品。",
-    ogTitle: "把网址或演示文稿做成有旁白的讲解视频",
+      "XOOMOTION 是 XOOCITY 成员的多语言 AI 视频工具。把网站、演示文稿或网址做成带脚本、AI 配音和动画的解说视频。成片语言按每次任务选择。",
+    ogTitle: "网站转视频：多语言 AI解说视频",
   },
   nav: {
     how: "如何运作",
@@ -25,10 +25,10 @@ export const zhCN: Dictionary = {
     home: "回到首页",
   },
   hero: {
-    eyebrow: "香港 · XOOCITY Meta Technology Ltd.",
-    title: "把网站或演示文稿，做成有旁白的讲解视频。",
+    eyebrow: "XOOCITY 成员",
+    title: "给企业的多语言 AI解说视频。",
     subtitle:
-      "贴上网址，或上传 PPT/PDF。XOOMOTION 按真实页面起草分镜脚本，等你改完，再交付横版 16:9 和竖版 9:16。成片语言在下一步选择。",
+      "贴上网站或网址，或上传演示文稿。XOOMOTION 撰写脚本、录制 AI 配音并完成动画。下一步再选成片语言。",
     urlLabel: "网站网址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用这个网址起草",
@@ -37,7 +37,7 @@ export const zhCN: Dictionary = {
   },
   how: {
     eyebrow: "如何运作",
-    title: "从链接到成片，三步。",
+    title: "三步做出 AI解说视频。",
     steps: [
       {
         title: "给出素材",
@@ -48,7 +48,7 @@ export const zhCN: Dictionary = {
         body: "AI 按场景起草旁白、字幕，以及要突出的位置。花掉额度之前，每一句都能改。",
       },
       {
-        title: "渲染两种画幅",
+        title: "渲染 AI 配音成片",
         body: "我们截取真实页面、配音，加上字幕、推近和片尾，交付 1920×1080 与 1080×1920。",
       },
     ],
@@ -77,18 +77,18 @@ export const zhCN: Dictionary = {
   },
   features: {
     eyebrow: "功能",
-    title: "拍的是你已经做好的东西。",
+    title: "企业用的 AI视频生成：产品演示视频与企业宣传视频。",
     items: [
       {
-        title: "真实页面",
-        body: "我们打开网址，按脚本指定的段落截取画面。",
+        title: "网站转视频",
+        body: "我们打开网址，按脚本指定的段落截取画面。适合已经有网站或文稿的中小企业。",
       },
       {
         title: "也接受文稿",
         body: "来源是文件时，PPT、PPTX 和 PDF 的每一页都会变成画面。",
       },
       {
-        title: "十二种语言",
+        title: "多语言AI视频",
         body: "每条视频单独选择成片语言，与网站界面语言无关。每条视频一种语言。",
       },
       {
@@ -182,7 +182,7 @@ export const zhCN: Dictionary = {
       },
       {
         q: "XOOMOTION 是谁在做？",
-        a: "XOOMOTION 是香港 XOOCITY Meta Technology Ltd. 的产品，负责人为 Jason Wan。来信 hello@xoomotion.com。",
+        a: "XOOMOTION 是 XOOCITY 成员，由香港 XOOCITY Meta Technology Ltd. 出品。",
       },
     ],
   },
@@ -191,6 +191,12 @@ export const zhCN: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · 香港",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "首页",
+    how: { title: "如何制作 AI解说视频", description: "三步完成多语言解说：提供网站或演示文稿，修改脚本，再渲染带 AI 配音的 16:9 与 9:16 成片。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。你先改脚本，再花一条额度，得到两种画幅，最长 60 秒。" },
+    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，6 条 $39.90。每条含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "美元一次性付款，没有订阅。一条额度对应一条视频、一种语言、两种画幅。" },
+    faq: { title: "常见问题：多语言AI视频", description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。", ogTitle: "多语言 AI 视频工具的常见问题", crumb: "常见问题", intro: "购买额度包之前，先看这几件实事。" },
   },
   auth: {
     loginTitle: "登录",

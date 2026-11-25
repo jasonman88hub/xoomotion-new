@@ -5,6 +5,18 @@ export const SITE_NAME = "XOOMOTION";
 export const COMPANY = "XOOCITY Meta Technology Ltd.";
 export const FOUNDER = "Jason Wan";
 export const CONTACT_EMAIL = "hello@xoomotion.com";
+export const PARENT_NAME = "XOOCITY";
+export const PARENT_URL = "https://www.xoocity.com";
+export const LOGO_PATH = "/brand/logo.png";
+export const OG_IMAGE_PATH = "/brand/og.png";
+/** Public profiles of the operating company. XOOMOTION does not publish separate accounts. */
+export const SAME_AS = [
+  "https://www.xoocity.com",
+  "https://www.linkedin.com/company/xoocity",
+  "https://twitter.com/xoocity",
+  "https://www.facebook.com/xoocity",
+  "https://www.instagram.com/xoocity",
+] as const;
 
 export function siteUrlFrom(env: {
   SITE_URL?: string;
@@ -38,13 +50,21 @@ function httpsHost(value: string) {
   return `https://${host}`;
 }
 
-export function localeAlternates(locale: Locale) {
-  const origin = siteUrl();
+export function localePath(locale: Locale, path = "") {
+  const suffix = path === "" ? "" : path.startsWith("/") ? path : `/${path}`;
+  return `${siteUrl()}/${locale}${suffix}`;
+}
+
+export function hreflangLanguages(path = "") {
   return {
-    canonical: `${origin}/${locale}`,
-    languages: {
-      ...Object.fromEntries(LOCALES.map((item) => [hreflang(item), `${origin}/${item}`])),
-      "x-default": `${origin}/en`,
-    },
+    ...Object.fromEntries(LOCALES.map((item) => [hreflang(item), localePath(item, path)])),
+    "x-default": localePath("en", path),
+  };
+}
+
+export function localeAlternates(locale: Locale, path = "") {
+  return {
+    canonical: localePath(locale, path),
+    languages: hreflangLanguages(path),
   };
 }

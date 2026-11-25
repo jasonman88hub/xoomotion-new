@@ -3,10 +3,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const vi: Dictionary = {
   meta: {
-    title: "XOOMOTION — URL hoặc slide thành video thuyết minh",
+    title: "XOOMOTION — trình tạo video AI và video thuyết minh AI",
     description:
-      "XOOMOTION biến URL website hoặc file PPT/PDF thành video thuyết minh có lời dẫn. Chọn ngôn ngữ video cho từng job. Mỗi video có cả 16:9 và 9:16. Sản phẩm của XOOCITY Meta Technology Ltd., Hồng Kông.",
-    ogTitle: "Biến URL hoặc slide thành video thuyết minh",
+      "XOOMOTION là công cụ video AI đa ngôn ngữ và là thành viên XOOCITY. Biến website, slide hoặc URL thành video thuyết minh có kịch bản, lồng tiếng AI và hoạt hình. Chọn ngôn ngữ video cho từng job.",
+    ogTitle: "Website thành video: video thuyết minh AI đa ngôn ngữ",
   },
   nav: {
     how: "Cách làm",
@@ -26,10 +26,10 @@ export const vi: Dictionary = {
     home: "Về trang chủ",
   },
   hero: {
-    eyebrow: "Hồng Kông · XOOCITY Meta Technology Ltd.",
-    title: "Biến website hoặc slide thành video có người kể.",
+    eyebrow: "Thành viên XOOCITY",
+    title: "Công cụ làm video AI cho doanh nghiệp, đa ngôn ngữ.",
     subtitle:
-      "Dán URL hoặc tải PPT/PDF. XOOMOTION soạn kịch bản từ trang thật, đợi bạn sửa, rồi giao bản ngang 16:9 và bản dọc 9:16. Ngôn ngữ video chọn ở bước sau.",
+      "Dán website hoặc URL, hoặc tải slide. XOOMOTION viết kịch bản, lồng tiếng AI và dựng thành video thuyết minh. Ngôn ngữ video chọn ở bước sau.",
     urlLabel: "URL website",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Soạn từ URL này",
@@ -38,7 +38,7 @@ export const vi: Dictionary = {
   },
   how: {
     eyebrow: "Cách làm",
-    title: "Ba bước từ một liên kết đến video.",
+    title: "Ba bước để có video thuyết minh AI.",
     steps: [
       {
         title: "Đưa nguồn",
@@ -49,7 +49,7 @@ export const vi: Dictionary = {
         body: "Bản nháp đến từng cảnh: lời dẫn, chữ trên màn hình, và chỗ cần nhấn. Sửa bất kỳ dòng nào trước khi dùng credit.",
       },
       {
-        title: "Xuất cả hai khung",
+        title: "Xuất video lồng tiếng AI",
         body: "Chúng tôi chụp trang thật, đọc kịch bản, thêm phụ đề, zoom và thẻ kết, rồi giao 1920×1080 và 1080×1920.",
       },
     ],
@@ -77,11 +77,11 @@ export const vi: Dictionary = {
   },
   features: {
     eyebrow: "Tính năng",
-    title: "Video của thứ bạn đã làm sẵn.",
+    title: "Trình tạo video AI cho video demo sản phẩm và video thuyết minh SaaS.",
     items: [
-      { title: "Trang thật", body: "Chúng tôi mở URL và chụp đúng phần kịch bản chỉ tới." },
+      { title: "Website thành video", body: "Chúng tôi mở URL và chụp đúng phần kịch bản chỉ tới. Đây là video thuyết minh cho SME đã có website hoặc slide." },
       { title: "Slide cũng được", body: "Khi nguồn là file, từng trang PPT, PPTX và PDF thành khung hình." },
-      { title: "Mười hai ngôn ngữ", body: "Chọn ngôn ngữ video trên từng job. Không đi theo ngôn ngữ của trang này. Mỗi video một ngôn ngữ." },
+      { title: "Video AI đa ngôn ngữ", body: "Chọn ngôn ngữ video trên từng job. Không đi theo ngôn ngữ của trang này. Mỗi video một ngôn ngữ." },
       { title: "Cả hai tỷ lệ", body: "Mỗi video có 1920×1080 và 1080×1920, dựng khung riêng chứ không cắt tạm sau đó." },
       { title: "Phụ đề, nhấn, zoom", body: "Mỗi cảnh có thể gọi một đề mục, giữ phụ đề, và zoom chậm vào." },
       { title: "Thẻ kết", body: "Video khép lại bằng URL, một dòng liên hệ, và chữ XOOMOTION." },
@@ -154,7 +154,7 @@ export const vi: Dictionary = {
       },
       {
         q: "Ai vận hành XOOMOTION?",
-        a: "XOOMOTION là sản phẩm của XOOCITY Meta Technology Ltd., Hồng Kông, làm cho Jason Wan. Viết tới hello@xoomotion.com.",
+        a: "XOOMOTION là thành viên XOOCITY, sản phẩm của XOOCITY Meta Technology Ltd. tại Hồng Kông.",
       },
     ],
   },
@@ -163,6 +163,12 @@ export const vi: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · Hồng Kông",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "Trang chủ",
+    how: { title: "Cách tạo video thuyết minh AI", description: "Đưa website hoặc slide, sửa kịch bản, rồi xuất video lồng tiếng AI ở cả 16:9 và 9:16.", ogTitle: "Tạo video thuyết minh AI từ URL hoặc slide", crumb: "Cách làm", intro: "Đây là quy trình website thành video. Bạn sửa kịch bản trước, rồi dùng một credit để có cả hai khung. Tối đa 60 giây." },
+    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 6 video $39.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Trả một lần bằng USD. Không thuê bao. Một credit là một video, một ngôn ngữ, cả hai khung." },
+    faq: { title: "Câu hỏi thường gặp: video AI đa ngôn ngữ", description: "Câu trả lời về ngôn ngữ, sửa kịch bản, chụp website, tải file, thời gian render và giá credit.", ogTitle: "Câu hỏi về công cụ video AI đa ngôn ngữ", crumb: "Câu hỏi thường gặp", intro: "Những câu trả lời thực tế trước khi mua credit." },
   },
   auth: {
     loginTitle: "Đăng nhập",

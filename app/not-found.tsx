@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (

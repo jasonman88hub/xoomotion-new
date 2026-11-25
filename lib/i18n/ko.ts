@@ -3,10 +3,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const ko: Dictionary = {
   meta: {
-    title: "XOOMOTION — URL이나 자료를 내레이션 설명 영상으로",
+    title: "XOOMOTION — 다국어 AI 영상 생성과 AI 해설 영상",
     description:
-      "XOOMOTION은 웹사이트 URL이나 PPT/PDF를 내레이션이 있는 설명 영상으로 만듭니다. 영상 언어는 작업마다 고릅니다. 16:9와 9:16이 함께 나옵니다. 홍콩 XOOCITY Meta Technology Ltd.의 제품입니다.",
-    ogTitle: "URL이나 자료를 내레이션 설명 영상으로",
+      "XOOMOTION은 XOOCITY 멤버의 다국어 AI 영상 도구입니다. 웹사이트, 자료, URL을 대본과 AI 내레이션, 애니메이션이 있는 해설 영상으로 만듭니다. 영상 언어는 작업마다 고릅니다.",
+    ogTitle: "웹사이트를 영상으로: 다국어 AI 해설 영상",
   },
   nav: {
     how: "사용 방법",
@@ -26,10 +26,10 @@ export const ko: Dictionary = {
     home: "홈으로",
   },
   hero: {
-    eyebrow: "홍콩 · XOOCITY Meta Technology Ltd.",
-    title: "사이트도 자료도, 설명이 있는 영상으로.",
+    eyebrow: "XOOCITY 멤버",
+    title: "비즈니스를 위한 다국어 AI 영상 메이커.",
     subtitle:
-      "URL을 붙이거나 PPT/PDF를 올리세요. XOOMOTION이 실제 페이지로 대본을 잡고, 고친 뒤에 가로 16:9와 세로 9:16을 드립니다. 영상 언어는 다음 단계에서 고릅니다.",
+      "웹사이트나 URL을 붙이거나 자료를 올리세요. XOOMOTION이 대본을 쓰고 AI 내레이션과 움직임을 넣어 해설 영상을 만듭니다. 언어는 다음 화면에서 고릅니다.",
     urlLabel: "웹사이트 URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "이 URL로 초안",
@@ -38,11 +38,11 @@ export const ko: Dictionary = {
   },
   how: {
     eyebrow: "사용 방법",
-    title: "링크에서 영상까지, 세 단계.",
+    title: "AI 해설 영상이 되기까지 세 단계.",
     steps: [
       { title: "소스를 건네기", body: "공개 URL을 붙이거나 PPT, PPTX, PDF를 올리세요. 제목, 소제목, 슬라이드를 읽습니다. 스톡 영상은 쓰지 않습니다." },
       { title: "대본 고치기", body: "장면마다 내레이션, 화면 자막, 강조할 곳이 옵니다. 크레딧을 쓰기 전에 어느 줄이든 고칠 수 있습니다." },
-      { title: "두 비율로 만들기", body: "실제 페이지를 찍고, 대본을 읽고, 자막·줌·엔드 카드를 넣어 1920×1080과 1080×1920을 드립니다." },
+      { title: "AI 내레이션 영상을 만들기", body: "실제 페이지를 찍고, 대본을 읽고, 자막·줌·엔드 카드를 넣어 1920×1080과 1080×1920을 드립니다." },
     ],
   },
   stats: [
@@ -63,11 +63,11 @@ export const ko: Dictionary = {
   },
   features: {
     eyebrow: "기능",
-    title: "이미 만든 것을 그대로 영상으로.",
+    title: "제품 데모 영상과 SaaS 설명 영상을 위한 AI 영상 생성.",
     items: [
-      { title: "실제 페이지", body: "URL을 열고 대본이 가리키는 부분을 찍습니다." },
+      { title: "웹사이트를 영상으로", body: "URL을 열고 대본이 가리키는 부분을 찍습니다. 사이트나 자료가 있는 중소기업 설명 영상에 맞습니다." },
       { title: "자료도 됩니다", body: "소스가 파일이면 PPT, PPTX, PDF의 각 페이지가 화면이 됩니다." },
-      { title: "열두 언어", body: "영상 언어는 작업마다 고릅니다. 이 사이트의 표시 언어와는 별개입니다. 영상 하나당 언어 하나." },
+      { title: "다국어 AI 영상", body: "영상 언어는 작업마다 고릅니다. 이 사이트의 표시 언어와는 별개입니다. 영상 하나당 언어 하나." },
       { title: "두 화면비", body: "모든 영상에 1920×1080과 1080×1920이 들어갑니다. 나중에 자르지 않고 각각 구도를 잡습니다." },
       { title: "자막, 강조, 줌", body: "장면마다 제목을 짚고, 자막을 두고, 천천히 다가갈 수 있습니다." },
       { title: "엔드 카드", body: "URL, 연락처, XOOMOTION 워드마크로 닫습니다." },
@@ -107,7 +107,7 @@ export const ko: Dictionary = {
       { q: "만드는 데 얼마나 걸리나요?", a: "짧은 설명은 보통 몇 분입니다. 백그라운드에서 이어지므로, 나갔다가 파일이 준비되면 돌아오면 됩니다." },
       { q: "결제는 어떻게 되나요?", a: "미국 달러로 한 번 결제합니다. 구독은 없습니다. 1편은 {pack1}. 3편은 {pack3}, 편당 약 {each3}. 6편은 {pack6}, 편당 약 {each6}. 편당 최대 60초이며 16:9와 9:16이 포함됩니다." },
       { q: "말투는 어떻게 세나요?", a: "같은 소스에서 프로페셔널, 친근함, 스토리 세 가지를 잡습니다. 보이는 것은 미리보기이지 대본이 아닙니다. 하나든 셋이든 각각 크레딧 하나. 각 말투는 16:9와 9:16이 있는 별도 영상입니다." },
-      { q: "XOOMOTION은 누가 운영하나요?", a: "홍콩 XOOCITY Meta Technology Ltd.의 제품이며 Jason Wan을 위해 만들었습니다. hello@xoomotion.com 으로 보내 주세요." },
+      { q: "XOOMOTION은 누가 운영하나요?", a: "XOOMOTION은 XOOCITY 멤버이며, 홍콩 XOOCITY Meta Technology Ltd.의 제품입니다." },
     ],
   },
   footer: {
@@ -115,6 +115,12 @@ export const ko: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · 홍콩",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "홈",
+    how: { title: "AI 해설 영상 만드는 방법", description: "웹사이트나 자료를 넣고 대본을 고친 뒤, AI 내레이션 영상을 16:9와 9:16로 만듭니다.", ogTitle: "URL이나 자료로 AI 해설 영상 만들기", crumb: "사용 방법", intro: "웹사이트를 영상으로 만드는 흐름입니다. 대본을 고친 다음 크레딧 하나로 두 비율을 받습니다. 최대 60초입니다." },
+    pricing: { title: "AI 영상 생성 요금", description: "XOOMOTION 일회성 크레딧. 1편 $9.90, 3편 $24.90, 6편 $39.90. 각 영상에 16:9와 9:16이 포함됩니다.", ogTitle: "크레딧은 $9.90부터. 구독은 없습니다", crumb: "요금", intro: "미국 달러로 한 번만 결제합니다. 크레딧 하나는 영상 하나, 언어 하나, 두 비율입니다." },
+    faq: { title: "자주 묻는 질문: 다국어 AI 영상", description: "언어, 대본 수정, 사이트 촬영, 업로드, 렌더 시간, 크레딧 요금에 대한 답입니다.", ogTitle: "다국어 AI 영상 도구에 대한 질문", crumb: "자주 묻는 질문", intro: "크레딧을 사기 전에 실무적인 답을 모았습니다." },
   },
   auth: {
     loginTitle: "로그인",

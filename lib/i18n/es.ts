@@ -3,10 +3,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const es: Dictionary = {
   meta: {
-    title: "XOOMOTION — de una URL o una presentación a un vídeo narrado",
+    title: "XOOMOTION — generador de vídeo con IA y vídeo explicativo con IA",
     description:
-      "XOOMOTION convierte la URL de una web o un PPT/PDF en un vídeo explicativo con narración. El idioma del vídeo se elige en cada trabajo. Cada vídeo incluye 16:9 y 9:16. Un producto de XOOCITY Meta Technology Ltd., Hong Kong.",
-    ogTitle: "Convierte una URL o una presentación en un vídeo narrado",
+      "XOOMOTION es una herramienta de vídeo con IA multilingüe y miembro de XOOCITY. Convierte una web, una presentación o una URL en un vídeo explicativo con guion, voz de IA y animación. El idioma se elige en cada trabajo.",
+    ogTitle: "De web a vídeo: un vídeo explicativo con IA y en varios idiomas",
   },
   nav: {
     how: "Cómo funciona",
@@ -26,10 +26,10 @@ export const es: Dictionary = {
     home: "Ir al inicio",
   },
   hero: {
-    eyebrow: "Hong Kong · XOOCITY Meta Technology Ltd.",
-    title: "Convierte una web o una presentación en un vídeo narrado.",
+    eyebrow: "Miembro de XOOCITY",
+    title: "Un creador de vídeo con IA para empresas, en varios idiomas.",
     subtitle:
-      "Pega una URL o sube un PPT/PDF. XOOMOTION redacta el guion a partir de las páginas reales, espera a que lo edites y entrega el 16:9 horizontal y el 9:16 vertical. El idioma del vídeo se elige en el paso siguiente.",
+      "Pega una web o una URL, o sube una presentación. XOOMOTION escribe el guion, graba la voz de IA y anima un vídeo explicativo. El idioma se elige en el paso siguiente.",
     urlLabel: "URL del sitio",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Redactar desde esta URL",
@@ -38,11 +38,11 @@ export const es: Dictionary = {
   },
   how: {
     eyebrow: "Cómo funciona",
-    title: "Tres pasos, del enlace al vídeo.",
+    title: "Tres pasos para un vídeo explicativo con IA.",
     steps: [
       { title: "Trae la fuente", body: "Pega una URL pública o sube un PPT, PPTX o PDF. Leemos el título, los encabezados y las diapositivas, no un archivo de metraje." },
       { title: "Edita el guion", body: "El borrador llega escena a escena: narración, texto en pantalla y qué destacar. Cambia cualquier línea antes de gastar un crédito." },
-      { title: "Renderiza los dos encuadres", body: "Capturamos las páginas reales, leemos el guion, añadimos subtítulos, un zoom y una tarjeta final, y entregamos 1920×1080 y 1080×1920." },
+      { title: "Renderiza el vídeo con voz de IA", body: "Capturamos las páginas reales, leemos el guion, añadimos subtítulos, un zoom y una tarjeta final, y entregamos 1920×1080 y 1080×1920." },
     ],
   },
   stats: [
@@ -63,11 +63,11 @@ export const es: Dictionary = {
   },
   features: {
     eyebrow: "Funciones",
-    title: "Un vídeo de lo que ya habías hecho.",
+    title: "Un generador de vídeo con IA para un vídeo de demostración de producto o un vídeo explicativo de SaaS.",
     items: [
-      { title: "Páginas reales", body: "Abrimos la URL y capturamos las secciones que señala el guion." },
+      { title: "De web a vídeo", body: "Abrimos la URL y capturamos las secciones que señala el guion. Es un vídeo explicativo para pymes que ya tienen web o presentación." },
       { title: "También presentaciones", body: "Si la fuente es un archivo, cada página de PPT, PPTX y PDF se convierte en un fotograma." },
-      { title: "Doce idiomas", body: "Elige el idioma del vídeo en cada trabajo. No depende del idioma de este sitio. Un idioma por vídeo." },
+      { title: "Vídeo de IA multilingüe", body: "Elige el idioma del vídeo en cada trabajo. No depende del idioma de este sitio. Un idioma por vídeo." },
       { title: "Las dos proporciones", body: "Cada vídeo incluye 1920×1080 y 1080×1920, encuadrados por separado y no recortados a posteriori." },
       { title: "Subtítulos, destaque, zoom", body: "Cada escena puede señalar un encabezado, sostener un subtítulo y acercarse con un zoom lento." },
       { title: "Tarjeta final", body: "Cada vídeo cierra con tu URL, una línea de contacto y la marca XOOMOTION." },
@@ -111,7 +111,7 @@ export const es: Dictionary = {
       { q: "¿Cuánto tarda el render?", a: "Un explicativo corto suele tardar unos minutos. Sigue en segundo plano: puedes irte y volver cuando los archivos estén listos." },
       { q: "¿Cómo es el pago?", a: "Pagas una vez, en USD. No hay suscripción. 1 vídeo cuesta {pack1}. 3 vídeos cuestan {pack3}, unos {each3} cada uno. 6 vídeos cuestan {pack6}, unos {each6} cada uno. Cada vídeo dura como máximo 60 segundos e incluye 16:9 y 9:16." },
       { q: "¿Cómo cuentan las formas de narrar?", a: "Cada fuente redacta tres: Profesional, Cercana y Narrativa. Ves un fotograma de prueba, no el guion. Renderiza una o las tres, un crédito cada una. Cada forma es su propio vídeo, en 16:9 y 9:16." },
-      { q: "¿Quién opera XOOMOTION?", a: "XOOMOTION es un producto de XOOCITY Meta Technology Ltd., Hong Kong, hecho para Jason Wan. Escribe a hello@xoomotion.com." },
+      { q: "¿Quién opera XOOMOTION?", a: "XOOMOTION es miembro de XOOCITY, un producto de XOOCITY Meta Technology Ltd. en Hong Kong." },
     ],
   },
   footer: {
@@ -119,6 +119,12 @@ export const es: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · Hong Kong",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "Inicio",
+    how: { title: "Cómo crear un vídeo explicativo con IA", description: "Trae una web o una presentación, edita el guion y renderiza un vídeo con voz de IA en 16:9 y 9:16.", ogTitle: "Crea un vídeo explicativo con IA desde una URL o una presentación", crumb: "Cómo funciona", intro: "Este es el flujo de web a vídeo. Apruebas el guion y un crédito entrega ambos encuadres, hasta 60 segundos." },
+    pricing: { title: "Precios del generador de vídeo con IA", description: "Packs de créditos de un solo pago: 1 vídeo por $9.90, 3 por $24.90 o 6 por $39.90. Cada vídeo incluye 16:9 y 9:16.", ogTitle: "Créditos desde $9.90, sin suscripción", crumb: "Precios", intro: "Se paga una vez, en USD. No hay suscripción. Cada crédito es un vídeo, un idioma y ambos encuadres." },
+    faq: { title: "Preguntas: vídeo de IA multilingüe", description: "Respuestas sobre idiomas, edición del guion, captura de la web, cargas, tiempo de render y precios de los créditos.", ogTitle: "Preguntas sobre la herramienta de vídeo de IA multilingüe", crumb: "Preguntas", intro: "Respuestas prácticas antes de comprar un pack de créditos." },
   },
   auth: {
     loginTitle: "Entrar",

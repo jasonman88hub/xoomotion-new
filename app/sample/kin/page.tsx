@@ -1,6 +1,7 @@
 export const metadata = {
   title: { absolute: "KIN" },
   description: "A running log that stays out of the way.",
+  robots: { index: false, follow: false },
 };
 
 export default function KinPage() {

@@ -3,10 +3,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const ja: Dictionary = {
   meta: {
-    title: "XOOMOTION — URLや資料をナレーション付き解説動画に",
+    title: "XOOMOTION — 多言語のAI動画生成とAI解説動画",
     description:
-      "XOOMOTIONは、ウェブサイトのURLやPPT/PDFをナレーション付きの解説動画にします。動画の言語は1本ごとに選べます。16:9と9:16の両方が付きます。香港のXOOCITY Meta Technology Ltd.の製品です。",
-    ogTitle: "URLや資料を、ナレーション付きの解説動画に",
+      "XOOMOTIONはXOOCITYメンバーの多言語AI動画ツールです。ウェブサイト、資料、URLから、台本とAIナレーションと動きのある解説動画を作ります。動画の言語は1本ごとに選べます。",
+    ogTitle: "サイトを動画に：多言語のAI解説動画",
   },
   nav: {
     how: "使い方",
@@ -26,10 +26,10 @@ export const ja: Dictionary = {
     home: "ホームへ",
   },
   hero: {
-    eyebrow: "香港 · XOOCITY Meta Technology Ltd.",
-    title: "サイトも資料も、語りのある解説動画に。",
+    eyebrow: "XOOCITYメンバー",
+    title: "ビジネス向けの多言語AI動画メーカー。",
     subtitle:
-      "URLを貼るか、PPT/PDFをアップロード。XOOMOTIONが実際のページから台本を下書きし、直したあとに横16:9と縦9:16を渡します。動画の言語は次の画面で選びます。",
+      "サイトやURLを貼るか、資料を上げてください。XOOMOTIONが台本を書き、AIナレーションを付け、解説動画にします。言語は次の画面で選びます。",
     urlLabel: "ウェブサイトのURL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "このURLから下書き",
@@ -38,7 +38,7 @@ export const ja: Dictionary = {
   },
   how: {
     eyebrow: "使い方",
-    title: "リンクから動画まで、3ステップ。",
+    title: "AI解説動画ができるまでの3ステップ。",
     steps: [
       {
         title: "素材を渡す",
@@ -49,7 +49,7 @@ export const ja: Dictionary = {
         body: "シーンごとにナレーション、画面の字幕、強調箇所が届きます。クレジットを使う前に、どの行も直せます。",
       },
       {
-        title: "2つの比率で書き出す",
+        title: "AIナレーション動画を書き出す",
         body: "実際のページを撮り、台本を読み上げ、字幕・ズーム・エンドカードを付けて、1920×1080と1080×1920を渡します。",
       },
     ],
@@ -77,11 +77,11 @@ export const ja: Dictionary = {
   },
   features: {
     eyebrow: "機能",
-    title: "すでにあるものを、そのまま動画に。",
+    title: "製品デモ動画もSaaS解説動画も、AI動画生成で。",
     items: [
-      { title: "本物のページ", body: "URLを開き、台本が指す箇所を撮ります。" },
+      { title: "サイトを動画に", body: "URLを開き、台本が指す箇所を撮ります。すでにサイトや資料がある中小企業の解説動画向けです。" },
       { title: "資料もそのまま", body: "サイトではなくファイルのときは、PPT、PPTX、PDFの各ページが画面になります。" },
-      { title: "12言語", body: "動画の言語は1本ごとに選びます。このサイトの表示言語とは別です。1本につき1言語です。" },
+      { title: "多言語AI動画", body: "動画の言語は1本ごとに選びます。このサイトの表示言語とは別です。1本につき1言語です。" },
       { title: "両方の比率", body: "1920×1080と1080×1920を、あとから切るのではなく、それぞれ構図を取って入れます。" },
       { title: "字幕、強調、ズーム", body: "シーンごとに見出しを指し、字幕を置き、ゆっくり寄れます。" },
       { title: "エンドカード", body: "URL、連絡先、XOOMOTIONのワードマークで閉じます。" },
@@ -154,7 +154,7 @@ export const ja: Dictionary = {
       },
       {
         q: "XOOMOTIONは誰が運営していますか？",
-        a: "香港のXOOCITY Meta Technology Ltd.の製品で、Jason Wanのために作られています。hello@xoomotion.com までどうぞ。",
+        a: "XOOMOTIONはXOOCITYメンバーであり、香港のXOOCITY Meta Technology Ltd.の製品です。",
       },
     ],
   },
@@ -163,6 +163,12 @@ export const ja: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · 香港",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "ホーム",
+    how: { title: "AI解説動画の作り方", description: "サイトか資料を渡し、台本を直し、AIナレーション動画を16:9と9:16で書き出します。", ogTitle: "URLや資料からAI解説動画を作る", crumb: "使い方", intro: "サイトを動画にする流れです。台本を直してから、1クレジットで両方の比率を書き出します。最長60秒です。" },
+    pricing: { title: "AI動画生成の料金", description: "XOOMOTIONの買い切りクレジット。1本 $9.90、3本 $24.90、6本 $39.90。各動画に16:9と9:16が含まれます。", ogTitle: "クレジットは $9.90 から。サブスクはありません", crumb: "料金", intro: "支払いは米ドルの一回きりです。1クレジットで1本、1言語、両方の比率です。" },
+    faq: { title: "よくある質問：多言語AI動画", description: "言語、台本の修正、サイトの撮影、アップロード、書き出し時間、クレジット料金について。", ogTitle: "多言語AI動画ツールへの質問", crumb: "よくある質問", intro: "クレジットを買う前に、実務的な答えをまとめました。" },
   },
   auth: {
     loginTitle: "ログイン",

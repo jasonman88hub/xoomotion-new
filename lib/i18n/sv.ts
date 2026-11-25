@@ -3,10 +3,10 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const sv: Dictionary = {
   meta: {
-    title: "XOOMOTION — från URL eller presentation till berättad film",
+    title: "XOOMOTION — AI-videogenerator och AI-förklaringsfilm",
     description:
-      "XOOMOTION gör en webbadress eller en PPT/PDF till en förklarande film med speakerröst. Välj filmspråk för varje jobb. Varje film har både 16:9 och 9:16. En produkt från XOOCITY Meta Technology Ltd., Hongkong.",
-    ogTitle: "Gör en URL eller en presentation till en berättad film",
+      "XOOMOTION är ett flerspråkigt AI-videoverktyg och en XOOCITY-medlem. Gör en webbplats, en presentation eller en URL till en förklaringsfilm med manus, AI-röst och animation. Välj filmspråk för varje jobb.",
+    ogTitle: "Webbplats till video: en flerspråkig AI-förklaringsfilm",
   },
   nav: {
     how: "Så fungerar det",
@@ -26,10 +26,10 @@ export const sv: Dictionary = {
     home: "Till startsidan",
   },
   hero: {
-    eyebrow: "Hongkong · XOOCITY Meta Technology Ltd.",
-    title: "Gör en webbplats eller en presentation till en film som förklarar.",
+    eyebrow: "En XOOCITY-medlem",
+    title: "En AI-videoskapare för företag, på många språk.",
     subtitle:
-      "Klistra in en URL eller ladda upp PPT/PDF. XOOMOTION skriver manus från de riktiga sidorna, väntar på din redigering och lämnar liggande 16:9 och stående 9:16. Filmspråket väljer du i nästa steg.",
+      "Klistra in en webbplats eller en URL, eller ladda upp en presentation. XOOMOTION skriver manus, spelar in AI-rösten och animerar en förklaringsfilm. Filmspråket väljs i nästa steg.",
     urlLabel: "Webbadress",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Skriv utkast från den här URL:en",
@@ -38,11 +38,11 @@ export const sv: Dictionary = {
   },
   how: {
     eyebrow: "Så fungerar det",
-    title: "Tre steg från länk till film.",
+    title: "Tre steg till en AI-förklaringsfilm.",
     steps: [
       { title: "Ta med källan", body: "Klistra in en offentlig URL eller ladda upp PPT, PPTX eller PDF. Vi läser titel, rubriker och bilder — inte ett arkiv med stockfilm." },
       { title: "Redigera manuset", body: "Utkastet kommer scen för scen: speaker, text i bild och vad som ska lyftas fram. Ändra vilken rad som helst innan du använder en kredit." },
-      { title: "Rendera båda bildformaten", body: "Vi fångar de riktiga sidorna, läser manuset, lägger till text, zoom och ett slutkort och lämnar 1920×1080 och 1080×1920." },
+      { title: "Rendera videon med AI-röst", body: "Vi fångar de riktiga sidorna, läser manuset, lägger till text, zoom och ett slutkort och lämnar 1920×1080 och 1080×1920." },
     ],
   },
   stats: [
@@ -63,11 +63,11 @@ export const sv: Dictionary = {
   },
   features: {
     eyebrow: "Funktioner",
-    title: "En film av det du redan har gjort.",
+    title: "En AI-videogenerator för en produktdemo eller en SaaS-förklaringsfilm.",
     items: [
-      { title: "Riktiga sidor", body: "Vi öppnar URL:en och fångar de avsnitt manuset pekar på." },
+      { title: "Webbplats till video", body: "Vi öppnar URL:en och fångar de avsnitt manuset pekar på. Det är en förklaringsfilm för småföretag som redan har en sajt eller en presentation." },
       { title: "Presentationer också", body: "När källan är en fil blir varje sida i PPT, PPTX och PDF en bildruta." },
-      { title: "Tolv språk", body: "Välj filmspråk för varje jobb. Det följer inte språket på den här sajten. Ett språk per film." },
+      { title: "Flerspråkig AI-video", body: "Välj filmspråk för varje jobb. Det följer inte språket på den här sajten. Ett språk per film." },
       { title: "Båda bildformaten", body: "Varje film har 1920×1080 och 1080×1920, komponerade var för sig och inte beskurna i efterhand." },
       { title: "Text, markering, zoom", body: "Varje scen kan peka ut en rubrik, hålla en text och zooma in långsamt." },
       { title: "Slutkort", body: "Varje film slutar med din URL, en kontaktrad och ordet XOOMOTION." },
@@ -111,7 +111,7 @@ export const sv: Dictionary = {
       { q: "Hur lång tid tar renderingen?", a: "En kort film tar oftast några minuter. Den fortsätter i bakgrunden, så du kan gå och komma tillbaka när filerna är klara." },
       { q: "Hur fungerar betalningen?", a: "Du betalar en gång, i USD. Ingen prenumeration. 1 film kostar {pack1}. 3 filmer kostar {pack3}, ungefär {each3} styck. 6 filmer kostar {pack6}, ungefär {each6} styck. Varje film är högst 60 sekunder och innehåller 16:9 och 9:16." },
       { q: "Hur räknas berättarsätten?", a: "Varje källa skriver tre: Sakligt, vänligt och som en historia. Du ser en förhandsruta, inte manuset. Rendera ett eller alla tre, en kredit vardera. Varje sätt är en egen film i 16:9 och 9:16." },
-      { q: "Vem driver XOOMOTION?", a: "XOOMOTION är en produkt från XOOCITY Meta Technology Ltd., Hongkong, byggd för Jason Wan. Skriv till hello@xoomotion.com." },
+      { q: "Vem driver XOOMOTION?", a: "XOOMOTION är en XOOCITY-medlem, en produkt från XOOCITY Meta Technology Ltd. i Hongkong." },
     ],
   },
   footer: {
@@ -119,6 +119,12 @@ export const sv: Dictionary = {
     company: "XOOCITY Meta Technology Ltd. · Hongkong",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
+  },
+  pages: {
+    homeCrumb: "Hem",
+    how: { title: "Så skapar du en AI-förklaringsfilm", description: "Ta med en webbplats eller en presentation, redigera manuset och rendera en video med AI-röst i 16:9 och 9:16.", ogTitle: "Skapa en AI-förklaringsfilm från en URL eller en presentation", crumb: "Så fungerar det", intro: "Det här är flödet från webbplats till video. Du godkänner manuset, sedan ger en kredit båda formaten, högst 60 sekunder." },
+    pricing: { title: "Priser för AI-videogeneratorn", description: "Engångspaket med krediter: 1 film för $9.90, 3 för $24.90 eller 6 för $39.90. Varje film har 16:9 och 9:16.", ogTitle: "Krediter från $9.90, ingen prenumeration", crumb: "Priser", intro: "Du betalar en gång, i USD. Ingen prenumeration. En kredit är en film, ett språk och båda formaten." },
+    faq: { title: "Frågor: flerspråkig AI-video", description: "Svar om språk, manusredigering, webbfångst, uppladdning, rendertid och kreditpriser.", ogTitle: "Frågor om det flerspråkiga AI-videoverktyget", crumb: "Frågor", intro: "Praktiska svar innan du köper ett kreditpaket." },
   },
   auth: {
     loginTitle: "Logga in",
