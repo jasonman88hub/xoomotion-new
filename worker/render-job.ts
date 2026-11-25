@@ -5,7 +5,7 @@ import { refundRenderCredit } from "@/lib/jobs";
 import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { storedScriptSchema, type Scene } from "@/lib/script/types";
-import { jobDir } from "@/lib/storage";
+import { isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
 import { concatClips, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
@@ -111,6 +111,12 @@ export async function renderJob(jobId: string) {
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
         await concatClips(clips[aspect], path.join(dir, name));
         files.push({ name, language: version.language, format: aspect });
+      }
+    }
+
+    if (isR2Configured()) {
+      for (const file of files) {
+        await uploadRenderedObject(job.id, file.name, path.join(dir, file.name));
       }
     }
 

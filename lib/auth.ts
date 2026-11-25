@@ -58,7 +58,11 @@ export async function currentUser() {
     include: { user: true },
   });
   if (!session || session.expiresAt.getTime() < Date.now()) {
-    if (session) await prisma.session.delete({ where: { id: session.id } });
+    if (session) await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
+    return null;
+  }
+  if (session.user.disabled) {
+    await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
     return null;
   }
   return session.user;

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BuyControl } from "@/components/marketing/buy-control";
 import { DemoPlayer } from "@/components/marketing/demo-player";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -178,16 +180,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       <li>{dictionary.pricing.endCard}</li>
                       <li>{dictionary.pricing.includes[plan.id]}</li>
                     </ul>
-                    <form action="/api/checkout" method="post" className="mt-6">
-                      <input type="hidden" name="planId" value={plan.id} />
-                      <input type="hidden" name="locale" value={locale} />
-                      <Button
-                        type="submit"
-                        className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}
-                      >
-                        {dictionary.pricing.cta}
-                      </Button>
-                    </form>
+                    <Suspense fallback={<div className="mt-6 h-11" />}>
+                      <BuyControl locale={locale} planId={plan.id} tone={popular ? "inverse" : "default"} className="mt-6" />
+                    </Suspense>
                   </div>
                 </article>
               );

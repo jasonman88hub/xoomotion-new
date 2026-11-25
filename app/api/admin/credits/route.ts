@@ -18,5 +18,9 @@ export async function POST(request: Request) {
     return NextResponse.redirect(absolute(`/${locale}/admin/users`), 303);
   }
   await adjustCredits({ actorId: user.id, userId, delta, note, tier });
+  const next = String(form.get("next") ?? "");
+  if (next === "user") {
+    return NextResponse.redirect(absolute(`/${locale}/admin/users/${userId}?saved=1`), 303);
+  }
   return NextResponse.redirect(absolute(`/${locale}/admin/users?saved=1`), 303);
 }

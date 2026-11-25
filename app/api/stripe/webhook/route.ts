@@ -1,7 +1,9 @@
+import type { PrismaClient } from "@prisma/client";
 import type Stripe from "stripe";
 import { grantPaidCheckout } from "@/lib/billing";
 import { readEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
+import { settleOrderRefund } from "@/lib/refunds";
 import { getStripe, stripeId } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -48,6 +50,8 @@ export async function POST(request: Request) {
       }
     } else if (event.type === "invoice.paid") {
       // Packs are one-time Checkout payments. A subscription invoice does not add credits.
+    } else if (event.type === "charge.refunded" || event.type === "refund.created") {
+      await handleRefundEvent(prisma, event);
     }
   } catch (error) {
     await prisma.stripeEvent.delete({ where: { id: event.id } }).catch(() => undefined);
@@ -56,4 +60,41 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ received: true });
+}
+
+async function handleRefundEvent(
+  prisma: PrismaClient,
+  event: Extract<Stripe.Event, { type: "charge.refunded" | "refund.created" }>,
+) {
+  switch (event.type) {
+    case "charge.refunded": {
+      const charge = event.data.object;
+      if (!charge.refunded) return;
+      const paymentIntentId = stripeId(charge.payment_intent);
+      if (!paymentIntentId) return;
+      await settleOrderRefund(prisma, {
+        paymentIntentId,
+        stripeRefundId: charge.refunds?.data[0]?.id ?? null,
+      });
+      return;
+    }
+    case "refund.created": {
+      const refund = event.data.object;
+      if (refund.status === "failed" || refund.status === "canceled") return;
+      const paymentIntentId = stripeId(refund.payment_intent);
+      if (!paymentIntentId) return;
+      const order = await prisma.order.findFirst({ where: { stripePaymentIntentId: paymentIntentId } });
+      if (!order || refund.amount < order.amount) return;
+      await settleOrderRefund(prisma, {
+        paymentIntentId,
+        stripeRefundId: refund.id,
+        reason: refund.reason,
+      });
+      return;
+    }
+    default: {
+      const ignored: never = event;
+      return ignored;
+    }
+  }
 }

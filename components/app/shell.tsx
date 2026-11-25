@@ -4,6 +4,21 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { SITE_NAME } from "@/lib/site";
 
+function navActive(match: "exact" | "prefix" | "videos", path: string, bare: string) {
+  switch (match) {
+    case "exact":
+      return path === bare;
+    case "prefix":
+      return path === bare || path.startsWith(`${bare}/`);
+    case "videos":
+      return path.startsWith("/dashboard/videos") || path.startsWith("/dashboard/jobs");
+    default: {
+      const exhaustive: never = match;
+      return exhaustive;
+    }
+  }
+}
+
 const localeLabel: Record<Locale, string> = {
   en: "EN",
   "zh-CN": "简体",
@@ -29,23 +44,23 @@ export function AppShell({
 }) {
   const dictionary = getDictionary(locale);
   const customer = [
-    { href: `/${locale}/dashboard`, label: dictionary.office.overview, match: "exact" },
-    { href: `/${locale}/dashboard/videos`, label: dictionary.office.videos, match: "videos" },
-    { href: `/${locale}/dashboard/new`, label: dictionary.office.newVideo, match: "exact" },
-    { href: `/${locale}/dashboard/orders`, label: dictionary.office.orders, match: "exact" },
-    { href: `/${locale}/dashboard/settings`, label: dictionary.office.settings, match: "exact" },
+    { href: `/${locale}/dashboard`, label: dictionary.office.overview, match: "exact" as const },
+    { href: `/${locale}/dashboard/videos`, label: dictionary.office.videos, match: "videos" as const },
+    { href: `/${locale}/dashboard/new`, label: dictionary.office.newVideo, match: "exact" as const },
+    { href: `/${locale}/dashboard/orders`, label: dictionary.office.orders, match: "exact" as const },
+    { href: `/${locale}/dashboard/settings`, label: dictionary.office.settings, match: "exact" as const },
   ];
   const admin = [
-    { href: `/${locale}/admin`, label: dictionary.admin.overview, match: "exact" },
-    { href: `/${locale}/admin/orders`, label: dictionary.admin.orders, match: "exact" },
-    { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "exact" },
-    { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "exact" },
-    { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "exact" },
+    { href: `/${locale}/admin`, label: dictionary.admin.overview, match: "exact" as const },
+    { href: `/${locale}/admin/orders`, label: dictionary.admin.orders, match: "prefix" as const },
+    { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "prefix" as const },
+    { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "prefix" as const },
+    { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" as const },
   ];
   const items = (section === "admin" ? admin : customer).map((item) => ({
     href: item.href,
     label: item.label,
-    active: item.match === "videos" ? path.startsWith("/dashboard/videos") || path.startsWith("/dashboard/jobs") : path === item.href.replace(`/${locale}`, ""),
+    active: navActive(item.match, path, item.href.replace(`/${locale}`, "")),
   }));
   if (section === "customer" && isAdmin) {
     items.push({ href: `/${locale}/admin`, label: dictionary.office.adminLink, active: false });

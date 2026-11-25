@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     "bcryptjs",
     "sharp",
     "puppeteer-core",
+    "@aws-sdk/client-s3",
+    "@aws-sdk/s3-request-presigner",
   ],
   turbopack: {
     rules: {

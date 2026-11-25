@@ -1,7 +1,22 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/locales";
 
-export default async function StartPage({
+export default function StartPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ url?: string; mode?: string; error?: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <Start params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Start({
   params,
   searchParams,
 }: {
@@ -17,4 +32,5 @@ export default async function StartPage({
   if (query.error) search.set("error", query.error);
   const suffix = search.size > 0 ? `?${search.toString()}` : "";
   redirect(`/${locale}/dashboard/new${suffix}`);
+  return null;
 }

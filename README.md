@@ -25,7 +25,9 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
-`npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers.
+`npm run db:push` applies `schema.prisma`, including account disable and refund columns. The same SQL is in `prisma/migrations/20261125180000_refunds_and_account_disable/migration.sql` if you apply it with `psql` instead.
+
+`npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers. `paused@xoomotion.test` is a disabled account with the same password.
 
 `npm test` checks pricing, the three dictionaries, locale detection, and the template script.
 
@@ -50,8 +52,13 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `RESEND_API_KEY` | magic-link email | Absent: the one-time link is shown on screen. |
 | `RESEND_FROM` | magic-link from address | Optional. |
 | `CHROME_PATH` | worker | Default searches Chrome and Chromium. |
-| `STORAGE_DIR` | uploads and MP4s | Default `./storage`. |
+| `STORAGE_DIR` | uploads and MP4s | Default `./storage`. Used when R2 is not configured. |
 | `WORKER_POLL_MS` | worker | Default 4000. |
+| `R2_ACCOUNT_ID` | finished MP4s | With the three variables below, the worker uploads to Cloudflare R2. |
+| `R2_ACCESS_KEY_ID` | R2 upload and signed download | S3-compatible access key. Not a secret in git. |
+| `R2_SECRET_ACCESS_KEY` | R2 upload and signed download | S3-compatible secret. Keep it out of git. |
+| `R2_BUCKET` | R2 upload and signed download | Bucket name. |
+| `R2_PUBLIC_BASE_URL` | optional public downloads | No trailing slash. When set, download links use this base instead of a signed URL. The bucket must allow public reads. |
 
 Copy `.env.example` for the full list.
 
@@ -81,7 +88,7 @@ stripe listen --forward-to localhost:43123/api/stripe/webhook
 
 Put the printed signing secret in `STRIPE_WEBHOOK_SECRET`. `npx tsx scripts/verify-webhook.ts` posts a locally signed `checkout.session.completed` event at the running app and checks that a paid order and a credit land on `demo@xoomotion.test`. It does not call Stripe's API.
 
-Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `checkout.session.completed` and `invoice.paid`. The success page also retrieves the Checkout Session and grants credits, so a delayed webhook does not leave a paid customer without videos. Grants are idempotent on the Checkout Session id and, for renewals, the invoice id.
+Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `checkout.session.completed`, `charge.refunded`, and `refund.created`. `invoice.paid` is accepted and ignored. The success page also retrieves the Checkout Session and grants credits, so a delayed webhook does not leave a paid customer without videos. Grants are idempotent on the Checkout Session id. A refunded order is not granted again. `charge.refunded` and a full `refund.created` mark the order refunded and claw credits back once.
 
 ### Go live
 
@@ -136,7 +143,8 @@ On Fly.io, Render, or Railway:
 - Set `DATABASE_URL` to the same Neon database as the web app.
 - Set `HEYGEN_API_KEY`, `HEYGEN_VOICE_EN`, and `HEYGEN_VOICE_ZH` when you want HeyGen voices.
 - Set `CHROME_PATH=/usr/bin/chromium`.
-- Give the service a persistent disk if you want MP4s to survive restarts, and set `STORAGE_DIR` to that mount. The web app and the worker must share storage for downloads to work. On two machines, point `STORAGE_DIR` at the same volume, or run the worker where the web app can read the files. Locally, both use `./storage`.
+- For finished videos on two machines, set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET` on both the web app and the worker. The worker uploads each MP4 after render. The site redirects downloads to a signed URL, or to `R2_PUBLIC_BASE_URL` when that is set. Without those variables, both processes use `STORAGE_DIR` (default `./storage`) and must be able to read the same files.
+- A persistent disk is only needed for the local storage fallback. Set `STORAGE_DIR` to that mount. Previews and deck uploads still use local storage.
 - Scale to one worker unless you are comfortable with the row lock. The claim query skips locked rows, so two workers are safe, but they will fight over Chrome memory.
 
 Fly.io sketch:

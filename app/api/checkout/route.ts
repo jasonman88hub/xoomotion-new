@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { buyResumePath, startCheckout } from "@/lib/checkout";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
-import { getStripe, resolvePriceId } from "@/lib/stripe";
-import { siteUrl } from "@/lib/site";
 
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -12,28 +11,12 @@ export async function POST(request: Request) {
   if (!plan) return NextResponse.redirect(absolute(`/${locale}#pricing`), 303);
   const user = await currentUser();
   if (!user) {
-    return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}%23pricing`), 303);
+    const next = buyResumePath(locale, plan.id);
+    return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
   }
-  const stripe = getStripe();
-  if (!stripe) {
-    return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=stripe`), 303);
+  const result = await startCheckout({ userId: user.id, email: user.email, planId: plan.id, locale });
+  if (!result.ok) {
+    return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=${result.error}`), 303);
   }
-  const priceId = await resolvePriceId(plan.id);
-  if (!priceId) {
-    return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=price`), 303);
-  }
-  const origin = siteUrl();
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    customer_email: user.email,
-    client_reference_id: user.id,
-    line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${origin}/${locale}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/${locale}/checkout/cancel`,
-    metadata: { userId: user.id, planId: plan.id, locale },
-  });
-  if (!session.url) {
-    return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=session`), 303);
-  }
-  return NextResponse.redirect(session.url, 303);
+  return NextResponse.redirect(result.url, 303);
 }

@@ -37,7 +37,8 @@ async function LoginForm({
       <SiteHeader locale={locale} path="/login" />
       <main className="mx-auto grid w-full max-w-md gap-8 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.loginTitle}</h1>
-        {query.error ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
+        {query.error === "disabled" ? <p className="text-sm text-primary">{dictionary.auth.disabled}</p> : null}
+        {query.error && query.error !== "disabled" ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
         <form action="/api/auth/login" method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="next" value={next} />
