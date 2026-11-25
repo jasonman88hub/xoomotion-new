@@ -10,14 +10,8 @@ import { isLocale, type Locale } from "@/lib/locales";
 import { MusicPicker } from "@/components/app/music-picker";
 import { musicCatalog } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
+import { videoLanguages } from "@/lib/script/types";
 import { getCreditAccess } from "@/lib/tiers";
-import { voiceOptions } from "@/lib/voices";
-
-const languageOptions = [
-  { value: "en", label: "English" },
-  { value: "zh-CN", label: "简体中文" },
-  { value: "zh-TW", label: "繁體中文" },
-] as const;
 
 export default function NewVideoPage({
   params,
@@ -136,44 +130,17 @@ function Choices({
   dictionary: ReturnType<typeof getDictionary>;
   locale: Locale;
 }) {
-  const voiceDefault = locale === "en" ? "avery" : "lin";
   return (
-    <>
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
-        {languageOptions.map((option) => (
-          <label key={option.value} className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="radio" name="languages" value={option.value} defaultChecked={option.value === locale} />
-            {option.label}
+    <fieldset className="grid gap-2">
+      <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {videoLanguages.map((value) => (
+          <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="radio" name="languages" value={value} defaultChecked={value === locale} />
+            {dictionary.start.videoLanguageNames[value]}
           </label>
         ))}
-      </fieldset>
-      <Label htmlFor="voice">{dictionary.office.voiceLabel}</Label>
-      <select
-        id="voice"
-        name="voice"
-        defaultValue={voiceDefault}
-        className="h-11 rounded-full border border-[#E2E8F0] bg-white px-4 text-sm"
-      >
-        <optgroup label="English">
-          {voiceOptions
-            .filter((voice) => voice.group === "en")
-            .map((voice) => (
-              <option key={voice.id} value={voice.id}>
-                {dictionary.office.voices[voice.id]}
-              </option>
-            ))}
-        </optgroup>
-        <optgroup label="中文">
-          {voiceOptions
-            .filter((voice) => voice.group === "zh")
-            .map((voice) => (
-              <option key={voice.id} value={voice.id}>
-                {dictionary.office.voices[voice.id]}
-              </option>
-            ))}
-        </optgroup>
-      </select>
-    </>
+      </div>
+    </fieldset>
   );
 }

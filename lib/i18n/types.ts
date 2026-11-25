@@ -1,3 +1,5 @@
+import type { VideoLanguage } from "@/lib/script/types";
+
 export type Dictionary = {
   meta: { title: string; description: string; ogTitle: string };
   nav: {
@@ -285,6 +287,7 @@ export type Dictionary = {
     fileLabel: string;
     languages: string;
     languageHint: string;
+    videoLanguageNames: Record<VideoLanguage, string>;
     submit: string;
     needAccount: string;
   };

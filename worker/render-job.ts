@@ -67,6 +67,7 @@ export async function renderJob(jobId: string) {
             png: raw.png,
             caption: scene.caption,
             size,
+            language: version.language,
             box: raw.box,
           });
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
@@ -98,6 +99,7 @@ export async function renderJob(jobId: string) {
           url: displayUrl(version.endCard.url),
           contact: version.endCard.contact,
           logoText: version.endCard.logoText,
+          language: version.language,
           logoPng: logo,
         });
         const cardPath = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.png`);

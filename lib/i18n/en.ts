@@ -48,7 +48,7 @@ export const en: Dictionary = {
   },
   stats: [
     { value: "16:9", label: "and 9:16 on every video" },
-    { value: "3", label: "voice languages" },
+    { value: "12", label: "voice languages" },
     { value: "$9.90", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
   ],
@@ -81,8 +81,8 @@ export const en: Dictionary = {
         body: "PPT, PPTX, and PDF pages become frames when the source is a file instead of a site.",
       },
       {
-        title: "Chinese and English",
-        body: "Mandarin and English voice-over. Each video uses one language. Buy another credit to make the other.",
+        title: "Twelve languages",
+        body: "Choose the video language on each job. It stays independent of this site’s language. One language per video.",
       },
       {
         title: "Both aspect ratios",
@@ -139,7 +139,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which voice-over languages are included?",
-        a: "English, Simplified Chinese, and Traditional Chinese. Each video uses one language. Render the other language with another credit.",
+        a: "English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish. You pick the video language per job, separate from the site language. Each video uses one language. Another language takes another credit.",
       },
       {
         q: "Do you film the live website?",
@@ -180,7 +180,7 @@ export const en: Dictionary = {
     ],
   },
   footer: {
-    blurb: "Narrated explainers from a URL or a deck. Landscape and vertical, Chinese and English.",
+    blurb: "Narrated explainers from a URL or a deck. Landscape and vertical, in twelve languages.",
     company: "XOOCITY Meta Technology Ltd. · Hong Kong",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
@@ -229,8 +229,22 @@ export const en: Dictionary = {
     intro: "We draft a script from the page or the deck. You can edit every line before rendering.",
     urlLabel: "Website URL",
     fileLabel: "PPT, PPTX, or PDF",
-    languages: "Voice-over",
-    languageHint: "Each video uses one language and must finish within 60 seconds, including the end card.",
+    languages: "Video language",
+    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language and must finish within 60 seconds, including the end card.",
+    videoLanguageNames: {
+      en: "English",
+      "zh-CN": "Simplified Chinese",
+      "zh-TW": "Traditional Chinese",
+      ja: "Japanese",
+      ko: "Korean",
+      th: "Thai",
+      vi: "Vietnamese",
+      es: "Spanish",
+      pt: "Portuguese",
+      ar: "Arabic",
+      ru: "Russian",
+      sv: "Swedish",
+    },
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
   },

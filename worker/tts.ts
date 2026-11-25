@@ -1,9 +1,17 @@
 import { writeFile } from "node:fs/promises";
 import { readEnv } from "@/lib/env";
-import { heygenLanguage, type VideoLanguage } from "@/lib/script/types";
+import type { VideoLanguage } from "@/lib/script/types";
+import {
+  espeakVoice,
+  heygenLanguage,
+  pickHeygenVoice,
+  videoLanguageProfiles,
+  voiceFromEnv,
+  type HeygenListedVoice,
+} from "@/lib/video-language";
 import { run } from "@/worker/exec";
 
-const defaultVoice = "83548de556df48ba8c09c42a57c51d85";
+const voiceCache = new Map<VideoLanguage, string | null>();
 
 export async function synthesize(input: {
   text: string;
@@ -11,28 +19,69 @@ export async function synthesize(input: {
   outputBase: string;
 }) {
   if (readEnv("HEYGEN_API_KEY")) {
-    const outputPath = `${input.outputBase}.mp3`;
-    await heygenSpeak({ ...input, outputPath });
-    return { provider: "heygen" as const, path: outputPath };
+    const voiceId = await resolveHeygenVoiceId(input.language);
+    if (voiceId) {
+      const outputPath = `${input.outputBase}.mp3`;
+      await heygenSpeak({ ...input, outputPath, voiceId });
+      return { provider: "heygen" as const, path: outputPath };
+    }
   }
   const outputPath = `${input.outputBase}.wav`;
   await espeak({ ...input, outputPath });
   return { provider: "espeak" as const, path: outputPath };
 }
 
-async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string }) {
+export async function resolveHeygenVoiceId(
+  language: VideoLanguage,
+  list: (language: VideoLanguage) => Promise<HeygenListedVoice[]> = listHeygenVoices,
+): Promise<string | null> {
+  const fromEnv = voiceFromEnv(language);
+  if (fromEnv) return fromEnv;
+  const cacheable = list === listHeygenVoices;
+  if (cacheable && voiceCache.has(language)) return voiceCache.get(language) ?? null;
+  const picked = pickHeygenVoice(await list(language), language);
+  if (cacheable) voiceCache.set(language, picked);
+  return picked;
+}
+
+export async function listHeygenVoices(language: VideoLanguage): Promise<HeygenListedVoice[]> {
+  const profile = videoLanguageProfiles[language];
+  if (profile.heygenLocale) {
+    const localed = await fetchPublicVoices(profile.heygen, profile.heygenLocale);
+    if (localed.length > 0) return localed;
+  }
+  return fetchPublicVoices(profile.heygen);
+}
+
+async function fetchPublicVoices(language: string, locale?: string): Promise<HeygenListedVoice[]> {
+  const key = readEnv("HEYGEN_API_KEY");
+  if (!key) return [];
+  const url = new URL("https://api.heygen.com/v3/models/audio/voices");
+  url.searchParams.set("type", "public");
+  url.searchParams.set("language", language);
+  url.searchParams.set("limit", "20");
+  if (locale) url.searchParams.set("locale", locale);
+  const response = await fetch(url, {
+    headers: { "x-api-key": key, accept: "application/json" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (response.status === 400) return [];
+  if (!response.ok) {
+    throw new Error(`HeyGen voice list failed (${response.status})`);
+  }
+  const payload = (await response.json()) as { data?: HeygenListedVoice[] };
+  return Array.isArray(payload.data) ? payload.data : [];
+}
+
+async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string }) {
   const key = readEnv("HEYGEN_API_KEY");
   if (!key) throw new Error("HEYGEN_API_KEY is not set");
-  const voiceId =
-    input.language === "en"
-      ? (readEnv("HEYGEN_VOICE_EN") ?? defaultVoice)
-      : (readEnv("HEYGEN_VOICE_ZH") ?? defaultVoice);
   const response = await fetch("https://api.heygen.com/v3/models/audio/tts", {
     method: "POST",
     headers: { "x-api-key": key, "content-type": "application/json" },
     body: JSON.stringify({
       model: readEnv("HEYGEN_TTS_MODEL") ?? "heygen-voice-1-turbo-free",
-      voice_id: voiceId,
+      voice_id: input.voiceId,
       text: input.text,
       language: heygenLanguage(input.language),
       output_format: { encoding: "mp3", sample_rate_hertz: 44100, bitrate_bps: 128000 },
@@ -49,6 +98,13 @@ async function heygenSpeak(input: { text: string; language: VideoLanguage; outpu
 }
 
 async function espeak(input: { text: string; language: VideoLanguage; outputPath: string }) {
-  const voice = input.language === "en" ? "en-us" : "cmn";
-  await run(readEnv("ESPEAK_PATH") ?? "espeak-ng", ["-v", voice, "-s", "148", "-w", input.outputPath, input.text]);
+  await run(readEnv("ESPEAK_PATH") ?? "espeak-ng", [
+    "-v",
+    espeakVoice(input.language),
+    "-s",
+    "148",
+    "-w",
+    input.outputPath,
+    input.text,
+  ]);
 }

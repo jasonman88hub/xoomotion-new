@@ -47,6 +47,12 @@ export function parseLanguages(raw: string) {
   }
 }
 
+export function formatJobLanguages(raw: string, names: Record<string, string>) {
+  const codes = parseLanguages(raw);
+  if (codes.length === 0) return "";
+  return codes.map((code) => names[code] ?? code).join(", ");
+}
+
 export function displayName(user: { name: string | null; email: string }) {
   const name = user.name?.trim();
   if (name) return name;

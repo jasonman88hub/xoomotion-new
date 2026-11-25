@@ -1,7 +1,7 @@
 import { StatusPill } from "@/components/app/status-pill";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
-import { formatWhen, parseLanguages, parseOutput, type OutputFile } from "@/lib/office";
+import { formatJobLanguages, formatWhen, parseOutput, type OutputFile } from "@/lib/office";
 
 export function VideoCard({
   locale,
@@ -34,8 +34,7 @@ export function VideoCard({
         : job.style === "storytelling"
           ? dictionary.office.styleStorytelling
           : null;
-  const languages = parseLanguages(job.languages).join(", ");
-  const voice = job.voice ? dictionary.office.voices[job.voice as keyof Dictionary["office"]["voices"]] ?? job.voice : null;
+  const languages = formatJobLanguages(job.languages, dictionary.start.videoLanguageNames);
   return (
     <article className="grid gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:grid-cols-[148px_minmax(0,1fr)]">
       <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block overflow-hidden rounded-xl bg-[#EFF6FF]">
@@ -60,8 +59,7 @@ export function VideoCard({
           {job.title}
         </a>
         <p className="mt-1 text-sm text-slate-500">
-          {languages}
-          {voice ? ` · ${voice}` : ""} · {formatWhen(job.updatedAt, locale)}
+          {languages} · {formatWhen(job.updatedAt, locale)}
         </p>
         {job.status === "rendering" || job.status === "queued" ? (
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EFF6FF]">

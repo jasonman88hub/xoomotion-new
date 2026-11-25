@@ -7,7 +7,7 @@ export async function GET() {
     "# XOOMOTION",
     "",
     "> XOOMOTION turns a website URL or a PPT/PDF deck into a narrated explainer video.",
-    "> Voice-over: English, Simplified Chinese, and Traditional Chinese.",
+    "> Video language, chosen per job and independent of the site language: English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish.",
     "> Every video includes landscape 16:9 (1920×1080) and vertical 9:16 (1080×1920).",
     "> Each video is at most 60 seconds, including the end card.",
     "> Credits are one-time packs. There is no subscription.",

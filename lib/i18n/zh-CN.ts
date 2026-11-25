@@ -48,7 +48,7 @@ export const zhCN: Dictionary = {
   },
   stats: [
     { value: "16:9", label: "每条视频都含 9:16" },
-    { value: "3", label: "种配音语言" },
+    { value: "12", label: "种配音语言" },
     { value: "$9.90", label: "做出第一条" },
     { value: "你", label: "先改完脚本再渲染" },
   ],
@@ -81,8 +81,8 @@ export const zhCN: Dictionary = {
         body: "来源是文件时，PPT、PPTX 和 PDF 的每一页都会变成画面。",
       },
       {
-        title: "中文和英文",
-        body: "普通话和英语配音。每条视频一种语言。另一种语言再花一条额度。",
+        title: "十二种语言",
+        body: "每条视频单独选择成片语言，与网站界面语言无关。每条视频一种语言。",
       },
       {
         title: "两种画幅",
@@ -139,7 +139,7 @@ export const zhCN: Dictionary = {
       },
       {
         q: "配音有哪些语言？",
-        a: "英语、简体中文和繁体中文。每条视频一种语言。另一种语言再花一条额度。",
+        a: "英语、简体中文、繁体中文、日语、韩语、泰语、越南语、西班牙语、葡萄牙语、阿拉伯语、俄语和瑞典语。成片语言按每条视频选择，与网站界面语言无关。每条视频一种语言。另一种语言再花一条额度。",
       },
       {
         q: "会拍摄线上网站吗？",
@@ -180,7 +180,7 @@ export const zhCN: Dictionary = {
     ],
   },
   footer: {
-    blurb: "把网址或文稿做成有旁白的讲解。横版和竖版，中文和英文。",
+    blurb: "把网址或文稿做成有旁白的讲解。横版和竖版，十二种语言。",
     company: "XOOCITY Meta Technology Ltd. · 香港",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
@@ -229,8 +229,22 @@ export const zhCN: Dictionary = {
     intro: "我们根据页面或文稿起草脚本。渲染之前，每一句都可以改。",
     urlLabel: "网站网址",
     fileLabel: "PPT、PPTX 或 PDF",
-    languages: "配音",
-    languageHint: "每条视频一种语言，含片尾在内不超过 60 秒。",
+    languages: "视频语言",
+    languageHint: "这是成片的语言，跟网站界面语言无关。每条视频一种语言，含片尾在内不超过 60 秒。",
+    videoLanguageNames: {
+      en: "英语",
+      "zh-CN": "简体中文",
+      "zh-TW": "繁体中文",
+      ja: "日语",
+      ko: "韩语",
+      th: "泰语",
+      vi: "越南语",
+      es: "西班牙语",
+      pt: "葡萄牙语",
+      ar: "阿拉伯语",
+      ru: "俄语",
+      sv: "瑞典语",
+    },
     submit: "起草脚本",
     needAccount: "请先注册或登录。你填的网址会留在这一页。",
   },

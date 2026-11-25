@@ -48,7 +48,7 @@ export const zhTW: Dictionary = {
   },
   stats: [
     { value: "16:9", label: "每支影片都含 9:16" },
-    { value: "3", label: "種配音語言" },
+    { value: "12", label: "種配音語言" },
     { value: "$9.90", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
   ],
@@ -81,8 +81,8 @@ export const zhTW: Dictionary = {
         body: "來源是檔案時，PPT、PPTX 和 PDF 的每一頁都會變成畫面。",
       },
       {
-        title: "中文和英文",
-        body: "國語和英語配音。每支影片一種語言。另一種語言再花一支額度。",
+        title: "十二種語言",
+        body: "每支影片單獨選擇成片語言，與網站介面語言無關。每支影片一種語言。",
       },
       {
         title: "兩種畫幅",
@@ -139,7 +139,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "配音有哪些語言？",
-        a: "英語、簡體中文和繁體中文。每支影片一種語言。另一種語言再花一支額度。",
+        a: "英語、簡體中文、繁體中文、日語、韓語、泰語、越南語、西班牙語、葡萄牙語、阿拉伯語、俄語和瑞典語。成片語言按每支影片選擇，與網站介面語言無關。每支影片一種語言。另一種語言再花一支額度。",
       },
       {
         q: "會拍攝線上網站嗎？",
@@ -180,7 +180,7 @@ export const zhTW: Dictionary = {
     ],
   },
   footer: {
-    blurb: "把網址或簡報做成有旁白的解說。橫式和直式，中文和英文。",
+    blurb: "把網址或簡報做成有旁白的解說。橫式和直式，十二種語言。",
     company: "XOOCITY Meta Technology Ltd. · 香港",
     rights: "© 2026 XOOCITY Meta Technology Ltd.",
     contact: "hello@xoomotion.com",
@@ -229,8 +229,22 @@ export const zhTW: Dictionary = {
     intro: "我們根據頁面或簡報起草腳本。渲染之前，每一句都可以改。",
     urlLabel: "網站網址",
     fileLabel: "PPT、PPTX 或 PDF",
-    languages: "配音",
-    languageHint: "每支影片一種語言，含片尾在內不超過 60 秒。",
+    languages: "影片語言",
+    languageHint: "這是成片的語言，跟網站介面語言無關。每支影片一種語言，含片尾在內不超過 60 秒。",
+    videoLanguageNames: {
+      en: "英語",
+      "zh-CN": "簡體中文",
+      "zh-TW": "繁體中文",
+      ja: "日語",
+      ko: "韓語",
+      th: "泰語",
+      vi: "越南語",
+      es: "西班牙語",
+      pt: "葡萄牙語",
+      ar: "阿拉伯語",
+      ru: "俄語",
+      sv: "瑞典語",
+    },
     submit: "起草腳本",
     needAccount: "請先註冊或登入。你填的網址會留在這一頁。",
   },
