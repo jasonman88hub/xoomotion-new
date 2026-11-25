@@ -137,7 +137,7 @@ export async function renderJob(jobId: string) {
     });
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     if (owner?.email) {
-      await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id }).catch(() => undefined);
+      await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id, locale: job.uiLocale }).catch(() => undefined);
     }
     return { dir, files, ttsProvider };
   } catch (error) {
