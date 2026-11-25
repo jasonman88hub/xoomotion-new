@@ -54,12 +54,11 @@ export const es: Dictionary = {
   flow: { url: "URL", script: "Guion", video: "Vídeo", caption: "Pega un enlace. Aprueba las frases. Llévate los dos encuadres." },
   demo: {
     eyebrow: "Muestra",
-    title: "Dos vídeos, hechos igual que el tuyo.",
-    intro: "Salieron de una página en vivo: un destaque, subtítulos, narración y tarjeta final. El horizontal es Northline. El vertical es KIN.",
-    landscapeTitle: "Northline · horizontal",
+    title: "Un vídeo real, hecho igual que el tuyo.",
+    intro:
+      "Es la demo de producto de XOOER: un destaque, subtítulos, narración en inglés y tarjeta final. XOOER (xooer.com) es una plataforma GEO (optimización para motores generativos) de Hong Kong.",
+    landscapeTitle: "XOOER · horizontal",
     landscapeCaption: "1920×1080 · narración en inglés",
-    portraitTitle: "KIN · vertical",
-    portraitCaption: "1080×1920 · narración en inglés",
   },
   features: {
     eyebrow: "Funciones",

@@ -54,12 +54,11 @@ export const sv: Dictionary = {
   flow: { url: "URL", script: "Manus", video: "Film", caption: "Klistra in en länk. Godkänn raderna. Ta båda formaten." },
   demo: {
     eyebrow: "Exempel",
-    title: "Två filmer, gjorda på samma sätt som din blir.",
-    intro: "De kommer från en live-sida: en markering, text, speakerröst och ett slutkort. Liggande är Northline. Stående är KIN.",
-    landscapeTitle: "Northline · liggande",
+    title: "En riktig film, gjord på samma sätt som din blir.",
+    intro:
+      "Det här är XOOERs produktdemo: en markering, text, engelskt tal och ett slutkort. XOOER (xooer.com) är en GEO-plattform (generativ sökmotoroptimering) från Hongkong.",
+    landscapeTitle: "XOOER · liggande",
     landscapeCaption: "1920×1080 · engelskt tal",
-    portraitTitle: "KIN · stående",
-    portraitCaption: "1080×1920 · engelskt tal",
   },
   features: {
     eyebrow: "Funktioner",

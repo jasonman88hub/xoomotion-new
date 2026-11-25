@@ -1,3 +1,4 @@
+import { xooerDemo } from "@/lib/demo-video";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { pricing, withUsdPrices } from "@/lib/pricing";
@@ -132,19 +133,11 @@ function videoNodes(locale: Locale, origin: string): JsonObject[] {
     {
       "@type": "VideoObject",
       name: dictionary.demo.landscapeTitle,
-      description: dictionary.demo.landscapeCaption,
-      thumbnailUrl: `${origin}/demos/northline-16x9.jpg`,
-      contentUrl: `${origin}/demos/northline-16x9.mp4`,
-      uploadDate: "2026-11-23",
-      inLanguage: "en",
-    },
-    {
-      "@type": "VideoObject",
-      name: dictionary.demo.portraitTitle,
-      description: dictionary.demo.portraitCaption,
-      thumbnailUrl: `${origin}/demos/kin-9x16.jpg`,
-      contentUrl: `${origin}/demos/kin-9x16.mp4`,
-      uploadDate: "2026-11-23",
+      description: dictionary.demo.intro,
+      thumbnailUrl: `${origin}${xooerDemo.poster}`,
+      contentUrl: `${origin}${xooerDemo.src}`,
+      uploadDate: xooerDemo.uploadDate,
+      duration: xooerDemo.duration,
       inLanguage: "en",
     },
   ];

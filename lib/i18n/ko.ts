@@ -54,12 +54,11 @@ export const ko: Dictionary = {
   flow: { url: "URL", script: "대본", video: "영상", caption: "링크를 붙이고, 문장을 확인하고, 두 비율을 받으세요." },
   demo: {
     eyebrow: "샘플",
-    title: "두 편의 영상. 당신 영상과 같은 방식입니다.",
-    intro: "실제 페이지로 만들었습니다. 하이라이트, 자막, 내레이션, 엔드 카드. 가로는 Northline, 세로는 KIN입니다.",
-    landscapeTitle: "Northline · 가로",
+    title: "실제 영상 한 편. 당신 영상과 같은 방식입니다.",
+    intro:
+      "XOOER 제품 데모입니다. 하이라이트, 자막, 영어 내레이션, 엔드 카드. XOOER(xooer.com)는 홍콩의 GEO(생성 엔진 최적화) 플랫폼입니다.",
+    landscapeTitle: "XOOER · 가로",
     landscapeCaption: "1920×1080 · 영어 내레이션",
-    portraitTitle: "KIN · 세로",
-    portraitCaption: "1080×1920 · 영어 내레이션",
   },
   features: {
     eyebrow: "기능",

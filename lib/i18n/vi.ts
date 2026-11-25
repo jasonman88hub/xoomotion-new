@@ -68,12 +68,11 @@ export const vi: Dictionary = {
   },
   demo: {
     eyebrow: "Mẫu",
-    title: "Hai video, làm đúng cách video của bạn sẽ được làm.",
-    intro: "Làm từ một trang đang chạy: điểm nhấn, phụ đề, lời dẫn và thẻ kết. Ngang là Northline. Dọc là KIN.",
-    landscapeTitle: "Northline · ngang",
+    title: "Một video thật, làm đúng cách video của bạn sẽ được làm.",
+    intro:
+      "Đây là video demo sản phẩm của XOOER: điểm nhấn, phụ đề, lời dẫn tiếng Anh và thẻ kết. XOOER (xooer.com) là nền tảng GEO (tối ưu công cụ sinh nội dung) tại Hồng Kông.",
+    landscapeTitle: "XOOER · ngang",
     landscapeCaption: "1920×1080 · lời dẫn tiếng Anh",
-    portraitTitle: "KIN · dọc",
-    portraitCaption: "1080×1920 · lời dẫn tiếng Anh",
   },
   features: {
     eyebrow: "Tính năng",

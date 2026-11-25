@@ -54,12 +54,11 @@ export const ar: Dictionary = {
   flow: { url: "رابط", script: "نص", video: "فيديو", caption: "ألصق رابطًا. وافق على الجمل. خذ الإطارين." },
   demo: {
     eyebrow: "نماذج",
-    title: "فيديوهان، صُنعا بالطريقة نفسها التي سيُصنع بها فيديوك.",
-    intro: "صُنعا من صفحة حيّة: إبراز، ترجمة، تعليق صوتي، وبطاقة ختام. الأفقي Northline. العمودي KIN.",
-    landscapeTitle: "Northline · أفقي",
+    title: "فيلم حقيقي، صُنع بالطريقة نفسها التي سيُصنع بها فيديوك.",
+    intro:
+      "هذا عرض منتج XOOER: إبراز، ترجمة، تعليق بالإنجليزية، وبطاقة ختام. XOOER (xooer.com) منصة GEO (تحسين محركات التوليد) من هونغ كونغ.",
+    landscapeTitle: "XOOER · أفقي",
     landscapeCaption: "1920×1080 · تعليق بالإنجليزية",
-    portraitTitle: "KIN · عمودي",
-    portraitCaption: "1080×1920 · تعليق بالإنجليزية",
   },
   features: {
     eyebrow: "المزايا",

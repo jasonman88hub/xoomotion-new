@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { xooerDemo } from "@/lib/demo-video";
 import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
@@ -98,20 +99,12 @@ export function LandingPage({ locale }: { locale: Locale }) {
               {dictionary.demo.title}
             </h2>
             <p className="mt-3 max-w-2xl text-[#D6E2F5]">{dictionary.demo.intro}</p>
-            <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.4fr_0.6fr]">
+            <div className="mt-10">
               <DemoPlayer
-                src="/demos/northline-16x9.mp4"
-                poster="/demos/northline-16x9.jpg"
+                src={xooerDemo.src}
+                poster={xooerDemo.poster}
                 label={dictionary.demo.landscapeTitle}
                 caption={dictionary.demo.landscapeCaption}
-                orientation="landscape"
-              />
-              <DemoPlayer
-                src="/demos/kin-9x16.mp4"
-                poster="/demos/kin-9x16.jpg"
-                label={dictionary.demo.portraitTitle}
-                caption={dictionary.demo.portraitCaption}
-                orientation="portrait"
               />
             </div>
           </div>

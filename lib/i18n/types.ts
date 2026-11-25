@@ -46,8 +46,6 @@ export type Dictionary = {
     intro: string;
     landscapeTitle: string;
     landscapeCaption: string;
-    portraitTitle: string;
-    portraitCaption: string;
   };
   features: {
     eyebrow: string;

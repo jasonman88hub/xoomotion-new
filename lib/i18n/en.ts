@@ -67,13 +67,11 @@ export const en: Dictionary = {
   },
   demo: {
     eyebrow: "Demo",
-    title: "Two videos, made the same way yours will be.",
+    title: "A real film, made the same way yours will be.",
     intro:
-      "These were made from a live page: a highlight, captions, voice-over, and an end card. Landscape is Northline. Vertical is KIN.",
-    landscapeTitle: "Northline · landscape",
+      "This is the XOOER product demo: a highlight, captions, English voice-over, and an end card. XOOER (xooer.com) is a Hong Kong GEO platform.",
+    landscapeTitle: "XOOER · landscape",
     landscapeCaption: "1920×1080 · English voice-over",
-    portraitTitle: "KIN · vertical",
-    portraitCaption: "1080×1920 · English voice-over",
   },
   features: {
     eyebrow: "Features",

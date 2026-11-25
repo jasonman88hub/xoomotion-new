@@ -13,6 +13,7 @@ import { generateMetadata as startMetadata } from "@/app/[locale]/start/page";
 import { generateMetadata as dashboardMetadata } from "@/app/[locale]/dashboard/layout";
 import { generateMetadata as adminMetadata } from "@/app/[locale]/admin/layout";
 import { generateMetadata as checkoutMetadata } from "@/app/[locale]/checkout/layout";
+import { DemoPlayer } from "@/components/marketing/demo-player";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { en } from "@/lib/i18n/en";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -289,12 +290,15 @@ function assertJsonLd(locale: Locale, page: PublicPage) {
     assert.equal(offerPrices.size, 0);
   }
   const videos = parsed["@graph"].filter((node) => node["@type"] === "VideoObject");
-  assert.equal(videos.length, page === "home" ? 2 : 0);
+  assert.equal(videos.length, page === "home" ? 1 : 0);
   if (page === "home") {
-    for (const video of videos) {
-      assert.match(String(video.contentUrl), new RegExp(`^${ORIGIN}/demos/.+\\.mp4$`));
-      assert.match(String(video.thumbnailUrl), new RegExp(`^${ORIGIN}/demos/.+\\.jpg$`));
-    }
+    const video = videos[0];
+    assert.ok(video);
+    assert.equal(video.contentUrl, `${ORIGIN}/videos/xooer-demo-60s.mp4`);
+    assert.equal(video.thumbnailUrl, `${ORIGIN}/videos/xooer-demo-60s-poster.jpg`);
+    assert.match(String(video.name), /XOOER/);
+    assert.doesNotMatch(String(video.name), /Northline|KIN/);
+    assert.doesNotMatch(String(video.description), /Northline|KIN/);
   }
 }
 
@@ -338,3 +342,26 @@ function restoreSiteUrl(previous: string | undefined) {
   if (previous === undefined) delete process.env.SITE_URL;
   else process.env.SITE_URL = previous;
 }
+
+test("homepage demo player is the XOOER film with sound, not an autoplaying sample", () => {
+  const html = renderToStaticMarkup(
+    createElement(DemoPlayer, {
+      src: "/videos/xooer-demo-60s.mp4",
+      poster: "/videos/xooer-demo-60s-poster.jpg",
+      label: "XOOER · landscape",
+      caption: "1920×1080 · English voice-over",
+    }),
+  );
+  assert.match(html, /<video\b/);
+  assert.match(html, /src="\/videos\/xooer-demo-60s\.mp4"/);
+  assert.match(html, /poster="\/videos\/xooer-demo-60s-poster\.jpg"/);
+  assert.match(html, /\bcontrols\b/);
+  assert.match(html, /playsinline/i);
+  assert.match(html, /preload="metadata"/);
+  assert.match(html, /loading="lazy"/);
+  assert.match(html, /XOOER · landscape/);
+  assert.match(html, /1920×1080 · English voice-over/);
+  assert.doesNotMatch(html, /\bmuted\b/);
+  assert.doesNotMatch(html, /autoplay/i);
+  assert.doesNotMatch(html, /Northline|KIN/);
+});

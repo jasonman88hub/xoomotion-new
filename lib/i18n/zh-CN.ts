@@ -67,13 +67,11 @@ export const zhCN: Dictionary = {
   },
   demo: {
     eyebrow: "演示",
-    title: "两条成品，做法和你的一样。",
+    title: "一支真实成片，做法和你的一样。",
     intro:
-      "这两支片子来自真实页面：高亮、字幕、配音和片尾。横版是 Northline，竖版是 KIN。",
-    landscapeTitle: "Northline · 横版",
+      "这是 XOOER 的产品演示：高亮、字幕、英文配音和片尾。XOOER（xooer.com）是香港的 GEO（生成式引擎优化）平台。",
+    landscapeTitle: "XOOER · 横版",
     landscapeCaption: "1920×1080 · 英文配音",
-    portraitTitle: "KIN · 竖版",
-    portraitCaption: "1080×1920 · 英文配音",
   },
   features: {
     eyebrow: "功能",

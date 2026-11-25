@@ -68,12 +68,11 @@ export const ja: Dictionary = {
   },
   demo: {
     eyebrow: "サンプル",
-    title: "あなたの動画も、この2本と同じ作りです。",
-    intro: "公開ページから作りました。ハイライト、字幕、ナレーション、エンドカード。横はNorthline、縦はKINです。",
-    landscapeTitle: "Northline · 横",
+    title: "本物の一本。作り方は、あなたの動画と同じです。",
+    intro:
+      "これは XOOER の製品デモです。ハイライト、字幕、英語ナレーション、エンドカード。XOOER（xooer.com）は香港の GEO（生成エンジン最適化）プラットフォームです。",
+    landscapeTitle: "XOOER · 横",
     landscapeCaption: "1920×1080 · 英語ナレーション",
-    portraitTitle: "KIN · 縦",
-    portraitCaption: "1080×1920 · 英語ナレーション",
   },
   features: {
     eyebrow: "機能",

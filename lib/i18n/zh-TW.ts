@@ -67,13 +67,11 @@ export const zhTW: Dictionary = {
   },
   demo: {
     eyebrow: "示範",
-    title: "兩支成品，做法和你的一樣。",
+    title: "一支真實成片，做法和你的一樣。",
     intro:
-      "這兩支片子來自真實頁面：重點、字幕、配音和片尾。橫式是 Northline，直式是 KIN。",
-    landscapeTitle: "Northline · 橫式",
+      "這是 XOOER 的產品示範：重點、字幕、英文配音和片尾。XOOER（xooer.com）是香港的 GEO（生成式引擎優化）平台。",
+    landscapeTitle: "XOOER · 橫式",
     landscapeCaption: "1920×1080 · 英文配音",
-    portraitTitle: "KIN · 直式",
-    portraitCaption: "1080×1920 · 英文配音",
   },
   features: {
     eyebrow: "功能",
