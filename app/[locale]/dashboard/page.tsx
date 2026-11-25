@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { VideoCard } from "@/components/app/video-card";
+import { VerifyBanner } from "@/components/auth/verify-banner";
 import { PurchaseAction } from "@/components/marketing/purchase-action";
 import { isShowcaseMode, isStripeConfigured } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -14,17 +15,30 @@ import { formatMoney, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { accountUsage, usageTotal } from "@/lib/usage";
 
-export default function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+export default function DashboardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ verify?: string; sent?: string }>;
+}) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
-      <Dashboard params={params} />
+      <Dashboard params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
+async function Dashboard({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ verify?: string; sent?: string }>;
+}) {
   await connection();
   const { locale: raw } = await params;
+  const query = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dictionary = getDictionary(locale);
   const gate = await requireCustomer(locale, `/${locale}/dashboard`);
@@ -51,6 +65,11 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
   };
   return (
     <AppShell locale={locale} path="/dashboard" section="customer" name={name} email={user.email} isAdmin={isAdmin(user)}>
+      {!user.emailVerified || query.verify === "1" ? (
+        <div className="mb-4">
+          <VerifyBanner locale={locale} copy={dictionary.auth} sent={query.sent === "1"} />
+        </div>
+      ) : null}
       <p className="text-xs font-semibold tracking-[0.18em] text-[#2563EB] uppercase">{dictionary.office.overview}</p>
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
         {dictionary.office.greeting.replace("{name}", name)}

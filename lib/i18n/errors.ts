@@ -7,6 +7,12 @@ export function signupError(code: string | undefined, auth: Dictionary["auth"]) 
       return auth.errorExists;
     case "config":
       return auth.errorConfig;
+    case "terms":
+      return auth.errorTerms;
+    case "mismatch":
+      return auth.errorMismatch;
+    case "rate":
+      return auth.errorRate;
     case "invalid":
       return auth.errorInvalid;
     default:

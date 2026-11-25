@@ -119,6 +119,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user || job.status !== "choosing") return { ok: false as const, reason: "missing" as const };
     if (user.disabled) return { ok: false as const, reason: "disabled" as const };
+    if (!user.emailVerified) return { ok: false as const, reason: "verify" as const };
     const variants = readStyleVariants(job.variantsJson);
     if (!variants) return { ok: false as const, reason: "script" as const };
     if (styles.some((style) => !scriptFitsLimit(variants[style]).ok)) {
@@ -186,6 +187,7 @@ export async function queueRender(jobId: string, userId: string) {
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user) return { ok: false as const, reason: "missing" as const };
     if (user.disabled) return { ok: false as const, reason: "disabled" as const };
+    if (!user.emailVerified) return { ok: false as const, reason: "verify" as const };
     if (!job.scriptJson) return { ok: false as const, reason: "script" as const };
     const stored = readStoredScript(job.scriptJson);
     if (!stored || !scriptFitsLimit(stored).ok) {

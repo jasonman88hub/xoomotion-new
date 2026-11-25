@@ -3,7 +3,14 @@
  * admin APIs stay open so an existing admin can sign in. Magic-link and
  * signup routes stay closed: the magic flow can print a login link on screen.
  */
-const PASSWORD_AUTH_PATHS = ["/api/auth/login", "/api/auth/logout", "/api/auth/session", "/api/account/password"] as const;
+const PASSWORD_AUTH_PATHS = [
+  "/api/auth/login",
+  "/api/auth/logout",
+  "/api/auth/session",
+  "/api/auth/forgot",
+  "/api/auth/reset",
+  "/api/account/password",
+] as const;
 
 function matchesPath(pathname: string, path: string) {
   return pathname === path || pathname.startsWith(`${path}/`);

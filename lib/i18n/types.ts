@@ -119,6 +119,25 @@ export type Dictionary = {
     errorInvalid: string;
     errorExists: string;
     errorConfig: string;
+    nameOptional: string;
+    agreeTerms: string;
+    forgotLink: string;
+    forgotTitle: string;
+    forgotIntro: string;
+    forgotCta: string;
+    forgotSent: string;
+    resetTitle: string;
+    resetIntro: string;
+    resetCta: string;
+    resetInvalid: string;
+    showPassword: string;
+    hidePassword: string;
+    errorTerms: string;
+    errorMismatch: string;
+    errorRate: string;
+    verifyBanner: string;
+    verifyResend: string;
+    verifySent: string;
   };
   email: {
     magicSubject: string;
@@ -129,6 +148,10 @@ export type Dictionary = {
     purchaseDashboard: string;
     readySubject: string;
     readyBody: string;
+    verifySubject: string;
+    verifyBody: string;
+    resetSubject: string;
+    resetBody: string;
   };
   app: {
     credits: string;

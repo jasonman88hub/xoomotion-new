@@ -12,6 +12,8 @@ const ALLOWED = [
   "/api/auth/logout",
   "/api/auth/session",
   "/api/account/password",
+  "/api/auth/forgot",
+  "/api/auth/reset",
   "/api/locale",
   "/api/admin",
   "/api/admin/users/status",

@@ -1,4 +1,5 @@
 import { connection, NextResponse } from "next/server";
+import { canPurchaseOrRender } from "@/lib/account-access";
 import { currentUser } from "@/lib/auth";
 import { buyResumePath, startCheckout } from "@/lib/checkout";
 import { absolute, localeFromForm } from "@/lib/redirects";
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
   if (!user) {
     const next = buyResumePath(locale, plan.id);
     return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
+  }
+  if (!canPurchaseOrRender(user)) {
+    return NextResponse.redirect(absolute(`/${locale}/dashboard?verify=1`), 303);
   }
   const result = await startCheckout({
     userId: user.id,

@@ -15,8 +15,10 @@ export function passwordChangeIssue(input: { current: string; next: string; conf
 
 export function isPasswordChangeExempt(pathname: string, locale: string) {
   if (pathname === `/${locale}/account/password`) return true;
+  if (pathname === `/${locale}/forgot` || pathname === `/${locale}/reset`) return true;
   if (pathname === "/api/auth/logout" || pathname.startsWith("/api/auth/logout/")) return true;
   if (pathname === "/api/account/password") return true;
+  if (pathname === "/api/auth/forgot" || pathname === "/api/auth/reset") return true;
   return false;
 }
 

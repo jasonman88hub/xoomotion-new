@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { PasswordField } from "@/components/auth/password-field";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { currentUser } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -71,13 +70,36 @@ async function PasswordForm({
         {error ? <p className="text-sm text-rose-700">{error}</p> : null}
         <form action="/api/account/password" method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
-          <Label htmlFor="current">{copy.currentPassword}</Label>
-          <Input id="current" name="current" type="password" required autoComplete="current-password" />
-          <Label htmlFor="next">{copy.newPassword}</Label>
-          <Input id="next" name="next" type="password" required minLength={10} autoComplete="new-password" />
-          <p className="text-xs text-slate-500">{copy.passwordChangeShort}</p>
-          <Label htmlFor="confirm">{copy.confirmPassword}</Label>
-          <Input id="confirm" name="confirm" type="password" required minLength={10} autoComplete="new-password" />
+          <PasswordField
+            id="current"
+            name="current"
+            label={copy.currentPassword}
+            showLabel={copy.showPassword}
+            hideLabel={copy.hidePassword}
+            autoComplete="current-password"
+            required
+          />
+          <PasswordField
+            id="next"
+            name="next"
+            label={copy.newPassword}
+            showLabel={copy.showPassword}
+            hideLabel={copy.hidePassword}
+            autoComplete="new-password"
+            required
+            minLength={10}
+            hint={copy.passwordChangeShort}
+          />
+          <PasswordField
+            id="confirm"
+            name="confirm"
+            label={copy.confirmPassword}
+            showLabel={copy.showPassword}
+            hideLabel={copy.hidePassword}
+            autoComplete="new-password"
+            required
+            minLength={10}
+          />
           <Button type="submit">{copy.passwordChangeCta}</Button>
         </form>
         <form action="/api/auth/logout" method="post">

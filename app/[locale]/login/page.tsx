@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { PasswordField } from "@/components/auth/password-field";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,8 +59,18 @@ async function LoginForm({
           <input type="hidden" name="next" value={next} />
           <Label htmlFor="email">{dictionary.auth.email}</Label>
           <Input id="email" name="email" type="email" required autoComplete="email" />
-          <Label htmlFor="password">{dictionary.auth.password}</Label>
-          <Input id="password" name="password" type="password" required autoComplete="current-password" />
+          <PasswordField
+            id="password"
+            name="password"
+            label={dictionary.auth.password}
+            showLabel={dictionary.auth.showPassword}
+            hideLabel={dictionary.auth.hidePassword}
+            autoComplete="current-password"
+            required
+          />
+          <a className="text-sm text-[#2563EB] underline" href={`/${locale}/forgot`}>
+            {dictionary.auth.forgotLink}
+          </a>
           <Button type="submit">{dictionary.auth.loginCta}</Button>
         </form>
         {showcase ? null : (

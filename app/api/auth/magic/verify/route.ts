@@ -19,8 +19,8 @@ export async function GET(request: Request) {
   }
   const user = await prisma.user.upsert({
     where: { email: link.email },
-    update: {},
-    create: { email: link.email },
+    update: { emailVerified: true },
+    create: { email: link.email, emailVerified: true },
   });
   if (user.disabled) {
     return NextResponse.redirect(absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`), 303);

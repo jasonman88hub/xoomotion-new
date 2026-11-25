@@ -7,6 +7,7 @@ import { StylePicker } from "@/components/app/style-picker";
 import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
+import { VerifyBanner } from "@/components/auth/verify-banner";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -58,6 +59,11 @@ async function Job({
         email={gate.user.email}
         isAdmin={isAdmin(gate.user)}
       >
+        {!gate.user.emailVerified || query.error === "verify" ? (
+          <div className="mb-4">
+            <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
+          </div>
+        ) : null}
         <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
           {dictionary.job.back}
         </a>
@@ -113,6 +119,11 @@ async function Job({
       isAdmin={isAdmin(gate.user)}
     >
       {refreshing ? <meta httpEquiv="refresh" content="4" /> : null}
+      {!gate.user.emailVerified || query.error === "verify" ? (
+        <div className="mb-4">
+          <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
+        </div>
+      ) : null}
       <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
         {dictionary.job.back}
       </a>
