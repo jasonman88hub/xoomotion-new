@@ -134,3 +134,100 @@ model Job {
 
   @@index([status, createdAt])
 }
+
+model OutreachLead {
+  id         String         @id @default(cuid())
+  company    String
+  domain     String
+  email      String
+  sourceUrl  String
+  title      String         @default("")
+  snippet    String         @default("")
+  status     String         @default("new")
+  personal   Boolean        @default(false)
+  mxOk       Boolean?
+  crawlJobId String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  sends      OutreachSend[]
+
+  @@unique([email])
+  @@index([domain])
+  @@index([status, createdAt])
+  @@index([crawlJobId])
+}
+
+model OutreachCrawlJob {
+  id           String    @id @default(cuid())
+  status       String    @default("queued")
+  seeds        String    @default("")
+  query        String    @default("")
+  flagPersonal Boolean   @default(false)
+  targets      String    @default("[]")
+  cursor       Int       @default(0)
+  log          String    @default("")
+  error        String?
+  pagesFetched Int       @default(0)
+  leadsFound   Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  startedAt    DateTime?
+  finishedAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+model OutreachCampaign {
+  id           String         @id @default(cuid())
+  name         String
+  subject      String
+  body         String
+  status       String         @default("draft")
+  dailyCap     Int            @default(50)
+  demoVideoUrl String         @default("")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  startedAt    DateTime?
+  sends        OutreachSend[]
+}
+
+model OutreachSend {
+  id            String           @id @default(cuid())
+  campaignId    String
+  campaign      OutreachCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  leadId        String
+  lead          OutreachLead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  email         String
+  status        String
+  subject       String
+  body          String
+  providerId    String?
+  error         String?
+  token         String           @unique
+  sentAt        DateTime?
+  clickedAt     DateTime?
+  demoClickedAt DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@unique([campaignId, leadId])
+  @@index([status, sentAt])
+  @@index([providerId])
+  @@index([email])
+}
+
+model OutreachSuppression {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([reason])
+}
+
+model OutreachSetting {
+  id              String   @id @default("default")
+  physicalAddress String   @default("")
+  dailyCap        Int      @default(50)
+  demoVideoUrl    String   @default("")
+  updatedAt       DateTime @updatedAt
+}

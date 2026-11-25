@@ -1,3 +1,4 @@
+import { processOutreachTick } from "@/lib/outreach/process";
 import { loadEnv } from "@/scripts/load-env";
 import { getPrisma } from "@/lib/prisma";
 import { renderJob } from "@/worker/render-job";
@@ -34,8 +35,17 @@ async function loop() {
   for (;;) {
     const id = await claimJob();
     if (!id) {
-      if (once) return;
-      await new Promise((resolve) => setTimeout(resolve, pollMs));
+      try {
+        const tick = await processOutreachTick();
+        if (tick.domains > 0) console.log(`Outreach crawled ${tick.domains} domain`);
+        if (tick.sent > 0) console.log(`Outreach sent ${tick.sent}`);
+        if (once) return;
+        if (tick.sent > 0 || tick.domains === 0) await new Promise((resolve) => setTimeout(resolve, pollMs));
+      } catch (error) {
+        console.error("Outreach tick failed", error instanceof Error ? error.message : error);
+        if (once) return;
+        await new Promise((resolve) => setTimeout(resolve, pollMs));
+      }
       continue;
     }
     console.log(`Rendering ${id}`);

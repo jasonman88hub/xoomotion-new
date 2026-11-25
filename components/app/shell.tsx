@@ -56,6 +56,7 @@ export function AppShell({
     { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "prefix" as const },
     { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "prefix" as const },
     { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" as const },
+    { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" as const },
   ];
   const items = (section === "admin" ? admin : customer).map((item) => ({
     href: item.href,

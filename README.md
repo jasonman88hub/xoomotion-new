@@ -25,7 +25,7 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
-`npm run db:push` applies `schema.prisma`, including account disable and refund columns. The same SQL is in `prisma/migrations/20261125180000_refunds_and_account_disable/migration.sql` if you apply it with `psql` instead.
+`npm run db:push` applies `schema.prisma`, including account disable, refunds, and outreach. The same SQL is in `prisma/migrations/` if you apply it with `psql` instead.
 
 `npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers. `paused@xoomotion.test` is a disabled account with the same password.
 
@@ -49,8 +49,20 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
-| `RESEND_API_KEY` | email | Magic links, purchase receipts, and “video ready” mail. Absent: magic links are shown on screen, and the other mail is skipped. |
+| `RESEND_API_KEY` | email | Magic links, purchase receipts, “video ready” mail, and outreach. Absent: magic links are shown on screen, product mail is skipped, and a campaign cannot be started. |
 | `RESEND_FROM` | email from address | Optional. Default `XOOMOTION <hello@xoomotion.com>`. |
+| `OUTREACH_FROM` | outreach from address | Optional. Recommended so cold email is not the same address as receipts. Falls back to `RESEND_FROM`. |
+| `RESEND_WEBHOOK_SECRET` | outreach bounces | Svix signing secret for `POST /api/outreach/resend`. Required before bounce and complaint events can suppress an address. |
+| `CRON_SECRET` | outreach cron | Bearer token for `GET` or `POST /api/cron/outreach`. |
+| `FIRECRAWL_API_KEY` | lead search | Optional. When set, a crawl can add websites from a search query. When unset, only pasted URLs are crawled. |
+| `OUTREACH_DAILY_CAP` | outreach | Default 50. The admin setting overrides this after it is saved. Hard maximum 2000. |
+| `OUTREACH_MAX_PAGES` | crawler | Pages per domain, including the homepage. Default 6. |
+| `OUTREACH_FETCH_TIMEOUT_MS` | crawler | Default 8000. |
+| `OUTREACH_CRAWL_DELAY_MS` | crawler | Pause between pages. Default 1000. `Crawl-delay` in robots.txt can raise it, up to 15 seconds. |
+| `OUTREACH_MAX_DOMAINS` | crawler | Domains per crawl job. Default 30. |
+| `OUTREACH_SEARCH_LIMIT` | lead search | Firecrawl result limit. Default 10. |
+| `OUTREACH_DEMO_VIDEO_URL` | new campaigns | Optional starting value for a campaign's `DEMO_VIDEO_URL`. |
+| `OUTREACH_PHYSICAL_ADDRESS` | CAN-SPAM | Optional starting postal address. Sending stays blocked until an address is saved. |
 | `CHROME_PATH` | worker | Default searches Chrome and Chromium. |
 | `STORAGE_DIR` | local files | Dev fallback when R2 is unset. Default `./storage`. On Vercel the fallback is `/tmp`, which does not survive the request. Production needs R2. |
 | `WORKER_POLL_MS` | worker | Default 4000. |
@@ -114,7 +126,7 @@ Each video uses one language, includes both formats, and must finish within 60 s
 
 ## Worker
 
-Vercel functions cannot hold a multi-minute Chromium and ffmpeg render. `worker/` is a separate Node process. It polls `Job` rows with `status = queued`, claims one with `FOR UPDATE SKIP LOCKED`, screenshots the URL (or rasterizes the deck), speaks the narration, composites captions, a highlight, a slow zoom, and an end card, then encodes both aspect ratios.
+Vercel functions cannot hold a multi-minute Chromium and ffmpeg render. `worker/` is a separate Node process. It polls `Job` rows with `status = queued`, claims one with `FOR UPDATE SKIP LOCKED`, screenshots the URL (or rasterizes the deck), speaks the narration, composites captions, a highlight, a slow zoom, and an end card, then encodes both aspect ratios. When the render queue is empty it also runs one outreach crawl step or one outreach send. Render jobs stay first in line.
 
 ```bash
 npm run worker
@@ -177,4 +189,13 @@ Vercel:
 - `lib/pricing.ts` the only price list
 - `lib/script` template drafts, with an OpenAI provider behind `LLM_PROVIDER`
 - `worker/` Chromium, HeyGen or espeak, ffmpeg
-- `prisma/schema.prisma` users, sessions, orders, jobs
+- `prisma/schema.prisma` users, sessions, orders, jobs, outreach
+- `app/[locale]/admin/outreach` leads, crawl jobs, campaigns, and stats
+
+## Outreach
+
+Admin → Outreach is cold email for companies. An admin pastes website URLs, and can add an industry and region search when `FIRECRAWL_API_KEY` is set. The crawl runs in the worker, or from `GET /api/cron/outreach` with `Authorization: Bearer $CRON_SECRET`. It does not run inside the form request. The crawler reads robots.txt, waits between pages, and stores published business emails. Free webmail is dropped unless the admin asks to flag it. Each email domain is MX-checked.
+
+Campaigns open as drafts. The default subject and body are the same for every lead. There are no `{Company}` placeholders. `DEMO_VIDEO_URL` is a campaign field. When a message is sent, that URL and `https://xoomotion.com` are rewritten to click redirects that record the lead id, and the postal address plus an unsubscribe link are added under the copy. List-Unsubscribe is set for one-click unsubscribe.
+
+Nothing is sent until an admin checks the confirm box and presses Start sending. The daily cap defaults to 50 across campaigns, and a campaign can set a lower cap. Suppressed addresses (unsubscribed, bounced, complained, replied, or “no”) are never mailed. `POST /api/outreach/resend` turns Resend bounce and complaint events into suppressions after the Svix signature matches `RESEND_WEBHOOK_SECRET`.
