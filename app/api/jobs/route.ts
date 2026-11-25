@@ -1,20 +1,17 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
 import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
-import { storageRoot } from "@/lib/storage";
 import { getPrisma } from "@/lib/prisma";
 import { creditBalances, accessFromBalances } from "@/lib/tiers";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { defaultVoice, isVoiceId } from "@/lib/voices";
 
 export async function POST(request: Request) {
+  await connection();
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
@@ -41,27 +38,20 @@ export async function POST(request: Request) {
         return NextResponse.redirect(absolute(`/${locale}/start?mode=upload&error=type`), 303);
       }
       const bytes = Buffer.from(await file.arrayBuffer());
-      const incoming = path.join(storageRoot(), "incoming");
-      await mkdir(incoming, { recursive: true });
-      const temp = path.join(incoming, `${randomUUID()}-${path.basename(filename)}`);
-      await writeFile(temp, bytes);
-      try {
-        const outline = await extractUploadOutline(temp, filename);
-        const job = await createDraftJob({
-          userId: user.id,
-          sourceType: "upload",
-          filename,
-          fileBytes: bytes,
-          languages,
-          voice,
-          musicId,
-          outline,
-          slideCount: outline.slideCount,
-        });
-        return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
-      } finally {
-        await rm(temp, { force: true });
-      }
+      const outline = await extractUploadOutline(bytes, filename);
+      const job = await createDraftJob({
+        userId: user.id,
+        sourceType: "upload",
+        filename,
+        fileBytes: bytes,
+        languages,
+        voice,
+        musicId,
+        uiLocale: locale,
+        outline,
+        slideCount: outline.slideCount,
+      });
+      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
     }
 
     const url = String(form.get("url") ?? "").trim();
@@ -82,6 +72,7 @@ export async function POST(request: Request) {
       languages,
       voice,
       musicId,
+      uiLocale: locale,
       outline,
     });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

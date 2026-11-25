@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { isMusicId, type MusicId } from "@/lib/music";
-import { displayName, formatWhen, requireAdmin } from "@/lib/office";
+import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminJobsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -49,6 +49,9 @@ async function Jobs({ params }: { params: Promise<{ locale: string }> }) {
                   <h2 className="mt-2 font-display text-xl font-semibold text-slate-900">{job.title}</h2>
                   <p className="text-sm text-slate-500">
                     {displayName(job.user)} · {job.user.email} · {formatWhen(job.updatedAt, locale)}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {dictionary.office.language}: {formatJobLanguages(job.languages, dictionary.start.videoLanguageNames)}
                   </p>
                   <p className="mt-1 text-sm text-slate-600">
                     {dictionary.office.musicOnVideo.replace("{music}", musicName(job.musicId, dictionary.office))}

@@ -1,11 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "puppeteer-core";
+import { sendVideoReadyEmail } from "@/lib/email";
 import { refundRenderCredit } from "@/lib/jobs";
 import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { storedScriptSchema, type Scene } from "@/lib/script/types";
-import { jobDir } from "@/lib/storage";
+import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
 import { concatClips, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
@@ -35,7 +36,9 @@ export async function renderJob(jobId: string) {
   let browser: Browser | null = null;
   try {
     if (job.sourceType === "url") browser = await launchBrowser();
-    const slides = job.sourceType === "upload" && job.sourceFile ? await deckFrames(job.sourceFile, dir) : [];
+    const deckPath =
+      job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
+    const slides = deckPath ? await deckFrames(deckPath, dir) : [];
     const files: { name: string; language: string; format: Aspect }[] = [];
     let ttsProvider = "espeak";
     const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
@@ -64,6 +67,7 @@ export async function renderJob(jobId: string) {
             png: raw.png,
             caption: scene.caption,
             size,
+            language: version.language,
             box: raw.box,
           });
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
@@ -95,6 +99,7 @@ export async function renderJob(jobId: string) {
           url: displayUrl(version.endCard.url),
           contact: version.endCard.contact,
           logoText: version.endCard.logoText,
+          language: version.language,
           logoPng: logo,
         });
         const cardPath = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.png`);
@@ -114,6 +119,12 @@ export async function renderJob(jobId: string) {
       }
     }
 
+    if (isR2Configured()) {
+      for (const file of files) {
+        await uploadRenderedObject(job.id, file.name, path.join(dir, file.name));
+      }
+    }
+
     await prisma.job.update({
       where: { id: job.id },
       data: {
@@ -124,6 +135,10 @@ export async function renderJob(jobId: string) {
         error: null,
       },
     });
+    const owner = await prisma.user.findUnique({ where: { id: job.userId } });
+    if (owner?.email) {
+      await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id, locale: job.uiLocale }).catch(() => undefined);
+    }
     return { dir, files, ttsProvider };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed";

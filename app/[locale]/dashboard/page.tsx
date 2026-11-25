@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { VideoCard } from "@/components/app/video-card";
-import { Button } from "@/components/ui/button";
+import { PurchaseAction } from "@/components/marketing/purchase-action";
+import { isShowcaseMode, isStripeConfigured } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, requireCustomer } from "@/lib/office";
@@ -69,18 +70,24 @@ async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
                 <h3 className="mt-2 font-display text-2xl font-semibold">{dictionary.pricing.names[plan.id]}</h3>
                 <p className={popular ? "mt-1 text-sm text-white/80" : "mt-1 text-sm text-slate-500"}>{dictionary.pricing.blurbs[plan.id]}</p>
                 <p className={popular ? "mt-2 text-sm font-medium text-white" : "mt-2 text-sm font-medium text-[#1D4ED8]"}>{dictionary.pricing.includes[plan.id]}</p>
-                <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount)}</p>
+                <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount, "usd", locale)}</p>
                 <p className={popular ? "text-sm text-white/75" : "text-sm text-slate-500"}>
                   {dictionary.pricing.oneTime}
-                  {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount))}` : ""}
+                  {plan.videos > 1 ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount, "usd", locale))}` : ""}
                 </p>
-                <form action="/api/checkout" method="post" className="mt-5">
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="planId" value={plan.id} />
-                  <Button type="submit" className={popular ? "w-full bg-white text-[#1E3A8A] hover:bg-[#F8FAFF]" : "w-full"}>
-                    {dictionary.pricing.cta}
-                  </Button>
-                </form>
+                <PurchaseAction
+                  locale={locale}
+                  planId={plan.id}
+                  tone={popular ? "inverse" : "default"}
+                  paymentsOpen={isStripeConfigured() && !isShowcaseMode()}
+                  signedIn
+                  locked={isShowcaseMode()}
+                  buyLabel={dictionary.pricing.cta}
+                  signInLabel={dictionary.checkout.signInToBuy}
+                  soonLabel={isShowcaseMode() ? dictionary.common.comingSoon : dictionary.checkout.paymentsSoon}
+                  soonBody={dictionary.checkout.paymentsSoonBody}
+                  className="mt-5"
+                />
               </article>
             );
           })}

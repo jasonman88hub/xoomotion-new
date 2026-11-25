@@ -2,6 +2,7 @@ export const metadata = {
   title: { absolute: "Lumen Kettle" },
   description:
     "A gooseneck kettle that holds 92 degrees. One dial, a quiet boil, and a spout that does not wander.",
+  robots: { index: false, follow: false },
 };
 
 export default function LumenSample() {

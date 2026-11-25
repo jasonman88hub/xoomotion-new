@@ -17,6 +17,8 @@ model User {
   tier             String         @default("free")
   customBranding   Boolean        @default(false)
   stripeCustomerId String?
+  disabled         Boolean        @default(false)
+  disabledAt       DateTime?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -57,8 +59,19 @@ model Order {
   stripePaymentIntentId   String?
   stripeSubscriptionId    String?
   stripeInvoiceId         String?   @unique
+  refundedAt              DateTime?
+  refundReason            String?
+  refundShortfall         Int       @default(0)
+  stripeRefundId          String?
+  refundActorId           String?
+  refundedAmount          Int       @default(0)
+  disputedAt              DateTime?
+  stripeDisputeId         String?
   createdAt               DateTime  @default(now())
   paidAt                  DateTime?
+
+  @@index([status, createdAt])
+  @@index([email])
 }
 
 model MusicTrack {
@@ -101,6 +114,7 @@ model Job {
   sourceType    String
   sourceUrl     String?
   sourceFile    String?
+  previewJson   String?
   languages     String
   voice         String?
   style         String?
@@ -115,8 +129,106 @@ model Job {
   outputJson    String?
   creditCharged Boolean  @default(false)
   ttsProvider   String?
+  uiLocale      String   @default("en")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+model OutreachLead {
+  id         String         @id @default(cuid())
+  company    String
+  domain     String
+  email      String
+  sourceUrl  String
+  title      String         @default("")
+  snippet    String         @default("")
+  status     String         @default("new")
+  personal   Boolean        @default(false)
+  mxOk       Boolean?
+  crawlJobId String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  sends      OutreachSend[]
+
+  @@unique([email])
+  @@index([domain])
+  @@index([status, createdAt])
+  @@index([crawlJobId])
+}
+
+model OutreachCrawlJob {
+  id           String    @id @default(cuid())
+  status       String    @default("queued")
+  seeds        String    @default("")
+  query        String    @default("")
+  flagPersonal Boolean   @default(false)
+  targets      String    @default("[]")
+  cursor       Int       @default(0)
+  log          String    @default("")
+  error        String?
+  pagesFetched Int       @default(0)
+  leadsFound   Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  startedAt    DateTime?
+  finishedAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+model OutreachCampaign {
+  id           String         @id @default(cuid())
+  name         String
+  subject      String
+  body         String
+  status       String         @default("draft")
+  dailyCap     Int            @default(50)
+  demoVideoUrl String         @default("")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  startedAt    DateTime?
+  sends        OutreachSend[]
+}
+
+model OutreachSend {
+  id            String           @id @default(cuid())
+  campaignId    String
+  campaign      OutreachCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  leadId        String
+  lead          OutreachLead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  email         String
+  status        String
+  subject       String
+  body          String
+  providerId    String?
+  error         String?
+  token         String           @unique
+  sentAt        DateTime?
+  clickedAt     DateTime?
+  demoClickedAt DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@unique([campaignId, leadId])
+  @@index([status, sentAt])
+  @@index([providerId])
+  @@index([email])
+}
+
+model OutreachSuppression {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([reason])
+}
+
+model OutreachSetting {
+  id           String   @id @default("default")
+  locationLine String   @default("Hong Kong · Shanghai · New York")
+  dailyCap     Int      @default(50)
+  demoVideoUrl String   @default("")
+  updatedAt    DateTime @updatedAt
 }

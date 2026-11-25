@@ -47,6 +47,12 @@ export function parseLanguages(raw: string) {
   }
 }
 
+export function formatJobLanguages(raw: string, names: Record<string, string>) {
+  const codes = parseLanguages(raw);
+  if (codes.length === 0) return "";
+  return codes.map((code) => names[code] ?? code).join(", ");
+}
+
 export function displayName(user: { name: string | null; email: string }) {
   const name = user.name?.trim();
   if (name) return name;
@@ -54,7 +60,13 @@ export function displayName(user: { name: string | null; email: string }) {
 }
 
 export function formatWhen(date: Date, locale: string) {
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(date);
+  const tag = locale === "en" ? "en-US" : locale;
+  return new Intl.DateTimeFormat(tag, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    numberingSystem: "latn",
+  }).format(date);
 }
 
 export async function requireCustomer(locale: Locale, nextPath: string) {
@@ -130,6 +142,22 @@ export async function loadAdminMetrics() {
     failureRate: finished === 0 ? 0 : failed / finished,
     series: revenueSeries(orders),
   };
+}
+
+export async function setAccountDisabled(input: { actorId: string; userId: string; disabled: boolean }) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  if (input.actorId === input.userId && input.disabled) return { ok: false as const, reason: "self" as const };
+  const user = await prisma.user.findUnique({ where: { id: input.userId } });
+  if (!user) return { ok: false as const, reason: "missing" as const };
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: user.id },
+      data: { disabled: input.disabled, disabledAt: input.disabled ? new Date() : null },
+    });
+    if (input.disabled) await tx.session.deleteMany({ where: { userId: user.id } });
+  });
+  return { ok: true as const };
 }
 
 export async function adjustCredits(input: {

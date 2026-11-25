@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/marketing/landing-page";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { isLocale, ogLocale, type Locale } from "@/lib/locales";
-import { localeAlternates } from "@/lib/site";
+import { isLocale, type Locale } from "@/lib/locales";
+import { publicMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
   params,
@@ -11,21 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
-  const dictionary = getDictionary(locale);
-  const alternates = localeAlternates(locale);
-  return {
-    title: { absolute: dictionary.meta.title },
-    description: dictionary.meta.description,
-    alternates,
-    openGraph: {
-      title: dictionary.meta.ogTitle,
-      description: dictionary.meta.description,
-      url: alternates.canonical,
-      siteName: "XOOMOTION",
-      locale: ogLocale(locale),
-      type: "website",
-    },
-  };
+  return publicMetadata(locale, "home");
 }
 
 export default async function LocaleHome({

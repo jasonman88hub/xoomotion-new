@@ -53,13 +53,28 @@ export function getPlan(id: string): Plan | null {
   return pricing.plans.find((plan) => plan.id === id) ?? null;
 }
 
-export function formatMoney(unitAmount: number, currency = pricing.currency) {
-  return new Intl.NumberFormat("en-US", {
+export function formatMoney(unitAmount: number, currency = pricing.currency, locale = "en") {
+  const tag = locale === "en" ? "en-US" : locale;
+  return new Intl.NumberFormat(tag, {
     style: "currency",
     currency: currency.toUpperCase(),
+    currencyDisplay: "narrowSymbol",
+    numberingSystem: "latn",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(unitAmount / 100);
+}
+
+/** Stored copy uses {pack1} and friends. Amounts stay USD; only the market's number format changes. */
+export function withUsdPrices(text: string, locale = "en") {
+  const values: Record<string, string> = {
+    pack1: formatMoney(990, pricing.currency, locale),
+    pack3: formatMoney(2490, pricing.currency, locale),
+    each3: formatMoney(830, pricing.currency, locale),
+    pack6: formatMoney(3990, pricing.currency, locale),
+    each6: formatMoney(665, pricing.currency, locale),
+  };
+  return text.replace(/\{(pack1|pack3|each3|pack6|each6)\}/g, (match, key: string) => values[key] ?? match);
 }
 
 export function entitlementFor(planId: string) {

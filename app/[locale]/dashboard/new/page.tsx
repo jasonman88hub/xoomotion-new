@@ -5,19 +5,14 @@ import { AppShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { draftError } from "@/lib/i18n/errors";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { MusicPicker } from "@/components/app/music-picker";
 import { musicCatalog } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
+import { videoLanguages } from "@/lib/script/types";
 import { getCreditAccess } from "@/lib/tiers";
-import { voiceOptions } from "@/lib/voices";
-
-const languageOptions = [
-  { value: "en", label: "English" },
-  { value: "zh-CN", label: "简体中文" },
-  { value: "zh-TW", label: "繁體中文" },
-] as const;
 
 export default function NewVideoPage({
   params,
@@ -62,7 +57,7 @@ async function NewVideo({
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.newTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
       <p className="mt-2 text-sm text-slate-500">{dictionary.start.languageHint}</p>
-      {query.error ? <p className="mt-4 text-sm text-rose-600">{query.error}</p> : null}
+      {query.error ? <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start)}</p> : null}
       <MusicPicker
         labels={{
           title: dictionary.office.musicTitle,
@@ -136,44 +131,17 @@ function Choices({
   dictionary: ReturnType<typeof getDictionary>;
   locale: Locale;
 }) {
-  const voiceDefault = locale === "en" ? "avery" : "lin";
   return (
-    <>
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
-        {languageOptions.map((option) => (
-          <label key={option.value} className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="radio" name="languages" value={option.value} defaultChecked={option.value === locale} />
-            {option.label}
+    <fieldset className="grid gap-2">
+      <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {videoLanguages.map((value) => (
+          <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="radio" name="languages" value={value} defaultChecked={value === locale} />
+            {dictionary.start.videoLanguageNames[value]}
           </label>
         ))}
-      </fieldset>
-      <Label htmlFor="voice">{dictionary.office.voiceLabel}</Label>
-      <select
-        id="voice"
-        name="voice"
-        defaultValue={voiceDefault}
-        className="h-11 rounded-full border border-[#E2E8F0] bg-white px-4 text-sm"
-      >
-        <optgroup label="English">
-          {voiceOptions
-            .filter((voice) => voice.group === "en")
-            .map((voice) => (
-              <option key={voice.id} value={voice.id}>
-                {dictionary.office.voices[voice.id]}
-              </option>
-            ))}
-        </optgroup>
-        <optgroup label="中文">
-          {voiceOptions
-            .filter((voice) => voice.group === "zh")
-            .map((voice) => (
-              <option key={voice.id} value={voice.id}>
-                {dictionary.office.voices[voice.id]}
-              </option>
-            ))}
-        </optgroup>
-      </select>
-    </>
+      </div>
+    </fieldset>
   );
 }

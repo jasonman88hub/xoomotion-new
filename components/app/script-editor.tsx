@@ -34,6 +34,7 @@ export function ScriptEditor({
     duration: string;
     tooLong: string;
     noCredits: string;
+    languageNames: Record<string, string>;
   };
 }) {
   const [versions, setVersions] = useState(script.versions);
@@ -59,7 +60,7 @@ export function ScriptEditor({
         {versions.map((version, versionIndex) => (
           <section key={version.language} className="grid gap-4">
             <h2 className="font-display text-2xl font-semibold text-slate-900">
-              {version.title} · {version.language}
+              {version.title} · {labels.languageNames[version.language] ?? version.language}
             </h2>
             {version.scenes.map((scene, index) => (
               <div key={scene.id} className="grid gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">

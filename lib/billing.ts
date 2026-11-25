@@ -15,6 +15,10 @@ export type PaidCheckout = {
 
 type Tx = Prisma.TransactionClient;
 
+export function shouldGrantCheckout(existingStatus: string | null | undefined) {
+  return existingStatus !== "paid" && existingStatus !== "refunded";
+}
+
 async function applyGrant(
   tx: Tx,
   input: {
@@ -55,7 +59,9 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
     const existing = await tx.order.findUnique({
       where: { stripeCheckoutSessionId: input.sessionId },
     });
-    if (existing?.status === "paid") return { orderId: existing.id, created: false };
+    if (existing && !shouldGrantCheckout(existing.status)) {
+      return { orderId: existing.id, created: false, granted: false };
+    }
 
     const user =
       (input.userId
@@ -92,7 +98,8 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
           },
         });
 
-    if (user && existing?.status !== "paid") {
+    let granted = false;
+    if (user && shouldGrantCheckout(existing?.status)) {
       await applyGrant(tx, {
         userId: user.id,
         videos: entitlement.videos,
@@ -102,9 +109,10 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
         orderId: order.id,
         customerId: input.customerId,
       });
+      granted = true;
     }
 
-    return { orderId: order.id, created: !existing };
+    return { orderId: order.id, created: !existing, granted };
   });
 }
 

@@ -1,58 +1,34 @@
+import { BrandLockup } from "@/components/brand-lockup";
+import { LanguageMenu } from "@/components/marketing/language-menu";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { LOCALES, type Locale } from "@/lib/locales";
-import { SITE_NAME } from "@/lib/site";
-
-const labels: Record<Locale, string> = {
-  en: "EN",
-  "zh-CN": "简体",
-  "zh-TW": "繁體",
-};
+import type { Locale } from "@/lib/locales";
 
 export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: string }) {
   const dictionary = getDictionary(locale);
   const links = [
-    ["#how", dictionary.nav.how],
-    ["#demo", dictionary.nav.samples],
-    ["#features", dictionary.nav.features],
-    ["#pricing", dictionary.nav.pricing],
-    ["#faq", dictionary.nav.faq],
+    [`/${locale}/how`, dictionary.nav.how],
+    [`/${locale}#demo`, dictionary.nav.samples],
+    [`/${locale}#features`, dictionary.nav.features],
+    [`/${locale}/pricing`, dictionary.nav.pricing],
+    [`/${locale}/faq`, dictionary.nav.faq],
   ] as const;
 
   return (
     <header className="sticky top-0 z-20 border-b border-[#D6E2F5] bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <a href={`/${locale}`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white">
-            X
-          </span>
-          {SITE_NAME}
+        <a href={`/${locale}`} className="inline-flex shrink-0 items-center">
+          <BrandLockup tone="light" className="h-7 w-auto sm:h-8 md:h-10" />
         </a>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex" aria-label="Primary">
           {links.map(([href, label]) => (
-            <a key={href} href={`/${locale}${href}`} className="hover:text-foreground">
+            <a key={href} href={href} className="hover:text-foreground">
               {label}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <nav aria-label="Language" className="flex items-center rounded-full border border-border bg-card p-1 text-xs">
-            {LOCALES.map((item) => (
-              <a
-                key={item}
-                href={`/${item}${path}`}
-                hrefLang={item}
-                aria-current={item === locale ? "page" : undefined}
-                className={
-                  item === locale
-                    ? "rounded-full bg-[#0f172a] px-2 py-1 text-white"
-                    : "rounded-full px-2 py-1 text-muted-foreground"
-                }
-              >
-                {labels[item]}
-              </a>
-            ))}
-          </nav>
+          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
             <a href={`/${locale}/login`}>{dictionary.nav.login}</a>
           </Button>
@@ -65,11 +41,12 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
         <summary className="cursor-pointer text-sm text-muted-foreground">{dictionary.nav.how}</summary>
         <div className="flex flex-col gap-2 py-3 text-sm">
           {links.map(([href, label]) => (
-            <a key={href} href={`/${locale}${href}`}>
+            <a key={href} href={href}>
               {label}
             </a>
           ))}
           <a href={`/${locale}/login`}>{dictionary.nav.login}</a>
+          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
         </div>
       </details>
     </header>

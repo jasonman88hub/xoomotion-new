@@ -1,8 +1,11 @@
+import { ComingSoon } from "@/components/marketing/coming-soon";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 
 export function NotConfigured({ locale }: { locale: Locale }) {
+  if (isShowcaseMode()) return <ComingSoon locale={locale} />;
   const dictionary = getDictionary(locale);
   return (
     <>

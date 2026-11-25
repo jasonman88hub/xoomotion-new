@@ -1,10 +1,22 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
+import { noIndexMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "en";
+  return noIndexMetadata(locale, "login");
+}
 
 export default function LoginPage({
   params,
@@ -37,7 +49,8 @@ async function LoginForm({
       <SiteHeader locale={locale} path="/login" />
       <main className="mx-auto grid w-full max-w-md gap-8 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.loginTitle}</h1>
-        {query.error ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
+        {query.error === "disabled" ? <p className="text-sm text-primary">{dictionary.auth.disabled}</p> : null}
+        {query.error && query.error !== "disabled" ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
         <form action="/api/auth/login" method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="next" value={next} />
