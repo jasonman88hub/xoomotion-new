@@ -1,8 +1,8 @@
 import { MobileNav } from "@/components/app/mobile-nav";
+import { BrandLockup } from "@/components/brand-lockup";
 import { faintGrid } from "@/lib/office";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES, type Locale } from "@/lib/locales";
-import { SITE_NAME } from "@/lib/site";
 
 function navActive(match: "exact" | "prefix" | "videos", path: string, bare: string) {
   switch (match) {
@@ -72,9 +72,8 @@ export function AppShell({
   return (
     <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]" style={faintGrid}>
       <aside className="hidden min-h-screen flex-col bg-[#1E3A8A] text-white md:flex">
-        <a href={`/${locale}/dashboard`} className="flex items-center gap-2 px-5 py-5 text-lg font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white">X</span>
-          {SITE_NAME}
+        <a href={`/${locale}/dashboard`} className="inline-flex px-5 py-5">
+          <BrandLockup tone="dark" className="h-8 w-auto" />
         </a>
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Account">
           {items.map((item) => (
@@ -105,9 +104,8 @@ export function AppShell({
       <div className="min-w-0">
         <header className="relative sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 py-3 md:px-8">
           <div className="flex items-center gap-3">
-            <a href={`/${locale}/dashboard`} className="flex items-center gap-2 font-semibold md:hidden">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] text-white">X</span>
-              {SITE_NAME}
+            <a href={`/${locale}/dashboard`} className="inline-flex md:hidden">
+              <BrandLockup tone="light" className="h-8 w-auto" />
             </a>
             <MobileNav label={dictionary.office.menu} items={items} />
             <p className="hidden text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>

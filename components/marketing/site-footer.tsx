@@ -1,6 +1,7 @@
+import { BrandLockup } from "@/components/brand-lockup";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { SITE_NAME, XOOCITY_URL } from "@/lib/site";
+import { XOOCITY_URL } from "@/lib/site";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
@@ -39,11 +40,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
         <div className="mb-10 flex flex-col justify-between gap-10 lg:flex-row lg:gap-12">
           <div className="max-w-md shrink-0">
-            <a href={`/${locale}`} className="inline-flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2563EB] text-xs font-semibold text-white">
-                X
-              </span>
-              <span className="text-lg font-semibold tracking-tight text-white">{SITE_NAME}</span>
+            <a href={`/${locale}`} className="inline-flex items-center">
+              <BrandLockup tone="dark" className="h-14 w-auto" />
             </a>
             <p className="mt-4 text-sm leading-relaxed text-gray-400">{dictionary.footer.blurb}</p>
           </div>

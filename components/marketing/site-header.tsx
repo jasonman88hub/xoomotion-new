@@ -1,7 +1,7 @@
+import { BrandLockup } from "@/components/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES, type Locale } from "@/lib/locales";
-import { SITE_NAME } from "@/lib/site";
 
 const labels: Record<Locale, string> = {
   en: "EN",
@@ -22,11 +22,8 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   return (
     <header className="sticky top-0 z-20 border-b border-[#D6E2F5] bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <a href={`/${locale}`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white">
-            X
-          </span>
-          {SITE_NAME}
+        <a href={`/${locale}`} className="inline-flex shrink-0 items-center">
+          <BrandLockup tone="light" className="h-7 w-auto sm:h-8 md:h-10" />
         </a>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex" aria-label="Primary">
           {links.map(([href, label]) => (

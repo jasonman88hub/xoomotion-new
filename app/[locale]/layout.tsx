@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { htmlLang, isLocale, LOCALES, ogLocale, type Locale } from "@/lib/locales";
+import { ogImage } from "@/lib/brand";
 import { localeAlternates, siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -28,6 +29,7 @@ export async function generateMetadata({
       siteName: "XOOMOTION",
       locale: ogLocale(locale),
       type: "website",
+      images: [ogImage],
     },
     robots: { index: true, follow: true },
   };

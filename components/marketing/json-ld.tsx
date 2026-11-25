@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { pricing } from "@/lib/pricing";
@@ -14,6 +15,7 @@ export function JsonLd({ locale }: { locale: Locale }) {
         name: SITE_NAME,
         legalName: COMPANY,
         url: origin,
+        logo: `${origin}${brand.lockupLightPng}`,
         address: {
           "@type": "PostalAddress",
           addressLocality: "Hong Kong",

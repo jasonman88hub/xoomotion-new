@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LegalDocument } from "@/components/marketing/legal-document";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, ogLocale, type Locale } from "@/lib/locales";
+import { ogImage } from "@/lib/brand";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata({
@@ -29,6 +30,7 @@ export async function generateMetadata({
       siteName: "XOOMOTION",
       locale: ogLocale(locale),
       type: "website",
+      images: [ogImage],
     },
   };
 }
