@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import { DOC_MAX_PAGES, PPT_MAX_SLIDES } from "@/lib/sources/limits";
 import type { SlideDraft } from "@/lib/sources/script";
 import type { PageOutline } from "@/lib/script/types";
+import { assertPublicHttpUrl } from "@/lib/url-guard";
 
 export class OutlineLimitError extends Error {
   constructor(public code: "slides" | "pages" | "empty") {
@@ -28,11 +29,27 @@ function decode(text: string) {
     .trim();
 }
 
+async function fetchPublicPage(url: string) {
+  let current = url;
+  for (let hop = 0; hop < 4; hop += 1) {
+    await assertPublicHttpUrl(current);
+    const response = await fetch(current, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
+      headers: { "user-agent": "XOOMOTIONBot/1.0" },
+    });
+    const location = response.headers.get("location");
+    if (response.status >= 300 && response.status < 400 && location) {
+      current = new URL(location, current).toString();
+      continue;
+    }
+    return response;
+  }
+  throw new Error(`Could not read ${url} (too many redirects)`);
+}
+
 export async function extractOutline(url: string): Promise<PageOutline> {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(8000),
-    headers: { "user-agent": "XOOMOTIONBot/1.0" },
-  });
+  const response = await fetchPublicPage(url);
   if (!response.ok) {
     throw new Error(`Could not read ${url} (${response.status})`);
   }

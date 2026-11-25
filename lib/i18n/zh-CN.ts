@@ -127,6 +127,7 @@ export const zhCN: Dictionary = {
     errorSlides: "幻灯片超过 50 页。拆开后再上传。",
     errorPages: "文档超过 20 页。只保留要配音的部分。",
     errorRate: "上传太频繁。请稍后再试。",
+    errorQuota: "已达到今日草稿上限。请明天再试。",
     errorEmpty: "文件里没有可读文字。加上标题后再试。",
     tourTitle: "第一条视频",
     tourBody: "选来源，改场景，选风格，再渲染。购买之前可以先起草。",

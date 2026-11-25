@@ -2,6 +2,7 @@ import { scriptFitsLimit } from "@/lib/duration";
 import { recordEvent } from "@/lib/events";
 import path from "node:path";
 import { z } from "zod";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { draftAllStyles } from "@/lib/script/provider";
 import {
@@ -28,6 +29,28 @@ const variantsSchema = z.object({
   friendly: storedScriptSchema,
   storytelling: storedScriptSchema,
 });
+
+/**
+ * Serialises every credit spend for one user. Postgres runs Prisma interactive
+ * transactions at READ COMMITTED, so two requests could both read a balance of 1
+ * and both spend it. Taking the user row lock first makes the second request wait
+ * and then read the ledger the first one committed.
+ */
+async function lockUserForSpend(tx: Prisma.TransactionClient, userId: string) {
+  await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+}
+
+async function spendTransaction<T>(
+  prisma: PrismaClient,
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T | { ok: false; reason: "credits" }> {
+  try {
+    return await prisma.$transaction(fn);
+  } catch (error) {
+    if (error instanceof CreditSpendError) return { ok: false as const, reason: "credits" as const };
+    throw error;
+  }
+}
 
 export async function createDraftJob(input: {
   userId: string;
@@ -126,7 +149,8 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
   if (styles.length < 1 || styles.length > narrationStyles.length) {
     return { ok: false as const, reason: "styles" as const };
   }
-  return prisma.$transaction(async (tx) => {
+  return spendTransaction(prisma, async (tx) => {
+    await lockUserForSpend(tx, userId);
     const job = await tx.job.findFirst({ where: { id: jobId, userId } });
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user || job.status !== "choosing") return { ok: false as const, reason: "missing" as const };
@@ -148,10 +172,16 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
       styles.map((style) => requiredTier(style, music)),
     );
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
-    await tx.user.update({
-      where: { id: userId },
+    const claimed = await tx.job.updateMany({
+      where: { id: job.id, userId, status: "choosing" },
+      data: { status: "queued" },
+    });
+    if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
+    const spent = await tx.user.updateMany({
+      where: { id: userId, credits: { gte: styles.length } },
       data: { credits: { decrement: styles.length } },
     });
+    if (spent.count !== 1) throw new CreditSpendError();
     const ids: string[] = [];
     for (const [index, style] of styles.entries()) {
       const script = variants[style];
@@ -194,7 +224,8 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
 export async function queueRender(jobId: string, userId: string) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
-  return prisma.$transaction(async (tx) => {
+  return spendTransaction(prisma, async (tx) => {
+    await lockUserForSpend(tx, userId);
     const job = await tx.job.findFirst({ where: { id: jobId, userId } });
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!job || !user) return { ok: false as const, reason: "missing" as const };
@@ -211,17 +242,20 @@ export async function queueRender(jobId: string, userId: string) {
     const balances = await creditBalances(tx, userId, user.credits);
     const allocation = allocateCredits(balances, [requiredTier(job.style ?? DEFAULT_STYLE, job.musicId)]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
-    await tx.user.update({
-      where: { id: userId },
+    const claimed = await tx.job.updateMany({
+      where: { id: jobId, userId, status: job.status },
+      data: { status: "queued", creditCharged: true, error: null, progress: 0 },
+    });
+    if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
+    const spent = await tx.user.updateMany({
+      where: { id: userId, credits: { gte: 1 } },
       data: { credits: { decrement: 1 } },
     });
+    if (spent.count !== 1) throw new CreditSpendError();
     await tx.creditLedger.create({
       data: { userId, delta: -1, tier: allocation.spent[0], reason: "render", jobId },
     });
-    const updated = await tx.job.update({
-      where: { id: jobId },
-      data: { status: "queued", creditCharged: true, error: null, progress: 0 },
-    });
+    const updated = await tx.job.findUniqueOrThrow({ where: { id: jobId } });
     await recordEvent({ type: "render", userId, jobId, meta: { count: 1 } });
     return { ok: true as const, job: updated };
   });
@@ -233,6 +267,9 @@ export async function refundRenderCredit(jobId: string) {
   await prisma.$transaction(async (tx) => {
     const job = await tx.job.findUnique({ where: { id: jobId } });
     if (!job?.creditCharged) return;
+    // Flip the flag first so a worker failure and an admin cancel cannot both refund.
+    const flipped = await tx.job.updateMany({ where: { id: jobId, creditCharged: true }, data: { creditCharged: false } });
+    if (flipped.count !== 1) return;
     await tx.user.update({
       where: { id: job.userId },
       data: { credits: { increment: 1 } },
@@ -244,9 +281,15 @@ export async function refundRenderCredit(jobId: string) {
     await tx.creditLedger.create({
       data: { userId: job.userId, delta: 1, tier: spent?.tier ?? "pack1", reason: "render_failed", jobId },
     });
-    await tx.job.update({ where: { id: jobId }, data: { creditCharged: false } });
     await recordEvent({ type: "refund", userId: job.userId, jobId, meta: { reason: "render_failed" } });
   });
+}
+
+/** Thrown inside a spend transaction so it rolls back; callers see reason "credits". */
+export class CreditSpendError extends Error {
+  constructor() {
+    super("Not enough credits");
+  }
 }
 
 async function writeStylePreviews(jobId: string, variants: Record<NarrationStyle, StoredScript>) {

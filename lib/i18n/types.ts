@@ -75,6 +75,7 @@ export type Dictionary = {
     errorSlides: string;
     errorPages: string;
     errorRate: string;
+    errorQuota: string;
     errorEmpty: string;
     tourTitle: string;
     tourBody: string;

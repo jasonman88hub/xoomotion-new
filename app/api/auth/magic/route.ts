@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
+import { allowOnScreenMagicLink } from "@/lib/magic-link";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { siteUrl } from "@/lib/site";
@@ -34,5 +35,10 @@ export async function POST(request: Request) {
       return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
     }
   }
-  return NextResponse.redirect(absolute(verifyPath), 303);
+  if (allowOnScreenMagicLink()) {
+    return NextResponse.redirect(absolute(verifyPath), 303);
+  }
+  // The email did not go out. Burn the token: it must never reach the browser that asked for it.
+  await prisma.magicLink.updateMany({ where: { tokenHash: hashToken(token) }, data: { usedAt: new Date() } });
+  return NextResponse.redirect(absolute(`/${locale}/login?error=magic&next=${encodeURIComponent(next)}`), 303);
 }

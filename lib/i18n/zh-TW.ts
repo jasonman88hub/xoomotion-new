@@ -127,6 +127,7 @@ export const zhTW: Dictionary = {
     errorSlides: "投影片超過 50 頁。拆開後再上傳。",
     errorPages: "文件超過 20 頁。只保留要配音的部分。",
     errorRate: "上傳太頻繁。請稍後再試。",
+    errorQuota: "已達到今日草稿上限。請明天再試。",
     errorEmpty: "檔案裡沒有可讀文字。加上標題後再試。",
     tourTitle: "第一支影片",
     tourBody: "選來源，改場景，選風格，再渲染。購買之前可以先起草。",

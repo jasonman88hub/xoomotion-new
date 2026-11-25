@@ -17,6 +17,14 @@ export async function GET(request: Request) {
   if (!link || link.usedAt || link.expiresAt.getTime() < Date.now()) {
     return NextResponse.redirect(absolute(`/${locale}/login?error=1`), 303);
   }
+  // Consume the link atomically so two parallel clicks cannot both get a session.
+  const consumed = await prisma.magicLink.updateMany({
+    where: { id: link.id, usedAt: null, expiresAt: { gt: new Date() } },
+    data: { usedAt: new Date() },
+  });
+  if (consumed.count !== 1) {
+    return NextResponse.redirect(absolute(`/${locale}/login?error=1`), 303);
+  }
   const user = await prisma.user.upsert({
     where: { email: link.email },
     update: { emailVerified: true },
@@ -25,7 +33,6 @@ export async function GET(request: Request) {
   if (user.disabled) {
     return NextResponse.redirect(absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`), 303);
   }
-  await prisma.magicLink.update({ where: { id: link.id }, data: { usedAt: new Date() } });
   const session = await createSession(user.id);
   const response = NextResponse.redirect(absolute(next), 303);
   response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));

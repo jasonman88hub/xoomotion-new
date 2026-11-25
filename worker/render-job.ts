@@ -2,7 +2,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "puppeteer-core";
 import { sendVideoReadyEmail } from "@/lib/email";
+import { scriptFitsLimit } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
+import { assertPublicHttpUrl } from "@/lib/url-guard";
 import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { storedScriptSchema, type Scene } from "@/lib/script/types";
@@ -25,6 +27,16 @@ export async function renderJob(jobId: string) {
   if (!prisma) throw new Error("DATABASE_URL is not set");
   const job = await prisma.job.findUnique({ where: { id: jobId } });
   if (!job?.scriptJson) throw new Error("Job has no script");
+  // Never spend TTS or render time on a job nobody paid for. Every legitimate path
+  // into "queued" (purchaseStyles, queueRender) sets creditCharged in the same
+  // transaction as the ledger debit.
+  if (!job.creditCharged) {
+    await prisma.job.updateMany({
+      where: { id: job.id, status: { in: ["queued", "rendering"] } },
+      data: { status: "failed", error: "This video was not paid for.", progress: 0 },
+    });
+    throw new Error(`Job ${job.id} has no credit charge; refusing to render`);
+  }
   const script = storedScriptSchema.parse(JSON.parse(job.scriptJson));
   const dir = jobDir(job.id);
   await mkdir(dir, { recursive: true });
@@ -35,7 +47,15 @@ export async function renderJob(jobId: string) {
 
   let browser: Browser | null = null;
   try {
-    if (job.sourceType === "url") browser = await launchBrowser();
+    // Re-check length before any paid TTS call. The web app checks too, but this is the last gate.
+    if (!scriptFitsLimit(script).ok) {
+      throw new Error(`The script is too long. Each video must be ${MAX_VIDEO_SECONDS}s or shorter, including the end card.`);
+    }
+    if (job.sourceType === "url") {
+      if (!job.sourceUrl) throw new Error("URL jobs need a page address");
+      await assertPublicHttpUrl(job.sourceUrl);
+      browser = await launchBrowser();
+    }
     const deckPath =
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
     const slides = deckPath ? await deckFrames(deckPath, dir) : [];
@@ -125,8 +145,10 @@ export async function renderJob(jobId: string) {
       }
     }
 
-    await prisma.job.update({
-      where: { id: job.id },
+    // Only finish a job that is still ours. An admin cancel (which refunds the credit)
+    // must not end with the customer holding both the refund and the video.
+    const finished = await prisma.job.updateMany({
+      where: { id: job.id, status: "rendering" },
       data: {
         status: "done",
         progress: 100,
@@ -135,6 +157,10 @@ export async function renderJob(jobId: string) {
         error: null,
       },
     });
+    if (finished.count !== 1) {
+      console.log(`Job ${job.id} changed status during render; output discarded`);
+      return { dir, files: [], ttsProvider };
+    }
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     if (owner?.email) {
       await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id, locale: job.uiLocale }).catch(() => undefined);
@@ -143,8 +169,8 @@ export async function renderJob(jobId: string) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed";
     await refundRenderCredit(job.id);
-    await prisma.job.update({
-      where: { id: job.id },
+    await prisma.job.updateMany({
+      where: { id: job.id, status: "rendering" },
       data: { status: "failed", error: message.slice(0, 2000), progress: 0 },
     });
     throw error;

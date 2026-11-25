@@ -110,6 +110,7 @@ export const ja: Dictionary = {
     errorSlides: "That deck has more than 50 slides. Split it, then upload again.",
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
+    errorQuota: "1日の下書き上限に達しました。明日もう一度お試しください。",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",

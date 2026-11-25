@@ -10,6 +10,8 @@ import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { creditBalances, accessFromBalances } from "@/lib/tiers";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
+import { draftAllowed } from "@/lib/draft-limit";
+import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
 import { defaultVoice, isVoiceId } from "@/lib/voices";
 import { uploadIssue } from "@/lib/sources/upload";
 import type { SourceKind } from "@/lib/sources/kind";
@@ -26,6 +28,8 @@ export async function POST(request: Request) {
   const voice = isVoiceId(requestedVoice) ? requestedVoice : defaultVoice(languages[0] ?? "en");
   const requestedMusic = String(form.get("music") ?? "");
   const requested = isMusicId(requestedMusic) ? requestedMusic : DEFAULT_MUSIC;
+  const quota = await draftAllowed(getPrisma()!, user);
+  if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`), 303);
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
   const musicId = accessFromBalances(balances).music ? requested : DEFAULT_MUSIC;
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
@@ -73,7 +77,12 @@ export async function POST(request: Request) {
     } catch {
       return back("url");
     }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return back("url");
+    try {
+      await assertPublicHttpUrl(parsed.toString());
+    } catch (error) {
+      if (error instanceof BlockedUrlError) return back("url");
+      throw error;
+    }
     const outline = await extractOutline(parsed.toString());
     const job = await createDraftJob({
       userId: user.id,

@@ -209,6 +209,7 @@ export async function adminJobAction(jobId: string, action: "retry" | "cancel") 
   const line = action === "retry" ? `${stamp} Retried from the admin queue.` : `${stamp} Canceled from the admin queue.`;
   const log = [job.log, line].filter(Boolean).join("\n");
   if (action === "cancel") {
+    if (job.status === "done") return "done";
     await prisma.job.update({
       where: { id: job.id },
       data: { status: "canceled", progress: job.progress, error: null, log },
@@ -216,6 +217,10 @@ export async function adminJobAction(jobId: string, action: "retry" | "cancel") 
     if (job.creditCharged) await refundRenderCredit(job.id);
     return "canceled";
   }
+  // A retry re-renders for free, so it is only allowed while the original charge still
+  // stands. A failed job already refunded its credit; the customer re-renders from the
+  // dashboard (which charges again), or an admin grants a credit first.
+  if (!job.creditCharged || job.status === "done") return "not_charged";
   await prisma.job.update({
     where: { id: job.id },
     data: { status: "queued", progress: 0, error: null, log },

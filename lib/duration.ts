@@ -2,16 +2,39 @@ import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import type { StoredScript } from "@/lib/script/types";
 
 const END_CARD_SECONDS = 2.5;
+/** Hard ceiling on spoken characters per language version. 60s never needs more. */
+export const MAX_NARRATION_CHARS = 1500;
 
+const HAN = /[\u3400-\u9fff\uf900-\ufaff]/g;
+const KANA = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/g;
+const HANGUL = /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/g;
+const THAI = /[\u0e00-\u0e7f]/g;
+
+/**
+ * Rough speaking time. Scripts written without spaces (Thai, Japanese kana) used to
+ * count as a single "word", so a very long narration passed the 60s check and was
+ * only rejected by the worker after paid TTS had already run (and the credit was
+ * refunded). Every script is now counted by characters as well as by words.
+ */
 export function estimateNarrationSeconds(text: string) {
   const trimmed = text.trim();
   if (!trimmed) return 0;
-  const cjk = trimmed.match(/[\u3400-\u9fff]/g)?.length ?? 0;
-  const latinWords = trimmed
-    .replace(/[\u3400-\u9fff]/g, " ")
-    .split(/\s+/)
-    .filter((word) => word.length > 0).length;
-  return cjk / 4.2 + latinWords / 2.6;
+  const han = trimmed.match(HAN)?.length ?? 0;
+  const kana = trimmed.match(KANA)?.length ?? 0;
+  const hangul = trimmed.match(HANGUL)?.length ?? 0;
+  const thai = trimmed.match(THAI)?.length ?? 0;
+  const rest = trimmed.replace(HAN, " ").replace(KANA, " ").replace(HANGUL, " ").replace(THAI, " ");
+  const words = rest.split(/\s+/).filter((word) => word.length > 0);
+  const restChars = words.reduce((sum, word) => sum + word.length, 0);
+  const latin = Math.max(words.length / 2.6, restChars / 15);
+  return han / 4.2 + kana / 7 + hangul / 5 + thai / 12 + latin;
+}
+
+export function narrationChars(script: StoredScript) {
+  return Math.max(
+    0,
+    ...script.versions.map((version) => version.scenes.reduce((sum, scene) => sum + scene.narration.length, 0)),
+  );
 }
 
 export function estimateScriptSeconds(script: StoredScript) {
@@ -27,5 +50,5 @@ export function estimateScriptSeconds(script: StoredScript) {
 
 export function scriptFitsLimit(script: StoredScript) {
   const seconds = estimateScriptSeconds(script);
-  return { seconds, ok: seconds <= MAX_VIDEO_SECONDS };
+  return { seconds, ok: seconds <= MAX_VIDEO_SECONDS && narrationChars(script) <= MAX_NARRATION_CHARS };
 }

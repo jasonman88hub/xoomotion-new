@@ -93,6 +93,7 @@ export const es: Dictionary = {
     errorSlides: "That deck has more than 50 slides. Split it, then upload again.",
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
+    errorQuota: "Límite diario de borradores alcanzado. Prueba de nuevo mañana.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",

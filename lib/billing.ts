@@ -16,8 +16,16 @@ export type PaidCheckout = {
 
 type Tx = Prisma.TransactionClient;
 
+/**
+ * Credits are granted once per Checkout Session. Only a missing order, or one that
+ * never got paid, may be granted. paid, refunded, partially_refunded and disputed all
+ * mean the grant already happened (and may have been clawed back), so a webhook retry
+ * or a reload of /checkout/success must not grant again.
+ */
+const GRANTABLE_ORDER_STATUSES = new Set(["pending", "expired", "failed"]);
+
 export function shouldGrantCheckout(existingStatus: string | null | undefined) {
-  return existingStatus !== "paid" && existingStatus !== "refunded";
+  return existingStatus == null || GRANTABLE_ORDER_STATUSES.has(existingStatus);
 }
 
 async function applyGrant(
@@ -62,6 +70,12 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
     });
     if (existing && !shouldGrantCheckout(existing.status)) {
       return { orderId: existing.id, created: false, granted: false };
+    }
+    if (existing) {
+      const priorGrant = await tx.creditLedger.findFirst({
+        where: { orderId: existing.id, delta: { gt: 0 } },
+      });
+      if (priorGrant) return { orderId: existing.id, created: false, granted: false };
     }
 
     const user =
