@@ -12,13 +12,14 @@ Create a Postgres database (Neon is the intended host). From a machine that can 
 npm run db:push
 ```
 
-That applies `prisma/schema.prisma`, including account disable, refunds, preview keys, and disputes.
+That applies `prisma/schema.prisma`, including account disable, refunds, preview keys, disputes, and outreach.
 
 To apply only the SQL added for launch, in order:
 
 ```bash
 psql "$DATABASE_URL" -f prisma/migrations/20261125180000_refunds_and_account_disable/migration.sql
 psql "$DATABASE_URL" -f prisma/migrations/20261125193000_r2_keys_and_disputes/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20261125210000_outreach/migration.sql
 ```
 
 Both files are safe to re-run.
@@ -56,8 +57,13 @@ Environment for Production and Preview:
 | `STRIPE_SECRET_KEY` | `sk_test_...` until you go live. |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for this endpoint. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Test publishable key. |
-| `RESEND_API_KEY` | Optional. Purchase receipt and “video ready” email. Magic links too. |
+| `RESEND_API_KEY` | Optional. Purchase receipt and “video ready” email. Magic links too. Required before an outreach campaign can start. |
 | `RESEND_FROM` | Optional verified from-address. |
+| `OUTREACH_FROM` | Recommended for cold email, separate from receipts. |
+| `RESEND_WEBHOOK_SECRET` | Svix secret for `POST /api/outreach/resend`. |
+| `CRON_SECRET` | Bearer token for `/api/cron/outreach`. Vercel Cron sends this as `Authorization: Bearer`. |
+| `FIRECRAWL_API_KEY` | Optional. Without it, outreach search is skipped and only pasted URLs are crawled. |
+| `OUTREACH_PHYSICAL_ADDRESS` | Optional starting postal address. The admin can save a different one. Sending is blocked until an address is saved. |
 | R2 variables | Above. |
 
 If `SITE_URL` is empty, checkout and email links use `https://$VERCEL_PROJECT_PRODUCTION_URL`, then `https://$VERCEL_URL`. They do not use `127.0.0.1`.
@@ -115,6 +121,8 @@ fly deploy --dockerfile worker/Dockerfile
 `CHROME_PATH` in the image is `/usr/bin/chromium`. `SITE_URL` is the link in the “video ready” email. With `RESEND_API_KEY` unset, that email is skipped and the render still completes.
 
 The worker does not need a shared disk with Vercel when R2 is set. Intermediate frames stay on the worker and can use the container disk.
+
+Give the worker the same `RESEND_API_KEY` and `OUTREACH_FROM` when it should send outreach. It only sends after an admin presses Start sending, and it stops at the daily cap. `vercel.json` also schedules `/api/cron/outreach` hourly. Set `CRON_SECRET` on Vercel so that request is accepted. Point a Resend webhook at `https://YOUR_DOMAIN/api/outreach/resend` for `email.bounced` and `email.complained`, and set `RESEND_WEBHOOK_SECRET` to the endpoint's signing secret. Preview deployments behind Deployment Protection need the automation bypass query on that URL, the same way the Stripe webhook does. The signature is still checked.
 
 Scale to one machine unless you are comfortable with the row lock. Two workers will not render the same job, but they will both use Chrome memory.
 
