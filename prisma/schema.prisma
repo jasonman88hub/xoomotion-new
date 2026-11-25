@@ -64,6 +64,9 @@ model Order {
   refundShortfall         Int       @default(0)
   stripeRefundId          String?
   refundActorId           String?
+  refundedAmount          Int       @default(0)
+  disputedAt              DateTime?
+  stripeDisputeId         String?
   createdAt               DateTime  @default(now())
   paidAt                  DateTime?
 
@@ -111,6 +114,7 @@ model Job {
   sourceType    String
   sourceUrl     String?
   sourceFile    String?
+  previewJson   String?
   languages     String
   voice         String?
   style         String?

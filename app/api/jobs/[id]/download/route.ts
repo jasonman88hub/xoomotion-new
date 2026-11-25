@@ -2,7 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
@@ -11,6 +11,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  await connection();
   const { id } = await context.params;
   const user = await currentUser();
   if (!user) return new Response("Sign in required", { status: 401 });

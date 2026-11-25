@@ -124,6 +124,10 @@ export type Dictionary = {
     paid: string;
     pending: string;
     refunded: string;
+    partialRefund: string;
+    disputed: string;
+    expired: string;
+    paymentFailed: string;
     pack: string;
     amount: string;
     date: string;
@@ -260,6 +264,7 @@ export type Dictionary = {
     refundNoPayment: string;
     refundFailed: string;
     refundNotPaid: string;
+    disputeFlag: string;
     backOrders: string;
     backUsers: string;
     granted: string;
@@ -319,6 +324,8 @@ export type Dictionary = {
     paymentsSoon: string;
     paymentsSoonBody: string;
     stripeMissing: string;
+    unpaid: string;
+    wrongAccount: string;
     backPricing: string;
     toDashboard: string;
   };

@@ -60,7 +60,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
       where: { stripeCheckoutSessionId: input.sessionId },
     });
     if (existing && !shouldGrantCheckout(existing.status)) {
-      return { orderId: existing.id, created: false };
+      return { orderId: existing.id, created: false, granted: false };
     }
 
     const user =
@@ -98,6 +98,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
           },
         });
 
+    let granted = false;
     if (user && shouldGrantCheckout(existing?.status)) {
       await applyGrant(tx, {
         userId: user.id,
@@ -108,9 +109,10 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
         orderId: order.id,
         customerId: input.customerId,
       });
+      granted = true;
     }
 
-    return { orderId: order.id, created: !existing };
+    return { orderId: order.id, created: !existing, granted };
   });
 }
 

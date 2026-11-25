@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { orderStatusKey } from "@/lib/orders";
+import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -155,7 +155,6 @@ async function UserDetail({
               ) : (
                 orders.map((order) => {
                   const plan = getPlan(order.planId);
-                  const status = orderStatusKey(order.status);
                   return (
                     <tr key={order.id} className="border-b border-[#F1F5F9] last:border-0">
                       <td className="px-4 py-3">{formatWhen(order.paidAt ?? order.createdAt, locale)}</td>
@@ -165,13 +164,7 @@ async function UserDetail({
                         </a>
                       </td>
                       <td className="px-4 py-3">{formatMoney(order.amount)}</td>
-                      <td className="px-4 py-3">
-                        {status === "paid"
-                          ? dictionary.office.paid
-                          : status === "refunded"
-                            ? dictionary.office.refunded
-                            : dictionary.office.pending}
-                      </td>
+                      <td className="px-4 py-3">{orderStatusLabel(order.status, dictionary.office)}</td>
                     </tr>
                   );
                 })

@@ -1,5 +1,6 @@
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -20,7 +21,10 @@ const SIGNED_URL_SECONDS = 60 * 60;
 let client: S3Client | null = null;
 
 export function storageRoot() {
-  return readEnv("STORAGE_DIR") ?? path.join(process.cwd(), "storage");
+  const configured = readEnv("STORAGE_DIR");
+  if (configured) return configured;
+  if (readEnv("VERCEL")) return path.join(os.tmpdir(), "xoomotion");
+  return path.join(process.cwd(), "storage");
 }
 
 export function jobDir(jobId: string) {
@@ -95,4 +99,75 @@ export async function renderedDownloadUrl(jobId: string, name: string, download:
     ResponseContentDisposition: `${download ? "attachment" : "inline"}; filename="${name}"`,
   });
   return getSignedUrl(r2Client(config), command, { expiresIn: SIGNED_URL_SECONDS });
+}
+
+export function contentTypeFor(name: string) {
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".pdf")) return "application/pdf";
+  if (lower.endsWith(".pptx")) {
+    return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  }
+  if (lower.endsWith(".ppt")) return "application/vnd.ms-powerpoint";
+  if (lower.endsWith(".mp4")) return "video/mp4";
+  return "application/octet-stream";
+}
+
+export async function putStoredObject(key: string, body: Buffer, contentType: string) {
+  const safe = objectKey(key);
+  const config = readR2Config();
+  if (!config) {
+    const full = path.join(/* turbopackIgnore: true */ storageRoot(), safe);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(/* turbopackIgnore: true */ full, body);
+    return { key: safe, stored: "local" as const };
+  }
+  await r2Client(config).send(
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: safe,
+      Body: body,
+      ContentLength: body.length,
+      ContentType: contentType,
+    }),
+  );
+  return { key: safe, stored: "r2" as const };
+}
+
+export async function readStoredObject(key: string) {
+  const safe = objectKey(key);
+  const config = readR2Config();
+  if (!config) {
+    try {
+      return await readFile(/* turbopackIgnore: true */ path.join(/* turbopackIgnore: true */ storageRoot(), safe));
+    } catch {
+      return null;
+    }
+  }
+  const result = await r2Client(config).send(new GetObjectCommand({ Bucket: config.bucket, Key: safe }));
+  const bytes = await result.Body?.transformToByteArray();
+  return bytes ? Buffer.from(bytes) : null;
+}
+
+export async function ensureLocalFile(keyOrPath: string, directory: string) {
+  if (keyOrPath.startsWith("/") || /^[A-Za-z]:[\\/]/.test(keyOrPath)) {
+    try {
+      await stat(keyOrPath);
+      return keyOrPath;
+    } catch {
+      // A missing absolute path may still be an object key from another machine.
+    }
+  }
+  const key = keyOrPath.replace(/^\/+/, "");
+  const bytes = await readStoredObject(key);
+  if (!bytes) throw new Error("The uploaded deck is not in storage");
+  await mkdir(directory, { recursive: true });
+  const dest = path.join(directory, path.basename(key));
+  await writeFile(dest, bytes);
+  return dest;
+}
+
+function objectKey(key: string) {
+  if (!key.startsWith("jobs/") || key.includes("..")) throw new Error("Bad object key");
+  return key;
 }

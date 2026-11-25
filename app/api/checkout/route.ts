@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { buyResumePath, startCheckout } from "@/lib/checkout";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
 
 export async function POST(request: Request) {
+  await connection();
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const plan = getPlan(String(form.get("planId") ?? ""));
@@ -14,7 +15,13 @@ export async function POST(request: Request) {
     const next = buyResumePath(locale, plan.id);
     return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
   }
-  const result = await startCheckout({ userId: user.id, email: user.email, planId: plan.id, locale });
+  const result = await startCheckout({
+    userId: user.id,
+    email: user.email,
+    planId: plan.id,
+    locale,
+    customerId: user.stripeCustomerId,
+  });
   if (!result.ok) {
     return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=${result.error}`), 303);
   }

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { orderStatusKey } from "@/lib/orders";
+import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -43,9 +43,7 @@ async function OrderDetail({
   const order = await getPrisma()!.order.findUnique({ where: { id }, include: { user: true } });
   if (!order) notFound();
   const plan = getPlan(order.planId);
-  const status = orderStatusKey(order.status);
-  const statusLabel =
-    status === "paid" ? dictionary.office.paid : status === "refunded" ? dictionary.office.refunded : dictionary.office.pending;
+  const statusLabel = orderStatusLabel(order.status, dictionary.office);
   const clawed = Math.max(0, order.videosGranted - order.refundShortfall);
   const error =
     query.error === "stripe"
@@ -73,6 +71,11 @@ async function OrderDetail({
       <p className="mt-2 font-mono text-xs break-all text-slate-500">{order.id}</p>
       {query.refunded ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.admin.refundedOk}</p> : null}
       {error ? <p className="mt-4 text-sm text-rose-700">{error}</p> : null}
+      {order.status === "disputed" ? (
+        <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {dictionary.admin.disputeFlag}
+        </p>
+      ) : null}
       {order.status === "refunded" && order.refundShortfall > 0 ? (
         <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {dictionary.admin.refundShortfall.replace("{count}", String(order.refundShortfall))}

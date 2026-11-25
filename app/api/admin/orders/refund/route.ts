@@ -23,7 +23,9 @@ export async function POST(request: Request) {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) return NextResponse.redirect(absolute(`/${locale}/admin/orders`), 303);
   if (order.status === "refunded") return NextResponse.redirect(new URL("?refunded=1", back), 303);
-  if (order.status !== "paid") return NextResponse.redirect(new URL("?error=status", back), 303);
+  if (order.status !== "paid" && order.status !== "partially_refunded") {
+    return NextResponse.redirect(new URL("?error=status", back), 303);
+  }
   if (!order.stripePaymentIntentId) return NextResponse.redirect(new URL("?error=nopayment", back), 303);
   const stripe = getStripe();
   if (!stripe) return NextResponse.redirect(new URL("?error=stripe", back), 303);

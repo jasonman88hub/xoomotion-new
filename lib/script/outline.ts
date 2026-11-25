@@ -1,5 +1,4 @@
-import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { extractText } from "unpdf";
 import JSZip from "jszip";
 import type { PageOutline } from "@/lib/script/types";
 
@@ -46,12 +45,12 @@ export async function extractOutline(url: string): Promise<PageOutline> {
 }
 
 export async function extractUploadOutline(
-  filePath: string,
+  bytes: Buffer,
   filename: string,
 ): Promise<PageOutline & { slideCount: number }> {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".pptx")) {
-    const slides = await readPptxSlides(filePath);
+    const slides = await readPptxSlides(bytes);
     return {
       url: filename,
       title: slides[0]?.title || filename,
@@ -61,7 +60,7 @@ export async function extractUploadOutline(
     };
   }
   if (lower.endsWith(".pdf")) {
-    const text = await readPdfText(filePath);
+    const text = await readPdfText(bytes);
     const lines = text
       .split("\n")
       .map((line) => line.trim())
@@ -84,8 +83,8 @@ export async function extractUploadOutline(
   };
 }
 
-async function readPptxSlides(filePath: string) {
-  const zip = await JSZip.loadAsync(await readFile(filePath));
+async function readPptxSlides(bytes: Buffer) {
+  const zip = await JSZip.loadAsync(bytes);
   const names = Object.keys(zip.files)
     .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
     .sort((a, b) => slideNumber(a) - slideNumber(b));
@@ -104,14 +103,10 @@ function slideNumber(name: string) {
   return Number(name.match(/slide(\d+)/)?.[1] ?? 0);
 }
 
-async function readPdfText(filePath: string) {
-  return await new Promise<string>((resolve) => {
-    const child = spawn("pdftotext", ["-layout", filePath, "-"], { stdio: ["ignore", "pipe", "ignore"] });
-    const chunks: Buffer[] = [];
-    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
-    child.on("error", () => resolve(""));
-    child.on("close", () => resolve(Buffer.concat(chunks).toString("utf8")));
-  });
+export async function readPdfText(bytes: Buffer) {
+  const extracted = await extractText(new Uint8Array(bytes), { mergePages: false });
+  const pages = Array.isArray(extracted.text) ? extracted.text : [extracted.text];
+  return pages.map((page) => page.trim()).filter(Boolean).join("\n\f");
 }
 
 function countPdfPages(text: string) {

@@ -35,7 +35,13 @@ async function Resume({
   if (!plan) redirect(`/${locale}#pricing`);
   const user = await currentUser();
   if (!user) redirect(`/${locale}/login?next=${encodeURIComponent(buyResumePath(locale, plan.id))}`);
-  const result = await startCheckout({ userId: user.id, email: user.email, planId: plan.id, locale });
+  const result = await startCheckout({
+    userId: user.id,
+    email: user.email,
+    planId: plan.id,
+    locale,
+    customerId: user.stripeCustomerId,
+  });
   if (!result.ok) redirect(`/${locale}/checkout/cancel?error=${result.error}`);
   redirect(result.url);
   return null;

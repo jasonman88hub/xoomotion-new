@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { orderQueryString, orderStatusKey, orderWhere, pageWindow, parseOrderFilters, parsePage, type OrderQuery } from "@/lib/orders";
+import { orderQueryString, orderStatusLabel, orderWhere, pageWindow, parseOrderFilters, parsePage, type OrderQuery } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
 import { formatMoney, getPlan, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -69,6 +69,10 @@ async function Orders({
           <option value="paid">{dictionary.office.paid}</option>
           <option value="pending">{dictionary.office.pending}</option>
           <option value="refunded">{dictionary.office.refunded}</option>
+          <option value="partially_refunded">{dictionary.office.partialRefund}</option>
+          <option value="disputed">{dictionary.office.disputed}</option>
+          <option value="failed">{dictionary.office.paymentFailed}</option>
+          <option value="expired">{dictionary.office.expired}</option>
         </select>
         <select name="pack" defaultValue={query.pack ?? ""} aria-label={dictionary.office.pack} className="h-10 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm">
           <option value="">{dictionary.admin.packAll}</option>
@@ -117,7 +121,6 @@ async function Orders({
             ) : (
               orders.map((order) => {
                 const plan = getPlan(order.planId);
-                const status = orderStatusKey(order.status);
                 return (
                   <tr key={order.id} className="border-b border-[#F1F5F9] last:border-0">
                     <td className="px-4 py-3">{formatWhen(order.paidAt ?? order.createdAt, locale)}</td>
@@ -134,11 +137,7 @@ async function Orders({
                     <td className="px-4 py-3">{plan ? dictionary.pricing.names[plan.id] : order.planId}</td>
                     <td className="px-4 py-3">{formatMoney(order.amount)}</td>
                     <td className="px-4 py-3">
-                      {status === "paid"
-                        ? dictionary.office.paid
-                        : status === "refunded"
-                          ? dictionary.office.refunded
-                          : dictionary.office.pending}
+                      {orderStatusLabel(order.status, dictionary.office)}
                       {order.refundShortfall > 0 ? (
                         <p className="text-xs text-amber-700">
                           {dictionary.admin.refundShortfall.replace("{count}", String(order.refundShortfall))}

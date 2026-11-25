@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 export const ORDER_PAGE_SIZE = 20;
 
-const statuses = ["paid", "pending", "refunded"] as const;
+const statuses = ["paid", "pending", "refunded", "partially_refunded", "disputed", "expired", "failed"] as const;
 const packs = ["pack1", "pack3", "pack6"] as const;
 
 export type OrderStatusFilter = (typeof statuses)[number];
@@ -169,8 +169,58 @@ export function ordersCsv(rows: {
   return [header.join(","), ...lines].join("\n");
 }
 
-export function orderStatusKey(status: string): "paid" | "refunded" | "pending" {
-  if (status === "paid") return "paid";
-  if (status === "refunded") return "refunded";
-  return "pending";
+export function orderStatusKey(
+  status: string,
+): "paid" | "refunded" | "partial" | "disputed" | "expired" | "failed" | "pending" {
+  switch (status) {
+    case "paid":
+      return "paid";
+    case "refunded":
+      return "refunded";
+    case "partially_refunded":
+      return "partial";
+    case "disputed":
+      return "disputed";
+    case "expired":
+      return "expired";
+    case "failed":
+      return "failed";
+    default:
+      return "pending";
+  }
+}
+
+export function orderStatusLabel(
+  status: string,
+  labels: {
+    paid: string;
+    pending: string;
+    refunded: string;
+    partialRefund: string;
+    disputed: string;
+    expired: string;
+    paymentFailed: string;
+  },
+) {
+  const key = orderStatusKey(status);
+  switch (key) {
+    case "paid":
+      return labels.paid;
+    case "refunded":
+      return labels.refunded;
+    case "partial":
+      return labels.partialRefund;
+    case "disputed":
+      return labels.disputed;
+    case "expired":
+      return labels.expired;
+    case "failed":
+      return labels.paymentFailed;
+    case "pending":
+      return labels.pending;
+    default: {
+      const exhaustive: never = key;
+      return exhaustive;
+    }
+  }
 }
