@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app/shell";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, loadAdminMetrics, requireAdmin } from "@/lib/office";
+import { isSuperAdmin } from "@/lib/roles";
 import { formatMoney } from "@/lib/pricing";
 
 export default function AdminHome({ params }: { params: Promise<{ locale: string }> }) {
@@ -42,6 +43,7 @@ async function Home({ params }: { params: Promise<{ locale: string }> }) {
       name={displayName(gate.user)}
       email={gate.user.email}
       isAdmin
+      superadmin={isSuperAdmin(gate.user)}
     >
       <p className="text-xs font-semibold tracking-[0.18em] text-[#2563EB] uppercase">{dictionary.admin.kicker}</p>
       <h1 className="mt-2 font-display text-4xl font-semibold text-slate-900">{dictionary.admin.title}</h1>

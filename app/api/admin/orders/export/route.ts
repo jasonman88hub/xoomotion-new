@@ -1,11 +1,12 @@
 import { currentUser } from "@/lib/auth";
 import { ordersCsv, orderWhere, parseOrderFilters, type OrderQuery } from "@/lib/orders";
 import { getPrisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/roles";
 
 export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) return new Response("Sign in required", { status: 401 });
-  if (user.role !== "admin") return new Response("Admin only", { status: 403 });
+  if (!isAdmin(user)) return new Response("Admin only", { status: 403 });
   const prisma = getPrisma();
   if (!prisma) return new Response("Database is not configured", { status: 503 });
   const url = new URL(request.url);

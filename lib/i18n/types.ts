@@ -247,6 +247,13 @@ export type Dictionary = {
     role: string;
     roleAdmin: string;
     roleCustomer: string;
+    roleSuperAdmin: string;
+    roleChangeTitle: string;
+    roleChangeIntro: string;
+    roleSave: string;
+    roleSaved: string;
+    roleInvalid: string;
+    roleLastSuperAdmin: string;
     adjust: string;
     delta: string;
     note: string;

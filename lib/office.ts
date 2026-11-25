@@ -4,6 +4,7 @@ import { isDatabaseConfigured } from "@/lib/env";
 import type { Locale } from "@/lib/locales";
 import { getPrisma } from "@/lib/prisma";
 import { refundRenderCredit } from "@/lib/jobs";
+import { adminDenial, superAdminDenial } from "@/lib/roles";
 
 export const faintGrid = {
   backgroundColor: "#F7FAFF",
@@ -79,8 +80,19 @@ export async function requireCustomer(locale: Locale, nextPath: string) {
 export async function requireAdmin(locale: Locale) {
   if (!isDatabaseConfigured()) return { configured: false as const, user: null };
   const user = await currentUser();
-  if (!user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/admin`)}`);
-  if (user.role !== "admin") redirect(`/${locale}/dashboard`);
+  const denial = adminDenial(user);
+  if (denial === "login" || !user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/admin`)}`);
+  if (denial === "dashboard") redirect(`/${locale}/dashboard`);
+  return { configured: true as const, user };
+}
+
+export async function requireSuperAdmin(locale: Locale) {
+  if (!isDatabaseConfigured()) return { configured: false as const, user: null };
+  const user = await currentUser();
+  const denial = superAdminDenial(user);
+  if (denial === "login" || !user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/admin`)}`);
+  if (denial === "admin") redirect(`/${locale}/admin`);
+  if (denial === "dashboard") redirect(`/${locale}/dashboard`);
   return { configured: true as const, user };
 }
 

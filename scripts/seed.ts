@@ -53,13 +53,13 @@ async function main() {
   });
   const admin = await prisma.user.upsert({
     where: { email: "admin@xoomotion.test" },
-    update: { role: "admin", name: "Jason Wan", passwordHash: hashPassword("Xoomotion-admin-1") },
+    update: { role: "superadmin", name: "Jason Wan", passwordHash: hashPassword("Xoomotion-admin-1") },
     create: {
       email: "admin@xoomotion.test",
       name: "Jason Wan",
       passwordHash: hashPassword("Xoomotion-admin-1"),
       credits: 0,
-      role: "admin",
+      role: "superadmin",
     },
   });
   const ken = await prisma.user.upsert({
@@ -370,7 +370,7 @@ async function main() {
     console.log(`Tier fixture ${persona.email} style job ${personaDraft.id}.`);
   }
   console.log(`Seeded demo@xoomotion.test (password Xoomotion-demo-1) with 5 credits. Style picker job ${draft.id}.`);
-  console.log("Seeded admin@xoomotion.test (password Xoomotion-admin-1).");
+  console.log("Seeded admin@xoomotion.test as superadmin (password Xoomotion-admin-1).");
   await prisma.$disconnect();
 }
 

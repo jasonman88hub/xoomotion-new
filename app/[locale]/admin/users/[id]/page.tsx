@@ -10,6 +10,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
+import { APP_ROLES, isAppRole, isSuperAdmin, roleLabel } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -50,6 +51,10 @@ async function UserDetail({
     prisma.job.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, take: 20 }),
   ]);
   const self = gate.user.id === user.id;
+  const superadmin = isSuperAdmin(gate.user);
+  const superadminCount = superadmin ? await prisma.user.count({ where: { role: "superadmin" } }) : 0;
+  const lastSelf = superadmin && self && user.role === "superadmin" && superadminCount <= 1;
+  const roleChoices = lastSelf ? (["superadmin"] as const) : APP_ROLES;
   return (
     <AppShell
       locale={locale}
@@ -58,6 +63,7 @@ async function UserDetail({
       name={displayName(gate.user)}
       email={gate.user.email}
       isAdmin
+      superadmin={isSuperAdmin(gate.user)}
     >
       <a href={`/${locale}/admin/users`} className="text-sm font-medium text-[#2563EB]">
         {dictionary.admin.backUsers}
@@ -78,7 +84,7 @@ async function UserDetail({
       <p className="mt-2 text-sm text-slate-600">
         {dictionary.admin.credits}: <span className="font-semibold text-slate-900">{user.credits}</span>
         {" · "}
-        {user.role === "admin" ? dictionary.admin.roleAdmin : dictionary.admin.roleCustomer}
+        {roleLabel(user.role, dictionary.admin)}
         {" · "}
         {formatWhen(user.createdAt, locale)}
       </p>
@@ -132,6 +138,39 @@ async function UserDetail({
           </a>
         )}
       </section>
+
+      {superadmin ? (
+        <section className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+          <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.admin.roleChangeTitle}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.admin.roleChangeIntro}</p>
+          {query.saved === "role" ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.admin.roleSaved}</p> : null}
+          {query.error === "last" ? <p className="mt-4 text-sm text-rose-700">{dictionary.admin.roleLastSuperAdmin}</p> : null}
+          {query.error === "role" ? <p className="mt-4 text-sm text-rose-700">{dictionary.admin.roleInvalid}</p> : null}
+          {lastSelf ? <p className="mt-3 text-sm text-slate-500">{dictionary.admin.roleLastSuperAdmin}</p> : null}
+          <form action="/api/admin/users/role" method="post" className="mt-4 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="userId" value={user.id} />
+            <select
+              name="role"
+              defaultValue={isAppRole(user.role) ? user.role : "customer"}
+              aria-label={dictionary.admin.role}
+              disabled={lastSelf}
+              className="h-10 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm disabled:text-slate-500"
+            >
+              {roleChoices.map((role) => (
+                <option key={role} value={role}>
+                  {roleLabel(role, dictionary.admin)}
+                </option>
+              ))}
+            </select>
+            {lastSelf ? null : (
+              <Button type="submit" size="sm">
+                {dictionary.admin.roleSave}
+              </Button>
+            )}
+          </form>
+        </section>
+      ) : null}
 
       <section className="mt-6">
         <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.admin.userOrders}</h2>

@@ -333,6 +333,15 @@ export const ko: Dictionary = {
     musicUnset: "선택 안 함",
     upgrade: "업그레이드하면 열립니다",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "시스템 관리자",
+    roleChangeTitle: "역할 변경",
+    roleChangeIntro: "역할을 바꿀 수 있는 사람은 시스템 관리자뿐입니다. 고객과 일반 관리자는 이메일 마케팅과 웹사이트 수집을 쓸 수 없습니다.",
+    roleSave: "역할 저장",
+    roleSaved: "역할을 업데이트했습니다.",
+    roleInvalid: "고객, 관리자, 시스템 관리자 중에서 선택하세요.",
+    roleLastSuperAdmin: "마지막 시스템 관리자이므로 이 계정은 시스템 관리자로 남아 있어야 합니다.",
+  },
   outreach: en.outreach,
 };

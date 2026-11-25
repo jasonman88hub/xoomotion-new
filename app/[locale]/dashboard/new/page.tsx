@@ -11,6 +11,7 @@ import { isLocale, type Locale } from "@/lib/locales";
 import { MusicPicker } from "@/components/app/music-picker";
 import { musicCatalog } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 import { videoLanguages } from "@/lib/script/types";
 import { getCreditAccess } from "@/lib/tiers";
 
@@ -52,7 +53,7 @@ async function NewVideo({
       section="customer"
       name={displayName(gate.user)}
       email={gate.user.email}
-      isAdmin={gate.user.role === "admin"}
+      isAdmin={isAdmin(gate.user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.newTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>

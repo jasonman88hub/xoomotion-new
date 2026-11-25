@@ -337,6 +337,16 @@ export const es: Dictionary = {
     musicUnset: "Sin elegir",
     upgrade: "Mejora el plan para usarlo",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "Administrador del sistema",
+    roleChangeTitle: "Cambiar rol",
+    roleChangeIntro:
+      "Solo un administrador del sistema puede cambiar el rol. Los clientes y los administradores normales no pueden usar el correo de captación ni el rastreo de sitios.",
+    roleSave: "Guardar rol",
+    roleSaved: "Rol actualizado.",
+    roleInvalid: "Elige cliente, administrador o administrador del sistema.",
+    roleLastSuperAdmin: "Eres el último administrador del sistema. Esta cuenta tiene que seguir siéndolo.",
+  },
   outreach: en.outreach,
 };

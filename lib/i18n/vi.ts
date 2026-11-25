@@ -405,6 +405,15 @@ export const vi: Dictionary = {
     musicUnset: "Chưa chọn",
     upgrade: "Nâng cấp để mở",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "Quản trị hệ thống",
+    roleChangeTitle: "Đổi vai trò",
+    roleChangeIntro: "Chỉ quản trị hệ thống mới đổi được vai trò. Khách hàng và quản trị viên thường không dùng được tiếp thị email và thu thập website.",
+    roleSave: "Lưu vai trò",
+    roleSaved: "Đã cập nhật vai trò.",
+    roleInvalid: "Hãy chọn khách hàng, quản trị viên hoặc quản trị hệ thống.",
+    roleLastSuperAdmin: "Bạn là quản trị hệ thống cuối cùng. Tài khoản này phải giữ vai trò đó.",
+  },
   outreach: en.outreach,
 };

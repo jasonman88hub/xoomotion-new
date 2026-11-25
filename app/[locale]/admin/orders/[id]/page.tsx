@@ -9,6 +9,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
+import { isSuperAdmin } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -63,6 +64,7 @@ async function OrderDetail({
       name={displayName(gate.user)}
       email={gate.user.email}
       isAdmin
+      superadmin={isSuperAdmin(gate.user)}
     >
       <a href={`/${locale}/admin/orders`} className="text-sm font-medium text-[#2563EB]">
         {dictionary.admin.backOrders}

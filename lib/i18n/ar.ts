@@ -337,6 +337,15 @@ export const ar: Dictionary = {
     musicUnset: "لم يُختر",
     upgrade: "رقِّ للاستخدام",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "مدير النظام",
+    roleChangeTitle: "تغيير الدور",
+    roleChangeIntro: "مدير النظام وحده يستطيع تغيير الدور. العملاء والمديرون العاديون لا يستخدمون التسويق بالبريد ولا زحف المواقع.",
+    roleSave: "حفظ الدور",
+    roleSaved: "تم تحديث الدور.",
+    roleInvalid: "اختر عميلاً أو مديراً أو مدير النظام.",
+    roleLastSuperAdmin: "أنت آخر مدير للنظام. يجب أن يبقى هذا الحساب مدير نظام.",
+  },
   outreach: en.outreach,
 };

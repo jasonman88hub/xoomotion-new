@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app/shell";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
 import { displayName } from "@/lib/office";
+import { isSuperAdmin } from "@/lib/roles";
 
 export function OutreachFrame({
   locale,
@@ -12,7 +13,7 @@ export function OutreachFrame({
 }: {
   locale: Locale;
   path: string;
-  user: { name: string | null; email: string };
+  user: { name: string | null; email: string; role: string };
   copy: Dictionary["outreach"];
   children: React.ReactNode;
 }) {
@@ -27,7 +28,15 @@ export function OutreachFrame({
     },
   ];
   return (
-    <AppShell locale={locale} path={path} section="admin" name={displayName(user)} email={user.email} isAdmin>
+    <AppShell
+      locale={locale}
+      path={path}
+      section="admin"
+      name={displayName(user)}
+      email={user.email}
+      isAdmin
+      superadmin={isSuperAdmin(user)}
+    >
       <nav className="flex flex-wrap gap-2" aria-label={copy.statsTitle}>
         {items.map((item) => (
           <a

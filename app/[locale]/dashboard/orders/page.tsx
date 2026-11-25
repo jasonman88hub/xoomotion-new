@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatWhen, requireCustomer } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -35,7 +36,7 @@ async function Orders({ params }: { params: Promise<{ locale: string }> }) {
       section="customer"
       name={displayName(gate.user)}
       email={gate.user.email}
-      isAdmin={gate.user.role === "admin"}
+      isAdmin={isAdmin(gate.user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.ordersTitle}</h1>
       <p className="mt-2 text-sm text-slate-600">{dictionary.office.ordersIntro}</p>

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app/shell";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, requireAdmin } from "@/lib/office";
+import { isSuperAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminMusicPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,7 +30,7 @@ async function Music({ params }: { params: Promise<{ locale: string }> }) {
     corporate: dictionary.office.musicCorporate,
   };
   return (
-    <AppShell locale={locale} path="/admin/music" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin>
+    <AppShell locale={locale} path="/admin/music" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin superadmin={isSuperAdmin(gate.user)}>
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.musicTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.admin.musicIntro}</p>
       {tracks.length === 0 ? (

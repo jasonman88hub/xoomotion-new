@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { ensureOutreachSettings } from "@/lib/outreach/actions";
-import { requireAdmin } from "@/lib/office";
+import { requireSuperAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
 export default function OutreachStatsPage({
@@ -38,7 +38,7 @@ async function Stats({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const copy = dictionary.outreach;
-  const gate = await requireAdmin(locale);
+  const gate = await requireSuperAdmin(locale);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const prisma = getPrisma()!;
   const [sent, clicked, unsubscribed, bounced, settings] = await Promise.all([

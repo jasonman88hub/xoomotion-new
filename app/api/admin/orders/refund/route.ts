@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { settleOrderRefund } from "@/lib/refunds";
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   const back = absolute(`/${locale}/admin/orders/${orderId}`);
   const user = await currentUser();
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/admin/orders`), 303);
-  if (user.role !== "admin") return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
+  if (!isAdmin(user)) return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
   const reason = String(form.get("reason") ?? "").trim().slice(0, 500);
   const confirmed = String(form.get("confirm") ?? "") === "yes";
   if (!orderId || !confirmed || reason.length < 3) {

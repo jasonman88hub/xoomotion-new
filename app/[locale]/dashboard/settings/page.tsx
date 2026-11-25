@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, formatWhen, requireCustomer } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 
 export default function SettingsPage({
   params,
@@ -45,7 +46,7 @@ async function Settings({
       section="customer"
       name={displayName(user)}
       email={user.email}
-      isAdmin={user.role === "admin"}
+      isAdmin={isAdmin(user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.settingsTitle}</h1>
       <p className="mt-2 max-w-xl text-sm text-slate-600">{dictionary.office.settingsIntro}</p>

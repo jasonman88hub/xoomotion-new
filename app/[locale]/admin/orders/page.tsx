@@ -8,6 +8,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderQueryString, orderStatusLabel, orderWhere, pageWindow, parseOrderFilters, parsePage, type OrderQuery } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
+import { isSuperAdmin } from "@/lib/roles";
 import { formatMoney, getPlan, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -53,7 +54,7 @@ async function Orders({
   });
   const exportHref = `/api/admin/orders/export${orderQueryString(query)}`;
   return (
-    <AppShell locale={locale} path="/admin/orders" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin>
+    <AppShell locale={locale} path="/admin/orders" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin superadmin={isSuperAdmin(gate.user)}>
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.ordersTitle}</h1>
       <p className="mt-2 text-sm text-slate-600">{dictionary.admin.ordersIntro}</p>
       <form method="get" className="mt-6 grid gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 md:grid-cols-6">

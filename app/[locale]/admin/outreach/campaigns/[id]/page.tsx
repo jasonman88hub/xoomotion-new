@@ -11,7 +11,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { ensureOutreachSettings } from "@/lib/outreach/actions";
 import { outgoingMessage } from "@/lib/outreach/message";
-import { requireAdmin } from "@/lib/office";
+import { requireSuperAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 import { siteUrl } from "@/lib/site";
 
@@ -42,7 +42,7 @@ async function Campaign({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const copy = dictionary.outreach;
-  const gate = await requireAdmin(locale);
+  const gate = await requireSuperAdmin(locale);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const prisma = getPrisma()!;
   const campaign = await prisma.outreachCampaign.findUnique({ where: { id } });

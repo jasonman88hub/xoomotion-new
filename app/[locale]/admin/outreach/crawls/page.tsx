@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { formatWhen, requireAdmin } from "@/lib/office";
+import { formatWhen, requireSuperAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
 export default function OutreachCrawlsPage({
@@ -38,7 +38,7 @@ async function Crawls({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const copy = dictionary.outreach;
-  const gate = await requireAdmin(locale);
+  const gate = await requireSuperAdmin(locale);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const jobs = await getPrisma()!.outreachCrawlJob.findMany({ orderBy: { createdAt: "desc" }, take: 40 });
   return (

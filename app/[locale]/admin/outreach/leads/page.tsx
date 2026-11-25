@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { leadFilters, leadQueryString, leadWhere } from "@/lib/outreach/filters";
-import { requireAdmin } from "@/lib/office";
+import { requireSuperAdmin } from "@/lib/office";
 import { pageWindow } from "@/lib/orders";
 import { getPrisma } from "@/lib/prisma";
 
@@ -42,7 +42,7 @@ async function Leads({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const copy = dictionary.outreach;
-  const gate = await requireAdmin(locale);
+  const gate = await requireSuperAdmin(locale);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const filters = leadFilters(query);
   const where = leadWhere(filters);

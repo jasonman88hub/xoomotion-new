@@ -337,6 +337,16 @@ export const pt: Dictionary = {
     musicUnset: "Por escolher",
     upgrade: "Atualize para desbloquear",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "Administrador do sistema",
+    roleChangeTitle: "Alterar função",
+    roleChangeIntro:
+      "Só um administrador do sistema pode alterar a função. Clientes e administradores comuns não usam o e-mail de prospeção nem a recolha de sites.",
+    roleSave: "Guardar função",
+    roleSaved: "Função atualizada.",
+    roleInvalid: "Escolha cliente, administrador ou administrador do sistema.",
+    roleLastSuperAdmin: "É o último administrador do sistema. Esta conta tem de continuar a sê-lo.",
+  },
   outreach: en.outreach,
 };

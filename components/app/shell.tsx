@@ -4,6 +4,7 @@ import { LanguageMenu } from "@/components/marketing/language-menu";
 import { faintGrid } from "@/lib/office";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
+import { adminNavIds, type AdminNavId } from "@/lib/roles";
 
 function navActive(match: "exact" | "prefix" | "videos", path: string, bare: string) {
   switch (match) {
@@ -27,6 +28,7 @@ export function AppShell({
   name,
   email,
   isAdmin,
+  superadmin = false,
   children,
 }: {
   locale: Locale;
@@ -35,6 +37,7 @@ export function AppShell({
   name: string;
   email: string;
   isAdmin: boolean;
+  superadmin?: boolean;
   children: React.ReactNode;
 }) {
   const dictionary = getDictionary(locale);
@@ -45,14 +48,15 @@ export function AppShell({
     { href: `/${locale}/dashboard/orders`, label: dictionary.office.orders, match: "exact" as const },
     { href: `/${locale}/dashboard/settings`, label: dictionary.office.settings, match: "exact" as const },
   ];
-  const admin = [
-    { href: `/${locale}/admin`, label: dictionary.admin.overview, match: "exact" as const },
-    { href: `/${locale}/admin/orders`, label: dictionary.admin.orders, match: "prefix" as const },
-    { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "prefix" as const },
-    { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "prefix" as const },
-    { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" as const },
-    { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" as const },
-  ];
+  const adminLinks: Record<AdminNavId, { href: string; label: string; match: "exact" | "prefix" }> = {
+    overview: { href: `/${locale}/admin`, label: dictionary.admin.overview, match: "exact" },
+    orders: { href: `/${locale}/admin/orders`, label: dictionary.admin.orders, match: "prefix" },
+    users: { href: `/${locale}/admin/users`, label: dictionary.admin.users, match: "prefix" },
+    jobs: { href: `/${locale}/admin/jobs`, label: dictionary.admin.jobs, match: "prefix" },
+    music: { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" },
+    outreach: { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" },
+  };
+  const admin = adminNavIds(superadmin).map((id) => adminLinks[id]);
   const items = (section === "admin" ? admin : customer).map((item) => ({
     href: item.href,
     label: item.label,

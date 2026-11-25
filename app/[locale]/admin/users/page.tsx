@@ -8,6 +8,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { pageWindow, parsePage, userWhere } from "@/lib/orders";
 import { displayName, formatWhen, requireAdmin } from "@/lib/office";
+import { isSuperAdmin, roleLabel } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminUsersPage({
@@ -58,7 +59,15 @@ async function Users({
   ]);
   const q = query.q?.trim() ?? "";
   return (
-    <AppShell locale={locale} path="/admin/users" section="admin" name={displayName(gate.user)} email={gate.user.email} isAdmin>
+    <AppShell
+      locale={locale}
+      path="/admin/users"
+      section="admin"
+      name={displayName(gate.user)}
+      email={gate.user.email}
+      isAdmin
+      superadmin={isSuperAdmin(gate.user)}
+    >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.admin.usersTitle}</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.admin.usersIntro}</p>
       {query.saved ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.admin.saved}</p> : null}
@@ -104,7 +113,7 @@ async function Users({
                 <p className="mt-2 text-sm text-slate-600">
                   {dictionary.admin.credits}: <span className="font-semibold text-slate-900">{user.credits}</span>
                   {" · "}
-                  {user.role === "admin" ? dictionary.admin.roleAdmin : dictionary.admin.roleCustomer}
+                  {roleLabel(user.role, dictionary.admin)}
                   {" · "}
                   {formatWhen(user.createdAt, locale)}
                 </p>

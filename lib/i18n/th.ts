@@ -405,6 +405,15 @@ export const th: Dictionary = {
     musicUnset: "ยังไม่เลือก",
     upgrade: "อัปเกรดเพื่อใช้",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "ผู้ดูแลระบบสูงสุด",
+    roleChangeTitle: "เปลี่ยนบทบาท",
+    roleChangeIntro: "มีเพียงผู้ดูแลระบบสูงสุดที่เปลี่ยนบทบาทได้ ลูกค้าและผู้ดูแลทั่วไปใช้การตลาดทางอีเมลและการไล่เก็บเว็บไซต์ไม่ได้",
+    roleSave: "บันทึกบทบาท",
+    roleSaved: "อัปเดตบทบาทแล้ว",
+    roleInvalid: "เลือกบทบาทลูกค้า ผู้ดูแล หรือผู้ดูแลระบบสูงสุด",
+    roleLastSuperAdmin: "คุณเป็นผู้ดูแลระบบสูงสุดคนสุดท้าย บัญชีนี้ต้องคงบทบาทนั้นไว้",
+  },
   outreach: en.outreach,
 };

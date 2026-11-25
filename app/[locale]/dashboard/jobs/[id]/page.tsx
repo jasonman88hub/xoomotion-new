@@ -13,6 +13,7 @@ import { isLocale, type Locale } from "@/lib/locales";
 import { DEFAULT_MUSIC, isMusicId, type MusicId } from "@/lib/music";
 import { getCreditAccess } from "@/lib/tiers";
 import { displayName, formatJobLanguages, parseOutput, requireCustomer } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function JobPage({
@@ -55,7 +56,7 @@ async function Job({
         section="customer"
         name={displayName(gate.user)}
         email={gate.user.email}
-        isAdmin={gate.user.role === "admin"}
+        isAdmin={isAdmin(gate.user)}
       >
         <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
           {dictionary.job.back}
@@ -109,7 +110,7 @@ async function Job({
       section="customer"
       name={displayName(gate.user)}
       email={gate.user.email}
-      isAdmin={gate.user.role === "admin"}
+      isAdmin={isAdmin(gate.user)}
     >
       {refreshing ? <meta httpEquiv="refresh" content="4" /> : null}
       <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">

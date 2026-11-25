@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, requireCustomer } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 
 export default function VideosPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -35,7 +36,7 @@ async function Videos({ params }: { params: Promise<{ locale: string }> }) {
       section="customer"
       name={displayName(gate.user)}
       email={gate.user.email}
-      isAdmin={gate.user.role === "admin"}
+      isAdmin={isAdmin(gate.user)}
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

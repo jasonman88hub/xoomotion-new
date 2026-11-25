@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { setAccountDisabled } from "@/lib/office";
+import { isAdmin } from "@/lib/roles";
 import { absolute, localeFromForm } from "@/lib/redirects";
 
 export async function POST(request: Request) {
@@ -10,7 +11,7 @@ export async function POST(request: Request) {
   const back = absolute(`/${locale}/admin/users/${userId}`);
   const actor = await currentUser();
   if (!actor) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/admin/users`), 303);
-  if (actor.role !== "admin") return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
+  if (!isAdmin(actor)) return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
   const disabled = String(form.get("disabled") ?? "") === "1";
   const confirmed = String(form.get("confirm") ?? "") === "yes";
   if (!userId || !confirmed) return NextResponse.redirect(new URL("?error=confirm", back), 303);

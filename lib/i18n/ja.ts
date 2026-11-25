@@ -405,6 +405,15 @@ export const ja: Dictionary = {
     musicUnset: "未選択",
     upgrade: "アップグレードして使う",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "システム管理者",
+    roleChangeTitle: "役割を変更",
+    roleChangeIntro: "役割を変更できるのはシステム管理者だけです。お客様と一般管理者はメール配信とサイト巡回を使えません。",
+    roleSave: "役割を保存",
+    roleSaved: "役割を更新しました。",
+    roleInvalid: "お客様、管理者、システム管理者のいずれかを選んでください。",
+    roleLastSuperAdmin: "あなたが最後のシステム管理者です。このアカウントはシステム管理者のままにしてください。",
+  },
   outreach: en.outreach,
 };

@@ -337,6 +337,15 @@ export const sv: Dictionary = {
     musicUnset: "Inte valt",
     upgrade: "Uppgradera för att låsa upp",
   },
-  admin: en.admin,
+  admin: {
+    ...en.admin,
+    roleSuperAdmin: "Systemadministratör",
+    roleChangeTitle: "Ändra roll",
+    roleChangeIntro: "Bara en systemadministratör kan ändra rollen. Kunder och vanliga administratörer har inte e-postutskick eller webbplatscrawl.",
+    roleSave: "Spara roll",
+    roleSaved: "Rollen är uppdaterad.",
+    roleInvalid: "Välj kund, administratör eller systemadministratör.",
+    roleLastSuperAdmin: "Du är den sista systemadministratören. Det här kontot måste förbli systemadministratör.",
+  },
   outreach: en.outreach,
 };
