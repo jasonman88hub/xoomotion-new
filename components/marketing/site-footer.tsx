@@ -1,24 +1,80 @@
+import { BrandLockup } from "@/components/brand-lockup";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { COMPANY, FOUNDER, SITE_NAME } from "@/lib/site";
+import { XOOCITY_URL } from "@/lib/site";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
+  const columns = [
+    {
+      title: dictionary.footer.columns.product,
+      links: [
+        { href: `/${locale}#pricing`, label: dictionary.nav.pricing },
+        { href: `/${locale}#how`, label: dictionary.nav.how },
+        { href: `/${locale}#demo`, label: dictionary.nav.samples },
+        { href: `/${locale}#features`, label: dictionary.nav.features },
+      ],
+    },
+    {
+      title: dictionary.footer.columns.account,
+      links: [
+        { href: `/${locale}/login`, label: dictionary.nav.login },
+        { href: `/${locale}/signup`, label: dictionary.nav.signup },
+      ],
+    },
+    {
+      title: dictionary.footer.columns.resources,
+      links: [{ href: `/${locale}#faq`, label: dictionary.nav.faq }],
+    },
+    {
+      title: dictionary.footer.columns.company,
+      links: [
+        { href: `/${locale}/terms`, label: dictionary.footer.terms },
+        { href: `/${locale}/privacy`, label: dictionary.footer.privacy },
+      ],
+    },
+  ];
+
   return (
-    <footer className="border-t border-[#1E40AF] bg-[#1E3A8A] text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr] md:px-6">
-        <div>
-          <p className="font-display text-3xl font-semibold text-white">{SITE_NAME}</p>
-          <p className="mt-3 max-w-md text-sm text-slate-400">{dictionary.footer.blurb}</p>
+    <footer className="bg-[#0F172A] py-12 text-gray-300">
+      <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
+        <div className="mb-10 flex flex-col justify-between gap-10 lg:flex-row lg:gap-12">
+          <div className="max-w-md shrink-0">
+            <a href={`/${locale}`} className="inline-flex items-center">
+              <BrandLockup tone="dark" className="h-14 w-auto" />
+            </a>
+            <p className="mt-4 text-sm leading-relaxed text-gray-400">{dictionary.footer.blurb}</p>
+          </div>
+          <nav
+            aria-label={dictionary.footer.navLabel}
+            className="grid flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:max-w-3xl"
+          >
+            {columns.map((column) => (
+              <div key={column.title}>
+                <p className="mb-4 font-semibold text-white">{column.title}</p>
+                <ul className="space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href} className="text-sm text-gray-400 transition-colors hover:text-white">
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <div className="text-sm text-slate-400">
-          <p>{COMPANY}</p>
-          <p className="mt-1">{dictionary.footer.company}</p>
-          <p className="mt-1">{FOUNDER}</p>
-          <a className="mt-3 inline-block underline" href={`mailto:${dictionary.footer.contact}`}>
-            {dictionary.footer.contact}
+        <div className="flex flex-col items-start gap-3 border-t border-gray-800 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <a
+            href={XOOCITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            {dictionary.footer.member}
           </a>
-          <p className="mt-6 text-xs">{dictionary.footer.rights}</p>
+          <p className="text-xs text-gray-500">{dictionary.footer.rights}</p>
         </div>
       </div>
     </footer>

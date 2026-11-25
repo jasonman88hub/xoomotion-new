@@ -7,6 +7,7 @@ export const FOUNDER = "Jason Wan";
 export const CONTACT_EMAIL = "hello@xoomotion.com";
 export const PARENT_NAME = "XOOCITY";
 export const PARENT_URL = "https://www.xoocity.com";
+export const XOOCITY_URL = PARENT_URL;
 export const LOGO_PATH = "/brand/logo.png";
 export const OG_IMAGE_PATH = "/brand/og.png";
 /** Public profiles of the operating company. XOOMOTION does not publish separate accounts. */

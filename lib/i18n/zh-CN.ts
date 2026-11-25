@@ -180,10 +180,35 @@ export const zhCN: Dictionary = {
     ],
   },
   footer: {
-    blurb: "把网站、演示文稿或网址做成多语言解说视频。XOOCITY 成员。",
-    company: "XOOCITY Meta Technology Ltd. · 香港",
-    rights: "© 2026 XOOCITY Meta Technology Ltd.",
-    contact: "hello@xoomotion.com",
+    blurb:
+      "XOOMOTION 是多语言 AI 视频平台，也是 AI 解说视频生成工具。贴上网站，它会写出脚本、加上 AI 配音并完成动画，把网页做成网站转视频。适合产品演示视频、SaaS 与初创公司的解说，以及中小企业和品牌的营销视频、企业宣传视频。配音涵盖英文、中文、泰语、越南语等更多语言，交付也很快。",
+    member: "XOOCITY 成员",
+    rights: "© 2026 XOOMOTION",
+    terms: "服务条款",
+    privacy: "隐私政策",
+    navLabel: "页脚",
+    columns: {
+      product: "产品",
+      account: "账户",
+      resources: "资源",
+      company: "公司",
+    },
+  },
+  legal: {
+    termsTitle: "服务条款",
+    privacyTitle: "隐私政策",
+    terms: [
+      "XOOMOTION 把公开的网站网址，或 PPT、PPTX、PDF 文稿，做成带旁白的讲解视频。每条最长 60 秒，并同时提供横版 16:9 与竖版 9:16。",
+      "额度是一次性购买，以美元计价，没有订阅。开始渲染时才会使用一条额度。起草脚本不使用额度。",
+      "渲染前你可以查看并修改脚本。你要对提交的网页或文件负责，并确保你有权把这些内容做成视频。",
+      "价格以定价区显示的金额为准。付款由 Stripe 处理。",
+    ],
+    privacy: [
+      "账户会保存你填写的姓名、邮箱、密码哈希，以及这个账户的视频、脚本和订单。",
+      "我们用这些资料让你登录、起草并渲染视频，以及记录一次性购买。",
+      "卡号由 Stripe 处理。XOOMOTION 不保存卡号。",
+      "XOOMOTION 不出售个人信息。",
+    ],
   },
   pages: {
     homeCrumb: "首页",

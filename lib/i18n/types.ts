@@ -69,7 +69,16 @@ export type Dictionary = {
     blurbs: { pack1: string; pack3: string; pack6: string };
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
-  footer: { blurb: string; company: string; rights: string; contact: string };
+  footer: {
+    blurb: string;
+    member: string;
+    rights: string;
+    terms: string;
+    privacy: string;
+    navLabel: string;
+    columns: { product: string; account: string; resources: string; company: string };
+  };
+  legal: { termsTitle: string; privacyTitle: string; terms: string[]; privacy: string[] };
   pages: {
     homeCrumb: string;
     how: PageCopy;

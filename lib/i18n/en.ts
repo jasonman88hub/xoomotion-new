@@ -180,10 +180,35 @@ export const en: Dictionary = {
     ],
   },
   footer: {
-    blurb: "Multilingual explainer videos from a website, deck, or URL. A XOOCITY Member.",
-    company: "XOOCITY Meta Technology Ltd. · Hong Kong",
-    rights: "© 2026 XOOCITY Meta Technology Ltd.",
-    contact: "hello@xoomotion.com",
+    blurb:
+      "XOOMOTION is a multilingual AI video platform and an AI explainer video generator. Paste a website and it writes the script, adds AI voiceover, and builds the animation, turning the page into a website\u2011to\u2011video cut. Use it for product demo videos, SaaS and startup explainer videos, and marketing videos for SMBs and brands. Voiceover comes in English, Chinese, Thai, Vietnamese, and more languages, with a fast turnaround.",
+    member: "a XOOCITY Member",
+    rights: "© 2026 XOOMOTION",
+    terms: "Terms",
+    privacy: "Privacy",
+    navLabel: "Footer",
+    columns: {
+      product: "Product",
+      account: "Account",
+      resources: "Resources",
+      company: "Company",
+    },
+  },
+  legal: {
+    termsTitle: "Terms",
+    privacyTitle: "Privacy",
+    terms: [
+      "XOOMOTION turns a public website URL, or a PPT, PPTX, or PDF deck, into a narrated explainer. Each video is at most 60 seconds and includes landscape 16:9 and vertical 9:16.",
+      "Credits are a one-time purchase in USD. There is no subscription. A credit is used when you start a render. Drafting a script does not use a credit.",
+      "You can review and edit the script before rendering. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
+      "The prices on the pricing section are the prices charged. Card payments are processed by Stripe.",
+    ],
+    privacy: [
+      "An account stores the name you enter, your email address, a password hash, and the videos, scripts, and orders on that account.",
+      "That information is used to sign you in, draft and render videos, and record one-time purchases.",
+      "Card numbers are handled by Stripe. XOOMOTION does not store them.",
+      "XOOMOTION does not sell personal information.",
+    ],
   },
   pages: {
     homeCrumb: "Home",
