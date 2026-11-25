@@ -1,5 +1,5 @@
 import { readEnv } from "@/lib/env";
-import type { Locale } from "@/lib/locales";
+import { hreflang, LOCALES, type Locale } from "@/lib/locales";
 
 export const SITE_NAME = "XOOMOTION";
 export const COMPANY = "XOOCITY Meta Technology Ltd.";
@@ -58,9 +58,7 @@ export function localePath(locale: Locale, path = "") {
 
 export function hreflangLanguages(path = "") {
   return {
-    en: localePath("en", path),
-    "zh-Hans": localePath("zh-CN", path),
-    "zh-Hant": localePath("zh-TW", path),
+    ...Object.fromEntries(LOCALES.map((item) => [hreflang(item), localePath(item, path)])),
     "x-default": localePath("en", path),
   };
 }

@@ -4,7 +4,7 @@ export const zhCN: Dictionary = {
   meta: {
     title: "XOOMOTION — 多语言 AI视频生成与 AI解说视频",
     description:
-      "XOOMOTION 是 XOOCITY 成员的多语言 AI 视频工具。把网站、演示文稿或网址做成带脚本、AI 配音和动画的解说视频，支持英语、中文、泰语、越南语等。",
+      "XOOMOTION 是 XOOCITY 成员的多语言 AI 视频工具。把网站、演示文稿或网址做成带脚本、AI 配音和动画的解说视频。成片语言按每次任务选择。",
     ogTitle: "网站转视频：多语言 AI解说视频",
   },
   nav: {
@@ -16,17 +16,24 @@ export const zhCN: Dictionary = {
     login: "登录",
     signup: "注册",
     dashboard: "工作台",
+    language: "语言",
+  },
+  common: { loading: "加载中…" },
+  notFound: {
+    title: "没有这一页。",
+    body: "链接可能过期了。选一种语言，从首页重新开始。",
+    home: "回到首页",
   },
   hero: {
     eyebrow: "XOOCITY 成员",
     title: "给企业的多语言 AI解说视频。",
     subtitle:
-      "贴上网站或网址，或上传演示文稿。XOOMOTION 撰写脚本、录制 AI 配音并完成动画，英语、中文、泰语、越南语等都可以。",
+      "贴上网站或网址，或上传演示文稿。XOOMOTION 撰写脚本、录制 AI 配音并完成动画。下一步再选成片语言。",
     urlLabel: "网站网址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用这个网址起草",
     uploadCta: "上传 PPT 或 PDF",
-    note: "额度包 $9.90 起。两种画幅。最长 60 秒。渲染前你可以改脚本。",
+    note: "额度包 {pack1} 起。两种画幅。最长 60 秒。渲染前你可以改脚本。",
   },
   how: {
     eyebrow: "如何运作",
@@ -49,7 +56,7 @@ export const zhCN: Dictionary = {
   stats: [
     { value: "16:9", label: "每条视频都含 9:16" },
     { value: "12", label: "种配音语言" },
-    { value: "$9.90", label: "做出第一条" },
+    { value: "{pack1}", label: "做出第一条" },
     { value: "你", label: "先改完脚本再渲染" },
   ],
   flow: {
@@ -74,7 +81,7 @@ export const zhCN: Dictionary = {
     items: [
       {
         title: "网站转视频",
-        body: "我们打开网址，按脚本指定的段落截取画面，成片展示的是你的产品。",
+        body: "我们打开网址，按脚本指定的段落截取画面。适合已经有网站或文稿的中小企业。",
       },
       {
         title: "也接受文稿",
@@ -82,7 +89,7 @@ export const zhCN: Dictionary = {
       },
       {
         title: "多语言AI视频",
-        body: "每条视频单独选择成片语言，与网站界面语言无关。英语、中文、泰语、越南语等。每条视频一种语言。",
+        body: "每条视频单独选择成片语言，与网站界面语言无关。每条视频一种语言。",
       },
       {
         title: "两种画幅",
@@ -167,7 +174,7 @@ export const zhCN: Dictionary = {
       },
       {
         q: "怎么付款？",
-        a: "一次性付款，美元计价，没有订阅。1 条 $9.90。3 条 $24.90，大约每条 $8.30。6 条 $39.90，大约每条 $6.65。每条最长 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元计价，没有订阅。1 条 {pack1}。3 条 {pack3}，大约每条 {each3}。6 条 {pack6}，大约每条 {each6}。每条最长 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "旁白风格怎么算？",
@@ -212,27 +219,9 @@ export const zhCN: Dictionary = {
   },
   pages: {
     homeCrumb: "首页",
-    how: {
-      title: "如何制作 AI解说视频",
-      description: "三步完成多语言解说：提供网站或演示文稿，修改脚本，再渲染带 AI 配音的 16:9 与 9:16 成片。",
-      ogTitle: "用网址或演示文稿制作 AI解说视频",
-      crumb: "如何运作",
-      intro: "这是网站转视频的流程。你先改脚本，再花一条额度，得到两种画幅，最长 60 秒。",
-    },
-    pricing: {
-      title: "AI视频生成价格",
-      description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，6 条 $39.90。每条含 16:9 和 9:16。",
-      ogTitle: "额度包 $9.90 起，没有订阅",
-      crumb: "价格",
-      intro: "美元一次性付款，没有订阅。一条额度对应一条视频、一种语言、两种画幅。",
-    },
-    faq: {
-      title: "常见问题：多语言AI视频",
-      description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。",
-      ogTitle: "多语言 AI 视频工具的常见问题",
-      crumb: "常见问题",
-      intro: "购买额度包之前，先看这几件实事。",
-    },
+    how: { title: "如何制作 AI解说视频", description: "三步完成多语言解说：提供网站或演示文稿，修改脚本，再渲染带 AI 配音的 16:9 与 9:16 成片。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。你先改脚本，再花一条额度，得到两种画幅，最长 60 秒。" },
+    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，6 条 $39.90。每条含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "美元一次性付款，没有订阅。一条额度对应一条视频、一种语言、两种画幅。" },
+    faq: { title: "常见问题：多语言AI视频", description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。", ogTitle: "多语言 AI 视频工具的常见问题", crumb: "常见问题", intro: "购买额度包之前，先看这几件实事。" },
   },
   auth: {
     loginTitle: "登录",
@@ -250,6 +239,19 @@ export const zhCN: Dictionary = {
     disabled: "这个账户已停用。",
     magicLocal: "邮件发送尚未配置。用下面的一次性链接登录：",
     passwordRule: "至少 8 个字符。",
+    errorInvalid: "请检查邮箱，密码至少 8 个字符。",
+    errorExists: "这个邮箱已经注册。请直接登录。",
+    errorConfig: "账户功能还不可用，数据库尚未配置。",
+  },
+  email: {
+    magicSubject: "你的 XOOMOTION 登录链接",
+    magicBody: "登录 XOOMOTION：\n{link}\n链接 30 分钟后失效。",
+    purchaseSubject: "你的 XOOMOTION 额度已到账",
+    purchaseOne: "账户里有 1 条视频额度。",
+    purchaseMany: "账户里有 {count} 条视频额度。",
+    purchaseDashboard: "打开工作台：{dashboard}",
+    readySubject: "你的 XOOMOTION 视频做好了",
+    readyBody: "{title} 可以下载了。\n\n{url}",
   },
   app: {
     credits: "剩余条数",
@@ -296,6 +298,11 @@ export const zhCN: Dictionary = {
     },
     submit: "起草脚本",
     needAccount: "请先注册或登录。你填的网址会留在这一页。",
+    errorUrl: "这个网址读不了。请用公开的 http 或 https 链接。",
+    errorFile: "这个文件读不了。请上传 PPT、PPTX 或 PDF。",
+    errorSize: "文件太大，无法上传。",
+    errorType: "请上传 PPT、PPTX 或 PDF。",
+    errorGeneric: "草稿没能开始。请稍后再试。",
   },
   job: {
     scriptTitle: "脚本",

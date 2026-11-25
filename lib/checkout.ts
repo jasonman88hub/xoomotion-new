@@ -36,19 +36,23 @@ export function signInToBuyPath(locale: Locale, planId: string) {
   return `/${locale}/login?next=${encodeURIComponent(buyResumePath(locale, planId))}`;
 }
 
-export function stripeCheckoutLocale(locale: Locale): "en" | "zh" | "zh-TW" {
-  switch (locale) {
-    case "en":
-      return "en";
-    case "zh-CN":
-      return "zh";
-    case "zh-TW":
-      return "zh-TW";
-    default: {
-      const exhaustive: never = locale;
-      return exhaustive;
-    }
-  }
+const stripeCheckoutLocales = {
+  en: "en",
+  "zh-CN": "zh",
+  "zh-TW": "zh-TW",
+  ja: "ja",
+  ko: "ko",
+  th: "th",
+  vi: "vi",
+  es: "es",
+  pt: "pt",
+  ar: "auto",
+  ru: "ru",
+  sv: "sv",
+} as const satisfies Record<Locale, Stripe.Checkout.SessionCreateParams.Locale>;
+
+export function stripeCheckoutLocale(locale: Locale): Stripe.Checkout.SessionCreateParams.Locale {
+  return stripeCheckoutLocales[locale];
 }
 
 export function checkoutSessionParams(input: {

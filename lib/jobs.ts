@@ -36,6 +36,7 @@ export async function createDraftJob(input: {
   languages: VideoLanguage[];
   voice?: string;
   musicId?: string | null;
+  uiLocale?: string;
   outline: { url: string; title: string; description: string; headings: string[] };
   slideCount?: number;
 }) {
@@ -56,6 +57,7 @@ export async function createDraftJob(input: {
       languages: JSON.stringify(input.languages),
       voice: input.voice,
       musicId: input.musicId ?? "tech",
+      uiLocale: input.uiLocale ?? "en",
       status: "choosing",
       variantsJson: JSON.stringify(variants),
     },
@@ -161,6 +163,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
                 languages: job.languages,
                 voice: job.voice,
                 musicId: job.musicId,
+                uiLocale: job.uiLocale,
                 ...data,
               },
             });

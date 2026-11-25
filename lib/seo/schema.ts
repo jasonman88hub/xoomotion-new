@@ -1,6 +1,6 @@
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { pricing } from "@/lib/pricing";
+import { pricing, withUsdPrices } from "@/lib/pricing";
 import { publicPath, type PublicPage } from "@/lib/seo/pages";
 import {
   COMPANY,
@@ -104,7 +104,7 @@ function faqNode(locale: Locale): JsonObject {
     mainEntity: dictionary.faq.items.map((item) => ({
       "@type": "Question",
       name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
+      acceptedAnswer: { "@type": "Answer", text: withUsdPrices(item.a, locale) },
     })),
   };
 }
@@ -115,12 +115,12 @@ function howToNode(locale: Locale): JsonObject {
     "@type": "HowTo",
     "@id": `${localePath(locale, "/how")}#howto`,
     name: dictionary.pages.how.title,
-    description: dictionary.pages.how.description,
+    description: withUsdPrices(dictionary.pages.how.description, locale),
     step: dictionary.how.steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,
       name: step.title,
-      text: step.body,
+      text: withUsdPrices(step.body, locale),
       url: `${localePath(locale, "/how")}#how-step-${index + 1}`,
     })),
   };

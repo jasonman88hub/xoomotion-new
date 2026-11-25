@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { signupError } from "@/lib/i18n/errors";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { noIndexMetadata } from "@/lib/seo/metadata";
@@ -49,7 +50,7 @@ async function SignupForm({
       <SiteHeader locale={locale} path="/signup" />
       <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.signupTitle}</h1>
-        {query.error ? <p className="text-sm text-primary">{query.error}</p> : null}
+        {query.error ? <p className="text-sm text-primary">{signupError(query.error, dictionary.auth)}</p> : null}
         <form action="/api/auth/signup" method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="next" value={next} />

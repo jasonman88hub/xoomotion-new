@@ -37,6 +37,13 @@ test("accept-language picks a locale", () => {
   assert.equal(pickLocale("zh-HK"), "zh-TW");
   assert.equal(pickLocale("zh-CN,en;q=0.5"), "zh-CN");
   assert.equal(pickLocale("en-US"), "en");
+  assert.equal(pickLocale("th-TH,en;q=0.5"), "th");
+  assert.equal(pickLocale("vi-VN"), "vi");
+  assert.equal(pickLocale("ja-JP"), "ja");
+  assert.equal(pickLocale("ar-SA"), "ar");
+  assert.equal(pickLocale("sv-SE"), "sv");
+  assert.equal(pickLocale("pt-BR,en;q=0.4"), "pt");
+  assert.equal(pickLocale("en;q=0.2, ko;q=0.9"), "ko");
 });
 
 test("template script has scenes in the requested language", () => {

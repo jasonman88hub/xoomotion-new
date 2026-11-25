@@ -4,16 +4,6 @@ import { LOCALES, ogLocale, type Locale } from "@/lib/locales";
 import { publicPath, type PrivateSection, type PublicPage } from "@/lib/seo/pages";
 import { OG_IMAGE_PATH, SITE_NAME, localeAlternates } from "@/lib/site";
 
-const privateTitles: Record<PrivateSection, Record<Locale, string>> = {
-  dashboard: { en: "Dashboard", "zh-CN": "工作台", "zh-TW": "工作台" },
-  admin: { en: "Admin", "zh-CN": "管理", "zh-TW": "管理" },
-  checkout: { en: "Checkout", "zh-CN": "结账", "zh-TW": "結帳" },
-  login: { en: "Log in", "zh-CN": "登录", "zh-TW": "登入" },
-  signup: { en: "Create account", "zh-CN": "注册", "zh-TW": "註冊" },
-  magic: { en: "Sign-in link", "zh-CN": "登录链接", "zh-TW": "登入連結" },
-  start: { en: "Start a video", "zh-CN": "开始制作", "zh-TW": "開始製作" },
-};
-
 function pageCopy(locale: Locale, page: PublicPage) {
   const dictionary = getDictionary(locale);
   if (page === "home") {
@@ -24,6 +14,30 @@ function pageCopy(locale: Locale, page: PublicPage) {
     };
   }
   return dictionary.pages[page];
+}
+
+function privateTitle(locale: Locale, section: PrivateSection) {
+  const dictionary = getDictionary(locale);
+  switch (section) {
+    case "dashboard":
+      return dictionary.nav.dashboard;
+    case "admin":
+      return dictionary.admin.overview;
+    case "checkout":
+      return dictionary.checkout.cancelTitle;
+    case "login":
+      return dictionary.auth.loginTitle;
+    case "signup":
+      return dictionary.auth.signupTitle;
+    case "magic":
+      return dictionary.auth.magicCta;
+    case "start":
+      return dictionary.office.newTitle;
+    default: {
+      const exhaustive: never = section;
+      return exhaustive;
+    }
+  }
 }
 
 export function publicMetadata(locale: Locale, page: PublicPage): Metadata {
@@ -62,7 +76,7 @@ export function publicMetadata(locale: Locale, page: PublicPage): Metadata {
 
 export function noIndexMetadata(locale: Locale, section: PrivateSection): Metadata {
   return {
-    title: privateTitles[section][locale],
+    title: privateTitle(locale, section),
     robots: { index: false, follow: false },
   };
 }

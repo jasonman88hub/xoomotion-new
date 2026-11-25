@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocale, pickLocale } from "@/lib/locales";
+import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/") {
-    const locale = pickLocale(request.headers.get("accept-language"));
+    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+    const locale = saved && isLocale(saved) ? saved : pickLocale(request.headers.get("accept-language"));
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
   const segment = pathname.split("/")[1] ?? "";

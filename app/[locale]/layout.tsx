@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { htmlLang, isLocale, LOCALES, type Locale } from "@/lib/locales";
+import { htmlLang, isLocale, LOCALES, localeDirection, type Locale } from "@/lib/locales";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -31,7 +31,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <div lang={htmlLang(locale)} className="flex min-h-full flex-col">
+    <div lang={htmlLang(locale)} dir={localeDirection(locale)} className="flex min-h-full flex-col">
       {children}
     </div>
   );

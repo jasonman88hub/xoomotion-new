@@ -4,8 +4,8 @@ export const en: Dictionary = {
   meta: {
     title: "XOOMOTION — AI video generator for multilingual explainer videos",
     description:
-      "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer with script, AI voiceover, and animation in English, Chinese, Thai, Vietnamese, and more.",
-    ogTitle: "Website to video: a polished AI explainer in many languages",
+      "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer with script, AI voiceover, and animation. Choose the video language per job.",
+    ogTitle: "Website to video: a polished AI explainer in twelve languages",
   },
   nav: {
     how: "How it works",
@@ -16,17 +16,24 @@ export const en: Dictionary = {
     login: "Log in",
     signup: "Create account",
     dashboard: "Dashboard",
+    language: "Language",
+  },
+  common: { loading: "Loading…" },
+  notFound: {
+    title: "That page is not here.",
+    body: "The link may be old. Choose a language and start again from the home page.",
+    home: "Go to the home page",
   },
   hero: {
     eyebrow: "A XOOCITY Member",
     title: "A multilingual AI video maker for business explainers.",
     subtitle:
-      "Paste a website or URL, or upload a deck. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer in English, Chinese, Thai, Vietnamese, and more.",
+      "Paste a website or URL, or upload a deck. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer. You choose the video language on the next step.",
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
     uploadCta: "Upload a PPT or PDF",
-    note: "Credit packs from $9.90. Both formats. 60 seconds max. You approve the script first.",
+    note: "Credit packs from {pack1}. Both formats. 60 seconds max. You approve the script first.",
   },
   how: {
     eyebrow: "How it works",
@@ -49,7 +56,7 @@ export const en: Dictionary = {
   stats: [
     { value: "16:9", label: "and 9:16 on every video" },
     { value: "12", label: "voice languages" },
-    { value: "$9.90", label: "for the first cut" },
+    { value: "{pack1}", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
   ],
   flow: {
@@ -82,7 +89,7 @@ export const en: Dictionary = {
       },
       {
         title: "Multilingual AI video",
-        body: "Choose the video language on each job. It stays independent of this site's language. English, Chinese, Thai, Vietnamese, and more. One language per video.",
+        body: "Choose the video language on each job. It stays independent of this site’s language. One language per video.",
       },
       {
         title: "Both aspect ratios",
@@ -167,7 +174,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is $9.90. 3 videos are $24.90, about $8.30 each. 6 videos are $39.90, about $6.65 each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 6 videos are {pack6}, about {each6} each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
@@ -214,25 +221,21 @@ export const en: Dictionary = {
     homeCrumb: "Home",
     how: {
       title: "How to create an AI explainer video",
-      description:
-        "Create a multilingual explainer in three steps: bring a website or deck, edit the script, then render an AI voiceover video in 16:9 and 9:16.",
+      description: "Create a multilingual explainer in three steps: bring a website or deck, edit the script, then render an AI voiceover video in 16:9 and 9:16.",
       ogTitle: "Create an AI explainer video from a URL or a deck",
       crumb: "How it works",
-      intro:
-        "This is the website to video flow. You approve the script, then one credit renders both frames, up to 60 seconds.",
+      intro: "This is the website to video flow. You approve the script, then one credit renders both frames, up to 60 seconds.",
     },
     pricing: {
       title: "AI video generator pricing",
-      description:
-        "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $39.90. Each video includes 16:9 and 9:16.",
-      ogTitle: "Credit packs from $9.90 — no subscription",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $39.90. Each video includes 16:9 and 9:16.",
+      ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
       intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",
     },
     faq: {
       title: "FAQ — multilingual AI video",
-      description:
-        "Answers about XOOMOTION: languages, script edits, website capture, uploads, render time, and credit-pack pricing from $9.90.",
+      description: "Answers about XOOMOTION: languages, script edits, website capture, uploads, render time, and credit-pack pricing from $9.90.",
       ogTitle: "Questions about the multilingual AI video tool",
       crumb: "FAQ",
       intro: "Practical answers before you buy a credit pack.",
@@ -254,6 +257,19 @@ export const en: Dictionary = {
     disabled: "This account is disabled.",
     magicLocal: "Email delivery is not configured. This one-time link signs you in:",
     passwordRule: "At least 8 characters.",
+    errorInvalid: "Check the email, and use a password of at least 8 characters.",
+    errorExists: "An account with that email already exists. Log in instead.",
+    errorConfig: "Accounts are not available yet. The database is not configured.",
+  },
+  email: {
+    magicSubject: "Your XOOMOTION sign-in link",
+    magicBody: "Sign in to XOOMOTION:\n{link}\nThis link expires in 30 minutes.",
+    purchaseSubject: "Your XOOMOTION credits are ready",
+    purchaseOne: "1 video credit is on your account.",
+    purchaseMany: "{count} video credits are on your account.",
+    purchaseDashboard: "Open the dashboard: {dashboard}",
+    readySubject: "Your XOOMOTION video is ready",
+    readyBody: "{title} is ready to download.\n\n{url}",
   },
   app: {
     credits: "Videos left",
@@ -300,6 +316,11 @@ export const en: Dictionary = {
     },
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
+    errorUrl: "That URL could not be read. Use a public http or https link.",
+    errorFile: "That file could not be read. Upload a PPT, PPTX, or PDF.",
+    errorSize: "That file is too large to upload.",
+    errorType: "Upload a PPT, PPTX, or PDF.",
+    errorGeneric: "The draft could not be started. Try again in a moment.",
   },
   job: {
     scriptTitle: "Script",

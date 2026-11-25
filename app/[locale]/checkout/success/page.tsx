@@ -63,7 +63,7 @@ async function Success({
       });
       if (result.granted) {
         const videos = entitlementFor(session.metadata.planId)?.videos ?? 0;
-        await sendPurchaseEmail({ to: email, videos }).catch(() => undefined);
+        await sendPurchaseEmail({ to: email, videos, locale }).catch(() => undefined);
       }
       detail = dictionary.checkout.successBody;
     }

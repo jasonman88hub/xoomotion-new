@@ -14,7 +14,7 @@ export type VideoLanguageProfile = {
 };
 
 /**
- * Video languages. The site UI stays en / zh-CN / zh-TW.
+ * Video languages, also used as the site UI locales in lib/locales.ts.
  * This list is the languages xooer.com advertises (hreflang), plus Thai and Vietnamese.
  * Codes: en-US, zh-CN, zh-TW, es-ES, ar-SA, pt-PT, ru-RU, ja-JP, ko-KR, sv-SE, plus th and vi.
  */

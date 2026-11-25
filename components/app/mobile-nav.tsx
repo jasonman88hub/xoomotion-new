@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export function MobileNav({
   label,
   items,
+  children,
 }: {
   label: string;
   items: { href: string; label: string; active: boolean }[];
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -31,6 +33,7 @@ export function MobileNav({
               {item.label}
             </a>
           ))}
+          {children ? <div className="mt-3 border-t border-white/15 pt-3">{children}</div> : null}
         </nav>
       ) : null}
     </div>

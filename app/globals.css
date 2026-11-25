@@ -16,8 +16,8 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-ink: var(--ink);
-  --font-sans: var(--font-geist), "Noto Sans CJK SC", "Noto Sans CJK TC", "PingFang SC", "Microsoft YaHei", "Microsoft JhengHei", sans-serif;
-  --font-display: var(--font-geist), "Noto Sans CJK SC", "Noto Sans CJK TC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: var(--font-geist), var(--font-noto), var(--font-thai), var(--font-arabic), var(--font-sc), var(--font-tc), var(--font-jp), var(--font-kr), "Noto Sans CJK SC", "Noto Sans CJK TC", "PingFang SC", "Microsoft YaHei", "Microsoft JhengHei", sans-serif;
+  --font-display: var(--font-geist), var(--font-noto), var(--font-thai), var(--font-arabic), var(--font-sc), var(--font-tc), var(--font-jp), var(--font-kr), "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 :root {

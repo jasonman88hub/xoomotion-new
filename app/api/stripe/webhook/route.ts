@@ -88,7 +88,7 @@ async function grantSession(prisma: PrismaClient, session: Stripe.Checkout.Sessi
   });
   if (!result.granted) return;
   const videos = entitlementFor(planId)?.videos ?? 0;
-  await sendPurchaseEmail({ to: email, videos }).catch(() => undefined);
+  await sendPurchaseEmail({ to: email, videos, locale: session.metadata?.locale }).catch(() => undefined);
 }
 
 async function markSession(prisma: PrismaClient, sessionId: string, status: "failed" | "expired") {

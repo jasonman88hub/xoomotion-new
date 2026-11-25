@@ -4,7 +4,7 @@ export const zhTW: Dictionary = {
   meta: {
     title: "XOOMOTION — 多語言 AI影片生成與 AI解說影片",
     description:
-      "XOOMOTION 是 XOOCITY 成員的多語言 AI 影片工具。把網站、簡報或網址做成有腳本、AI 配音和動畫的解說影片，支援英語、中文、泰語、越南語等。",
+      "XOOMOTION 是 XOOCITY 成員的多語言 AI 影片工具。把網站、簡報或網址做成有腳本、AI 配音和動畫的解說影片。成片語言按每次任務選擇。",
     ogTitle: "網站轉影片：多語言 AI解說影片",
   },
   nav: {
@@ -16,17 +16,24 @@ export const zhTW: Dictionary = {
     login: "登入",
     signup: "註冊",
     dashboard: "工作台",
+    language: "語言",
+  },
+  common: { loading: "載入中…" },
+  notFound: {
+    title: "沒有這一頁。",
+    body: "連結可能過期了。選一種語言，從首頁重新開始。",
+    home: "回到首頁",
   },
   hero: {
     eyebrow: "XOOCITY 成員",
     title: "給企業的多語言 AI解說影片。",
     subtitle:
-      "貼上網站或網址，或上傳簡報。XOOMOTION 撰寫腳本、錄製 AI 配音並完成動畫，英語、中文、泰語、越南語等都可以。",
+      "貼上網站或網址，或上傳簡報。XOOMOTION 撰寫腳本、錄製 AI 配音並完成動畫。下一步再選成片語言。",
     urlLabel: "網站網址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
     uploadCta: "上傳 PPT 或 PDF",
-    note: "額度包 $9.90 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
+    note: "額度包 {pack1} 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
   },
   how: {
     eyebrow: "如何運作",
@@ -49,7 +56,7 @@ export const zhTW: Dictionary = {
   stats: [
     { value: "16:9", label: "每支影片都含 9:16" },
     { value: "12", label: "種配音語言" },
-    { value: "$9.90", label: "做出第一支" },
+    { value: "{pack1}", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
   ],
   flow: {
@@ -74,7 +81,7 @@ export const zhTW: Dictionary = {
     items: [
       {
         title: "網站轉影片",
-        body: "我們打開網址，按腳本指定的段落截取畫面，成片展示的是你的產品。",
+        body: "我們打開網址，按腳本指定的段落截取畫面。適合已經有網站或簡報的中小企業。",
       },
       {
         title: "也接受簡報",
@@ -82,7 +89,7 @@ export const zhTW: Dictionary = {
       },
       {
         title: "多語言AI影片",
-        body: "每支影片單獨選擇成片語言，與網站介面語言無關。英語、中文、泰語、越南語等。每支影片一種語言。",
+        body: "每支影片單獨選擇成片語言，與網站介面語言無關。每支影片一種語言。",
       },
       {
         title: "兩種畫幅",
@@ -167,7 +174,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "怎麼付款？",
-        a: "一次性付款，美元計價，沒有訂閱。1 支 $9.90。3 支 $24.90，大約每支 $8.30。6 支 $39.90，大約每支 $6.65。每支最長 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。6 支 {pack6}，大約每支 {each6}。每支最長 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "旁白風格怎麼算？",
@@ -212,27 +219,9 @@ export const zhTW: Dictionary = {
   },
   pages: {
     homeCrumb: "首頁",
-    how: {
-      title: "如何製作 AI解說影片",
-      description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。",
-      ogTitle: "用網址或簡報製作 AI解說影片",
-      crumb: "如何運作",
-      intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。",
-    },
-    pricing: {
-      title: "AI影片生成價格",
-      description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $39.90。每支含 16:9 和 9:16。",
-      ogTitle: "額度包 $9.90 起，沒有訂閱",
-      crumb: "價格",
-      intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。",
-    },
-    faq: {
-      title: "常見問題：多語言AI影片",
-      description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。",
-      ogTitle: "多語言 AI 影片工具的常見問題",
-      crumb: "常見問題",
-      intro: "購買額度包之前，先看這幾件實事。",
-    },
+    how: { title: "如何製作 AI解說影片", description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。", ogTitle: "用網址或簡報製作 AI解說影片", crumb: "如何運作", intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。" },
+    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $39.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。" },
+    faq: { title: "常見問題：多語言AI影片", description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。", ogTitle: "多語言 AI 影片工具的常見問題", crumb: "常見問題", intro: "購買額度包之前，先看這幾件實事。" },
   },
   auth: {
     loginTitle: "登入",
@@ -250,6 +239,19 @@ export const zhTW: Dictionary = {
     disabled: "這個帳戶已停用。",
     magicLocal: "郵件寄送尚未設定。用下面的一次性連結登入：",
     passwordRule: "至少 8 個字元。",
+    errorInvalid: "請檢查電子郵件，密碼至少 8 個字元。",
+    errorExists: "這個電子郵件已經註冊。請直接登入。",
+    errorConfig: "帳戶功能還不可用，資料庫尚未設定。",
+  },
+  email: {
+    magicSubject: "你的 XOOMOTION 登入連結",
+    magicBody: "登入 XOOMOTION：\n{link}\n連結 30 分鐘後失效。",
+    purchaseSubject: "你的 XOOMOTION 額度已入帳",
+    purchaseOne: "帳戶裡有 1 支影片額度。",
+    purchaseMany: "帳戶裡有 {count} 支影片額度。",
+    purchaseDashboard: "打開工作台：{dashboard}",
+    readySubject: "你的 XOOMOTION 影片做好了",
+    readyBody: "{title} 可以下載了。\n\n{url}",
   },
   app: {
     credits: "剩餘支數",
@@ -296,6 +298,11 @@ export const zhTW: Dictionary = {
     },
     submit: "起草腳本",
     needAccount: "請先註冊或登入。你填的網址會留在這一頁。",
+    errorUrl: "這個網址讀不了。請用公開的 http 或 https 連結。",
+    errorFile: "這個檔案讀不了。請上傳 PPT、PPTX 或 PDF。",
+    errorSize: "檔案太大，無法上傳。",
+    errorType: "請上傳 PPT、PPTX 或 PDF。",
+    errorGeneric: "草稿沒能開始。請稍後再試。",
   },
   job: {
     scriptTitle: "腳本",

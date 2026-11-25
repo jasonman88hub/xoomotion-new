@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendMagicLinkEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -28,21 +29,8 @@ export async function POST(request: Request) {
   const link = `${siteUrl()}${verifyPath}`;
   const resend = readEnv("RESEND_API_KEY");
   if (resend) {
-    const from = readEnv("RESEND_FROM") ?? "XOOMOTION <hello@xoomotion.com>";
-    const sent = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${resend}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: "Your XOOMOTION sign-in link",
-        text: `Sign in to XOOMOTION: ${link}\nThis link expires in 30 minutes.`,
-      }),
-    });
-    if (sent.ok) {
+    const sent = await sendMagicLinkEmail({ to: email, link, locale });
+    if (sent.sent) {
       return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
     }
   }
