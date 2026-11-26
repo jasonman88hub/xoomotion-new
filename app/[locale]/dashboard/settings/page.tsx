@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, formatWhen, requireCustomer } from "@/lib/office";
+import { brandCopy } from "@/lib/brand-copy";
 import { getCreditAccess } from "@/lib/tiers";
 import { isAdmin } from "@/lib/roles";
 
@@ -42,6 +43,7 @@ async function Settings({
   const user = gate.user;
   const access = await getCreditAccess(user.id, user.credits);
   const brandOpen = access.languages === "all";
+  const brand = brandCopy(locale);
   return (
     <AppShell
       locale={locale}
@@ -68,7 +70,7 @@ async function Settings({
         </Button>
       </form>
       <section id="brand" className="mt-8 max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5">
-        <h2 className="font-display text-2xl font-semibold text-slate-900">{locale === "zh-CN" ? "品牌" : "Brand"}</h2>
+        <h2 className="font-display text-2xl font-semibold text-slate-900">{brand.title}</h2>
         {brandOpen ? (
           <form action="/api/account/brand" method="post" encType="multipart/form-data" className="mt-4 grid gap-3">
             <input type="hidden" name="locale" value={locale} />
@@ -76,24 +78,24 @@ async function Settings({
               // eslint-disable-next-line @next/next/no-img-element
               <img src="/api/account/brand" alt="" className="h-20 w-20 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] object-contain" />
             ) : (
-              <p className="text-sm text-slate-500">{locale === "zh-CN" ? "还没有 Logo。" : "No logo yet."}</p>
+              <p className="text-sm text-slate-500">{brand.empty}</p>
             )}
-            <Label htmlFor="logo">{locale === "zh-CN" ? "上传 Logo（PNG、JPG 或 SVG，小于 2MB）" : "Upload a logo (PNG, JPG, or SVG, under 2MB)"}</Label>
+            <Label htmlFor="logo">{brand.logo}</Label>
             <Input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" />
-            <Label htmlFor="brandColor">{locale === "zh-CN" ? "品牌色" : "Brand colour"}</Label>
+            <Label htmlFor="brandColor">{brand.color}</Label>
             <Input id="brandColor" name="brandColor" type="color" defaultValue={user.brandColor ?? "#2563eb"} className="h-11 w-24" />
             <div className="flex gap-2">
-              <Button type="submit">{user.logoKey ? (locale === "zh-CN" ? "替换" : "Replace") : locale === "zh-CN" ? "上传" : "Upload"}</Button>
+              <Button type="submit">{user.logoKey ? brand.replace : brand.upload}</Button>
               {user.logoKey ? (
                 <Button type="submit" name="remove" value="1" variant="outline">
-                  {locale === "zh-CN" ? "移除" : "Remove"}
+                  {brand.remove}
                 </Button>
               ) : null}
             </div>
           </form>
         ) : (
           <p className="mt-3 text-sm text-slate-600">
-            {locale === "zh-CN" ? "上传自己的 Logo 和品牌色需要 $59.90 额度包。" : "A logo and brand colour need the $59.90 pack."}{" "}
+            {brand.locked}{" "}
             <a href={`/${locale}#pricing`} className="font-medium text-[#2563EB] underline">
               {dictionary.office.upgrade}
             </a>

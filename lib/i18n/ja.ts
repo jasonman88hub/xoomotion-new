@@ -34,7 +34,7 @@ export const ja: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "このURLから下書き",
     uploadCta: "PPTまたはPDFを上げる",
-    note: "クレジットは{pack1}から。両方の比率。最長60秒。台本は先に確認できます。",
+    note: "クレジットは{pack1}から。$9.90は60秒で画角は1つ。$24.90と$59.90は両方の比率。$59.90は最長90秒。台本は先に直せます。",
   },
   how: {
     eyebrow: "使い方",
@@ -50,12 +50,12 @@ export const ja: Dictionary = {
       },
       {
         title: "AIナレーション動画を書き出す",
-        body: "実際のページを撮り、台本を読み上げ、字幕・ズーム・エンドカードを付けて、1920×1080と1080×1920を渡します。",
+        body: "実際のページを撮り、台本を読み、字幕・ズーム・SRTを付けます。$9.90は選んだ画角1つ、最長60秒、片尾は Made with XOOMOTION。$24.90と$59.90は16:9と9:16を同時に渡し、透かしなし。$59.90は最長90秒。",
       },
     ],
   },
   stats: [
-    { value: "16:9 + 9:16", label: "どの動画も横と縦" },
+    { value: "16:9 + 9:16", label: "$24.90と$59.90で同時に" },
     { value: "12", label: "選べる動画の言語" },
     { value: "{pack1}", label: "最初の1本" },
     { value: "あなた", label: "先に台本を確認" },
@@ -64,7 +64,7 @@ export const ja: Dictionary = {
     url: "URL",
     script: "台本",
     video: "動画",
-    caption: "リンクを貼る。文を確認する。両方の比率を受け取る。",
+    caption: "リンクを貼る。台本を直す。パックどおりに書き出す。",
   },
   demo: {
     eyebrow: "サンプル",
@@ -97,7 +97,7 @@ export const ja: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Short answers for each source. One credit still makes one video, up to 60 seconds, in both shapes.",
+    guideIntro: "各ソースの短い説明です。1クレジットで1本。長さと画角はパックに従います。台本は先に直せます。",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -132,7 +132,7 @@ export const ja: Dictionary = {
       website: {
         title: "Website to video",
         value: "Turn a live page into a narrated explainer.",
-        steps: ["Paste the URL", "Edit the scenes", "Render both shapes"],
+        steps: ["Paste the URL", "Edit the scenes", "パックの画角で書き出す"],
         example: "Example: a 50-second tour of a product page.",
         cta: "Start from a website",
       },
@@ -169,7 +169,7 @@ export const ja: Dictionary = {
   pricing: {
     eyebrow: "料金",
     title: "クレジットを買う。サブスクはありません。",
-    note: "支払いは米ドルの一回限り。1本最長60秒。両方の比率が付きます。",
+    note: "支払いは米ドルの一回限り。$9.90は1本・60秒・画角1つ。$24.90は3本・60秒・両方。$59.90は8本・90秒・両方。",
     oneTime: "一回限り",
     cta: "このパックを買う",
     popular: "いちばん選ばれています",
@@ -210,7 +210,7 @@ export const ja: Dictionary = {
         "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
-        "Upload your logo and brand colour",],
+        "ロゴは右下の白い台の上。ブランドカラーも",],
     },
     perVideo: "1本 {price}",
     maxLength: "1本最長60秒",

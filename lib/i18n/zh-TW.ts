@@ -33,7 +33,7 @@ export const zhTW: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
     uploadCta: "上傳 PPT 或 PDF",
-    note: "額度包 {pack1} 起。兩種畫幅。最長 60 秒。渲染前你可以改腳本。",
+    note: "額度包 {pack1} 起。$9.90 是 60 秒、一種畫幅。$24.90 和 $59.90 含兩種畫幅。$59.90 最長 90 秒。渲染前可以改腳本。",
   },
   how: {
     eyebrow: "如何運作",
@@ -49,12 +49,12 @@ export const zhTW: Dictionary = {
       },
       {
         title: "渲染 AI 配音成片",
-        body: "我們截取真實頁面、配音，加上字幕、推近和片尾，交付 1920×1080 與 1080×1920。",
+        body: "我們截取真實頁面、配音，加上字幕、推近和 SRT。$9.90 只出你選的一種畫幅，最長 60 秒，片尾寫著 Made with XOOMOTION。$24.90 和 $59.90 同時給出 16:9 和 9:16，沒有浮水印。$59.90 最長 90 秒。",
       },
     ],
   },
   stats: [
-    { value: "16:9 + 9:16", label: "每支影片都有橫式和直式" },
+    { value: "16:9 + 9:16", label: "$24.90 和 $59.90 同時交付" },
     { value: "12", label: "種配音語言" },
     { value: "{pack1}", label: "做出第一支" },
     { value: "你", label: "先改完腳本再渲染" },
@@ -63,7 +63,7 @@ export const zhTW: Dictionary = {
     url: "網址",
     script: "腳本",
     video: "成片",
-    caption: "貼上連結。改完旁白。拿走兩種畫幅。",
+    caption: "貼上連結。改完旁白。按額度包出片。",
   },
   demo: {
     eyebrow: "示範",
@@ -114,7 +114,7 @@ export const zhTW: Dictionary = {
     sectionIntro: "可以是網站、PowerPoint，或 Word / PDF。購買之前你可以改腳本。",
     guideLink: "說明 / 指南",
     guideTitle: "怎樣做出一支好影片",
-    guideIntro: "每種來源的簡短說明。一支額度仍然是一支影片，最長 60 秒，兩種畫幅。",
+    guideIntro: "每種來源的簡短說明。一支額度是一支影片。時長和畫幅跟額度包走。渲染前可以改腳本。",
     sample: "下載範例檔",
     estimate: "大約 {seconds} 秒 · 購買前 {credits} 支額度",
     continueStyle: "繼續選擇風格",
@@ -149,7 +149,7 @@ export const zhTW: Dictionary = {
       website: {
         title: "網站轉影片",
         value: "把一個正在使用的頁面變成有旁白的解說。",
-        steps: ["貼上網址", "修改場景", "渲染兩種畫幅"],
+        steps: ["貼上網址", "修改場景", "按額度包出畫幅"],
         example: "例如：一支 50 秒的產品頁導覽。",
         cta: "從網站開始",
       },
@@ -186,7 +186,7 @@ export const zhTW: Dictionary = {
   pricing: {
     eyebrow: "價格",
     title: "買額度。沒有訂閱。",
-    note: "一次性付款，美元計價。每支影片最長 60 秒，含兩種畫幅。",
+    note: "一次性付款，美元計價。$9.90：1 支、60 秒、一種畫幅。$24.90：3 支、60 秒、兩種畫幅。$59.90：8 支、90 秒、兩種畫幅。",
     oneTime: "一次性",
     cta: "購買這個額度包",
     popular: "最受歡迎",
@@ -227,7 +227,7 @@ export const zhTW: Dictionary = {
         "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
-        "Upload your logo and brand colour",],
+        "自己的 Logo：右下角白色底托，加上品牌色",],
     },
     perVideo: "每支 {price}",
     maxLength: "每支最長 60 秒",

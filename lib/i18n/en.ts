@@ -28,12 +28,12 @@ export const en: Dictionary = {
     eyebrow: "A XOOCITY Member",
     title: "A multilingual AI video maker for business explainers.",
     subtitle:
-      "Paste a website or URL, or upload a deck. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer. You choose the video language on the next step.",
+      "Paste a website or URL, or upload a PowerPoint, PDF, or Word file. XOOMOTION writes the script, records the AI voiceover, and animates a polished explainer. You choose the video language on the next step.",
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
-    uploadCta: "Upload a PPT or PDF",
-    note: "Credit packs from {pack1}. Both formats. 60 seconds max. You approve the script first.",
+    uploadCta: "Upload a PPT, PDF, or Word file",
+    note: "Packs from {pack1}. $9.90 is 60 seconds and one aspect. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds. You edit the script first.",
   },
   how: {
     eyebrow: "How it works",
@@ -49,12 +49,12 @@ export const en: Dictionary = {
       },
       {
         title: "Render the AI voiceover video",
-        body: "We capture the real pages, speak the script, add captions, a zoom, and an end card, then deliver 1920×1080 and 1080×1920.",
+        body: "We capture the real pages, speak the script, and add captions, a slow zoom, and an SRT file. $9.90 delivers the aspect you pick, up to 60 seconds, with a Made with XOOMOTION end card. $24.90 and $59.90 deliver 16:9 and 9:16 with no watermark. $59.90 runs to 90 seconds.",
       },
     ],
   },
   stats: [
-    { value: "16:9 + 9:16", label: "Every video in landscape and portrait" },
+    { value: "16:9 + 9:16", label: "Together on the $24.90 and $59.90 packs" },
     { value: "12", label: "voice languages" },
     { value: "{pack1}", label: "for the first cut" },
     { value: "You", label: "approve the script first" },
@@ -63,13 +63,13 @@ export const en: Dictionary = {
     url: "URL",
     script: "Script",
     video: "Film",
-    caption: "Paste a link. Approve the lines. Take both frames.",
+    caption: "Paste a link. Edit the script. Render what your pack includes.",
   },
   demo: {
     eyebrow: "Demo",
     title: "A real film, made the same way yours will be.",
     intro:
-      "This is the XOOER product demo in 16:9 and 9:16: a highlight, captions, English voice-over, and an end card. XOOER (xooer.com) is a Hong Kong GEO platform.",
+      "This is the XOOER product demo in 16:9 and 9:16: a highlight, captions, English voice-over, and an end card. The music is Arpent and plays for the whole film. XOOER (xooer.com) is a Hong Kong GEO platform.",
     landscapeTitle: "XOOER · 16:9",
     landscapeCaption: "1920×1080 · English voice-over",
     portraitTitle: "XOOER · 9:16",
@@ -93,7 +93,7 @@ export const en: Dictionary = {
       },
       {
         title: "Both aspect ratios",
-        body: "Every video includes 1920×1080 and 1080×1920, framed separately rather than cropped as an afterthought.",
+        body: "$9.90 delivers the aspect you pick. $24.90 and $59.90 deliver 1920×1080 and 1080×1920, framed separately.",
       },
       {
         title: "AI voiceover video",
@@ -101,11 +101,11 @@ export const en: Dictionary = {
       },
       {
         title: "End card",
-        body: "Every video closes on a card with your URL, a contact line, and the XOOMOTION wordmark.",
+        body: "Every video can close on your URL and a contact line. $9.90 adds a Made with XOOMOTION end card. $59.90 can place your logo on a white plate.",
       },
       {
         title: "Three narration styles",
-        body: "Professional, Friendly, or Storytelling. You see a preview frame for each, not the script. Render one style or all three, one credit each.",
+        body: "$9.90 is Professional only. $24.90 and $59.90 add Friendly and Storytelling. One credit renders one style.",
       },
     ],
   },
@@ -114,7 +114,7 @@ export const en: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Short answers for each source. One credit still makes one video, up to 60 seconds, in both shapes.",
+    guideIntro: "Short answers for each source. One credit makes one video. Length and aspect follow the pack. You edit the script first.",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -149,7 +149,7 @@ export const en: Dictionary = {
       website: {
         title: "Website to video",
         value: "Turn a live page into a narrated explainer.",
-        steps: ["Paste the URL", "Edit the scenes", "Render both shapes"],
+        steps: ["Paste the URL", "Edit the scenes", "Render the aspect your pack includes"],
         example: "Example: a 50-second tour of a product page.",
         cta: "Start from a website",
       },
@@ -186,7 +186,7 @@ export const en: Dictionary = {
   pricing: {
     eyebrow: "Pricing",
     title: "Buy credits. No subscription.",
-    note: "One-time payment in USD. $9.90 and $24.90 videos are 60 seconds. $59.90 videos are 90 seconds. Both formats included.",
+    note: "One-time payment in USD. $9.90 is 1 video, 60 seconds, one aspect. $24.90 is 3 videos, 60 seconds, both formats. $59.90 is 8 videos, 90 seconds, both formats.",
     oneTime: "one time",
     cta: "Buy this pack",
     popular: "Most popular",
@@ -226,7 +226,7 @@ export const en: Dictionary = {
         "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
-        "Upload your logo and brand colour",
+        "Your logo, bottom-right on a white plate, plus your brand colour",
       ],
     },
     perVideo: "{price} per video",
@@ -255,7 +255,7 @@ export const en: Dictionary = {
     items: [
       {
         q: "What does XOOMOTION actually deliver?",
-        a: "An MP4 explainer made from your URL or your PPT/PDF deck: spoken narration, captions, a short zoom, and an end card. You get landscape 1920×1080 and vertical 1080×1920.",
+        a: "An MP4 explainer from a website, a PPT or PDF, or a Word file: narration, captions, an SRT file, and a script you can edit first. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include 16:9 and 9:16. $59.90 runs to 90 seconds.",
       },
       {
         q: "Which voice-over languages are included?",
@@ -267,19 +267,19 @@ export const en: Dictionary = {
       },
       {
         q: "Can I edit the script?",
-        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the video. A credit is used when you start it, not when the draft is created. The finished video, including the end card, must be 60 seconds or shorter.",
+        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the video. A credit is used when you start it, not when the draft is created. $9.90 and $24.90 must finish within 60 seconds, including the end card. $59.90 may run to 90 seconds.",
       },
       {
         q: "What is on the end card?",
-        a: "A headline, the URL, and a contact line, with the XOOMOTION wordmark.",
+        a: "A headline, the URL, and a contact line. $9.90 also shows Made with XOOMOTION. $24.90 and $59.90 have no watermark. $59.90 can add your logo on a white plate and a brand colour.",
       },
       {
         q: "How do the two formats work?",
-        a: "Each scene is framed twice: once for 16:9 and once for 9:16. Both files are on the download page when the video is ready.",
+        a: "$9.90 delivers the one aspect you pick, 16:9 or 9:16. $24.90 and $59.90 frame each scene twice and put both files on the download page.",
       },
       {
         q: "Which files can I upload?",
-        a: "PPT, PPTX, and PDF. Very large files may not upload. If the file is accepted, that is the deck we use.",
+        a: "A website URL, PPT, PPTX, PDF, or Word (DOCX). Very large files may not upload.",
       },
       {
         q: "How long does rendering take?",
@@ -287,11 +287,11 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 8 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 8 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
-        a: "Each source drafts three styles: Professional, Friendly, and Storytelling. You see a preview frame, not the script. Render one style or all three, one credit each. Every style is its own video in 16:9 and 9:16.",
+        a: "$9.90 drafts Professional only. $24.90 and $59.90 also draft Friendly and Storytelling. You see a preview frame, not the script. One credit renders one style. Both formats come with $24.90 and $59.90.",
       },
       {
         q: "Who operates XOOMOTION?",
@@ -318,7 +318,7 @@ export const en: Dictionary = {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
     terms: [
-      "XOOMOTION turns a public website URL, or a PPT, PPTX, or PDF deck, into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes landscape 16:9 and vertical 9:16.",
+      "XOOMOTION turns a public website, a PPT, PPTX, or PDF deck, or a Word file into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16. Every video includes an SRT file, and you can edit the script first.",
       "Credits are a one-time purchase in USD. There is no subscription. A credit is used when you start a render. Drafting a script does not use a credit.",
       "You can review and edit the script before rendering. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
       "The prices on the pricing section are the prices charged. Card payments are processed by Stripe.",
@@ -334,17 +334,17 @@ export const en: Dictionary = {
     homeCrumb: "Home",
     how: {
       title: "How to create an AI explainer video",
-      description: "Create a multilingual explainer in three steps: bring a website or deck, edit the script, then render an AI voiceover video in 16:9 and 9:16.",
+      description: "Create an explainer in three steps: bring a website, deck, or Word file, edit the script, then render. Aspect and length follow the pack.",
       ogTitle: "Create an AI explainer video from a URL or a deck",
       crumb: "How it works",
-      intro: "This is the website to video flow. You approve the script, then one credit renders both frames, up to 60 seconds.",
+      intro: "This is the website to video flow. You edit the script first. One credit renders one video. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds.",
     },
     pricing: {
       title: "AI video generator pricing",
-      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. Each video includes 16:9 and 9:16.",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
       ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
-      intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",
+      intro: "Pay once in USD. There is no subscription. Each credit is one explainer in one language. Aspect and length follow the pack.",
     },
     faq: {
       title: "FAQ — multilingual AI video",
@@ -447,7 +447,7 @@ export const en: Dictionary = {
     urlLabel: "Website URL",
     fileLabel: "PPT, PPTX, or PDF",
     languages: "Video language",
-    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language and must finish within 60 seconds, including the end card.",
+    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language. $9.90 and $24.90 finish within 60 seconds. $59.90 finishes within 90 seconds, including the end card.",
     videoLanguageNames: {
       en: "English",
       "zh-CN": "Simplified Chinese",
@@ -490,8 +490,8 @@ export const en: Dictionary = {
     back: "Videos",
     provider: "Drafted with",
     noCredits: "This account has no video credits. Buy a pack, then come back to render.",
-    duration: "Estimated length {seconds}s of 60s",
-    tooLong: "This script is about {seconds}s. Shorten the narration so the video, including the end card, stays within 60 seconds.",
+    duration: "Estimated length {seconds}s, including the end card",
+    tooLong: "This script is about {seconds}s. Shorten the narration so the video, including the end card, stays within your pack limit.",
   },
   checkout: {
     successTitle: "Payment received",
@@ -567,7 +567,7 @@ export const en: Dictionary = {
     saved: "Saved.",
     memberSince: "Customer since {date}",
     newTitle: "New video",
-    newIntro: "Paste a URL or upload a deck. You get three preview frames. Render one style or all three, one credit each.",
+    newIntro: "Paste a URL, or upload a PowerPoint, PDF, or Word file. Edit the script, then render. One credit makes one video. Styles, music, languages, and aspect follow your pack.",
     urlTitle: "From a website",
     uploadTitle: "From a PPT or PDF",
     draftCta: "See the three styles",
@@ -586,7 +586,7 @@ export const en: Dictionary = {
     logout: "Log out",
     styleTitle: "Choose what to render",
     styleIntro:
-      "Three preview frames from the same source. The script stays private until you pay. Render one style or all three, one credit each. Each style is its own video, in 16:9 and 9:16.",
+      "$9.90 renders Professional only. $24.90 and $59.90 can render Friendly and Storytelling too, one credit each. $9.90 is one aspect. $24.90 and $59.90 deliver 16:9 and 9:16.",
     styleProfessional: "Professional",
     styleProfessionalBody: "Crisp, for a customer or an investor.",
     styleFriendly: "Friendly",

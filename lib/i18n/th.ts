@@ -34,7 +34,7 @@ export const th: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "ร่างจาก URL นี้",
     uploadCta: "อัปโหลด PPT หรือ PDF",
-    note: "แพ็กเครดิตเริ่มที่ {pack1} ได้ทั้งสองสัดส่วน สูงสุด 60 วินาที คุณตรวจสคริปต์ก่อน",
+    note: "แพ็กเริ่มที่ {pack1} $9.90 คือ 60 วินาทีและหนึ่งสัดส่วน $24.90 และ $59.90 ได้ทั้งสอง $59.90 ยาวได้ 90 วินาที คุณแก้สคริปต์ก่อน",
   },
   how: {
     eyebrow: "วิธีใช้",
@@ -50,12 +50,12 @@ export const th: Dictionary = {
       },
       {
         title: "เรนเดอร์วิดีโอพากย์ AI",
-        body: "เราจับหน้าจริง พูดสคริปต์ ใส่คำบรรยาย ซูม และการ์ดปิดท้าย แล้วส่ง 1920×1080 กับ 1080×1920",
+        body: "เราจับหน้าจริง พูดสคริปต์ ใส่คำบรรยาย ซูม และ SRT $9.90 ส่งสัดส่วนที่คุณเลือก สูงสุด 60 วินาที พร้อมการ์ด Made with XOOMOTION $24.90 และ $59.90 ส่ง 16:9 และ 9:16 ไม่มีลายน้ำ $59.90 ยาวได้ 90 วินาที",
       },
     ],
   },
   stats: [
-    { value: "16:9 + 9:16", label: "ทุกวิดีโอมีทั้งแนวนอนและแนวตั้ง" },
+    { value: "16:9 + 9:16", label: "พร้อมกันในแพ็ก $24.90 และ $59.90" },
     { value: "12", label: "ภาษาของวิดีโอ" },
     { value: "{pack1}", label: "สำหรับคลิปแรก" },
     { value: "คุณ", label: "ตรวจสคริปต์ก่อนเรนเดอร์" },
@@ -64,7 +64,7 @@ export const th: Dictionary = {
     url: "URL",
     script: "สคริปต์",
     video: "วิดีโอ",
-    caption: "วางลิงก์ ตรวจประโยค รับทั้งสองสัดส่วน",
+    caption: "วางลิงก์ แก้สคริปต์ เรนเดอร์ตามแพ็ก",
   },
   demo: {
     eyebrow: "ตัวอย่าง",
@@ -97,7 +97,7 @@ export const th: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Short answers for each source. One credit still makes one video, up to 60 seconds, in both shapes.",
+    guideIntro: "คำตอบสั้นๆ ของแต่ละแหล่ง หนึ่งเครดิตคือหนึ่งวิดีโอ ความยาวและสัดส่วนตามแพ็ก คุณแก้สคริปต์ก่อน",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -132,7 +132,7 @@ export const th: Dictionary = {
       website: {
         title: "Website to video",
         value: "Turn a live page into a narrated explainer.",
-        steps: ["Paste the URL", "Edit the scenes", "Render both shapes"],
+        steps: ["Paste the URL", "Edit the scenes", "เรนเดอร์ตามสัดส่วนของแพ็ก"],
         example: "Example: a 50-second tour of a product page.",
         cta: "Start from a website",
       },
@@ -169,7 +169,7 @@ export const th: Dictionary = {
   pricing: {
     eyebrow: "ราคา",
     title: "ซื้อเครดิต ไม่มีการสมัครสมาชิก",
-    note: "จ่ายครั้งเดียวเป็นดอลลาร์สหรัฐ แต่ละคลิปไม่เกิน 60 วินาที ได้ทั้งสองสัดส่วน",
+    note: "จ่ายครั้งเดียวเป็นดอลลาร์ $9.90: 1 คลิป 60 วินาที หนึ่งสัดส่วน $24.90: 3 คลิป 60 วินาที ทั้งสอง $59.90: 8 คลิป 90 วินาที ทั้งสอง",
     oneTime: "ครั้งเดียว",
     cta: "ซื้อแพ็กนี้",
     popular: "คนเลือกมากสุด",
@@ -210,7 +210,7 @@ export const th: Dictionary = {
         "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
-        "Upload your logo and brand colour",],
+        "โลโก้ของคุณ มุมขวาล่างบนแผ่นขาว พร้อมสีแบรนด์",],
     },
     perVideo: "{price} ต่อคลิป",
     maxLength: "คลิปละไม่เกิน 60 วินาที",

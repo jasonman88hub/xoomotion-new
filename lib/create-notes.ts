@@ -41,7 +41,7 @@ const en: Record<CreateTier, CreateCopy> = {
     aspectBoth: "16:9 and 9:16 are delivered together on the $24.90 and $59.90 packs.",
     aspectOne: "This pack delivers one shape. Pick landscape or portrait.",
     brandTitle: "Brand",
-    brandLocked: "A logo and brand colour need the $59.90 pack.",
+    brandLocked: "A logo on a white plate and a brand colour need the $59.90 pack.",
   },
   pack3: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
@@ -64,7 +64,7 @@ const en: Record<CreateTier, CreateCopy> = {
     aspectBoth: "16:9 and 9:16 are delivered together.",
     aspectOne: "This pack delivers one shape.",
     brandTitle: "Brand",
-    brandLocked: "A logo and brand colour need the $59.90 pack.",
+    brandLocked: "A logo on a white plate and a brand colour need the $59.90 pack.",
   },
   pack6: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
@@ -87,7 +87,7 @@ const en: Record<CreateTier, CreateCopy> = {
     aspectBoth: "16:9 and 9:16 are delivered together.",
     aspectOne: "This pack delivers one shape.",
     brandTitle: "Brand",
-    brandLocked: "A logo and brand colour need the $59.90 pack.",
+    brandLocked: "A logo on a white plate and a brand colour need the $59.90 pack.",
   },
 };
 
@@ -113,7 +113,7 @@ const zh: Record<CreateTier, CreateCopy> = {
     aspectBoth: "$24.90 和 $59.90 会同时给出横版和竖版。",
     aspectOne: "这个额度包只出一种画幅。请选择横版或竖版。",
     brandTitle: "品牌",
-    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 额度包。",
   },
   pack3: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
@@ -136,7 +136,7 @@ const zh: Record<CreateTier, CreateCopy> = {
     aspectBoth: "横版 16:9 和竖版 9:16 会一起交付。",
     aspectOne: "这个额度包只出一种画幅。",
     brandTitle: "品牌",
-    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 额度包。",
   },
   pack6: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
@@ -159,7 +159,7 @@ const zh: Record<CreateTier, CreateCopy> = {
     aspectBoth: "横版 16:9 和竖版 9:16 会一起交付。",
     aspectOne: "这个额度包只出一种画幅。",
     brandTitle: "品牌",
-    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 额度包。",
   },
 };
 

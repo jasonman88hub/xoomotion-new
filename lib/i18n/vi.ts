@@ -34,7 +34,7 @@ export const vi: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Soạn từ URL này",
     uploadCta: "Tải PPT hoặc PDF",
-    note: "Gói credit từ {pack1}. Cả hai khung hình. Tối đa 60 giây. Bạn duyệt kịch bản trước.",
+    note: "Gói từ {pack1}. $9.90 là 60 giây và một khung. $24.90 và $59.90 có cả hai. $59.90 tới 90 giây. Bạn sửa kịch bản trước.",
   },
   how: {
     eyebrow: "Cách làm",
@@ -50,12 +50,12 @@ export const vi: Dictionary = {
       },
       {
         title: "Xuất video lồng tiếng AI",
-        body: "Chúng tôi chụp trang thật, đọc kịch bản, thêm phụ đề, zoom và thẻ kết, rồi giao 1920×1080 và 1080×1920.",
+        body: "Chúng tôi chụp trang thật, đọc kịch bản và thêm phụ đề, zoom cùng file SRT. $9.90 giao khung bạn chọn, tối đa 60 giây, với thẻ Made with XOOMOTION. $24.90 và $59.90 giao 16:9 và 9:16, không watermark. $59.90 tới 90 giây.",
       },
     ],
   },
   stats: [
-    { value: "16:9 + 9:16", label: "Mỗi video có cả khung ngang và khung dọc" },
+    { value: "16:9 + 9:16", label: "Cùng lúc ở gói $24.90 và $59.90" },
     { value: "12", label: "ngôn ngữ video" },
     { value: "{pack1}", label: "cho bản đầu tiên" },
     { value: "Bạn", label: "duyệt kịch bản trước" },
@@ -64,7 +64,7 @@ export const vi: Dictionary = {
     url: "URL",
     script: "Kịch bản",
     video: "Video",
-    caption: "Dán liên kết. Duyệt câu chữ. Nhận cả hai khung.",
+    caption: "Dán liên kết. Sửa kịch bản. Xuất theo gói của bạn.",
   },
   demo: {
     eyebrow: "Mẫu",
@@ -97,7 +97,7 @@ export const vi: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Short answers for each source. One credit still makes one video, up to 60 seconds, in both shapes.",
+    guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn sửa kịch bản trước.",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -132,7 +132,7 @@ export const vi: Dictionary = {
       website: {
         title: "Website to video",
         value: "Turn a live page into a narrated explainer.",
-        steps: ["Paste the URL", "Edit the scenes", "Render both shapes"],
+        steps: ["Paste the URL", "Edit the scenes", "Xuất khung hình của gói"],
         example: "Example: a 50-second tour of a product page.",
         cta: "Start from a website",
       },
@@ -169,7 +169,7 @@ export const vi: Dictionary = {
   pricing: {
     eyebrow: "Giá",
     title: "Mua credit. Không thuê bao.",
-    note: "Trả một lần bằng USD. Mỗi video tối đa 60 giây, gồm cả hai khung hình.",
+    note: "Trả một lần bằng USD. $9.90: 1 video, 60 giây, một khung. $24.90: 3 video, 60 giây, cả hai khung. $59.90: 8 video, 90 giây, cả hai khung.",
     oneTime: "một lần",
     cta: "Mua gói này",
     popular: "Được chọn nhiều nhất",
@@ -210,7 +210,7 @@ export const vi: Dictionary = {
         "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
-        "Upload your logo and brand colour",],
+        "Logo của bạn, góc dưới bên phải trên tấm nền trắng, và màu thương hiệu",],
     },
     perVideo: "{price} mỗi video",
     maxLength: "Tối đa 60 giây mỗi video",

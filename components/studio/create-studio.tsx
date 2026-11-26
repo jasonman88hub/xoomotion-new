@@ -6,6 +6,7 @@ import { MusicPicker, type MusicTrackOption } from "@/components/app/music-picke
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brandCopy } from "@/lib/brand-copy";
 import { createCopy, type CreateStep, type CreateTier } from "@/lib/create-notes";
 import type { MusicChoice, MusicStyle } from "@/lib/music";
 import type { Locale } from "@/lib/locales";
@@ -101,6 +102,7 @@ export function CreateStudio({
   brandColor: string | null;
 }) {
   const copy = createCopy(locale, tier);
+  const brand = brandCopy(locale);
   const fallback = pack1Language(locale) ? locale : "en";
   const initialLanguage = languageAllowed(locale, languageAccess) ? locale : fallback;
   const voices = fourVoices ? extendedVoices : pack1Voices;
@@ -281,32 +283,32 @@ export function CreateStudio({
         ))}
       </form>
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-        <h2 className="font-display text-xl font-semibold text-slate-900">{copy.brandTitle}</h2>
+        <h2 className="font-display text-xl font-semibold text-slate-900">{brand.title}</h2>
         {brandOpen ? (
           <form action="/api/account/brand" method="post" encType="multipart/form-data" className="mt-3 grid gap-3">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="next" value={`/${locale}/dashboard/new`} />
             {logoUrl ? <img src={logoUrl} alt="" className="h-16 w-16 rounded-lg border border-[#E2E8F0] object-contain" /> : null}
             <label className="text-sm text-slate-700">
-              Logo
+              {brand.logo}
               <input name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="mt-1 block w-full text-sm" />
             </label>
             <label className="text-sm text-slate-700">
               <input name="brandColor" type="color" defaultValue={brandColor ?? "#2563eb"} className="mr-2 h-9 w-14" />
-              {brandColor ?? "#2563eb"}
+              {brand.color}
             </label>
             <div className="flex gap-2">
-              <Button type="submit">{logoUrl ? "Replace" : "Upload"}</Button>
+              <Button type="submit">{logoUrl ? brand.replace : brand.upload}</Button>
               {logoUrl ? (
                 <Button type="submit" name="remove" value="1" variant="outline">
-                  Remove
+                  {brand.remove}
                 </Button>
               ) : null}
             </div>
           </form>
         ) : (
           <p className="mt-3 text-sm text-slate-500">
-            {copy.brandLocked}{" "}
+            {brand.locked}{" "}
             <a href={upgradeHref} className="font-medium text-[#2563EB] underline">
               {upgrade}
             </a>
