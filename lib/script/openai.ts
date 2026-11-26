@@ -1,4 +1,5 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
+import { captionClip, padNarrations } from "@/lib/script/compose";
 import { readEnv } from "@/lib/env";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
@@ -25,12 +26,12 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "When length.thin is false, the narration must reach length.minimum in length.unit. Speak every fact the beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain.",
+    "Every script must reach the tier minimum, even when length.thin is true. If the source is thin, explain each real fact more fully: the context, the problem it solves, how it works, who it is for, the benefit, the concrete step, and a recap. Do not invent numbers, names, claims, or features. Speak every listed fact. Explaining a real fact is not padding.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
     "Drop navigation, footer, cookie, and duplicate lines. Do not invent statistics.",
-    "Do not pad with filler. Do not put more than one sentence in a scene.",
+    "Do not invent filler. Do not put more than one sentence in a scene.",
     "Brand names that start with XOO stay spelled that way in the script. Speech will pronounce XOO as Zoo.",
     `Write the title, narration, captions, and end-card headline as a native ${name} speaker would explain this product.`,
     "Do not translate an English script word by word, and do not leave those fields in English unless the requested language is English.",
@@ -126,12 +127,15 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
   const unit = plan[0]?.unit ?? (input.language === "zh-CN" || input.language === "zh-TW" ? "chars" : "words");
   const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
   const measured = plan.length > 0 ? measureNarration(input.language, narration) : 0;
-  if (!coverage.thin && measured < floor) {
+  const band = durationBand(input.maxSeconds ?? 60);
+  if (seconds < band.targetMin || measured < floor) {
+    const thinNote = coverage.thin
+      ? "The source is thin, so explain each real fact more fully: context, the problem it solves, how it works, who it is for, the benefit, the concrete step, and a recap. Do not invent numbers, names, claims, or features."
+      : "Place every unused fact. Do not invent facts.";
     notes.unshift(
-      `The source is not thin (${coverage.reason}). Narration is ${measured} ${unit}; reach at least ${floor} ${unit} by placing every unused fact. Do not invent facts.`,
+      `The draft is ${Math.round(seconds)} seconds and ${measured} ${unit}. Every script must reach ${band.targetMin} to ${band.targetMax} seconds, at least ${floor} ${unit}. ${thinNote}`,
     );
   }
-  const band = durationBand(input.maxSeconds ?? 60);
   if (seconds > band.allowedMax) {
     notes.push(
       `The draft is ${Math.round(seconds)} seconds, over the allowed maximum of ${band.allowedMax}. Shorten it without dropping headline numbers or the closing domain. The target is ${band.targetMin} to ${band.targetMax} seconds.`,
@@ -168,8 +172,7 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
 export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const coverage = sourceCoverage(input);
-  const maxAttempts = coverage.thin ? 3 : 4;
+  const maxAttempts = 5;
   let revision = "";
   let best: ModelDraft | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
@@ -186,24 +189,54 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     const notes = scriptRevisionNotes(input, script, seconds);
     const lengthBand = durationBand(input.maxSeconds ?? 60);
     const aim = (lengthBand.targetMin + lengthBand.targetMax) / 2;
-    const measured = measureNarration(input.language, script.scenes.map((scene) => scene.narration).join(" "));
-    const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
-    const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
-    const shortPenalty = !coverage.thin && measured < floor ? (floor - measured) * 40 : 0;
-    const score = shortPenalty + notes.length * 300 + Math.abs(seconds - aim);
+    const under = Math.max(0, lengthBand.targetMin - seconds);
+    const over = Math.max(0, seconds - lengthBand.allowedMax);
+    const score = (under + over) * 500 + notes.length * 200 + Math.abs(seconds - aim);
     if (!best || score < bestScore) {
       best = { ...script, modelAttempts: attempt, model: scriptModel() };
       bestScore = score;
     }
-    const ready = coverage.thin ? notes.length === 0 || attempt >= 3 : seconds >= coverage.target && notes.length === 0;
-    if (ready || attempt === maxAttempts) {
+    const inBand = seconds >= lengthBand.targetMin && seconds <= lengthBand.allowedMax;
+    if ((inBand && notes.length === 0) || attempt === maxAttempts) {
       const chosen = best ?? { ...script, modelAttempts: attempt, model: scriptModel() };
-      return { ...ensureClose(chosen, input.outline), modelAttempts: attempt, model: scriptModel() };
+      return { ...finishDraft(chosen, input), modelAttempts: attempt, model: scriptModel() };
     }
     revision = notes.join(" ");
   }
   if (!best) throw new Error("OpenAI returned an empty script");
-  return { ...ensureClose(best, input.outline), modelAttempts: best.modelAttempts, model: scriptModel() };
+  return { ...finishDraft(best, input), modelAttempts: best.modelAttempts, model: scriptModel() };
+}
+
+function finishDraft(script: ModelDraft, input: DraftInput): ModelDraft {
+  const maxSeconds = input.maxSeconds ?? 60;
+  const closed = ensureClose(fillToBand(script, maxSeconds), input.outline);
+  const band = durationBand(maxSeconds);
+  const scenes = [...closed.scenes];
+  while (estimateScriptSeconds({ provider: "openai", versions: [{ ...closed, scenes }] }) > band.allowedMax && scenes.length > 2) {
+    const expandAt = scenes.findIndex((scene, index) => index > 0 && index < scenes.length - 1 && scene.id.startsWith("expand-"));
+    if (expandAt < 0) break;
+    scenes.splice(expandAt, 1);
+  }
+  return { ...script, ...closed, scenes };
+}
+
+function fillToBand(script: VideoScript, maxSeconds: number): VideoScript {
+  const lines = padNarrations(script.scenes.map((scene) => scene.narration), maxSeconds);
+  return {
+    ...script,
+    scenes: lines.map((narration, index) => {
+      const existing = script.scenes.find((scene) => scene.narration === narration);
+      if (existing) return existing;
+      return {
+        id: `expand-${index}`,
+        narration,
+        caption: captionClip(narration, script.language),
+        focusText: captionClip(narration, script.language),
+        zoom: false,
+        beat: "expand",
+      };
+    }),
+  };
 }
 
 async function requestScript(input: DraftInput, key: string, revision: string) {

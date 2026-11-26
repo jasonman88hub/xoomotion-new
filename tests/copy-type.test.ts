@@ -175,6 +175,11 @@ test("fallback scripts hook, turn, and close without file names, meta, or duplic
   }
   const direct = draftWithTemplate({ sourceType: "upload", language: "en", outline: pitch, style: "professional", maxSeconds: 60 });
   assert.doesNotMatch(direct.scenes.map((scene) => scene.narration).join(" "), /seed-deck\.pptx/i);
+  for (const outline of [pitch, howto]) {
+    const filled = draftWithTemplate({ sourceType: "upload", language: "en", outline, style: "professional", maxSeconds: 60 });
+    const seconds = estimateScriptSeconds({ provider: "template", versions: [filled] });
+    assert.ok(seconds >= 60 && seconds <= 70, `${outline.title} ${seconds}`);
+  }
 });
 
 test("the core message uses the brand and stays grammatical", () => {

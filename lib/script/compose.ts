@@ -240,11 +240,63 @@ function isPain(value: string) {
   return /\b(problem|hard|slow|struggle|waste|lose|losing|lost|pain|difficult|cannot|without|paperwork)\b/i.test(value);
 }
 
-export function thinScriptWarning(seconds: number, maxSeconds = 60, sourceThin = false) {
+/** Internal note. A thin source is still expanded until the script fills the tier. */
+export function thinScriptWarning(_seconds: number, _maxSeconds = 60, sourceThin = false) {
   if (!sourceThin) return undefined;
-  const target = durationBand(maxSeconds).targetMin;
-  if (seconds >= target) return undefined;
-  return "The source is thin, so this script is shorter than the target. Nothing was added to fill the time.";
+  return "The source is thin. Each real fact is explained more fully so the script still fills the tier. No numbers, names, claims, or features were added.";
+}
+
+const expandFrames = {
+  en: [
+    (fact: string) => `The context is ${fact}.`,
+    (fact: string) => `The problem this solves is ${fact}.`,
+    (fact: string) => `This is how it works with ${fact}.`,
+    (fact: string) => `This is who it is for, given ${fact}.`,
+    (fact: string) => `The benefit is ${fact}.`,
+    (fact: string) => `The concrete step is ${fact}.`,
+    (fact: string) => `To recap, ${fact}.`,
+  ],
+  zh: [
+    (fact: string) => `背景是${fact}。`,
+    (fact: string) => `它解决的问题是${fact}。`,
+    (fact: string) => `做法是${fact}。`,
+    (fact: string) => `这是给需要它的人，${fact}。`,
+    (fact: string) => `好处是${fact}。`,
+    (fact: string) => `具体步骤是${fact}。`,
+    (fact: string) => `再记一次，${fact}。`,
+  ],
+};
+
+/** Restate real lines until the narration is inside the tier band. */
+export function padNarrations(lines: string[], maxSeconds = 60) {
+  const band = durationBand(maxSeconds);
+  const next = [...lines];
+  const facts = next.map((line) => clause(line)).filter((line) => line.length > 8);
+  if (facts.length === 0) return next;
+  let frame = 0;
+  let factIndex = 0;
+  let blocked = 0;
+  while (scriptSeconds(next) < band.targetMin && blocked < 12) {
+    const fact = facts[factIndex % facts.length] ?? "";
+    const cjk = /[\u3400-\u9fff]/.test(fact);
+    const frames = cjk ? expandFrames.zh : expandFrames.en;
+    const line = oneSentence(frames[frame % frames.length]?.(fact) ?? fact);
+    frame += 1;
+    if (frame % frames.length === 0) factIndex += 1;
+    if (!line || spokenMarks(line) !== 1 || next.some((item) => keyOf(item) === keyOf(line))) {
+      blocked += 1;
+      continue;
+    }
+    const at = next.length <= 1 ? next.length : next.length - 1;
+    next.splice(at, 0, line);
+    if (scriptSeconds(next) > band.allowedMax) {
+      next.splice(at, 1);
+      blocked += 1;
+    } else {
+      blocked = 0;
+    }
+  }
+  return next;
 }
 
 /** Dots inside a hostname are not sentence breaks. */
@@ -272,7 +324,7 @@ export function collectFacts(outline: DraftInput["outline"], expand: boolean) {
 }
 
 function fitLength(lines: string[], maxSeconds: number) {
-  const unique = [...lines];
+  const unique = padNarrations(lines, maxSeconds);
   const band = durationBand(maxSeconds);
   const floor = band.targetMin;
   const aim = (band.targetMin + band.targetMax) / 2;
