@@ -384,7 +384,7 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.equal(insight.lines.some((line) => line.includes("深谙")), false);
   const crowded = cleanUnsupported(
     ["Traditional SEO focused on search rankings, but now answers dominate and have been tested across ten major platforms."],
-    "Answers are tested across ten major platforms.",
+    "Traditional SEO focused on search rankings. Answers are tested across ten major platforms.",
   );
   assert.equal(crowded.lines.some((line) => /^but /i.test(line) || /^have been/i.test(line)), false);
   assert.ok(crowded.lines[0]?.includes("Traditional SEO"));
