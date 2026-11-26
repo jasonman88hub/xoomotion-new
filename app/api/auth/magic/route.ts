@@ -4,7 +4,6 @@ import { readEnv } from "@/lib/env";
 import { allowOnScreenMagicLink } from "@/lib/magic-link";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
-import { siteUrl } from "@/lib/site";
 import { hashToken, newToken } from "@/lib/tokens";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,10 +26,9 @@ export async function POST(request: Request) {
     },
   });
   const verifyPath = `/${locale}/magic?token=${encodeURIComponent(token)}&next=${encodeURIComponent(next)}`;
-  const link = `${siteUrl()}${verifyPath}`;
   const resend = readEnv("RESEND_API_KEY");
   if (resend) {
-    const sent = await sendMagicLinkEmail({ to: email, link, locale });
+    const sent = await sendMagicLinkEmail({ to: email, token, nextPath: next, locale });
     if (sent.sent) {
       return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
     }

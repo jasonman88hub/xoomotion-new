@@ -1,11 +1,8 @@
 import { hashPassword, replaceUserSessions } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
-import { fill } from "@/lib/i18n/fill";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { isLocale, type Locale } from "@/lib/locales";
 import { getPrisma } from "@/lib/prisma";
-import { siteUrl } from "@/lib/site";
+import { renderResetEmail, renderVerifyEmail } from "@/lib/email-links";
 import { hashToken, newToken } from "@/lib/tokens";
 
 /**
@@ -138,10 +135,6 @@ export function prismaResetStore(userId: string): ResetStore | null {
   };
 }
 
-function asLocale(locale: string): Locale {
-  return isLocale(locale) ? locale : "en";
-}
-
 /**
  * Sends through Resend when RESEND_API_KEY is set. A missing key is logged
  * and the caller still shows a generic message. Outside production the link
@@ -157,25 +150,21 @@ export async function deliverAccountLink(input: { to: string; subject: string; t
 }
 
 export async function sendVerifyLink(input: { to: string; token: string; locale: string }) {
-  const locale = asLocale(input.locale);
-  const email = getDictionary(locale).email;
-  const link = `${siteUrl()}/api/auth/verify?token=${encodeURIComponent(input.token)}&locale=${locale}`;
+  const message = renderVerifyEmail(input.locale, input.token);
   return deliverAccountLink({
     to: input.to,
-    subject: email.verifySubject,
-    text: fill(email.verifyBody, { link }),
-    link,
+    subject: message.subject,
+    text: message.text,
+    link: message.links[0] ?? "",
   });
 }
 
 export async function sendResetLink(input: { to: string; token: string; locale: string }) {
-  const locale = asLocale(input.locale);
-  const email = getDictionary(locale).email;
-  const link = `${siteUrl()}/${locale}/reset?token=${encodeURIComponent(input.token)}`;
+  const message = renderResetEmail(input.locale, input.token);
   return deliverAccountLink({
     to: input.to,
-    subject: email.resetSubject,
-    text: fill(email.resetBody, { link }),
-    link,
+    subject: message.subject,
+    text: message.text,
+    link: message.links[0] ?? "",
   });
 }
