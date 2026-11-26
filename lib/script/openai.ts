@@ -22,7 +22,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Narration is spoken aloud as one tight sentence per scene. English captions are at most 8 words. Chinese captions are at most 16 characters. Never use a raw heading, a nav label, or a fragment such as a two-word title as the caption.",
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
     "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
-    "For a 60 second tier, target 45 to 60 seconds and do not exceed 66. For a 90 second tier, target 70 to 90 seconds and do not exceed 120. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the allowed maximum. Never pad with silence or filler.",
+    "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
     "When length.thin is false, the narration must reach length.minimum in length.unit. Speak every fact the beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain.",
@@ -184,7 +184,8 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     const notes = scriptRevisionNotes(input, script, seconds);
-    const aim = durationBand(input.maxSeconds ?? 60).tierSeconds >= 90 ? 80 : 52;
+    const lengthBand = durationBand(input.maxSeconds ?? 60);
+    const aim = (lengthBand.targetMin + lengthBand.targetMax) / 2;
     const measured = measureNarration(input.language, script.scenes.map((scene) => scene.narration).join(" "));
     const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
     const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));

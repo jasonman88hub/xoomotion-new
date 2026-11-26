@@ -48,12 +48,12 @@ export function estimateScriptSeconds(script: StoredScript) {
   return Math.max(0, ...perVersion);
 }
 
-/** 60s tiers aim for 45–60s and may run to 66s. The $59.90 tier aims for 70–90s and may run to 120s. */
+/** 60s tiers run 60–70s. The $59.90 tier runs 90–120s. */
 export function durationBand(maxSeconds = MAX_VIDEO_SECONDS) {
   if (maxSeconds >= MAX_VIDEO_SECONDS_PACK6) {
-    return { tierSeconds: 90, targetMin: 70, targetMax: 90, allowedMax: 120 };
+    return { tierSeconds: 90, targetMin: 90, targetMax: 120, allowedMax: 120 };
   }
-  return { tierSeconds: 60, targetMin: 45, targetMax: 60, allowedMax: 66 };
+  return { tierSeconds: 60, targetMin: 60, targetMax: 70, allowedMax: 70 };
 }
 
 export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
@@ -63,7 +63,7 @@ export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SEC
   return { seconds, ok: seconds <= band.allowedMax && narrationChars(script) <= chars };
 }
 
-/** A cut past the 60s headroom needs a $59.90 credit. Nothing may pass 120 seconds. */
+/** A cut past 70 seconds needs a $59.90 credit. Nothing may pass 120 seconds. */
 export function tierForDuration(seconds: number, featureTier: "pack1" | "pack3" | "pack6") {
   const standard = durationBand(MAX_VIDEO_SECONDS);
   const long = durationBand(MAX_VIDEO_SECONDS_PACK6);

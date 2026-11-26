@@ -297,7 +297,8 @@ test("a free-report call to action is not a research report, and the close names
     style: "professional",
     outline: pitch,
   });
-  assert.equal(pitchCoverage.thin, false);
+  assert.equal(pitchCoverage.thin, true);
+  assert.match(pitchCoverage.reason, /under 60s/);
   const howtoCoverage = sourceCoverage({
     sourceType: "upload",
     language: "en",

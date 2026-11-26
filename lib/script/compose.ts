@@ -275,7 +275,7 @@ function fitLength(lines: string[], maxSeconds: number) {
   const unique = [...lines];
   const band = durationBand(maxSeconds);
   const floor = band.targetMin;
-  const aim = band.tierSeconds >= 90 ? 80 : 52;
+  const aim = (band.targetMin + band.targetMax) / 2;
   while (scriptSeconds(unique) > band.allowedMax && unique.length > 2) {
     let drop = 1;
     let best = Number.POSITIVE_INFINITY;
