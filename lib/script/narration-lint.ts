@@ -138,17 +138,15 @@ function repeatedAskNotes(lines: string[]) {
 
 function semanticDuplicateNotes(lines: string[]) {
   const sets = lines.map((line) => claimTokens(line));
-  const seen = new Map<string, number>();
-  for (const set of sets) for (const token of set) seen.set(token, (seen.get(token) ?? 0) + 1);
   const notes: string[] = [];
   for (let left = 0; left < lines.length; left += 1) {
     for (let right = left + 1; right < lines.length; right += 1) {
-      const shared = [...(sets[left] ?? [])].filter((token) => sets[right]?.has(token) && (seen.get(token) ?? 0) <= 2);
-      const openerClose = left === 0 && right === lines.length - 1;
       const allShared = [...(sets[left] ?? [])].filter((token) => sets[right]?.has(token));
       const minSize = Math.min(sets[left]?.size ?? 0, sets[right]?.size ?? 0);
+      const openerClose = left === 0 && right === lines.length - 1;
       const restatesOpener = openerClose && minSize >= 4 && allShared.length >= 3 && allShared.length / minSize >= 0.35;
-      if (shared.length >= 3) {
+      const sameFact = !openerClose && allShared.length >= 3 && minSize > 0 && allShared.length / minSize >= 0.32;
+      if (sameFact) {
         notes.push(`Lines ${left + 1} and ${right + 1} restate the same fact. Keep it in one beat and expand a different source detail in the other.`);
       } else if (restatesOpener) {
         notes.push("The close restates the opening claim. Rewrite the last line so it does not repeat line 1.");
@@ -339,7 +337,7 @@ export function cleanUnsupported(lines: string[], source: string) {
       dropped.push(merged[0]);
       text = text.replace(merged[0], merged[1] ?? "");
     }
-    const pieces = text.split(/(?<=[，,；;])/);
+    const pieces = splitClauses(text, true);
     const kept = pieces.filter((piece) => {
       const reason = unsupportedClause(piece, source);
       if (!reason) return true;
@@ -376,15 +374,19 @@ function repairFragment(line: string) {
   if (bare.split(/\s+/).length > 8) return line;
   if (/^no credit card/i.test(bare)) return "No credit card is required.";
   if (/^a free audit$/i.test(bare)) return "You can get a free audit.";
-  const participle = bare.match(/^(\w+?)ing\b\s*(.*)$/i);
-  if (participle?.[2]) return `It ${participle[1].toLowerCase()}s ${participle[2]}.`;
-  return `This includes ${bare.charAt(0).toLowerCase()}${bare.slice(1)}.`;
+  return line;
+}
+
+function splitClauses(text: string, keepDelimiter = false) {
+  const shielded = text.replace(/(\d),(\d)/g, "$1§$2");
+  const parts = shielded.split(/(?<=[，,；;])/).map((piece) => piece.replace(/§/g, ","));
+  if (keepDelimiter) return parts.filter((piece) => piece.trim());
+  return parts.map((piece) => piece.replace(/[，,；;]\s*$/g, "").trim()).filter(Boolean);
 }
 
 function splitQualifierDrift(text: string, source: string) {
   if (!qualifierDrift(text, source)) return [text];
-  const pieces = text
-    .split(/[，,；;]|\s+\band\b\s+/i)
+  const pieces = splitClauses(text).flatMap((piece) => piece.split(/\s+\band\b\s+/i))
     .map((piece) => piece.replace(/^(?:and|with|so)\s+/i, "").trim())
     .filter(Boolean);
   if (pieces.length < 2) return [text];
@@ -399,9 +401,7 @@ function splitQualifierDrift(text: string, source: string) {
       }
       continue;
     }
-    for (const qualifier of qualifiersIn(piece)) kept.push(qualifier);
-    const stripped = piece.replace(/免费|无需信用卡|\bfree\b|no credit card|\b\d+\s+days?\b|\d+\s*天/gi, "").replace(/\s+/g, " ").trim();
-    if (stripped) kept.push(stripped);
+    kept.push(piece);
   }
   return kept.length > 0 ? kept : [text];
 }
