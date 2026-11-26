@@ -66,7 +66,7 @@ export function scriptUserMessage(input: DraftInput) {
   };
 }
 
-export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
+export async function draftWithOpenAI(input: DraftInput, options?: { allowShort?: boolean }): Promise<VideoScript> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
   const model = readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
@@ -105,7 +105,7 @@ export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
   const script = { ...parsed, language: input.language };
   const maxSeconds = input.maxSeconds ?? 60;
   const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
-  if (maxSeconds <= 60 && seconds < 40 && collectFacts(input.outline, true).length >= 8) {
+  if (!options?.allowShort && maxSeconds <= 60 && seconds < 40 && collectFacts(input.outline, true).length >= 8) {
     throw new Error("Script is under 40 seconds");
   }
   return script;
