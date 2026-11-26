@@ -65,6 +65,9 @@ function r2Client(config: R2Config) {
         accessKeyId: config.accessKeyId,
         secretAccessKey: config.secretAccessKey,
       },
+      // R2 rejects the default flexible checksum headers with 403 on GET and HEAD.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
   }
   return client;

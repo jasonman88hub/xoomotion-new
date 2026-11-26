@@ -61,7 +61,7 @@ async function fetchPublicVoices(language: string, locale?: string): Promise<Hey
   url.searchParams.set("language", language);
   url.searchParams.set("limit", "20");
   if (locale) url.searchParams.set("locale", locale);
-  const response = await fetch(url, {
+  const response = await fetchHeyGen(url, {
     headers: { "x-api-key": key, accept: "application/json" },
     signal: AbortSignal.timeout(20000),
   });
@@ -71,6 +71,23 @@ async function fetchPublicVoices(language: string, locale?: string): Promise<Hey
   }
   const payload = (await response.json()) as { data?: HeygenListedVoice[] };
   return Array.isArray(payload.data) ? payload.data : [];
+}
+
+async function fetchHeyGen(url: URL, init: RequestInit) {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const response = await fetch(url, init);
+      if (response.ok || response.status === 400 || (response.status < 500 && response.status !== 429)) {
+        return response;
+      }
+      lastError = new Error(`HeyGen voice list failed (${response.status})`);
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error("HeyGen voice list failed");
+    }
+    if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
+  }
+  throw lastError ?? new Error("HeyGen voice list failed");
 }
 
 async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string }) {
