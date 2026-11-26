@@ -1,6 +1,7 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
 import { claimGrounded, cleanUnsupported, lintNarration, normalizeNarration, omitRestatements } from "@/lib/script/narration-lint";
+import { runScriptPipeline, ScriptRejectedError } from "@/lib/script/pipeline";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
@@ -131,6 +132,9 @@ export type ModelDraft = VideoScript & {
   fidelityClaims?: FidelityClaim[];
   /** What the extra length retry did when the draft was still under the minimum. */
   lengthNote?: string;
+  latencyMs?: number;
+  promptTokens?: number;
+  completionTokens?: number;
 };
 
 /** What still has to change before a model draft is long enough and follows the source. */
@@ -201,23 +205,10 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
   return notes;
 }
 
-export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
+export async function draftWithOpenAI(input: DraftInput, model = scriptModel()): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const primaryName = scriptModel();
-  const primary = await draftWithModel(input, key, primaryName);
-  if (primary && draftAcceptable(primary, input)) return applyFidelityReview(primary, input, key);
-  if (primaryName !== scriptStrongerModel()) {
-    let stronger: ModelDraft | null = null;
-    try {
-      stronger = await draftWithModel(input, key, scriptStrongerModel());
-    } catch {
-      stronger = null;
-    }
-    if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return applyFidelityReview(stronger, input, key);
-  }
-  if (primary) return applyFidelityReview(primary, input, key);
-  throw new Error("OpenAI returned an empty script");
+  return runScriptPipeline(input, key, model);
 }
 
 function trimIfOver(script: ModelDraft, input: DraftInput): ModelDraft {
@@ -295,12 +286,6 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
     if (estimateScriptSeconds({ provider: "openai", versions: [grounded] }) > band.allowedMax) {
       grounded = trimIfOver(grounded, input);
     }
-    if (estimateScriptSeconds({ provider: "openai", versions: [grounded] }) < band.targetMin) {
-      const filled = appendUnusedSource(grounded, input);
-      if (estimateScriptSeconds({ provider: "openai", versions: [filled] }) > estimateScriptSeconds({ provider: "openai", versions: [grounded] })) {
-        grounded = filled;
-      }
-    }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [grounded] });
     const lint = reviewOf(grounded, input);
     const clean = lint.duplicates.length + lint.cliches.length + lint.fidelity.length + lint.clarity.length === 0;
@@ -326,9 +311,16 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
       notes.push(`Expansion ${pass} failed. The draft stayed at ${started}s.`);
     }
   }
+  const finalLint = reviewOf(grounded, input);
+  const finalProblems = [
+    ...finalLint.duplicates,
+    ...finalLint.cliches,
+    ...finalLint.fidelity,
+    ...finalLint.clarity,
+  ];
   const finalSeconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [grounded] }));
-  if (finalSeconds < band.targetMin) throw new ScriptUnderFloorError(finalSeconds, band.targetMin);
-  return { ...trimIfOver(grounded, input), lengthNote: notes.join(" ") };
+  if (finalSeconds < band.targetMin) finalProblems.push(`Script is ${finalSeconds}s, under the ${band.targetMin}s floor.`);
+  throw new ScriptRejectedError(finalProblems.length > 0 ? finalProblems : ["The script failed a check."]);
 }
 
 function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {
@@ -443,24 +435,6 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
   const after = reviewOf({ ...script, ...closed }, input);
   if (after.fidelity.length > before.fidelity.length) return { ...script, fidelityClaims: keptClaims };
   return { ...script, ...closed, fidelityClaims: keptClaims };
-}
-
-function appendUnusedSource(script: ModelDraft, input: DraftInput): ModelDraft {
-  const extra = unusedSourceSentences(sourceText(input.outline), script.scenes.map((scene) => scene.narration));
-  if (extra.length === 0) return script;
-  const scenes = [...script.scenes];
-  const close = scenes[scenes.length - 1];
-  const body = scenes.slice(0, -1);
-  for (const sentence of extra) {
-    body.push({
-      id: `source-${body.length + 1}`,
-      narration: sentence,
-      caption: sentence.slice(0, 24),
-      zoom: false,
-    });
-  }
-  if (close) body.push(close);
-  return groundDraft({ ...script, scenes: body }, input);
 }
 
 function unusedSourceSentences(source: string, lines: string[]) {

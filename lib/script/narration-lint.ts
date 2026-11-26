@@ -48,7 +48,8 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /streamlin/i, label: "editorial spin" },
   { pattern: /making [\s\S]{0,40}(clear|organized|simple|easy)/i, label: "editorial spin" },
   { pattern: /ensuring only/i, label: "editorial spin" },
-  { pattern: /取决于|优先解决|决策|就等于/, label: "editorial spin" },
+  { pattern: /取决于|优先解决|决策|就等于|本可用于患者服务|简化了操作流程/, label: "editorial spin" },
+  { pattern: /making your brand visible|as tested across/i, label: "editorial spin" },
 ];
 
 /** Ranking phrases that count only when the source states that exact phrase. */

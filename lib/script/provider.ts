@@ -4,6 +4,7 @@ import { scriptRuleFailure, sourceCoverage } from "@/lib/script/beats";
 import { thinScriptWarning } from "@/lib/script/compose";
 import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI, ScriptUnderFloorError } from "@/lib/script/openai";
+import { ScriptRejectedError, ScriptTooThinError } from "@/lib/script/pipeline";
 import { draftWithTemplate } from "@/lib/script/template";
 import { narrationStyles, type DraftInput, type NarrationStyle, type StoredScript, type VideoLanguage } from "@/lib/script/types";
 
@@ -57,7 +58,7 @@ export async function draftStoredScript(input: {
         versions.push(drafted);
         continue;
       } catch (error) {
-        if (error instanceof ScriptUnderFloorError) throw error;
+        if (error instanceof ScriptUnderFloorError || error instanceof ScriptRejectedError || error instanceof ScriptTooThinError) throw error;
         warning = error instanceof Error ? error.message : "OpenAI draft failed";
       }
     }
