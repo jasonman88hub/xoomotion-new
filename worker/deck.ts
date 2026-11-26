@@ -33,7 +33,7 @@ async function docxPages(file: string, dir: string) {
         `<text x="110" y="${360 + lineIndex * 90}" font-family="${captionFontFamily}" font-size="36" fill="#3d3832">${escapeXml(line)}</text>`,
     )
     .join("")}
-  <text x="96" y="1000" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · document</text>
+  <text x="96" y="880" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · document</text>
 </svg>`;
   const target = path.join(dir, "deck-1.png");
   await writeFile(target, await sharp(Buffer.from(svg)).png().toBuffer());
@@ -74,7 +74,7 @@ async function pptxPages(file: string, dir: string) {
         `<text x="110" y="${360 + lineIndex * 90}" font-family="${captionFontFamily}" font-size="36" fill="#3d3832">${escapeXml(line)}</text>`,
     )
     .join("")}
-  <text x="96" y="1000" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · slide ${index + 1}</text>
+  <text x="96" y="880" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · slide ${index + 1}</text>
 </svg>`;
     const target = path.join(dir, `deck-${index + 1}.png`);
     await writeFile(target, await sharp(Buffer.from(svg)).png().toBuffer());
