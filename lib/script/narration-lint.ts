@@ -284,10 +284,14 @@ function blendedOutcome(line: string, source: string) {
 function vagueOpener(line: string, source: string) {
   if (/取决于|优先解决|ever wondered|in today/i.test(line)) return true;
   if (!source.trim()) return false;
+  const hanShare = (value: string) => [...value].filter((char) => /\p{Script=Han}/u.test(char)).length / Math.max(1, value.replace(/\s+/g, "").length);
+  if (hanShare(line) > 0.4 !== hanShare(source) > 0.4) return false;
   return !mapsToSource(line, source);
 }
 
 function mapsToSource(clause: string, source: string) {
+  const number = clause.match(/\d+/)?.[0];
+  if (number && source.includes(number)) return true;
   if (anchors(clause, source).length > 0) return true;
   const sourceFold = source.toLowerCase();
   const words = clause.toLowerCase().match(/[a-z]{5,}/g) ?? [];
@@ -368,6 +372,7 @@ export function isFragment(line: string) {
     if (/^\d+天内?$/.test(compact)) return true;
     if (han < 8) return true;
     if (/^(覆盖|支持|让|错过|取决于)/.test(compact)) return true;
+    if (/时$/.test(compact) && !compact.includes("，")) return true;
     return false;
   }
   if (/^(making|ensuring|supporting|tested|building)\b/i.test(bare)) return true;
@@ -393,20 +398,6 @@ export function cleanUnsupported(lines: string[], source: string) {
   const next: string[] = [];
   for (const line of lines) {
     let text = stripSpin(normalizeNarration(line), source);
-    const merged = text.match(/\b(\d+)\s+or\s+(\d+)\b/i);
-    if (merged && !source.toLowerCase().includes(`${merged[1]} or ${merged[2]}`.toLowerCase())) {
-      dropped.push(merged[0]);
-      text = text.replace(merged[0], merged[1] ?? "");
-    }
-    const pieces = splitClauses(text, true);
-    const kept = pieces.filter((piece) => {
-      const reason = unsupportedClause(piece, source);
-      if (!reason) return true;
-      dropped.push(piece.trim());
-      return false;
-    });
-    text = kept.join("").replace(/[，,]\s*$/g, "").trim();
-    if (!text) continue;
     const spelled = text.match(/\b(fourteen|fifteen|thirty|forty|fifty)\b/i);
     if (spelled) {
       const digits = ({ fourteen: "14", fifteen: "15", thirty: "30", forty: "40", fifty: "50" } as Record<string, string>)[spelled[1].toLowerCase()] ?? "";
@@ -415,6 +406,21 @@ export function cleanUnsupported(lines: string[], source: string) {
         text = text.replace(spelled[0], digits);
       }
     }
+    const merged = text.match(/\b(\d+)\s+or\s+(\d+)\b/i);
+    if (merged && !source.toLowerCase().includes(`${merged[1]} or ${merged[2]}`.toLowerCase())) {
+      dropped.push(merged[0]);
+      text = text.replace(merged[0], merged[1] ?? "");
+    }
+    const pieces = splitClauses(text, true);
+    const kept = pieces.filter((piece) => {
+      const reason = unsupportedClause(piece, source);
+      const unmapped = unmappedClause(piece, 0, source).length > 0;
+      if (!reason && !unmapped) return true;
+      dropped.push(piece.trim());
+      return false;
+    });
+    text = kept.join("").replace(/^[，,\s]*(?:and|but|so)\s+/i, "").replace(/[，,]\s*$/g, "").trim();
+    if (!text) continue;
     const parts = splitForClarity(text);
     for (const part of parts) {
       for (const piece of splitQualifierDrift(part, source)) {
@@ -430,19 +436,14 @@ function joinFragments(lines: string[]) {
   const next: string[] = [];
   let pending = "";
   for (const line of lines) {
-    const glue = /\p{Script=Han}/u.test(`${line}${next.at(-1) ?? ""}${pending}`) ? "，" : ", ";
+    const time = line.replace(/[.!?。]+$/g, "").replace(/\s+/g, "");
     if (!isFragment(line)) {
-      const sentence = pending ? finishSentence(`${pending.replace(/[，,。.]?$/g, "")}${glue}${line.replace(/[.!?。]+$/g, "")}`) : line;
+      const sentence = /^\d+天/.test(pending) ? finishSentence(`${pending}，${line.replace(/[.!?。]+$/g, "")}`) : line;
       next.push(sentence);
       pending = "";
       continue;
     }
-    const bit = line.replace(/[.!?。]+$/g, "");
-    if (next.length > 0) {
-      next[next.length - 1] = finishSentence(`${next[next.length - 1].replace(/[。.]?$/g, "")}${glue}${bit}`);
-    } else {
-      pending = pending ? `${pending}${glue}${bit}` : bit;
-    }
+    if (/^\d+天/.test(time)) pending = time;
   }
   if (pending && next.length > 0) {
     next[next.length - 1] = finishSentence(`${pending}，${next[next.length - 1].replace(/[.!?。]+$/g, "")}`);
@@ -456,7 +457,7 @@ function stripSpin(text: string, source: string) {
     /,?\s*streamlin\w*[^，,。.]*/gi,
     /,?\s*making\s+[^，,。.]{0,50}\b(clear|organized|simple|easy)\b/gi,
     /,?\s*ensuring only\b[^，,。.]*/gi,
-    /，?[^，。]{0,16}(取决于|优先解决|决策|就等于)[^，。]*/g,
+    /，?[^，。]{0,16}(取决于|优先解决|决策|就等于|影响了|推动了)[^，。]*/g,
   ];
   for (const pattern of cuts) {
     next = next.replace(pattern, (match) => (source.includes(match.trim()) ? match : ""));
