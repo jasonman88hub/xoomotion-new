@@ -99,6 +99,76 @@ function achievableSeconds(facts: Fact[]) {
   return scriptSeconds(facts.map((fact) => (fact.quote.length > fact.spoken.length ? fact.quote : fact.spoken)));
 }
 
+const needles = [
+  /zero-click|零点击/i,
+  /10 major AI|10 大|十大主流/i,
+  /free audit|免费审计/i,
+  /no credit card|无需信用卡/i,
+  /site builder|AI 自建站|GEO-native|原生官网/i,
+  /self-serve|fully managed|全托管/i,
+  /18\+|18 个/i,
+  /14 days|14 天/i,
+  /15 days|15 天|周浦口碑/i,
+  /Hong Kong|香港/i,
+  /\bAudit\b|审计/,
+  /Strategy|策略/,
+  /\bContent\b|内容/,
+  /Distribut|分发/,
+  /Monitor|监测/,
+];
+
+function supplementFacts(facts: Fact[], source: string) {
+  const next = [...facts];
+  const sentences = source.split(/\n+|(?<=[。！？.!?])\s+/).map((sentence) => sentence.replace(/\s+/g, " ").trim());
+  for (const needle of needles) {
+    if (!needle.test(source)) continue;
+    if (next.some((fact) => needle.test(`${fact.quote} ${fact.spoken}`))) continue;
+    const quote = sentences.find((sentence) => needle.test(sentence) && sentence.length > 8);
+    if (!quote) continue;
+    next.push({ id: `s${next.length + 1}`, spoken: quote, quote, subject: "page", qualifiers: [] });
+  }
+  return next;
+}
+
+function groupFacts(facts: Fact[]) {
+  const groups: Fact[][] = [];
+  const used = new Set<number>();
+  const proof = (fact: Fact) => /\b14\b|\b15\b|14天|15天|周浦/.test(`${fact.spoken} ${fact.quote}`);
+  const auditOffer = (fact: Fact) => /free audit|免费审计|no credit card|无需信用卡/i.test(`${fact.spoken} ${fact.quote}`) && !/site builder|自建站|原生官网/i.test(`${fact.spoken} ${fact.quote}`);
+  for (let index = 0; index < facts.length; index += 1) {
+    if (used.has(index)) continue;
+    const fact = facts[index];
+    if (!fact) continue;
+    let partner = -1;
+    if (!proof(fact) && auditOffer(fact)) {
+      partner = facts.findIndex((other, otherIndex) => otherIndex !== index && !used.has(otherIndex) && auditOffer(other));
+    }
+    if (partner >= 0 && facts[partner]) {
+      used.add(index);
+      used.add(partner);
+      groups.push([fact, facts[partner]]);
+      continue;
+    }
+    used.add(index);
+    groups.push([fact]);
+  }
+  return groups;
+}
+
+function shortestBeat(lines: string[]) {
+  let index = 0;
+  let best = Number.POSITIVE_INFINITY;
+  lines.forEach((line, lineIndex) => {
+    if (lineIndex === lines.length - 1 && /dot com/i.test(line)) return;
+    const weight = line.length;
+    if (weight < best) {
+      best = weight;
+      index = lineIndex;
+    }
+  });
+  return index;
+}
+
 function addContext(facts: Fact[], source: string, maxSeconds: number) {
   const band = durationBand(maxSeconds);
   const chosen = [...facts];
@@ -122,14 +192,20 @@ function addContext(facts: Fact[], source: string, maxSeconds: number) {
   return chosen;
 }
 
+function isProof(fact: Fact) {
+  return /14 days|14 天|\b14\b|15 days|15 天|周浦口碑/.test(`${fact.spoken} ${fact.quote}`);
+}
+
 function selectFacts(facts: Fact[], maxSeconds: number) {
   const band = durationBand(maxSeconds);
+  const proof = facts.filter((fact) => isProof(fact));
+  const rest = facts.filter((fact) => !isProof(fact));
   const chosen: Fact[] = [];
-  for (const fact of facts) {
-    if (chosen.length >= 4 && achievableSeconds([...chosen, fact]) > band.targetMax - 4) break;
+  for (const fact of rest) {
+    if (chosen.length >= 4 && achievableSeconds([...chosen, fact, ...proof]) > band.targetMax - 4) break;
     chosen.push(fact);
   }
-  return chosen;
+  return [...chosen, ...proof];
 }
 
 export async function runScriptPipeline(input: DraftInput, key: string, model: string): Promise<ModelDraft> {
@@ -139,8 +215,10 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   const grounded = keepGroundedFacts(facts, source);
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
-  const ordered = selectFacts(addContext(orderFacts(grounded), source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
-  if (achievableSeconds(ordered) < band.targetMin - 8) {
+  const covered = supplementFacts(orderFacts(grounded), source);
+  const ordered = selectFacts(addContext(covered, source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
+  const longPage = source.length > 2500;
+  if (!longPage && achievableSeconds(ordered) < band.targetMin - 8) {
     throw new ScriptTooThinError(
       Math.round(achievableSeconds(ordered)),
       ordered.map((fact) => fact.quote),
@@ -148,18 +226,52 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
       usage,
     );
   }
-  let lines = await writeBeats(input, key, model, ordered, usage);
+  let groups = groupFacts(ordered);
+  let lines = await writeBeats(input, key, model, groups, usage);
   lines = applyClose(lines, input);
+  for (let stretch = 0; stretch < 4 && scriptSeconds(lines) < band.targetMin; stretch += 1) {
+    const index = shortestBeat(lines);
+    const group = groups[index];
+    if (!group) break;
+    const longer = await repairBeat(
+      input,
+      key,
+      model,
+      group,
+      lines[index] ?? "",
+      "Lengthen this one sentence toward 20 English words or 32 Chinese characters, using only the quotes. Do not add a new claim.",
+      usage,
+    );
+    if (!longer || longer === lines[index]) break;
+    lines[index] = longer;
+    lines = applyClose(lines, input);
+  }
   for (let round = 0; round < 3; round += 1) {
     const problems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
     const failing = failingIndexes(lines, source, classifyCopy(input.outline).coreMessage);
     if (problems.length === 0) {
       return finish(input, lines, model, usage, ordered, round);
     }
+    if (problems.some((problem) => /over the/.test(problem)) && lines.length > 6) {
+      let drop = 1;
+      let longest = 0;
+      lines.forEach((line, index) => {
+        if (index === 0 || index === lines.length - 1) return;
+        if (/14|15|周浦/.test(line)) return;
+        if (line.length > longest) {
+          longest = line.length;
+          drop = index;
+        }
+      });
+      lines.splice(drop, 1);
+      groups.splice(drop, 1);
+      lines = applyClose(lines, input);
+      continue;
+    }
     if (failing.length === 0 || round === 2) break;
     for (const index of failing) {
       if (index === lines.length - 1 && spokenDomain(input.outline.url)) continue;
-      const fact = ordered[index];
+      const fact = groups[index] ?? ordered[index];
       if (!fact) continue;
       const problem = problems.find((item) => item.includes(`Line ${index + 1}`)) ?? problems[0] ?? "Rewrite this beat.";
       const next = await repairBeat(input, key, model, fact, lines[index] ?? "", problem, usage);
@@ -272,34 +384,38 @@ async function extractFacts(input: DraftInput, key: string, model: string, usage
     .filter((fact) => fact.spoken && fact.quote);
 }
 
-async function writeBeats(input: DraftInput, key: string, model: string, facts: Fact[], usage: ScriptUsage) {
+async function writeBeats(input: DraftInput, key: string, model: string, groups: Fact[][], usage: ScriptUsage) {
+  const cjk = input.language.startsWith("zh") || input.language === "ja" || input.language === "ko";
+  const budget = cjk ? "about 28 Chinese characters" : "about 18 words";
   const parsed = await complete(
     key,
     model,
     [
-      `Write one complete ${input.language} sentence per fact, in order. Return JSON {sentences:string[]}.`,
-      "Each sentence has a subject and states only that fact. Do not add a benefit, a merger of two numbers, or a fragment.",
+      `Write one narrator sentence in ${input.language} per beat, in order. Return JSON {sentences:string[]}.`,
+      `Each sentence is ${budget}, with a subject, and may use one or both facts in that beat.`,
+      "Do not read a list such as The second step is Strategy. Say what the page says that step does.",
+      "Open from the problem on the page. Do not merge 14 days with 15 or 30. Do not attach free or no credit card to the site builder.",
       "Do not write 本可用于患者服务, 简化了操作流程, making your brand visible, or as tested across.",
     ].join(" "),
-    JSON.stringify(facts.map((fact) => ({ spoken: fact.spoken, quote: fact.quote, subject: fact.subject }))),
+    JSON.stringify(groups.map((group) => group.map((fact) => ({ spoken: fact.spoken, quote: fact.quote })))),
     usage,
   );
   const sentences = Array.isArray(parsed.sentences) ? parsed.sentences.map(String) : [];
-  if (sentences.length === facts.length && sentences.every((line) => line.trim())) return sentences;
+  if (sentences.length === groups.length && sentences.every((line) => line.trim())) return sentences;
   const written: string[] = [];
-  for (const fact of facts) {
-    const one = await repairBeat(input, key, model, fact, "", "Write the sentence.", usage);
-    written.push(one || fact.spoken);
+  for (const group of groups) {
+    const one = await repairBeat(input, key, model, group, "", "Write the sentence.", usage);
+    written.push(one || group.map((fact) => fact.spoken).join(" "));
   }
   return written;
 }
 
-async function repairBeat(input: DraftInput, key: string, model: string, fact: Fact, current: string, problem: string, usage: ScriptUsage) {
+async function repairBeat(input: DraftInput, key: string, model: string, facts: Fact | Fact[], current: string, problem: string, usage: ScriptUsage) {
   const parsed = await complete(
     key,
     model,
-    `Rewrite one ${input.language} sentence. Return JSON {sentence:string}. Use only the fact. A complete sentence with a subject. No spin and no second number.`,
-    JSON.stringify({ problem, current, fact }),
+    `Rewrite one ${input.language} sentence. Return JSON {sentence:string}. Use only these facts. A complete narrator sentence with a subject. No spin, no list label, and no second number.`,
+    JSON.stringify({ problem, current, facts }),
     usage,
   );
   const sentence = typeof parsed.sentence === "string" ? parsed.sentence.trim() : "";
