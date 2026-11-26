@@ -234,15 +234,14 @@ function message(
   copy: { en: EmailBlock; zh: EmailBlock },
   extras?: { thumbnailUrl?: string; thumbnailAlt?: string; downloads?: { href: string; label: string }[] },
 ): RenderedEmail {
-  const chineseFirst = locale === "zh-CN";
-  const primary = chineseFirst ? copy.zh : copy.en;
-  const secondary = chineseFirst ? copy.en : copy.zh;
-  const subject = chineseFirst ? `${subjects[kind].zh} · ${subjects[kind].en}` : `${subjects[kind].en} · ${subjects[kind].zh}`;
+  const primary = copy.en;
+  const secondary = copy.zh;
+  const subject = `${subjects[kind].en} · ${subjects[kind].zh}`;
   const rendered = renderTransactionalEmail({
     preheader: primary.body,
     primary,
     secondary,
-    secondaryLabel: chineseFirst ? "English" : "中文",
+    secondaryLabel: "中文",
     href,
     why,
     thumbnailUrl: extras?.thumbnailUrl,

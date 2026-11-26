@@ -60,12 +60,16 @@ test("every transactional email is bilingual and links to a real absolute route"
         assert.ok(message.html.includes('width="32"'));
         assert.ok(message.html.includes('background:#2563eb;height:4px'));
         assert.ok(message.html.includes('alt="XOOMOTION"'));
-        if (locale === "zh-CN") {
-          assert.ok(message.html.indexOf("中文") === -1 || message.html.indexOf("English") > message.html.indexOf("<h1"));
-          assert.ok(message.subject.startsWith("请") || message.subject.startsWith("你的") || message.subject.startsWith("重置"));
-        } else {
-          assert.ok(message.subject.startsWith("Confirm") || message.subject.startsWith("Your") || message.subject.startsWith("Reset"));
-        }
+        assert.ok(message.subject.startsWith("Confirm") || message.subject.startsWith("Your") || message.subject.startsWith("Reset"));
+        assert.ok(message.html.indexOf("<h1") < message.html.indexOf("中文"));
+        assert.ok(message.text.indexOf(message.subject.split(" · ")[0] ?? "") >= 0);
+        const englishHeading = message.text.indexOf("Confirm") >= 0
+          ? message.text.indexOf("Confirm")
+          : message.text.indexOf("Your") >= 0
+            ? message.text.indexOf("Your")
+            : message.text.indexOf("Reset");
+        const chineseHeading = message.text.search(/请确认|你的 XOOMOTION|重置 XOOMOTION/);
+        assert.ok(englishHeading >= 0 && chineseHeading > englishHeading, message.kind);
         const anchors = [...message.html.matchAll(/<a href="([^"]+)"/g)].map((match) => unescape(match[1]));
         assert.ok(anchors.includes(message.links[0]), message.kind);
         for (const href of anchors) {
