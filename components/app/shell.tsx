@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BottomTabs } from "@/components/app/bottom-tabs";
 import { MobileNav } from "@/components/app/mobile-nav";
 import { BrandLockup } from "@/components/brand-lockup";
 import { LanguageMenu } from "@/components/marketing/language-menu";
@@ -122,15 +123,20 @@ export function AppShell({
             <Link href={`/${locale}/dashboard`} className="inline-flex md:hidden">
               <BrandLockup tone="light" className="h-7 w-auto" />
             </Link>
-            <MobileNav label={dictionary.office.menu} items={items}>
-              <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
-            </MobileNav>
+            {section === "admin" ? (
+              <MobileNav label={dictionary.office.menu} items={items}>
+                <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
+              </MobileNav>
+            ) : null}
             <p className="hidden text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>
           </div>
           <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
         </header>
-        <div className="app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 text-sm md:px-4 md:py-4">{children}</div>
+        <div className={section === "customer" ? "app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 pb-24 text-sm md:px-4 md:py-4 md:pb-4" : "app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 text-sm md:px-4 md:py-4"}>
+          {children}
+        </div>
       </div>
+      {section === "customer" ? <BottomTabs locale={locale} path={path} /> : null}
     </div>
   );
 }

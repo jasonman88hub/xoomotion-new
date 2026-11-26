@@ -130,6 +130,7 @@ export function CreateStudio({
         <input type="hidden" name="music" value={musicId} />
         <input type="hidden" name="languages" value={language} />
         <input type="hidden" name="aspect" value={tier === "pack1" ? aspect : "both"} />
+        <input type="hidden" name="style" value={style} />
         {(() => {
           const cards = steps.map((step) => (
           <section key={step} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">

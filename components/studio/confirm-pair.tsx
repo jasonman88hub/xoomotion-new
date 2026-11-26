@@ -3,6 +3,8 @@
 import { Check, Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
 import type { MusicChoice, MusicStyle, TrackId } from "@/lib/music";
+import { mobileCopy } from "@/lib/mobile-copy";
+import { isLocale } from "@/lib/locales";
 import type { ConfirmCopy } from "@/lib/publish-flow";
 import type { VideoLanguage } from "@/lib/script/types";
 import type { VoiceChoice } from "@/lib/voices";
@@ -173,7 +175,12 @@ export function ConfirmPair({
             <h2 className="text-sm font-semibold text-slate-900">{copy.music}</h2>
             <Switch on={musicEnabled} label={copy.music} onClick={() => setMusicEnabled((value) => !value)} />
           </div>
-          <div className={musicEnabled ? "mt-3 grid gap-3" : "mt-3 grid gap-3 opacity-50"}>
+          <p className="mt-2 text-sm text-slate-600 md:hidden">
+            {musicId === "random" ? randomLabel : tracks.find((track) => track.id === musicId)?.title ?? randomLabel}
+            {" · "}
+            {mobileCopy(isLocale(locale) ? locale : "en").musicIncluded}
+          </p>
+          <div className={musicEnabled ? "mt-3 hidden gap-3 md:grid" : "mt-3 hidden gap-3 opacity-50 md:grid"}>
             <div className="grid gap-2 sm:grid-cols-2">
               <Tile
                 selected={musicId === "random"}
@@ -236,7 +243,7 @@ export function ConfirmPair({
           {copy.generate}
         </button>
       </aside>
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-[#E2E8F0] bg-white px-4 py-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-20 z-20 flex items-center gap-3 border-t border-[#E2E8F0] bg-white px-4 py-3 md:bottom-0 lg:hidden">
         <p className="text-sm text-slate-500">{left}</p>
         <button type="submit" disabled={!canGenerate} className="h-11 flex-1 rounded-full bg-[#2563EB] text-sm font-semibold text-white disabled:opacity-50">
           {copy.generate}

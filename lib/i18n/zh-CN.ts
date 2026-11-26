@@ -196,7 +196,7 @@ export const zhCN: Dictionary = {
     bestValue: "功能最全",
     checklist: {
       pack1: [
-        "1 条视频，每条最长 60 秒",
+        "1 条视频，每条 60–70 秒",
         "1 种风格：专业",
         "2 首背景音乐",
         "2 种声音：男声或女声",
@@ -206,7 +206,7 @@ export const zhCN: Dictionary = {
         "含 XOOMOTION 片尾",
       ],
       pack3: [
-        "3 条视频，每条最长 60 秒，每条约 $8.30",
+        "3 条视频，每条 60–70 秒，每条约 $8.30",
         "3 种风格：专业、亲和、讲故事",
         "4 首背景音乐",
         "4 种声音：青年男声、青年女声、低沉男声、成熟女声，制作前可试听",
@@ -217,7 +217,7 @@ export const zhCN: Dictionary = {
         "无水印片尾",
       ],
       pack6: [
-        "8 条视频，每条最长 90 秒，每条约 $7.49",
+        "8 条视频，每条 90–120 秒，每条约 $7.49",
         "3 种风格：专业、亲和、讲故事",
         "6 首背景音乐",
         "4 种声音：青年男声、青年女声、低沉男声、成熟女声，制作前可试听",
@@ -230,8 +230,8 @@ export const zhCN: Dictionary = {
       ],
     },
     perVideo: "每条 {price}",
-    maxLength: "每条最长 60 秒",
-    maxLengthLong: "每条最长 90 秒",
+    maxLength: "60–70 秒，含片尾",
+    maxLengthLong: "90–120 秒，含片尾",
     videos: "{count} 条视频",
     videoOne: "1 条视频",
     oneLanguage: "每条视频一种语言",
@@ -430,7 +430,7 @@ export const zhCN: Dictionary = {
     urlLabel: "网站网址",
     fileLabel: "PPT、PPTX 或 PDF",
     languages: "视频语言",
-    languageHint: "这是成片的语言，跟网站界面语言无关。每条视频一种语言。$9.90 和 $24.90 含片尾不超过 60 秒。$59.90 最长 90 秒。",
+    languageHint: "这是成片的语言，跟网站界面语言无关。每条视频一种语言。$9.90 和 $24.90 含片尾 60–70 秒。$59.90 含片尾 90–120 秒。",
     videoLanguageNames: {
       en: "英语",
       "zh-CN": "简体中文",
@@ -571,9 +571,9 @@ export const zhCN: Dictionary = {
     styleIntro: "$9.90 只做专业风格。$24.90 和 $59.90 还可以做亲和和讲故事，每种一条额度。$9.90 一种画幅。$24.90 和 $59.90 同时给出 16:9 和 9:16。",
     styleProfessional: "专业",
     styleProfessionalBody: "干净利落，适合给客户或投资人。",
-    styleFriendly: "亲切",
+    styleFriendly: "亲和",
     styleFriendlyBody: "轻松，语气往上走。",
-    styleStorytelling: "叙事",
+    styleStorytelling: "讲故事",
     styleStorytellingBody: "先讲一个短故事，再落到产品。",
     styleCost: "{count} 种风格 = {count} 条额度。你还有 {credits} 条。",
     styleCostOne: "1 种风格 = 1 条额度。你还有 {credits} 条。",

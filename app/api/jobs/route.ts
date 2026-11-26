@@ -8,7 +8,7 @@ import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { sourceText } from "@/lib/script/copy-type";
 import { sourceSufficiency } from "@/lib/script/sufficiency";
-import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
+import { isNarrationStyle, isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { accessFromBalances, creditBalances, highestTier, languageAllowed } from "@/lib/tiers";
 import { normalizeAspect } from "@/lib/perks";
@@ -40,6 +40,8 @@ export async function POST(request: Request) {
   if (!access.extendedVoices && !isPack1Voice(voiceChoice)) voiceChoice = defaultVoice();
   const voice = storedVoiceId(languages[0] ?? "en", voiceChoice);
   const aspect = normalizeAspect(highestTier(balances), String(form.get("aspect") ?? ""));
+  const requestedStyle = String(form.get("style") ?? "");
+  const style = isNarrationStyle(requestedStyle) && (access.styles || requestedStyle === "professional") ? requestedStyle : "professional";
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
   const music = resolveMusicRequest({
     requested: String(form.get("music") ?? ""),
@@ -84,6 +86,7 @@ export async function POST(request: Request) {
         scriptSource: docx ? "url" : "upload",
         maxSeconds: access.maxSeconds,
         aspect,
+        style,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: docx ? "doc" : "ppt" } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
@@ -116,6 +119,7 @@ export async function POST(request: Request) {
         musicId,
         uiLocale: locale,
         aspect,
+        style,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
@@ -133,6 +137,7 @@ export async function POST(request: Request) {
       outline,
       maxSeconds: access.maxSeconds,
       aspect,
+      style,
     });
     await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

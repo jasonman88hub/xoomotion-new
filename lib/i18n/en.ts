@@ -196,7 +196,7 @@ export const en: Dictionary = {
     bestValue: "Everything included",
     checklist: {
       pack1: [
-        "1 video, max 60 seconds",
+        "1 video, 60–70 seconds",
         "1 style: Professional",
         "2 music tracks",
         "2 voices: male or female",
@@ -206,7 +206,7 @@ export const en: Dictionary = {
         "End card: Made with XOOMOTION",
       ],
       pack3: [
-        "3 videos, max 60 seconds each (~$8.30/video)",
+        "3 videos, 60–70 seconds each (~$8.30/video)",
         "3 styles: Professional, Friendly, Storytelling",
         "4 music tracks",
         "4 voices: young man, young woman, deep male, mature female, with samples before making",
@@ -217,7 +217,7 @@ export const en: Dictionary = {
         "No XOOMOTION end card",
       ],
       pack6: [
-        "8 videos, max 90s each (~$7.49/video)",
+        "8 videos, 90–120 seconds each (~$7.49/video)",
         "3 styles: Professional, Friendly, Storytelling",
         "6 music tracks",
         "4 voices: young man, young woman, deep male, mature female, with samples before making",
@@ -230,8 +230,8 @@ export const en: Dictionary = {
       ],
     },
     perVideo: "{price} per video",
-    maxLength: "Up to 60 seconds each",
-    maxLengthLong: "Up to 90 seconds each",
+    maxLength: "60–70 seconds, including the end card",
+    maxLengthLong: "90–120 seconds, including the end card",
     videos: "{count} videos",
     videoOne: "1 video",
     oneLanguage: "One language per video",
@@ -448,7 +448,7 @@ export const en: Dictionary = {
     urlLabel: "Website URL",
     fileLabel: "PPT, PPTX, or PDF",
     languages: "Video language",
-    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language. $9.90 and $24.90 finish within 60 seconds. $59.90 finishes within 90 seconds, including the end card.",
+    languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language. $9.90 and $24.90 finish in 60–70 seconds. $59.90 finishes in 90–120 seconds, including the end card.",
     videoLanguageNames: {
       en: "English",
       "zh-CN": "Simplified Chinese",

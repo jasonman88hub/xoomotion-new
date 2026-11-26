@@ -13,6 +13,7 @@ import { brandCopy } from "@/lib/brand-copy";
 import { readBrandLogo } from "@/lib/brand-store";
 import { publishCopy } from "@/lib/publish-flow";
 import { logoPixelSize } from "@/worker/logo";
+import { mobileCopy } from "@/lib/mobile-copy";
 import { getCreditAccess } from "@/lib/tiers";
 import { isAdmin } from "@/lib/roles";
 
@@ -62,7 +63,22 @@ async function Settings({
       isAdmin={isAdmin(user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.settingsTitle}</h1>
+      <nav className="mt-4 grid overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white md:hidden">
+        <a className="border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/orders`}>
+          {dictionary.office.orders}
+          <span className="mt-0.5 block text-xs font-normal text-slate-500">{dictionary.office.ordersIntro}</span>
+        </a>
+        <a className="px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/guide`}>
+          {dictionary.studio.guideLink}
+        </a>
+        {isAdmin(user) ? (
+          <a className="border-t border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/admin`}>
+            {dictionary.office.adminLink}
+          </a>
+        ) : null}
+      </nav>
       <p className="mt-2 max-w-xl text-sm text-slate-600">{dictionary.office.settingsIntro}</p>
+      <p className="mt-2 text-sm text-slate-500 md:hidden">{mobileCopy(locale).lengthNote}</p>
       <p className="mt-2 text-sm text-slate-500">
         {dictionary.office.memberSince.replace("{date}", formatWhen(user.createdAt, locale))}
       </p>
