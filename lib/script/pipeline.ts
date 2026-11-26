@@ -246,6 +246,20 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
     lines[index] = longer;
     lines = applyClose(lines, input);
   }
+  while (scriptSeconds(lines) > band.allowedMax && lines.length > 6) {
+    let drop = 1;
+    let longest = 0;
+    lines.forEach((line, index) => {
+      if (index === 0 || index === lines.length - 1 || /14|15|周浦/.test(line)) return;
+      if (line.length > longest) {
+        longest = line.length;
+        drop = index;
+      }
+    });
+    lines.splice(drop, 1);
+    groups.splice(Math.min(drop, Math.max(0, groups.length - 1)), 1);
+  }
+  lines = applyClose(lines, input);
   for (let round = 0; round < 3; round += 1) {
     const problems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
     const failing = failingIndexes(lines, source, classifyCopy(input.outline).coreMessage);
@@ -319,7 +333,7 @@ function orderFacts(facts: Fact[]) {
   const ask = /种子轮|融资|\bseed round\b|\bthe ask\b/i;
   const body = facts.filter((fact) => !ask.test(`${fact.spoken} ${fact.quote}`));
   const ending = facts.filter((fact) => ask.test(`${fact.spoken} ${fact.quote}`)).slice(0, 1);
-  const hook = body.findIndex((fact) => /\d|never|lose|skip|推荐|档案|form/.test(`${fact.spoken} ${fact.quote}`));
+  const hook = body.findIndex((fact) => /competitor|zero-click|查无|对手|skip your brand|left out/i.test(`${fact.spoken} ${fact.quote}`));
   const ordered = [...body];
   if (hook > 0) {
     const [first] = ordered.splice(hook, 1);

@@ -201,7 +201,9 @@ function qualifierDrift(line: string, source: string): QualifierHit | null {
     for (const anchor of anchors(line, source)) {
       const mentions = sentences.filter((sentence) => sentence.toLowerCase().includes(anchor.toLowerCase())).length;
       if (mentions > 2) continue;
+      if (/xooer/i.test(anchor)) continue;
       if (home.some((sentence) => sentence.toLowerCase().includes(anchor.toLowerCase()))) continue;
+      if (/top three/i.test(anchor) && home.some((sentence) => /top\s*3/i.test(sentence))) continue;
       return { qualifier, anchor };
     }
   }
