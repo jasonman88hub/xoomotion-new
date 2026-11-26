@@ -94,7 +94,17 @@ function scriptSeconds(lines: string[]) {
 }
 
 function achievableSeconds(facts: Fact[]) {
-  return scriptSeconds(facts.map((fact) => fact.spoken || fact.quote));
+  return scriptSeconds(facts.map((fact) => (fact.quote.length > fact.spoken.length ? fact.quote : fact.spoken)));
+}
+
+function selectFacts(facts: Fact[], maxSeconds: number) {
+  const band = durationBand(maxSeconds);
+  const chosen: Fact[] = [];
+  for (const fact of facts) {
+    if (chosen.length >= 4 && achievableSeconds([...chosen, fact]) > band.targetMax - 4) break;
+    chosen.push(fact);
+  }
+  return chosen;
 }
 
 export async function runScriptPipeline(input: DraftInput, key: string, model: string): Promise<ModelDraft> {
@@ -104,7 +114,7 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   const grounded = keepGroundedFacts(facts, source);
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
-  const ordered = orderFacts(grounded);
+  const ordered = selectFacts(orderFacts(grounded), input.maxSeconds ?? 60);
   if (achievableSeconds(ordered) < band.targetMin) {
     throw new ScriptTooThinError(
       Math.round(achievableSeconds(ordered)),
@@ -218,6 +228,7 @@ async function extractFacts(input: DraftInput, key: string, model: string, usage
       "One number per fact. 14 days and 15 days are different facts. Never write 14 or 30.",
       "free and no credit card belong to the audit, not the site builder.",
       "15 days belongs to 周浦口碑第一 when the source says that.",
+      "On a long page, return 8 to 12 facts. Include the free audit, the site builder, each numbered result, and each listed step as its own fact.",
       `spoken is one claim in ${input.language}, with no added benefit.`,
     ].join(" "),
     sourceText(input.outline).slice(0, 12000),
