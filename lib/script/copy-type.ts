@@ -113,7 +113,10 @@ export function brandName(outline: PageOutline) {
 function coreMessage(type: CopyTypeId, outline: PageOutline) {
   const name = brandName(outline);
   const lines = sourceLines(outline);
-  const identity = lines.find((line) => new RegExp(`^${escapeRegExp(name)}\\s+is\\s+(a|an|the)\\b`, "i").test(line));
+  const identity = lines.find((line) => {
+    const sentence = firstClause(line);
+    return sentence.length >= 12 && sentence.length <= 90 && new RegExp(`^${escapeRegExp(name)}\\b`, "i").test(sentence) && (/\bis\b/i.test(sentence) || sentence.includes("是"));
+  });
   const task = lines.find((line) => /by the end|you can|you'll be able/i.test(line));
   const finding = lines.find((line) => /\d|%|percent/i.test(line));
   const promise = lines.find((line) => /\b(price|prices|shipping|returns|shop)\b/i.test(line));
@@ -122,10 +125,12 @@ function coreMessage(type: CopyTypeId, outline: PageOutline) {
   if (type === "pitch") return pitchSentence(name, pain);
   if ((type === "tutorial" || type === "process") && task) return `By the end you can ${actionPhrase(task)}.`;
   if (type === "tutorial" || type === "process") return `By the end you can follow the steps in ${name}.`;
-  if (type === "report" && finding) return `${name} shows that ${lowerFirst(stripEnd(finding))}.`;
-  if (identity) return finish(identity);
+  if (type === "report" && finding && !identity) return `${name} shows that ${lowerFirst(stripEnd(finding))}.`;
+  if (identity && type !== "pitch" && type !== "tutorial" && type !== "process") return finish(firstClause(identity));
   if (type === "product") return productSentence(name, lines);
-  return `${name} is about ${nounPhrase(lines[0], name)}.`;
+  const about = nounPhrase(lines[0], name);
+  if (/\bis\b|是/.test(about)) return finish(firstClause(about));
+  return `${name} is about ${about}.`;
 }
 
 function pitchSentence(name: string, pain: string | undefined) {
@@ -176,8 +181,13 @@ function actionPhrase(value: string) {
   return lowerFirst(action);
 }
 
+function firstClause(value: string) {
+  const cut = value.split(/[。！？.!?：:]/)[0]?.trim() ?? value.trim();
+  return cut.length > 90 ? cut.slice(0, 90).trim() : cut;
+}
+
 function finish(value: string) {
-  const text = stripEnd(value);
+  const text = stripEnd(firstClause(value));
   return `${text}.`;
 }
 

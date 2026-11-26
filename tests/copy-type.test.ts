@@ -177,6 +177,15 @@ test("the core message uses the brand and stays grammatical", () => {
   }), "XOOER");
   assert.equal(xooer.coreMessage, "XOOER is a cross-border GEO platform.");
   assert.doesNotMatch(xooer.coreMessage, /lets you a\b/i);
+  const chinese = classifyCopy({
+    url: "https://www.xooer.com/zh-CN",
+    title: "XOOER 数尔 | 跨境 GEO 平台",
+    siteName: "XOOER",
+    description: "XOOER（数尔）是跨境 GEO 平台：衡量并提升品牌在 ChatGPT 中被推荐的情况。",
+    headings: ["让 AI 主动推荐你的品牌"],
+  });
+  assert.equal(chinese.coreMessage, "XOOER（数尔）是跨境 GEO 平台.");
+  assert.doesNotMatch(chinese.coreMessage, /is about/i);
 
   const deck = {
     url: "seed-deck.pptx",
