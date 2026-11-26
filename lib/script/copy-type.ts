@@ -126,7 +126,7 @@ function coreMessage(type: CopyTypeId, outline: PageOutline) {
   if ((type === "tutorial" || type === "process") && task) return `By the end you can ${actionPhrase(task)}.`;
   if (type === "tutorial" || type === "process") return `By the end you can follow the steps in ${name}.`;
   if (type === "report" && finding && !identity) return `${name} shows that ${lowerFirst(stripEnd(finding))}.`;
-  if (identity && type !== "pitch" && type !== "tutorial" && type !== "process") return finish(firstClause(identity));
+  if (identity) return finish(firstClause(identity));
   if (type === "product") return productSentence(name, lines);
   const about = nounPhrase(lines[0], name);
   if (/\bis\b|是/.test(about)) return finish(firstClause(about));
