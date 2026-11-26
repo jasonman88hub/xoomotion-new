@@ -82,13 +82,13 @@ export async function renderJob(jobId: string) {
       throw new Error(`thin:${Math.round(floor.seconds)}:${floor.floor}`);
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
+    const needsBrowser = job.sourceType === "url" && storedShots.length === 0;
     const bedPath = await materializeMusicBed(job.musicId, dir, job.id);
     const musicRequired = musicForRender(job.musicId, job.id) !== "none";
     const narrationStyle = job.style && isNarrationStyle(job.style) ? job.style : "professional";
-    if (job.sourceType === "url" && storedShots.length === 0) {
+    if (needsBrowser) {
       if (!job.sourceUrl) throw new Error("URL jobs need a page address");
       await assertPublicHttpUrl(job.sourceUrl);
-      browser = await launchBrowser();
     }
     const deckPath =
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
@@ -126,6 +126,7 @@ export async function renderJob(jobId: string) {
         clips[aspect].push(openClip);
       }
       let spokenSeconds = 0;
+      if (needsBrowser && !browser) browser = await launchBrowser();
       for (const [index, scene] of version.scenes.entries()) {
         const captured = new Map<Aspect, Awaited<ReturnType<typeof capture>>>();
         for (const aspect of aspects) {
@@ -185,6 +186,10 @@ export async function renderJob(jobId: string) {
           data: { progress: Math.min(90, 10 + Math.round((done / total) * 75)) },
         });
       }
+
+      // The final concat and loudness pass must not share the machine with Chromium.
+      await browser?.close();
+      browser = null;
 
       const srtName = `subtitles-${version.language}.srt`;
       await writeFile(path.join(dir, srtName), buildSrt(cues));

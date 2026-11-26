@@ -3,6 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { assertEspeakFallbackDisabledInProduction } from "@/lib/voice-policy";
 import { loadEnv } from "@/scripts/load-env";
 import { browseJob } from "@/worker/browse-job";
+import { heavyJobCooldownMs } from "@/worker/pace";
 import { renderJob } from "@/worker/render-job";
 
 loadEnv();
@@ -53,19 +54,26 @@ async function claimBrowsingJob() {
   });
 }
 
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function loop() {
   const prisma = getPrisma();
   if (!prisma) {
     console.log("DATABASE_URL is not set. Worker idle.");
     return;
   }
+  // One heavy job at a time. A failure waits before the next claim so Chromium
+  // does not start while the machine is still reclaiming memory.
   for (;;) {
     const id = await claimJob();
     if (!id) {
       const browsing = await claimBrowsingJob();
       if (browsing) {
         console.log(`Reading ${browsing}`);
-        await browseJob(browsing);
+        const result = await browseJob(browsing);
+        if (result.failed) await sleep(heavyJobCooldownMs(result.message));
         if (once) return;
         continue;
       }
@@ -87,7 +95,9 @@ async function loop() {
       const result = await renderJob(id);
       console.log(`Finished ${id} via ${result.ttsProvider}: ${result.files.map((file) => file.name).join(", ")}`);
     } catch (error) {
-      console.error(`Job ${id} failed`, error instanceof Error ? error.message : error);
+      const message = error instanceof Error ? error.message : "Render failed";
+      console.error(`Job ${id} failed`, message);
+      await sleep(heavyJobCooldownMs(message));
     }
     if (once) return;
   }

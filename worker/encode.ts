@@ -1,11 +1,37 @@
 import { explainerTune } from "@/lib/explainer-tune";
 import { narrationMusicFilter } from "@/worker/music";
-import { writeFile } from "node:fs/promises";
+import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readEnv } from "@/lib/env";
 import { run } from "@/worker/exec";
 
 const fps = 30;
+
+/** One encoder thread. A 2GB machine cannot hold a multi-clip 1080p filter graph. */
+function memoryArgs() {
+  return ["-threads", "1", "-filter_threads", "1"];
+}
+
+function videoAudioArgs() {
+  return [
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-ar",
+    "44100",
+    "-ac",
+    "2",
+    "-movflags",
+    "+faststart",
+  ];
+}
 
 /** Filter graph used when a job has a music bed. See worker/music.ts. */
 export const musicMixFilter = narrationMusicFilter;
@@ -27,6 +53,7 @@ export async function encodeStill(input: {
     : `scale=${input.width}:${input.height},fps=${fps}`;
   await run(ffmpeg(), [
     "-y",
+    ...memoryArgs(),
     "-loop",
     "1",
     "-i",
@@ -37,21 +64,10 @@ export async function encodeStill(input: {
     duration.toFixed(3),
     "-vf",
     filter,
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
     "-r",
     String(fps),
-    "-c:a",
-    "aac",
-    "-ar",
-    "44100",
-    "-ac",
-    "2",
+    ...videoAudioArgs(),
     "-shortest",
-    "-movflags",
-    "+faststart",
     input.outputPath,
   ]);
 }
@@ -65,6 +81,7 @@ export async function encodeHold(input: {
 }) {
   await run(ffmpeg(), [
     "-y",
+    ...memoryArgs(),
     "-loop",
     "1",
     "-i",
@@ -79,19 +96,16 @@ export async function encodeHold(input: {
     String(input.seconds),
     "-vf",
     `scale=${input.width}:${input.height},fps=${fps}`,
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
-    "-c:a",
-    "aac",
+    ...videoAudioArgs(),
     "-shortest",
-    "-movflags",
-    "+faststart",
     input.outputPath,
   ]);
 }
 
+/**
+ * Crossfades two clips at a time, then joins the pieces with stream copy.
+ * One filter graph of every 1080p scene exceeds the 2GB worker.
+ */
 export async function concatCrossfade(clips: string[], outputPath: string) {
   if (clips.length < 2) {
     await concatClips(clips, outputPath);
@@ -101,45 +115,75 @@ export async function concatCrossfade(clips: string[], outputPath: string) {
   for (const clip of clips) durations.push(await probeDuration(clip));
   const shortest = Math.min(...durations);
   const transition = Math.min(explainerTune.transitionSec, Math.max(0.15, shortest / 3));
-  const args = ["-y"];
-  for (const clip of clips) args.push("-i", clip);
-  const filters: string[] = [];
-  let video = "[0:v]";
-  let audio = "[0:a]";
-  let offset = durations[0] - transition;
-  for (let index = 1; index < clips.length; index += 1) {
-    const videoOut = index === clips.length - 1 ? "[vout]" : `[v${index}]`;
-    const audioOut = index === clips.length - 1 ? "[aout]" : `[a${index}]`;
-    filters.push(
-      `${video}[${index}:v]xfade=transition=fade:duration=${transition.toFixed(3)}:offset=${Math.max(0, offset).toFixed(3)}${videoOut}`,
-    );
-    filters.push(`${audio}[${index}:a]acrossfade=d=${transition.toFixed(3)}${audioOut}`);
-    video = videoOut;
-    audio = audioOut;
-    offset += durations[index] - transition;
+  const parts: string[] = [];
+  const temporary: string[] = [];
+  try {
+    for (let index = 0; index < clips.length; index += 1) {
+      const head = index === 0 ? 0 : transition;
+      const tail = index === clips.length - 1 ? 0 : transition;
+      const body = durations[index] - head - tail;
+      if (body > 0.05) {
+        const bodyPath = segmentPath(outputPath, `body-${index}`);
+        temporary.push(bodyPath);
+        await trimEncode(clips[index], head, body, bodyPath);
+        parts.push(bodyPath);
+      }
+      if (index < clips.length - 1) {
+        const fadePath = segmentPath(outputPath, `fade-${index}`);
+        temporary.push(fadePath);
+        await fadePair(clips[index], durations[index], clips[index + 1], transition, fadePath);
+        parts.push(fadePath);
+      }
+    }
+    await concatClips(parts, outputPath);
+  } finally {
+    await Promise.all(temporary.map((file) => unlink(file).catch(() => undefined)));
   }
-  args.push(
+}
+
+function segmentPath(outputPath: string, name: string) {
+  return path.join(path.dirname(outputPath), `.${path.basename(outputPath)}.${name}.mp4`);
+}
+
+async function trimEncode(input: string, startSec: number, seconds: number, output: string) {
+  await run(ffmpeg(), [
+    "-y",
+    ...memoryArgs(),
+    "-i",
+    input,
+    "-ss",
+    startSec.toFixed(3),
+    "-t",
+    seconds.toFixed(3),
+    ...videoAudioArgs(),
+    output,
+  ]);
+}
+
+async function fadePair(left: string, leftSeconds: number, right: string, transition: number, output: string) {
+  const start = Math.max(0, leftSeconds - transition);
+  await run(ffmpeg(), [
+    "-y",
+    ...memoryArgs(),
+    "-ss",
+    start.toFixed(3),
+    "-t",
+    transition.toFixed(3),
+    "-i",
+    left,
+    "-t",
+    transition.toFixed(3),
+    "-i",
+    right,
     "-filter_complex",
-    filters.join(";"),
+    `[0:v][1:v]xfade=transition=fade:duration=${transition.toFixed(3)}:offset=0[v];[0:a][1:a]acrossfade=d=${transition.toFixed(3)}[a]`,
     "-map",
-    "[vout]",
+    "[v]",
     "-map",
-    "[aout]",
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
-    "-c:a",
-    "aac",
-    "-ar",
-    "44100",
-    "-ac",
-    "2",
-    "-movflags",
-    "+faststart",
-    outputPath,
-  );
-  await run(ffmpeg(), args);
+    "[a]",
+    ...videoAudioArgs(),
+    output,
+  ]);
 }
 
 export async function concatClips(clips: string[], outputPath: string) {
