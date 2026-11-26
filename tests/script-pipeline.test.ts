@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { faithfulProof, keepGroundedFacts, outsideQuote, refuseFailedScript, scriptProblems } from "@/lib/script/pipeline";
+import { faithfulProof, keepGroundedFacts, outsideQuote, refuseFailedScript, scriptProblems, speakabilityIssues } from "@/lib/script/pipeline";
 
 const glued = [
   "XOOER（数尔）是跨境 GEO 平台：衡量并提升品牌在 ChatGPT、Gemini、Perplexity.",
@@ -42,6 +42,33 @@ test("a beat cannot add a claim word that its quote does not contain", () => {
   assert.ok(outsideQuote("企业可快速搭建 GEO 原生官网。", "GEO 原生官网").includes("快速"));
   const local = outsideQuote("A page went from invisible to #1 locally in 15 days.", "15 天，从 AI 世界查无此人到周浦口碑第一");
   assert.ok(local.includes("locally") || local.includes("page"));
+});
+
+test("a pasted headline is not speakable, and the repair stays inside the quote", () => {
+  assert.ok(speakabilityIssues("The zero-click era. More and more searches end inside the AI's answer.").includes("headline"));
+  assert.ok(speakabilityIssues("Asking ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility.").includes("dangling modifier"));
+  assert.ok(speakabilityIssues("AI Site Builder · GEO-Native Websites A New Generation of Websites Built to Get Cited.").includes("middle dot"));
+  assert.ok(speakabilityIssues("AI 自建站 · GEO 原生官网，为被 AI 引用而生。").includes("middle dot"));
+  assert.ok(speakabilityIssues("自助平台 or 全程托管，成本更低。").includes("Latin or"));
+  const spoken = [
+    "In the zero-click era, more and more searches end inside the AI's answer, and users never click through to your website.",
+    "When you ask ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.",
+    "The AI Site Builder is for GEO-native websites, a new generation of websites built to get cited.",
+    "You can have full control at lower cost with the self-serve platform, or worry-free with predictable results, fully managed by our expert team.",
+  ];
+  const quotes = [
+    "The zero-click era More and more searches end inside the AI's answer — users never click through to your website.",
+    "asking ChatGPT, Perplexity, and Doubao what's the best option — XOOER measures your visibility across 10 major AI platforms",
+    "AI Site Builder · GEO-Native Websites A New Generation of Websites Built to Get Cited",
+    "Self-serve or fully managed Full control at lower cost with the self-serve platform, or worry-free with predictable results — fully managed by our expert team",
+  ];
+  spoken.forEach((line, index) => {
+    assert.deepEqual(speakabilityIssues(line), []);
+    assert.deepEqual(outsideQuote(line, quotes[index] ?? ""), []);
+  });
+  const zh = "用自助平台，自主掌控、成本更低。交给我们专家团队全程托管，省心省力、结果确定。";
+  assert.deepEqual(speakabilityIssues(zh), []);
+  assert.deepEqual(outsideQuote(zh, "自助平台 or 全程托管 自主掌控、成本更低，用自助平台 or 省心省力、结果确定，交给我们专家团队全程托管。"), []);
 });
 
 test("proof lines keep 14 days, 周浦, and the page's industry wording", () => {

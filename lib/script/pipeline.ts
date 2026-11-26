@@ -115,7 +115,33 @@ export function scriptProblems(lines: string[], source: string, core: string, ma
   if (seconds > band.allowedMax) problems.push(`Script is ${Math.round(seconds)}s, over the ${band.allowedMax}s maximum.`);
   if (/\d+\s+or\s+(?:\d+|thirty|fourteen|fifteen)\b/i.test(lines.join(" "))) problems.push("Two proof numbers are merged.");
   if (lines.some((line) => isFragment(line))) problems.push("A beat is a fragment.");
+  lines.forEach((line, index) => {
+    const issues = speakabilityIssues(line);
+    if (issues.length > 0) problems.push(`Line ${index + 1} is not spoken narration: ${issues.join(", ")}.`);
+  });
   return problems;
+}
+
+/** A beat a narrator would not say: a pasted headline, a dangling modifier, or a Latin "or" in Chinese. */
+export function speakabilityIssues(line: string) {
+  if (/dot com/i.test(line) && /了解|see\b/i.test(line)) return [];
+  const issues: string[] = [];
+  if (line.includes("·")) issues.push("middle dot");
+  if (/\p{Script=Han}/u.test(line) && /\bor\b/i.test(line)) issues.push("Latin or");
+  if (/^(asking|using|making|ensuring|building|built|tested)\b/i.test(line.trim())) issues.push("dangling modifier");
+  const sentences = line.split(/(?<=[.!?。！？])\s+/).map((sentence) => sentence.trim()).filter(Boolean);
+  if (sentences.some((sentence) => labelSentence(sentence))) issues.push("headline");
+  return issues;
+}
+
+function labelSentence(sentence: string) {
+  const bare = sentence.replace(/[.!?。！？]+$/g, "").trim();
+  const han = [...bare].filter((char) => /\p{Script=Han}/u.test(char)).length;
+  if (han >= 8) return false;
+  const words = bare.split(/\s+/).filter(Boolean);
+  if (words.length > 6) return false;
+  if (words.length === 0) return false;
+  return !/\b(is|are|was|were|be|has|have|had|can|will|do|does|did|won|measures|end|ends|need|needs|recommends|see)\b/i.test(bare);
 }
 
 export function refuseFailedScript(lines: string[], source: string, core: string, maxSeconds: number) {
@@ -319,13 +345,25 @@ function spokenFromQuote(quote: string, language: string) {
   if (/10 major|10 大/.test(quote) && /chatgpt/i.test(quote)) {
     return zh
       ? "问 ChatGPT、Perplexity、豆包，XOOER 检测你在 10 大 AI 平台的可见度。"
-      : "Asking ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.";
+      : "When you ask ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.";
   }
-  const text = quote.replace(/\s+/g, " ").replace(/\s+([，。,.])/g, "$1").trim();
-  if (/^The zero-click era\b/i.test(text)) return "The zero-click era. More and more searches end inside the AI's answer — users never click through to your website.";
-  if (/^零点击时代/.test(text)) return "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。";
-  if (/^Self-serve or fully managed\b/i.test(text)) return "Self-serve or fully managed. Full control at lower cost with the self-serve platform, or worry-free with predictable results — fully managed by our expert team.";
-  if (zh) return capHan(/[。！？]$/.test(text) ? text : `${text}。`);
+  if (/AI Site Builder|AI 自建站/i.test(quote) && /GEO-native|原生官网/i.test(quote)) {
+    return zh
+      ? "AI 自建站是为被 AI 引用而生的新一代 GEO 原生官网。"
+      : "The AI Site Builder is for GEO-native websites, a new generation of websites built to get cited.";
+  }
+  const text = quote.replace(/\s+/g, " ").replace(/[·]/g, " ").replace(/\s+([，。,.])/g, "$1").trim();
+  if (/zero-click era|零点击时代/i.test(text)) {
+    return zh
+      ? "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。"
+      : "In the zero-click era, more and more searches end inside the AI's answer, and users never click through to your website.";
+  }
+  if (/self-serve|全程托管|自助平台/i.test(text) && /fully managed|成本更低|省心/i.test(text)) {
+    return zh
+      ? "用自助平台，自主掌控、成本更低。交给我们专家团队全程托管，省心省力、结果确定。"
+      : "You can have full control at lower cost with the self-serve platform, or worry-free with predictable results, fully managed by our expert team.";
+  }
+  if (zh) return capHan((/[。！？]$/.test(text) ? text : `${text}。`).replace(/\bor\b/gi, "，"));
   const ended = /[.!?]$/.test(text) ? text : `${text}.`;
   return ended.charAt(0).toUpperCase() + ended.slice(1);
 }
@@ -566,6 +604,14 @@ function finish(input: DraftInput, lines: string[], model: string, usage: Script
     promptTokens: usage.promptTokens,
     completionTokens: usage.completionTokens,
   } as ModelDraft;
+}
+
+/** Narration the website pipeline speaks after grounding, without a model call. */
+export function groundedNarration(outline: DraftInput["outline"], language: DraftInput["language"], maxSeconds = 60) {
+  const source = sourceText(outline);
+  const facts = selectFacts(supplementFacts([], source), maxSeconds);
+  const lines = groupFacts(facts).map((group) => spokenFromQuote(group.map((fact) => fact.quote).join(" "), language));
+  return applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds });
 }
 
 function orderFacts(facts: Fact[]) {
