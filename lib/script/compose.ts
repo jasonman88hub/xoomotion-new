@@ -248,22 +248,22 @@ export function thinScriptWarning(_seconds: number, _maxSeconds = 60, sourceThin
 
 const expandFrames = {
   en: [
-    (fact: string) => `The context is ${fact}.`,
-    (fact: string) => `The problem this solves is ${fact}.`,
-    (fact: string) => `This is how it works with ${fact}.`,
-    (fact: string) => `This is who it is for, given ${fact}.`,
-    (fact: string) => `The benefit is ${fact}.`,
-    (fact: string) => `The concrete step is ${fact}.`,
-    (fact: string) => `To recap, ${fact}.`,
+    (fact: string) => `In context, ${lowerFirst(fact)}.`,
+    (fact: string) => `The problem this solves is that ${lowerFirst(fact)}.`,
+    (fact: string) => `In practice, ${lowerFirst(fact)}.`,
+    (fact: string) => `For the people involved, ${lowerFirst(fact)}.`,
+    (fact: string) => `The benefit is that ${lowerFirst(fact)}.`,
+    (fact: string) => `As a concrete step, ${lowerFirst(fact)}.`,
+    (fact: string) => `To recap, ${lowerFirst(fact)}.`,
   ],
   zh: [
-    (fact: string) => `背景是${fact}。`,
-    (fact: string) => `它解决的问题是${fact}。`,
-    (fact: string) => `做法是${fact}。`,
-    (fact: string) => `这是给需要它的人，${fact}。`,
-    (fact: string) => `好处是${fact}。`,
-    (fact: string) => `具体步骤是${fact}。`,
-    (fact: string) => `再记一次，${fact}。`,
+    (fact: string) => `就背景来说，${fact}`,
+    (fact: string) => `它要解决的问题是，${fact}`,
+    (fact: string) => `具体做法是，${fact}`,
+    (fact: string) => `这是给相关的人，${fact}`,
+    (fact: string) => `好处在于，${fact}`,
+    (fact: string) => `落到步骤上，${fact}`,
+    (fact: string) => `再记一次，${fact}`,
   ],
 };
 
@@ -271,18 +271,17 @@ const expandFrames = {
 export function padNarrations(lines: string[], maxSeconds = 60) {
   const band = durationBand(maxSeconds);
   const next = [...lines];
-  const facts = next.map((line) => clause(line)).filter((line) => line.length > 8);
+  const facts = next.map((line) => clause(line)).filter((line) => line.length > 8 && !/\.[a-z]{2,}\b/i.test(line));
   if (facts.length === 0) return next;
   let frame = 0;
-  let factIndex = 0;
   let blocked = 0;
   while (scriptSeconds(next) < band.targetMin && blocked < 12) {
-    const fact = facts[factIndex % facts.length] ?? "";
+    const fact = facts[frame % facts.length] ?? "";
     const cjk = /[\u3400-\u9fff]/.test(fact);
     const frames = cjk ? expandFrames.zh : expandFrames.en;
-    const line = oneSentence(frames[frame % frames.length]?.(fact) ?? fact);
+    const built = frames[Math.floor(frame / facts.length) % frames.length]?.(fact) ?? fact;
+    const line = cjk ? `${clause(built)}。` : oneSentence(built);
     frame += 1;
-    if (frame % frames.length === 0) factIndex += 1;
     if (!line || spokenMarks(line) !== 1 || next.some((item) => keyOf(item) === keyOf(line))) {
       blocked += 1;
       continue;
