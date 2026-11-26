@@ -23,12 +23,50 @@ export const musicDuck = {
   ratio: 12,
 } as const;
 
-/** fadeOutStartSec is measured from the start of the finished video. Omitted in unit checks. */
+export const MUSIC_DURATION_TOLERANCE_SEC = 0.1;
+
+/** The fitted bed must start at 0 and stop with the picture. */
+export function musicSpansVideo(musicSeconds: number, videoSeconds: number, tolerance = MUSIC_DURATION_TOLERANCE_SEC) {
+  return Number.isFinite(musicSeconds) && Number.isFinite(videoSeconds) && Math.abs(musicSeconds - videoSeconds) <= tolerance;
+}
+
+export function bedCopiesNeeded(bedSeconds: number, videoSeconds: number, crossfadeSeconds: number) {
+  if (!(bedSeconds > 0) || !(videoSeconds > 0)) throw new Error("Music bed and video need a positive duration");
+  if (bedSeconds + MUSIC_DURATION_TOLERANCE_SEC >= videoSeconds) return 1;
+  const cross = Math.min(crossfadeSeconds, bedSeconds / 4);
+  const step = Math.max(0.05, bedSeconds - cross);
+  return 1 + Math.ceil((videoSeconds - bedSeconds) / step);
+}
+
+/**
+ * One filter that makes input 0 the full-length bed: looped with a crossfade when it is
+ * shorter than the video, trimmed when it is longer, faded in at 0 and out at the end.
+ */
+export function fittedBedFilter(bedSeconds: number, videoSeconds: number) {
+  const fadeOut = Math.min(explainerTune.musicFadeOutSec, videoSeconds / 2);
+  const fadeIn = Math.min(explainerTune.musicFadeInSec, Math.max(0.05, videoSeconds / 4));
+  const fadeAt = Math.max(0, videoSeconds - fadeOut);
+  const copies = bedCopiesNeeded(bedSeconds, videoSeconds, explainerTune.musicLoopCrossfadeSec);
+  const finish = `atrim=0:${videoSeconds.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${fadeIn.toFixed(3)},afade=t=out:st=${fadeAt.toFixed(3)}:d=${fadeOut.toFixed(3)}[bed]`;
+  if (copies === 1) return `[0:a]${finish}`;
+  const cross = Math.min(explainerTune.musicLoopCrossfadeSec, Math.max(0.05, bedSeconds / 4));
+  const parts: string[] = [];
+  let current = "[0:a]";
+  for (let index = 1; index < copies; index += 1) {
+    const next = index === copies - 1 ? "[looped]" : `[j${index}]`;
+    parts.push(`${current}[${index}:a]acrossfade=d=${cross.toFixed(3)}:c1=tri:c2=tri${next}`);
+    current = next;
+  }
+  parts.push(`[looped]${finish}`);
+  return parts.join(";");
+}
+
+/** The bed passed here is already fitted to the video. fadeOutStartSec is unused and kept for older callers. */
 export function narrationMusicFilter(fadeOutStartSec = 0) {
   const { bedGainDb, voiceGainDb, attackMs, releaseMs, threshold, ratio } = musicDuck;
-  const fadeOut = Math.max(0, fadeOutStartSec).toFixed(3);
+  void fadeOutStartSec;
   return [
-    `[1:a]volume=${bedGainDb}dB,afade=t=in:st=0:d=${explainerTune.musicFadeInSec},afade=t=out:st=${fadeOut}:d=${explainerTune.musicFadeOutSec}[bed]`,
+    `[1:a]volume=${bedGainDb}dB[bed]`,
     `[0:a]volume=${voiceGainDb}dB,asplit=2[voice][sc]`,
     `[bed][sc]sidechaincompress=threshold=${threshold}:ratio=${ratio}:attack=${attackMs}:release=${releaseMs}:makeup=1:level_sc=1[ducked]`,
     `[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[mix]`,

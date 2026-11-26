@@ -6,7 +6,7 @@ import { readCatalogObject } from "@/lib/storage";
 import { readEnv } from "@/lib/env";
 import { probeDuration } from "@/worker/encode";
 import { runCaptured } from "@/worker/exec";
-import { loudnormFilter, narrationMusicFilter } from "@/worker/music";
+import { bedCopiesNeeded, fittedBedFilter, loudnormFilter, musicSpansVideo, narrationMusicFilter } from "@/worker/music";
 
 export async function materializeMusicBed(musicId: string | null | undefined, directory: string) {
   if (!musicId || musicId === "none") return null;
@@ -20,16 +20,33 @@ export async function materializeMusicBed(musicId: string | null | undefined, di
   return dest;
 }
 
+export async function fitMusicBed(bedPath: string, videoSeconds: number, directory: string) {
+  const bedSeconds = await probeDuration(bedPath);
+  const copies = bedCopiesNeeded(bedSeconds, videoSeconds, explainerTune.musicLoopCrossfadeSec);
+  const out = path.join(directory, "bed-fitted.wav");
+  const args = ["-y"];
+  for (let index = 0; index < copies; index += 1) args.push("-i", bedPath);
+  args.push("-filter_complex", fittedBedFilter(bedSeconds, videoSeconds), "-map", "[bed]", "-c:a", "pcm_s16le", out);
+  await runCaptured(ffmpeg(), args);
+  const fitted = await probeDuration(out);
+  if (!musicSpansVideo(fitted, videoSeconds)) {
+    throw new Error(
+      `Music is ${fitted.toFixed(3)}s and the video is ${videoSeconds.toFixed(3)}s. The bed must match the picture within 0.1s.`,
+    );
+  }
+  return out;
+}
+
 export async function applySoundtrack(videoPath: string, bedPath: string | null) {
   const duration = await probeDuration(videoPath);
-  const fadeAt = Math.max(0, duration - explainerTune.musicFadeOutSec);
-  const mix = bedPath ? narrationMusicFilter(fadeAt) : "";
-  const measured = await measureLoudness(videoPath, bedPath, mix);
+  const fitted = bedPath ? await fitMusicBed(bedPath, duration, path.dirname(videoPath)) : null;
+  const mix = fitted ? narrationMusicFilter(Math.max(0, duration - explainerTune.musicFadeOutSec)) : "";
+  const measured = await measureLoudness(videoPath, fitted, mix);
   const normal = loudnormFilter(measured);
-  const filter = bedPath ? `${mix},[mix]${normal}[aout]` : `[0:a]${normal}[aout]`;
+  const filter = fitted ? `${mix},[mix]${normal}[aout]` : `[0:a]${normal}[aout]`;
   const out = `${videoPath}.loud.mp4`;
   const args = ["-y", "-i", videoPath];
-  if (bedPath) args.push("-stream_loop", "-1", "-i", bedPath);
+  if (fitted) args.push("-i", fitted);
   args.push(
     "-filter_complex",
     filter,
@@ -57,7 +74,7 @@ async function measureLoudness(videoPath: string, bedPath: string | null, mix: s
   const normal = loudnormFilter();
   const filter = bedPath ? `${mix},[mix]${normal}` : `[0:a]${normal}`;
   const args = ["-i", videoPath];
-  if (bedPath) args.push("-stream_loop", "-1", "-i", bedPath);
+  if (bedPath) args.push("-i", bedPath);
   args.push("-filter_complex", filter, "-f", "null", "-");
   const { stderr } = await runCaptured(ffmpeg(), args);
   const start = stderr.lastIndexOf("{");

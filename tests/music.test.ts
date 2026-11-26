@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DEFAULT_MUSIC, musicCatalog } from "@/lib/music";
 import { allocateCredits, requiredTier } from "@/lib/tiers";
-import { musicDuck, narrationMusicFilter } from "@/worker/music";
+import { bedCopiesNeeded, fittedBedFilter, musicDuck, musicSpansVideo, narrationMusicFilter } from "@/worker/music";
+import { explainerTune } from "@/lib/explainer-tune";
 
 test("tech upbeat is the default bed and every catalog track is licensed", () => {
   assert.equal(DEFAULT_MUSIC, "tech");
@@ -22,6 +23,22 @@ test("music ducks under narration with sidechaincompress", () => {
   assert.ok(filter.includes(`${musicDuck.bedGainDb}dB`));
   assert.equal(musicDuck.underSpeechDb, -18);
   assert.equal(musicDuck.underSpeechDbFloor, -20);
+});
+
+test("music spans the whole video and a short bed loops with a crossfade", () => {
+  assert.equal(musicSpansVideo(30, 30.09), true);
+  assert.equal(musicSpansVideo(30, 30.2), false);
+  assert.equal(bedCopiesNeeded(90, 30, 0.75), 1);
+  assert.ok(bedCopiesNeeded(20, 90, 0.75) > 1);
+  const trimmed = fittedBedFilter(120, 45);
+  assert.equal(trimmed.includes("acrossfade"), false);
+  assert.ok(trimmed.includes("atrim=0:45.000"));
+  assert.ok(trimmed.includes(`afade=t=out:st=${(45 - explainerTune.musicFadeOutSec).toFixed(3)}`));
+  const looped = fittedBedFilter(20, 90);
+  assert.ok(looped.includes("[0:a][1:a]acrossfade"));
+  assert.ok(looped.includes("atrim=0:90.000"));
+  assert.ok(looped.endsWith("[bed]"));
+  assert.equal(explainerTune.musicFadeOutSec >= 1.5 && explainerTune.musicFadeOutSec <= 2, true);
 });
 
 test("a custom style or custom bed spends a credit from a pack that includes it", () => {

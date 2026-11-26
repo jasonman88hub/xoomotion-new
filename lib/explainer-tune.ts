@@ -22,7 +22,10 @@ export const explainerTune = {
   /** One retry waits this many delays before loading the page again. */
   browserRetryDelays: 2,
   musicFadeInSec: 0.8,
-  musicFadeOutSec: 1.2,
+  /** Last 1.8 seconds of the bed fade out so the music ends with the picture. */
+  musicFadeOutSec: 1.8,
+  /** Overlap when a short bed is repeated. Keeps the restart from clicking. */
+  musicLoopCrossfadeSec: 0.75,
   /** Bed level before the sidechain. Gaps stay audible. */
   bedGainDb: -16,
   /** Extra voice gain so narration sits forward of the bed before loudnorm. */
