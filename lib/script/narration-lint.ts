@@ -145,7 +145,7 @@ function semanticDuplicateNotes(lines: string[]) {
       const minSize = Math.min(sets[left]?.size ?? 0, sets[right]?.size ?? 0);
       const openerClose = left === 0 && right === lines.length - 1;
       const restatesOpener = openerClose && minSize >= 4 && allShared.length >= 3 && allShared.length / minSize >= 0.35;
-      const sameFact = !openerClose && allShared.length >= 3 && minSize > 0 && allShared.length / minSize >= 0.32;
+      const sameFact = !openerClose && allShared.length >= 3 && minSize > 0 && allShared.length / minSize >= 0.3;
       if (sameFact) {
         notes.push(`Lines ${left + 1} and ${right + 1} restate the same fact. Keep it in one beat and expand a different source detail in the other.`);
       } else if (restatesOpener) {
@@ -361,8 +361,19 @@ export function cleanUnsupported(lines: string[], source: string) {
       }
     }
   }
-  const asked = keepAskInClose(next.map((line) => repairFragment(line)), dropped);
+  const asked = ensureAsk(keepAskInClose(next.map((line) => repairFragment(line)), dropped), source);
   return dropRestatements(asked, dropped);
+}
+
+function ensureAsk(lines: string[], source: string) {
+  if (!askMark.test(source) || lines.some((line) => askMark.test(line))) return lines;
+  const sentence = source
+    .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
+    .map((item) => item.trim())
+    .find((item) => askMark.test(item));
+  if (!sentence) return lines;
+  const clause = sentence.split(/[，,；;]/).map((item) => item.trim()).find((item) => askMark.test(item)) ?? sentence;
+  return [...lines, finishSentence(clause)];
 }
 
 function repairFragment(line: string) {
@@ -372,6 +383,7 @@ function repairFragment(line: string) {
     return line;
   }
   if (bare.split(/\s+/).length > 8) return line;
+  if (/^(tested|built|trusted|measured)\b/i.test(bare)) return `It is ${bare.charAt(0).toLowerCase()}${bare.slice(1)}.`;
   if (/^no credit card/i.test(bare)) return "No credit card is required.";
   if (/^a free audit$/i.test(bare)) return "You can get a free audit.";
   return line;
