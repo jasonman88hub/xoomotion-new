@@ -367,7 +367,7 @@ function factSpoken(fact: string, spoken: string, language: VideoLanguage) {
   if (words.length === 0) return spoken.toLowerCase().includes(fact.toLowerCase().slice(0, 24));
   const hay = spoken.toLowerCase();
   const hit = words.filter((word) => hay.includes(word)).length;
-  return hit / words.length >= 0.7;
+  return hit / words.length >= 0.85;
 }
 
 function sourceSentences(outline: PageOutline) {

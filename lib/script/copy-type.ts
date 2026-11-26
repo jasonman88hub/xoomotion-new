@@ -180,7 +180,7 @@ function claimedBrand(outline: PageOutline) {
       /^([\p{Lu}][\p{L}\p{N}&'.’-]{1,30}(?:\s+[\p{L}\p{N}&'.’-]{1,30}){0,3})\s+(is|are|keeps|lets|helps|builds|makes|shows)\b/u,
     );
     const name = match?.[1];
-    if (!name || /^(the|our|a|an|this|these|that|small|teams|one|used)\b/i.test(name)) continue;
+    if (!name || /^(the|our|a|an|this|these|that|small|teams|one|used|nothing|getting|before|after|step|warning|by|many|most|each|every|some|any|your|their|we|you|it|here|there|when|without|within)\b/i.test(name)) continue;
     if (sectionLabel.test(name) || isFileTitle(outline, name)) continue;
     return clipName(name);
   }

@@ -1,6 +1,6 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, sourceCoverage, spokenDomain } from "@/lib/script/beats";
+import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
 import { videoLanguageProfiles } from "@/lib/video-language";
@@ -107,9 +107,14 @@ export function scriptModel() {
 export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
   const notes = beatShortfalls(input, script);
   const coverage = sourceCoverage(input);
-  if (!coverage.thin && seconds < coverage.target) {
+  const narration = script.scenes.map((scene) => scene.narration).join(" ");
+  const plan = buildBeatPlan(input);
+  const unit = plan[0]?.unit ?? (input.language === "zh-CN" || input.language === "zh-TW" ? "chars" : "words");
+  const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
+  const measured = plan.length > 0 ? measureNarration(input.language, narration) : 0;
+  if (!coverage.thin && measured < floor) {
     notes.unshift(
-      `The source is not thin (${coverage.reason}). The draft is ${Math.round(seconds)} seconds. Place every unused fact into the short beats. Do not stop short and do not invent.`,
+      `The source is not thin (${coverage.reason}). Narration is ${measured} ${unit}; reach at least ${floor} ${unit} by placing every unused fact. Do not invent facts.`,
     );
   }
   const maxSeconds = input.maxSeconds ?? 60;
@@ -157,7 +162,10 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     const notes = scriptRevisionNotes(input, script, seconds);
     const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
-    const shortPenalty = !coverage.thin && seconds < coverage.target ? (coverage.target - seconds) * 250 : 0;
+    const measured = measureNarration(input.language, script.scenes.map((scene) => scene.narration).join(" "));
+    const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
+    const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
+    const shortPenalty = !coverage.thin && measured < floor ? (floor - measured) * 40 : 0;
     const score = shortPenalty + notes.length * 300 + Math.abs(seconds - aim);
     if (!best || score < bestScore) {
       best = { ...script, modelAttempts: attempt, model: scriptModel() };
