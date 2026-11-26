@@ -7,9 +7,11 @@ import { getPrisma } from "@/lib/prisma";
 import { draftAllStyles } from "@/lib/script/provider";
 import {
   isNarrationStyle,
+  isVideoLanguage,
   narrationStyles,
   storedScriptSchema,
   type NarrationStyle,
+  type PageOutline,
   type StoredScript,
   type VideoLanguage,
 } from "@/lib/script/types";
@@ -111,6 +113,78 @@ export async function createDraftJob(input: {
     });
   }
   return job;
+}
+
+/** A website the plain fetch could not read. The worker fills the script with Chromium. */
+export async function createBrowsingJob(input: {
+  userId: string;
+  sourceUrl: string;
+  languages: VideoLanguage[];
+  voice?: string;
+  musicId?: string | null;
+  uiLocale?: string;
+}) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  return prisma.job.create({
+    data: {
+      userId: input.userId,
+      title: new URL(input.sourceUrl).hostname,
+      sourceType: "url",
+      sourceUrl: input.sourceUrl,
+      languages: JSON.stringify(input.languages),
+      voice: input.voice,
+      musicId: input.musicId ?? "tech",
+      uiLocale: input.uiLocale ?? "en",
+      status: "browsing",
+      progress: 0,
+    },
+  });
+}
+
+/** Writes the script for a job the worker has claimed (`reading`). A second worker loses the update. */
+export async function completeBrowsingJob(jobId: string, outline: PageOutline, screenshot?: Buffer) {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Database is not configured");
+  const job = await prisma.job.findUnique({ where: { id: jobId } });
+  if (!job || job.status !== "reading") return null;
+  const languages = storedLanguages(job.languages);
+  const variants = await draftAllStyles({
+    sourceType: "url",
+    languages,
+    outline,
+  });
+  const previewJson = await writeStylePreviews(job.id, variants);
+  const previews = JSON.parse(previewJson) as Record<string, string>;
+  if (screenshot && screenshot.length > 0) {
+    const key = outputObjectKey(job.id, "page.png");
+    await putStoredObject(key, screenshot, "image/png");
+    previews.page = key;
+  }
+  const saved = await prisma.job.updateMany({
+    where: { id: job.id, status: "reading" },
+    data: {
+      title: variants.professional.versions[0]?.title || outline.title || job.title,
+      status: "script_ready",
+      scriptJson: JSON.stringify(variants.professional),
+      variantsJson: JSON.stringify(variants),
+      previewJson: JSON.stringify(previews),
+      progress: 0,
+      error: null,
+    },
+  });
+  return saved.count === 1 ? job.id : null;
+}
+
+function storedLanguages(raw: string): VideoLanguage[] {
+  try {
+    const values: unknown = JSON.parse(raw);
+    if (!Array.isArray(values)) return ["en"];
+    const languages = values.filter(isVideoLanguage);
+    return languages.length > 0 ? languages : ["en"];
+  } catch {
+    return ["en"];
+  }
 }
 
 export function readStoredScript(raw: string | null): StoredScript | null {

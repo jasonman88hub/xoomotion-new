@@ -295,7 +295,7 @@ export const ru: Dictionary = {
     empty: "Роликов пока нет. Вставьте URL или загрузите презентацию, чтобы набросать первый сценарий.",
     logout: "Выйти",
     billing: "Управление оплатой",
-    status: { draft: "Пишем сценарий", script_ready: "Ждёт утверждения", queued: "В очереди", rendering: "Сборка", done: "Готово", failed: "Не вышло", canceled: "Отменено", choosing: "Выберите манеру" },
+    status: { draft: "Пишем сценарий", browsing: "Читаем страницу", reading: "Читаем страницу", script_ready: "Ждёт утверждения", queued: "В очереди", rendering: "Сборка", done: "Готово", failed: "Не вышло", canceled: "Отменено", choosing: "Выберите манеру" },
     notConfiguredTitle: "База данных не настроена",
     notConfiguredBody: "Укажите в DATABASE_URL строку Postgres (подойдёт Neon) и выполните npm run db:push. Маркетинговый сайт работает и без неё. Оплата, аккаунты и задачи без базы не обойдутся.",
   },

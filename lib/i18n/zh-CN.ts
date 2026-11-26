@@ -369,6 +369,8 @@ export const zhCN: Dictionary = {
     billing: "管理账单",
     status: {
       draft: "正在起草脚本",
+      browsing: "正在读取页面",
+      reading: "正在读取页面",
       script_ready: "待确认",
       queued: "制作中",
       rendering: "制作中",

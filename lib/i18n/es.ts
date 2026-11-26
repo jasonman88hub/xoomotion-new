@@ -295,7 +295,7 @@ export const es: Dictionary = {
     empty: "Aún no hay vídeos. Pega una URL o sube una presentación para redactar el primer guion.",
     logout: "Salir",
     billing: "Gestionar el pago",
-    status: { draft: "Redactando el guion", script_ready: "Pendiente de aprobación", queued: "En cola", rendering: "Renderizando", done: "Listo", failed: "Falló", canceled: "Cancelado", choosing: "Elige el estilo" },
+    status: { draft: "Redactando el guion", browsing: "Leyendo la página", reading: "Leyendo la página", script_ready: "Pendiente de aprobación", queued: "En cola", rendering: "Renderizando", done: "Listo", failed: "Falló", canceled: "Cancelado", choosing: "Elige el estilo" },
     notConfiguredTitle: "La base de datos no está configurada",
     notConfiguredBody: "Pon en DATABASE_URL una cadena de Postgres (Neon sirve) y ejecuta npm run db:push. El sitio de marketing sigue en pie sin ella. El pago, las cuentas y los trabajos la necesitan.",
   },

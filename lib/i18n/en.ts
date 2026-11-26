@@ -387,6 +387,8 @@ export const en: Dictionary = {
     billing: "Manage billing",
     status: {
       draft: "Drafting script",
+      browsing: "Reading the page",
+      reading: "Reading the page",
       script_ready: "Awaiting approval",
       queued: "Rendering",
       rendering: "Rendering",

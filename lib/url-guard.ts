@@ -86,3 +86,17 @@ export async function assertPublicHttpUrl(
   }
   return url;
 }
+
+/** Chromium may load data and about URLs. Every http(s) request, including redirects, must be public. */
+export async function browserRequestAllowed(
+  raw: string,
+  resolve?: (host: string) => Promise<Array<{ address: string }>>,
+): Promise<boolean> {
+  if (raw.startsWith("data:") || raw.startsWith("blob:") || raw.startsWith("about:")) return true;
+  try {
+    await assertPublicHttpUrl(raw, resolve);
+    return true;
+  } catch {
+    return false;
+  }
+}

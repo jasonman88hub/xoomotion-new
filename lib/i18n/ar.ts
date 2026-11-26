@@ -295,7 +295,7 @@ export const ar: Dictionary = {
     empty: "لا فيديوهات بعد. ألصق رابطًا أو ارفع عرضًا لصياغة أول نص.",
     logout: "خروج",
     billing: "إدارة الدفع",
-    status: { draft: "تُصاغ المسودة", script_ready: "بانتظار الموافقة", queued: "في الانتظار", rendering: "قيد الإخراج", done: "جاهز", failed: "تعذّر", canceled: "أُلغي", choosing: "اختر الأسلوب" },
+    status: { draft: "تُصاغ المسودة", browsing: "جارٍ قراءة الصفحة", reading: "جارٍ قراءة الصفحة", script_ready: "بانتظار الموافقة", queued: "في الانتظار", rendering: "قيد الإخراج", done: "جاهز", failed: "تعذّر", canceled: "أُلغي", choosing: "اختر الأسلوب" },
     notConfiguredTitle: "قاعدة البيانات غير مضبوطة",
     notConfiguredBody: "ضع في DATABASE_URL سلسلة اتصال Postgres (Neon مناسبة) ثم شغّل npm run db:push. موقع التعريف يبقى بلا قاعدة. الدفع والحسابات والأعمال تحتاج إليها.",
   },

@@ -109,7 +109,9 @@ async function Job({
   }
   const script = readStoredScript(job.scriptJson);
   const output = parseOutput(job.outputJson, job.id);
-  const refreshing = job.status === "queued" || job.status === "rendering";
+  const readingPage = job.status === "browsing" || job.status === "reading";
+  const rendering = job.status === "queued" || job.status === "rendering";
+  const refreshing = readingPage || rendering;
   const canRender = gate.user.credits > 0 || job.status === "queued" || job.status === "rendering";
   return (
     <AppShell
@@ -132,13 +134,13 @@ async function Job({
       </a>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-4xl font-semibold text-slate-900">{job.title}</h1>
-        <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
+        <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? dictionary.app.status.draft ?? job.status} />
       </div>
       <p className="mt-2 text-sm text-slate-600">
         {dictionary.office.language}: {formatJobLanguages(job.languages, dictionary.start.videoLanguageNames)}
       </p>
       <p className="mt-1 text-sm text-slate-600">{musicLine(job.musicId, dictionary.office)}</p>
-      {refreshing ? (
+      {rendering ? (
         <div className="mt-4">
           <p className="text-sm text-slate-600">{dictionary.job.rendering}</p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">

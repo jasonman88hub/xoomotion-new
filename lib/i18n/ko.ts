@@ -291,7 +291,7 @@ export const ko: Dictionary = {
     empty: "아직 영상이 없습니다. URL을 붙이거나 자료를 올려 첫 대본을 만드세요.",
     logout: "로그아웃",
     billing: "결제 관리",
-    status: { draft: "대본 작성 중", script_ready: "확인 대기", queued: "대기 중", rendering: "만드는 중", done: "완료", failed: "실패", canceled: "취소됨", choosing: "말투 선택" },
+    status: { draft: "대본 작성 중", browsing: "페이지를 읽는 중", reading: "페이지를 읽는 중", script_ready: "확인 대기", queued: "대기 중", rendering: "만드는 중", done: "완료", failed: "실패", canceled: "취소됨", choosing: "말투 선택" },
     notConfiguredTitle: "데이터베이스가 설정되지 않았습니다",
     notConfiguredBody: "DATABASE_URL에 Postgres 연결 문자열(Neon도 됩니다)을 넣고 npm run db:push를 실행하세요. 소개 페이지는 없어도 열립니다. 결제, 계정, 작업에는 데이터베이스가 필요합니다.",
   },

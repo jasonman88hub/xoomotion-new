@@ -1,5 +1,6 @@
 FROM node:22-bookworm-slim
 
+# Chromium reads website drafts the plain fetch cannot, and captures video frames.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     chromium \

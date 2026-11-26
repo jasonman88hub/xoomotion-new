@@ -295,7 +295,7 @@ export const pt: Dictionary = {
     empty: "Ainda não há vídeos. Cole um URL ou carregue um deck para redigir o primeiro guião.",
     logout: "Sair",
     billing: "Gerir o pagamento",
-    status: { draft: "A redigir o guião", script_ready: "À espera de aprovação", queued: "Na fila", rendering: "A renderizar", done: "Pronto", failed: "Falhou", canceled: "Cancelado", choosing: "Escolha o estilo" },
+    status: { draft: "A redigir o guião", browsing: "A ler a página", reading: "A ler a página", script_ready: "À espera de aprovação", queued: "Na fila", rendering: "A renderizar", done: "Pronto", failed: "Falhou", canceled: "Cancelado", choosing: "Escolha o estilo" },
     notConfiguredTitle: "A base de dados não está configurada",
     notConfiguredBody: "Defina DATABASE_URL com uma ligação Postgres (o Neon serve) e execute npm run db:push. O site de marketing mantém-se sem ela. O pagamento, as contas e os trabalhos precisam dela.",
   },

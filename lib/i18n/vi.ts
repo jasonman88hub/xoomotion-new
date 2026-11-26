@@ -341,6 +341,8 @@ export const vi: Dictionary = {
     billing: "Quản lý thanh toán",
     status: {
       draft: "Đang soạn kịch bản",
+      browsing: "Đang đọc trang",
+      reading: "Đang đọc trang",
       script_ready: "Chờ duyệt",
       queued: "Chờ xuất",
       rendering: "Đang xuất",

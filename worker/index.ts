@@ -1,6 +1,7 @@
 import { processOutreachTick } from "@/lib/outreach/process";
 import { loadEnv } from "@/scripts/load-env";
 import { getPrisma } from "@/lib/prisma";
+import { browseJob } from "@/worker/browse-job";
 import { renderJob } from "@/worker/render-job";
 
 loadEnv();
@@ -26,6 +27,25 @@ async function claimJob() {
   });
 }
 
+async function claimBrowsingJob() {
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("DATABASE_URL is not set. The worker has nothing to poll.");
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM "Job"
+      WHERE status = 'browsing'
+         OR (status = 'reading' AND "updatedAt" < NOW() - INTERVAL '3 minutes')
+      ORDER BY "createdAt" ASC
+      LIMIT 1
+      FOR UPDATE SKIP LOCKED
+    `;
+    const id = rows[0]?.id;
+    if (!id) return null;
+    await tx.job.update({ where: { id }, data: { status: "reading", progress: 10, error: null } });
+    return id;
+  });
+}
+
 async function loop() {
   const prisma = getPrisma();
   if (!prisma) {
@@ -35,6 +55,13 @@ async function loop() {
   for (;;) {
     const id = await claimJob();
     if (!id) {
+      const browsing = await claimBrowsingJob();
+      if (browsing) {
+        console.log(`Reading ${browsing}`);
+        await browseJob(browsing);
+        if (once) return;
+        continue;
+      }
       try {
         const tick = await processOutreachTick();
         if (tick.domains > 0) console.log(`Outreach crawled ${tick.domains} domain`);

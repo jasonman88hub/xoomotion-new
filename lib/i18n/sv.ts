@@ -295,7 +295,7 @@ export const sv: Dictionary = {
     empty: "Inga filmer ännu. Klistra in en URL eller ladda upp en presentation för att skriva det första manuset.",
     logout: "Logga ut",
     billing: "Hantera betalning",
-    status: { draft: "Skriver manus", script_ready: "Väntar på godkännande", queued: "I kö", rendering: "Renderar", done: "Klar", failed: "Misslyckades", canceled: "Avbruten", choosing: "Välj sätt" },
+    status: { draft: "Skriver manus", browsing: "Läser sidan", reading: "Läser sidan", script_ready: "Väntar på godkännande", queued: "I kö", rendering: "Renderar", done: "Klar", failed: "Misslyckades", canceled: "Avbruten", choosing: "Välj sätt" },
     notConfiguredTitle: "Databasen är inte inställd",
     notConfiguredBody: "Sätt DATABASE_URL till en Postgres-sträng (Neon fungerar) och kör npm run db:push. Marknadssajten står kvar utan den. Betalning, konton och jobb behöver den.",
   },

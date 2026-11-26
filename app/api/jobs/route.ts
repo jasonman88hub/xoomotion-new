@@ -2,10 +2,10 @@ import { connection, NextResponse } from "next/server";
 import { consumeRate } from "@/lib/account-access";
 import { currentUser } from "@/lib/auth";
 import { recordEvent } from "@/lib/events";
-import { createDraftJob } from "@/lib/jobs";
+import { createBrowsingJob, createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
-import { extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
+import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { creditBalances, accessFromBalances } from "@/lib/tiers";
@@ -83,7 +83,23 @@ export async function POST(request: Request) {
       if (error instanceof BlockedUrlError) return back("url");
       throw error;
     }
-    const outline = await extractOutline(parsed.toString());
+    let outline;
+    try {
+      outline = await extractOutline(parsed.toString());
+    } catch (error) {
+      if (error instanceof BlockedUrlError) return back("url");
+      if (!(error instanceof BrowserOutlineNeeded)) throw error;
+      const job = await createBrowsingJob({
+        userId: user.id,
+        sourceUrl: parsed.toString(),
+        languages,
+        voice,
+        musicId,
+        uiLocale: locale,
+      });
+      await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
+      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
+    }
     const job = await createDraftJob({
       userId: user.id,
       sourceType: "url",

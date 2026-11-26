@@ -52,28 +52,85 @@ async function fetchPublicPage(url: string) {
   throw new Error(`Could not read ${url} (too many redirects)`);
 }
 
-export async function extractOutline(url: string): Promise<PageOutline> {
-  const response = await fetchPublicPage(url);
-  if (!response.ok) {
-    throw new Error(`Could not read ${url} (${response.status})`);
+/** Plain fetch was blocked, challenged, or returned no page text. The worker reads it in Chromium. */
+export class BrowserOutlineNeeded extends Error {
+  constructor(public url: string) {
+    super("browser");
   }
-  const html = await response.text();
-  const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "") || url;
-  const description =
-    decode(
-      html.match(
-        /<meta[^>]+name=["']description["'][^>]+content=["']([\s\S]*?)["']/i,
-      )?.[1] ??
-        html.match(
-          /<meta[^>]+content=["']([\s\S]*?)["'][^>]+name=["']description["']/i,
-        )?.[1] ??
-        "",
-    ) || title;
-  const headings = Array.from(html.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
+}
+
+export function isBrowserChallenge(html: string) {
+  return /cf-browser-verification|challenge-platform|cf-mitigated|cdn-cgi\/challenge|Just a moment|Checking your browser|Enable JavaScript and cookies|Attention Required/i.test(
+    html,
+  );
+}
+
+export function pageNeedsBrowser(status: number, html: string) {
+  if (status === 401 || status === 403 || status === 429 || status === 503) return true;
+  if (isBrowserChallenge(html)) return true;
+  return status >= 200 && status < 300 && pageIsEmpty(html);
+}
+
+export function pageIsEmpty(html: string) {
+  if (decode(html).length >= 40) return false;
+  return htmlHeadings(html).length === 0 && htmlDescription(html).length === 0;
+}
+
+export function outlineFromHtml(html: string, url: string): PageOutline {
+  const title = htmlTitle(html) || url;
+  const description = htmlDescription(html) || title;
+  return { url, title, description, headings: htmlHeadings(html) };
+}
+
+export function outlineFromExtracted(input: {
+  url: string;
+  title: string;
+  description: string;
+  headings: string[];
+  text: string;
+}): PageOutline {
+  const headings = input.headings.map((heading) => heading.trim()).filter(Boolean).slice(0, 8);
+  const lines = input.text
+    .split(/(?<=[.!?])\s+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 2)
+    .slice(0, 8);
+  const title = input.title.trim() || lines[0] || input.url;
+  const description = (input.description.trim() || input.text.trim() || title).slice(0, 500);
+  return {
+    url: input.url,
+    title,
+    description,
+    headings: headings.length > 0 ? headings : lines,
+  };
+}
+
+function htmlTitle(html: string) {
+  return decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+}
+
+function htmlDescription(html: string) {
+  return decode(
+    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([\s\S]*?)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+name=["']description["']/i)?.[1] ??
+      html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["']/i)?.[1] ??
+      "",
+  );
+}
+
+function htmlHeadings(html: string) {
+  return Array.from(html.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
     .map((match) => decode(match[1] ?? ""))
     .filter((heading) => heading.length > 0)
     .slice(0, 8);
-  return { url, title, description, headings };
+}
+
+export async function extractOutline(url: string): Promise<PageOutline> {
+  const response = await fetchPublicPage(url);
+  const html = await response.text();
+  if (pageNeedsBrowser(response.status, html)) throw new BrowserOutlineNeeded(url);
+  if (!response.ok) throw new Error(`Could not read ${url} (${response.status})`);
+  return outlineFromHtml(html, url);
 }
 
 export async function extractUploadOutline(bytes: Buffer, filename: string): Promise<UploadOutline> {

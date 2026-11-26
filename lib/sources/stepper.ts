@@ -9,6 +9,8 @@ export function stepIndex(status: string | null | undefined): number {
     case "":
       return 0;
     case "draft":
+    case "browsing":
+    case "reading":
     case "script_ready":
       return 1;
     case "choosing":

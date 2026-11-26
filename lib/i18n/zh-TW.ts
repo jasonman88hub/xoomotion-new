@@ -369,6 +369,8 @@ export const zhTW: Dictionary = {
     billing: "管理帳單",
     status: {
       draft: "正在起草腳本",
+      browsing: "正在讀取頁面",
+      reading: "正在讀取頁面",
       script_ready: "待確認",
       queued: "製作中",
       rendering: "製作中",

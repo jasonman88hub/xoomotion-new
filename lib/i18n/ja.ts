@@ -341,6 +341,8 @@ export const ja: Dictionary = {
     billing: "支払いを管理",
     status: {
       draft: "台本を下書き中",
+      browsing: "ページを読んでいます",
+      reading: "ページを読んでいます",
       script_ready: "確認待ち",
       queued: "書き出し待ち",
       rendering: "書き出し中",

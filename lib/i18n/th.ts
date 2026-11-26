@@ -341,6 +341,8 @@ export const th: Dictionary = {
     billing: "จัดการการชำระเงิน",
     status: {
       draft: "กำลังร่างสคริปต์",
+      browsing: "กำลังอ่านหน้าเว็บ",
+      reading: "กำลังอ่านหน้าเว็บ",
       script_ready: "รอการยืนยัน",
       queued: "รอเรนเดอร์",
       rendering: "กำลังเรนเดอร์",
