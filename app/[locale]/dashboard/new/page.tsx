@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { CreateStudio } from "@/components/studio/create-studio";
+import { ThinSourcePrompt } from "@/components/studio/thin-source-prompt";
 import { Stepper } from "@/components/studio/stepper";
 import { readBrandLogo } from "@/lib/brand-store";
 import { publishCopy } from "@/lib/publish-flow";
@@ -24,7 +25,7 @@ export default function NewVideoPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ url?: string; mode?: string; error?: string; tab?: string }>;
+  searchParams: Promise<{ url?: string; mode?: string; error?: string; tab?: string; have?: string; need?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
@@ -44,7 +45,7 @@ async function NewVideo({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ url?: string; mode?: string; error?: string; tab?: string }>;
+  searchParams: Promise<{ url?: string; mode?: string; error?: string; tab?: string; have?: string; need?: string }>;
 }) {
   await connection();
   const { locale: raw } = await params;
@@ -96,7 +97,15 @@ async function NewVideo({
       </div>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
       <Stepper labels={[...publishCopy(locale).steps]} status={null} />
-      {query.error ? <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start, studio)}</p> : null}
+      {query.error === "thin" ? (
+        <ThinSourcePrompt
+          locale={locale}
+          have={Number(query.have) || 0}
+          need={Number(query.need) || (access.maxSeconds >= 90 ? 90 : 60)}
+        />
+      ) : query.error ? (
+        <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start, studio)}</p>
+      ) : null}
       <CreateStudio
         locale={locale}
         tab={tab}

@@ -4,7 +4,7 @@ import type { Browser } from "puppeteer-core";
 import sharp from "sharp";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
-import { scriptFitsLimit } from "@/lib/duration";
+import { scriptFitsLimit, underDurationFloor } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 import { maxVideoSeconds } from "@/lib/pricing";
@@ -71,6 +71,10 @@ export async function renderJob(jobId: string) {
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
     if (!scriptFitsLimit(script, durationCap).ok) {
       throw new Error(`The script is too long. This video must be ${durationCap}s or shorter, including the end card.`);
+    }
+    const floor = underDurationFloor(script, durationCap);
+    if (floor.under) {
+      throw new Error(`thin:${Math.round(floor.seconds)}:${floor.floor}`);
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
     const bedPath = await materializeMusicBed(job.musicId, dir, job.id);

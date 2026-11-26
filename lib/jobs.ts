@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { draftAllStyles } from "@/lib/script/provider";
+import { outlineSufficiency } from "@/lib/script/sufficiency";
 import {
   isNarrationStyle,
   isVideoLanguage,
@@ -175,6 +176,14 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
   const owner = await prisma.user.findUnique({ where: { id: job.userId } });
   const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
   const maxSeconds = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
+  const check = outlineSufficiency(outline, maxSeconds);
+  if (!check.enough) {
+    await prisma.job.updateMany({
+      where: { id: job.id, status: "reading" },
+      data: { status: "failed", error: `thin:${check.seconds}:${check.floor}`, progress: 0 },
+    });
+    return null;
+  }
   const variants = await draftAllStyles({
     sourceType: "url",
     languages,

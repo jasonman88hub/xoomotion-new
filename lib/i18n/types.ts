@@ -78,6 +78,9 @@ export type Dictionary = {
     errorQuota: string;
     errorMusic: string;
     errorEmpty: string;
+    thinTitle: string;
+    thinBody: string;
+    thinAsk: string;
     tourTitle: string;
     tourBody: string;
     tourDismiss: string;

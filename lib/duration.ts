@@ -56,6 +56,13 @@ export function durationBand(maxSeconds = MAX_VIDEO_SECONDS) {
   return { tierSeconds: 60, targetMin: 60, targetMax: 70, allowedMax: 70 };
 }
 
+/** A stored script that cannot fill its tier. Render throws, and the failure path returns the credit. */
+export function underDurationFloor(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
+  const floor = durationBand(maxSeconds).targetMin;
+  const seconds = estimateScriptSeconds(script);
+  return { seconds, floor, under: seconds < floor };
+}
+
 export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
   const band = durationBand(maxSeconds);
   const seconds = estimateScriptSeconds(script);
