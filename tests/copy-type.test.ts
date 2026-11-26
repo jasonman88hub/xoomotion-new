@@ -382,6 +382,12 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.equal(claimGrounded("14天到全国前三", "14天，从AI世界查无此人到全国前三", source), true);
   const insight = cleanUnsupported(["团队维护病历系统，深谙行业需求。"], "The team maintains the record system.");
   assert.equal(insight.lines.some((line) => line.includes("深谙")), false);
+  const crowded = cleanUnsupported(
+    ["Traditional SEO focused on search rankings, but now answers dominate and have been tested across ten major platforms."],
+    "Answers are tested across ten major platforms.",
+  );
+  assert.equal(crowded.lines.some((line) => /^but /i.test(line) || /^have been/i.test(line)), false);
+  assert.ok(crowded.lines[0]?.includes("Traditional SEO"));
   const spelled = cleanUnsupported(["Brands moved in fourteen days."], "In 14 days a brand reached the top 3.");
   assert.ok(spelled.lines.some((line) => /\b14\b/.test(line)));
   assert.equal(spelled.lines.some((line) => /fourteen/.test(line)), false);

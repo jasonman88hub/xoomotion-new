@@ -229,12 +229,21 @@ export function cleanUnsupported(lines: string[], source: string) {
 function splitForClarity(text: string) {
   const han = [...text].filter((char) => /\p{Script=Han}/u.test(char)).length;
   const words = text.split(/\s+/).filter(Boolean);
-  const verbs = text.match(/\b(is|are|was|were|have|has|had|been|focused|tested|taking|makes|keeps|deliver|creating)\b/gi) ?? [];
-  const crowded = han < 8 && ((words.length > 25) || (words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(text)));
+  const verbs = text.match(/\b(is|are|was|were|have|has|had|been|focused|tested|taking|makes|keeps)\b/gi) ?? [];
+  const crowded = han < 8 && ((words.length > 25) || (words.length > 16 && verbs.length >= 2 && /\b(and|but|as)\b/i.test(text)));
   if (!crowded) return [text];
-  const split = text.split(/\s*,\s*|\s+\b(?:and|but)\b\s+/i).map((part) => part.trim()).filter(Boolean);
-  if (split.length < 2 || split.some((part) => part.split(/\s+/).length < 4)) return [text];
-  return split;
+  let pair: { left: string; right: string } | null = null;
+  for (const match of text.matchAll(/,\s+(?:and|but|as)\s+/gi)) {
+    const index = match.index ?? 0;
+    const left = text.slice(0, index).trim();
+    const right = text.slice(index + match[0].length).trim();
+    if (left.split(/\s+/).length < 4 || right.split(/\s+/).length < 4) continue;
+    if (/^(?:and|but|have|has|been)\b/i.test(right)) continue;
+    pair = { left, right };
+  }
+  if (!pair) return [text];
+  const right = pair.right.charAt(0).toUpperCase() + pair.right.slice(1);
+  return [pair.left, right];
 }
 
 function unsupportedClause(piece: string, source: string) {
