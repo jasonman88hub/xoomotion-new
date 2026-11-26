@@ -4,7 +4,16 @@ import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration"
 import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
 import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI } from "@/lib/script/openai";
-import type { DraftInput } from "@/lib/script/types";
+import type { DraftInput, NarrationStyle, VideoLanguage } from "@/lib/script/types";
+
+type SampleDraft = {
+  sourceType: "url" | "upload";
+  languages: VideoLanguage[];
+  outline: DraftInput["outline"];
+  slideCount?: number;
+  style: NarrationStyle;
+  maxSeconds: number;
+};
 
 export const maxDuration = 60;
 
@@ -66,7 +75,7 @@ function isKind(value: string | null): value is Kind {
   return (kinds as readonly string[]).includes(value ?? "");
 }
 
-async function draftFor(kind: Kind): Promise<Parameters<typeof draftStoredScript>[0]> {
+async function draftFor(kind: Kind): Promise<SampleDraft> {
   if (kind === "website") {
     const outline = await extractOutline("https://www.xooer.com/");
     return { sourceType: "url", languages: ["en"], outline, style: "professional", maxSeconds: 60 };
