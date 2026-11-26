@@ -135,7 +135,7 @@ export const en: Dictionary = {
     steps: ["Source", "Script", "Style, voice, language & music", "Preview & buy", "Render"],
     tabs: { website: "Website", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
-      website: "A public http or https page. One language, up to 60 seconds.",
+      website: "A public http or https page. One language.",
       ppt: "PPTX up to 50 slides and 50 MB. Put the narration in speaker notes.",
       doc: "DOCX or PDF up to 20 pages and 20 MB. Use headings for each scene.",
     },

@@ -135,7 +135,7 @@ export const zhCN: Dictionary = {
     steps: ["来源", "脚本", "风格、声音、语言和音乐", "预览并购买", "渲染"],
     tabs: { website: "网站", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
-      website: "公开的 http 或 https 页面。一种语言，最长 60 秒。",
+      website: "公开的 http 或 https 页面。一种语言。",
       ppt: "PPTX，最多 50 页、50 MB。把旁白写在演讲者备注里。",
       doc: "DOCX 或 PDF，最多 20 页、20 MB。用标题划分场景。",
     },
