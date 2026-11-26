@@ -154,7 +154,10 @@ function semanticDuplicateNotes(lines: string[]) {
       const minSize = Math.min(sets[left]?.size ?? 0, sets[right]?.size ?? 0);
       const openerClose = left === 0 && right === lines.length - 1;
       const restatesOpener = openerClose && minSize >= 4 && allShared.length >= 3 && allShared.length / minSize >= 0.35;
-      const sameFact = !openerClose && allShared.length >= 3 && minSize > 0 && allShared.length / minSize >= 0.3;
+      const dayA = lines[left]?.match(/\d+\s*天|\b\d+\s+days?\b/gi)?.[0]?.replace(/\s+/g, "").toLowerCase();
+      const dayB = lines[right]?.match(/\d+\s*天|\b\d+\s+days?\b/gi)?.[0]?.replace(/\s+/g, "").toLowerCase();
+      const differentCases = Boolean(dayA && dayB && dayA !== dayB);
+      const sameFact = !openerClose && !differentCases && allShared.length >= 3 && minSize > 0 && allShared.length / minSize >= 0.3;
       if (sameFact) {
         notes.push(`Lines ${left + 1} and ${right + 1} restate the same fact. Keep it in one beat and expand a different source detail in the other.`);
       } else if (restatesOpener) {
@@ -187,6 +190,20 @@ function stem(word: string) {
   return word;
 }
 
+function dayNear(source: string, qualifier: string, anchor: string) {
+  const number = qualifier.match(/\d+/)?.[0];
+  if (!number) return false;
+  const probe = source.toLowerCase();
+  const needle = new RegExp(`${number}\\s*(?:days?|天)`, "gi");
+  let match: RegExpExecArray | null;
+  while ((match = needle.exec(probe))) {
+    const near = probe.slice(Math.max(0, match.index - 80), match.index + match[0].length + 220);
+    if (near.includes(anchor.toLowerCase())) return true;
+    if (match.index === needle.lastIndex) needle.lastIndex += 1;
+  }
+  return false;
+}
+
 type QualifierHit = { qualifier: string; anchor: string };
 
 function qualifierDrift(line: string, source: string): QualifierHit | null {
@@ -204,6 +221,7 @@ function qualifierDrift(line: string, source: string): QualifierHit | null {
       if (/xooer/i.test(anchor)) continue;
       if (home.some((sentence) => sentence.toLowerCase().includes(anchor.toLowerCase()))) continue;
       if (/top three/i.test(anchor) && home.some((sentence) => /top\s*3/i.test(sentence))) continue;
+      if (/day|天/.test(qualifier) && dayNear(source, qualifier, anchor)) continue;
       return { qualifier, anchor };
     }
   }
@@ -374,6 +392,7 @@ export function isFragment(line: string) {
     const compact = bare.replace(/\s+/g, "");
     if (/^\d+天内?$/.test(compact)) return true;
     if (han < 8) return true;
+    if (/^让/.test(compact) && compact.includes("，") && han >= 12) return false;
     if (/^(覆盖|支持|让|错过|取决于)/.test(compact)) return true;
     if (/时$/.test(compact) && !compact.includes("，")) return true;
     return false;

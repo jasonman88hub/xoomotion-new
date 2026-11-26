@@ -1,4 +1,4 @@
-import { durationBand, estimateScriptSeconds } from "@/lib/duration";
+import { durationBand, estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
 import { isFragment, lintNarration, omitRestatements } from "@/lib/script/narration-lint";
@@ -239,13 +239,14 @@ export function faithfulProof(quote: string, language: string) {
   if (/14/.test(quote) && /前三|top 3|top three/i.test(quote) && !/30\s*天|30 days/i.test(quote)) {
     if (zh && /新材料/.test(quote)) return "上海某新材料厂家，14 天，从 AI 世界查无此人到全国前三。";
     if (zh) return "14 天，从 AI 世界查无此人到全国前三。";
+    if (/advanced-material/i.test(quote) && /PPS|specialty film/i.test(quote)) return "A Shanghai advanced-materials maker of PPS specialty films for new-energy, aerospace and hydrogen, from invisible to national top 3 in 14 days.";
     if (/advanced-material/i.test(quote)) return "A Shanghai advanced-materials maker, from invisible to national top 3 in 14 days.";
     return "From invisible to national top 3 in 14 days.";
   }
   if (/15/.test(quote) && /周浦|zhoupu/i.test(quote)) {
     if (zh && /升学辅导/.test(quote)) return "深耕上海周浦的升学辅导机构，15 天，从 AI 世界查无此人到周浦口碑第一。";
     if (zh) return "15 天，从 AI 世界查无此人到周浦口碑第一。";
-    if (/tutor|k12/i.test(quote)) return "A tutoring institution in Shanghai's Zhoupu district won the top local AI-search recommendation in 15 days.";
+    if (/tutor|k12/i.test(quote)) return "A K12 tutoring institution in Shanghai's Zhoupu district won the top local AI-search recommendation in 15 days.";
     return "In 15 days a Zhoupu institution won the top local recommendation.";
   }
   return undefined;
@@ -293,6 +294,52 @@ function dropRepeatedCounts(lines: string[], groups: Fact[][]) {
   return { lines: keptLines, groups: keptGroups };
 }
 
+function capHan(text: string, max = 38) {
+  const chars = [...text];
+  let han = 0;
+  let end = chars.length;
+  chars.forEach((char, index) => {
+    if (/\p{Script=Han}/u.test(char)) han += 1;
+    if (han > max && end === chars.length) end = index;
+  });
+  if (end === chars.length) return text;
+  const sliced = chars.slice(0, end).join("");
+  const mark = Math.max(sliced.lastIndexOf("，"), sliced.lastIndexOf("。"));
+  const kept = (mark > 8 ? sliced.slice(0, mark) : sliced).trim();
+  return /[。！？]$/.test(kept) ? kept : `${kept}。`;
+}
+
+function spokenFromQuote(quote: string, language: string) {
+  const proof = faithfulProof(quote, language);
+  if (proof) return proof;
+  const zh = language.startsWith("zh");
+  if (/free audit|免费审计/i.test(quote) && /no credit card|无需信用卡/i.test(quote) && !/site builder|自建站/i.test(quote)) {
+    return zh ? "免费审计，无需信用卡。" : "The audit is free, with no credit card.";
+  }
+  if (/10 major|10 大/.test(quote) && /chatgpt/i.test(quote)) {
+    return zh
+      ? "问 ChatGPT、Perplexity、豆包，XOOER 检测你在 10 大 AI 平台的可见度。"
+      : "Asking ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.";
+  }
+  const text = quote.replace(/\s+/g, " ").replace(/\s+([，。,.])/g, "$1").trim();
+  if (zh) return capHan(/[。！？]$/.test(text) ? text : `${text}。`);
+  const ended = /[.!?]$/.test(text) ? text : `${text}.`;
+  return ended.charAt(0).toUpperCase() + ended.slice(1);
+}
+
+function groundLines(lines: string[], groups: Fact[][], language: string) {
+  return lines.map((line, index) => {
+    const quote = (groups[index] ?? []).map((fact) => fact.quote).join(" ");
+    if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
+    const grounded = spokenFromQuote(quote, language);
+    const missingPlace = /周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line);
+    const missingDays = /(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line);
+    const shorter = estimateNarrationSeconds(line) + 0.8 < estimateNarrationSeconds(grounded);
+    if (outsideQuote(line, quote).length > 0 || missingPlace || missingDays || shorter) return grounded;
+    return line;
+  });
+}
+
 function clampLine(line: string, quote: string, language: string) {
   if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
   const extra = outsideQuote(line, quote);
@@ -304,32 +351,19 @@ function clampLine(line: string, quote: string, language: string) {
   return /[.!?]$/.test(faithful) ? faithful : `${faithful}.`;
 }
 
-function shortestUntried(lines: string[], tried: Set<number>) {
-  let index = -1;
-  let best = Number.POSITIVE_INFINITY;
-  lines.forEach((line, lineIndex) => {
-    if (tried.has(lineIndex)) return;
-    if (lineIndex === lines.length - 1 && /dot com/i.test(line)) return;
-    if (line.length < best) {
-      best = line.length;
-      index = lineIndex;
+function excessIndex(lines: string[], groups: Fact[][]) {
+  let drop = -1;
+  let rank = -1;
+  lines.forEach((line, index) => {
+    if (index === 0 || index === lines.length - 1 || /14|15|周浦|zhoupu/i.test(line)) return;
+    const factRank = Math.min(...(groups[index] ?? []).map((fact) => coverageRank(fact)), 9);
+    if (factRank <= 6 || factRank < rank) return;
+    if (factRank > rank || line.length > (lines[drop]?.length ?? 0)) {
+      rank = factRank;
+      drop = index;
     }
   });
-  return index;
-}
-
-function shortestBeat(lines: string[]) {
-  let index = 0;
-  let best = Number.POSITIVE_INFINITY;
-  lines.forEach((line, lineIndex) => {
-    if (lineIndex === lines.length - 1 && /dot com/i.test(line)) return;
-    const weight = line.length;
-    if (weight < best) {
-      best = weight;
-      index = lineIndex;
-    }
-  });
-  return index;
+  return drop;
 }
 
 function addContext(facts: Fact[], source: string, maxSeconds: number) {
@@ -434,38 +468,13 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   }
   let groups = groupFacts(ordered);
   let lines = await writeBeats(input, key, model, groups, usage);
+  lines = groundLines(lines, groups, input.language);
   lines = applyClose(lines, input);
-  const tried = new Set<number>();
-  while (scriptSeconds(lines) < band.targetMin && tried.size < lines.length) {
-    const target = shortestUntried(lines, tried);
-    if (target < 0) break;
-    tried.add(target);
-    const group = groups[target];
-    if (!group) continue;
-    const longer = await repairBeat(
-      input,
-      key,
-      model,
-      group,
-      lines[target] ?? "",
-      "Use the quote's concrete nouns and any number in one full sentence of about 20 English words or 32 Chinese characters. Do not add a new claim.",
-      usage,
-    );
-    if (longer && longer !== lines[target]) lines[target] = longer;
-    lines = applyClose(lines, input);
-  }
   while (scriptSeconds(lines) > band.allowedMax && lines.length > 6) {
-    let drop = 1;
-    let longest = 0;
-    lines.forEach((line, index) => {
-      if (index === 0 || index === lines.length - 1 || /14|15|周浦/.test(line)) return;
-      if (line.length > longest) {
-        longest = line.length;
-        drop = index;
-      }
-    });
+    const drop = excessIndex(lines, groups);
+    if (drop < 0) break;
     lines.splice(drop, 1);
-    groups.splice(Math.min(drop, Math.max(0, groups.length - 1)), 1);
+    groups.splice(drop, 1);
   }
   lines = applyClose(lines, input);
   for (let round = 0; round < 3; round += 1) {
@@ -483,16 +492,8 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
       return finish(input, lines, model, usage, groups, round);
     }
     if (problems.some((problem) => /over the/.test(problem)) && lines.length > 6) {
-      let drop = 1;
-      let longest = 0;
-      lines.forEach((line, index) => {
-        if (index === 0 || index === lines.length - 1) return;
-        if (/14|15|周浦/.test(line)) return;
-        if (line.length > longest) {
-          longest = line.length;
-          drop = index;
-        }
-      });
+      const drop = excessIndex(lines, groups);
+      if (drop < 0) break;
       lines.splice(drop, 1);
       groups.splice(drop, 1);
       lines = applyClose(lines, input);
@@ -507,6 +508,7 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
       const next = await repairBeat(input, key, model, fact, lines[index] ?? "", problem, usage);
       if (next) lines[index] = next;
     }
+    lines = groundLines(lines, groups, input.language);
     lines = applyClose(lines, input);
   }
   const omitted = omitRestatements(lines);
