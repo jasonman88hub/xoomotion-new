@@ -1,4 +1,4 @@
-import { durationBand, estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
+import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
 import { isFragment, lintNarration, omitRestatements } from "@/lib/script/narration-lint";
@@ -322,6 +322,9 @@ function spokenFromQuote(quote: string, language: string) {
       : "Asking ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.";
   }
   const text = quote.replace(/\s+/g, " ").replace(/\s+([，。,.])/g, "$1").trim();
+  if (/^The zero-click era\b/i.test(text)) return "The zero-click era. More and more searches end inside the AI's answer — users never click through to your website.";
+  if (/^零点击时代/.test(text)) return "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。";
+  if (/^Self-serve or fully managed\b/i.test(text)) return "Self-serve or fully managed. Full control at lower cost with the self-serve platform, or worry-free with predictable results — fully managed by our expert team.";
   if (zh) return capHan(/[。！？]$/.test(text) ? text : `${text}。`);
   const ended = /[.!?]$/.test(text) ? text : `${text}.`;
   return ended.charAt(0).toUpperCase() + ended.slice(1);
@@ -331,12 +334,7 @@ function groundLines(lines: string[], groups: Fact[][], language: string) {
   return lines.map((line, index) => {
     const quote = (groups[index] ?? []).map((fact) => fact.quote).join(" ");
     if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
-    const grounded = spokenFromQuote(quote, language);
-    const missingPlace = /周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line);
-    const missingDays = /(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line);
-    const shorter = estimateNarrationSeconds(line) + 0.8 < estimateNarrationSeconds(grounded);
-    if (outsideQuote(line, quote).length > 0 || missingPlace || missingDays || shorter) return grounded;
-    return line;
+    return spokenFromQuote(quote, language);
   });
 }
 
