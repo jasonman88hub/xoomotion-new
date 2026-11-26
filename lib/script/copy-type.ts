@@ -36,7 +36,7 @@ const signalPatterns: Record<Exclude<CopyTypeId, "overview">, RegExp> = {
   process: /\b(how it works|step\s*[1-9]|our method|our process|flow diagram|architecture)\b/gi,
   tutorial: /\b(how to|getting started|step\s*[1-9]|sop|warning|onboarding|compliance)\b/gi,
   education: /\b(course|lesson|module|learning objectives?|syllabus|chapter)\b/gi,
-  report: /\b(findings|key insights|executive summary|survey|white paper)\b|\d+\s*(?:%|percent)|year[- ]over[- ]year/gi,
+  report: /\b(findings|key insights|executive summary|survey|white paper)\b|year[- ]over[- ]year/gi,
   "case-study": /\b(case study|customer story|testimonial|before and after|the challenge|the results)\b/gi,
   launch: /\b(introducing|now available|coming soon|release notes|press release|what'?s new)\b/gi,
   place: /\b(itinerary|itineraries|destination|book now|schedule a viewing|floor plan|amenities|hotel)\b/gi,

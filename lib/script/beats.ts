@@ -244,18 +244,38 @@ export function beatShortfalls(input: DraftInput, script: VideoScript) {
 export function ensureClose(script: VideoScript, outline: PageOutline): VideoScript {
   const brand = brandName(outline);
   const domain = spokenDomain(outline.url);
-  const last = script.scenes.at(-1)?.narration ?? "";
-  const hasBrand = last.toLowerCase().includes(brand.toLowerCase());
-  const hasDomain = !domain || last.toLowerCase().includes(domain.toLowerCase()) || last.toLowerCase().includes(domain.replace(/ dot /g, "."));
-  if (hasBrand && hasDomain) return script;
-  const narration = domain ? `See ${brand} at ${domain}.` : `${brand}.`;
-  return {
-    ...script,
-    scenes: [
-      ...script.scenes,
-      { id: "close", narration, caption: brand, focusText: brand, zoom: false, beat: "close" },
-    ],
-  };
+  const scenes = script.scenes.map((scene) => ({ ...scene }));
+  const last = scenes.at(-1);
+  if (!last) return script;
+  let narration = last.narration;
+  const raw = domain.replace(/ dot /g, ".");
+  if (domain && raw && !narration.toLowerCase().includes(domain.toLowerCase())) {
+    const pattern = new RegExp(raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+    narration = narration.replace(pattern, domain);
+  }
+  const hasBrand = narration.toLowerCase().includes(brand.toLowerCase());
+  const hasDomain = !domain || narration.toLowerCase().includes(domain.toLowerCase());
+  if (hasBrand && hasDomain) {
+    if (narration === last.narration) return script;
+    scenes[scenes.length - 1] = { ...last, narration, beat: last.beat ?? "close" };
+    return { ...script, scenes };
+  }
+  scenes.push({
+    id: "close",
+    narration: closeNarration(script.language, brand, domain),
+    caption: brand,
+    focusText: brand,
+    zoom: false,
+    beat: "close",
+  });
+  return { ...script, scenes };
+}
+
+function closeNarration(language: VideoLanguage, brand: string, domain: string) {
+  if (language === "zh-CN" || language === "zh-TW") {
+    return domain ? `了解${brand}，${domain}。` : `${brand}。`;
+  }
+  return domain ? `See ${brand} at ${domain}.` : `${brand}.`;
 }
 
 export function scriptRuleFailure(script: VideoScript, outline: PageOutline) {

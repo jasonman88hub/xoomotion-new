@@ -1,6 +1,6 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { beatShortfalls, buildBeatPlan, ensureClose } from "@/lib/script/beats";
+import { beatShortfalls, buildBeatPlan, ensureClose, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
 import { videoLanguageProfiles } from "@/lib/video-language";
@@ -23,7 +23,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
-    "Then the type's middle beats, then one clear turn, then a close that echoes the hook, says the brand, and speaks the https domain when the source has one.",
+    "Then the type's middle beats, then one clear turn, then a close that echoes the hook and says the brand. When the source has a real https domain, the last line speaks it with the word dot between each label, such as xooer dot com. The end card url stays the real https address.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
@@ -99,7 +99,7 @@ export type ModelDraft = VideoScript & { modelAttempts: number; model: string };
 
 /** What still has to change before a model draft is long enough and follows the source. */
 export function scriptModel() {
-  return readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
+  return readEnv("OPENAI_MODEL") ?? "gpt-4o";
 }
 
 export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
@@ -115,16 +115,17 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
     );
   }
   const host = httpsHost(input.outline.url);
+  const spoken = spokenDomain(input.outline.url);
   const last = script.scenes.at(-1)?.narration ?? "";
   const brand = brandName(input.outline);
-  if (host && !last.toLowerCase().includes(host.toLowerCase())) {
-    notes.push(`The last line must echo the hook, say ${brand}, and speak the domain ${host}.`);
+  if (spoken && !last.toLowerCase().includes(spoken.toLowerCase())) {
+    notes.push(`The last line must echo the hook, say ${brand}, and speak the domain as "${spoken}" rather than ${host}.`);
   } else if (!host && brand && !last.toLowerCase().includes(brand.toLowerCase())) {
     notes.push(`The last line must echo the hook and say ${brand}. Do not speak a file name.`);
   }
   const number = headlineNumber(input.outline);
-  const spoken = script.scenes.map((scene) => scene.narration).join(" ");
-  if (number && !spoken.includes(number)) {
+  const narrationText = script.scenes.map((scene) => scene.narration).join(" ");
+  if (number && !narrationText.includes(number)) {
     notes.push(`Keep the headline number ${number} from the source. Do not drop it.`);
   }
   return notes;

@@ -231,11 +231,26 @@ test("a free-report call to action is not a research report, and the close names
   const offer = classifyCopy({
     url: "https://www.xooer.com/",
     title: "XOOER | GEO",
-    description: "Get my free report. XOOER is a cross-border GEO platform.",
-    headings: ["Be the brand AI recommends"],
+    description: "Get my free report. Features, pricing, and a way to get started. Regular optimization reports include a PDF.",
+    headings: [
+      "XOOER is a cross-border GEO platform.",
+      "35% Share of Model. 25% Ranking. 20% Sentiment.",
+      "Be the brand AI recommends",
+    ],
   });
-  assert.notEqual(offer.primary, "report");
+  assert.equal(offer.primary, "product");
   assert.notEqual(offer.secondary, "report");
+  const rewritten = ensureClose(
+    {
+      title: "XOOER",
+      language: "en",
+      scenes: [{ id: "close", narration: "Discover XOOER at xooer.com.", caption: "XOOER", zoom: false }],
+      endCard: { headline: "XOOER", url: "https://www.xooer.com/", contact: "hello@xoomotion.com", logoText: "XOOMOTION" },
+    },
+    { url: "https://www.xooer.com/", title: "XOOER", description: "XOOER is a cross-border GEO platform.", headings: [] },
+  );
+  assert.equal(rewritten.scenes.length, 1);
+  assert.match(rewritten.scenes[0]?.narration ?? "", /xooer dot com/);
   const closed = ensureClose(
     {
       title: "XOOER",
