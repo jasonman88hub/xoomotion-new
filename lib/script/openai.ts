@@ -120,7 +120,7 @@ export type ModelDraft = VideoScript & { modelAttempts: number; model: string };
 
 /** What still has to change before a model draft is long enough and follows the source. */
 export function scriptModel() {
-  return readEnv("OPENAI_MODEL") ?? "gpt-4o";
+  return readEnv("OPENAI_MODEL") ?? "gpt-4.1";
 }
 
 export function scriptStrongerModel() {
@@ -186,17 +186,41 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
 export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const primary = await draftWithModel(input, key, scriptModel());
-  if (primary && draftAcceptable(primary, input)) return primary;
-  let stronger: ModelDraft | null = null;
-  try {
-    stronger = await draftWithModel(input, key, scriptStrongerModel());
-  } catch {
-    stronger = null;
+  const primaryName = scriptModel();
+  const primary = await draftWithModel(input, key, primaryName);
+  if (primary && draftAcceptable(primary, input)) return trimIfOver(primary, input);
+  if (primaryName !== scriptStrongerModel()) {
+    let stronger: ModelDraft | null = null;
+    try {
+      stronger = await draftWithModel(input, key, scriptStrongerModel());
+    } catch {
+      stronger = null;
+    }
+    if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return trimIfOver(stronger, input);
   }
-  if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return stronger;
-  if (primary) return primary;
+  if (primary) return trimIfOver(primary, input);
   throw new Error("OpenAI returned an empty script");
+}
+
+function trimIfOver(script: ModelDraft, input: DraftInput): ModelDraft {
+  const band = durationBand(input.maxSeconds ?? 60);
+  const scenes = [...script.scenes];
+  while (estimateScriptSeconds({ provider: "openai", versions: [{ ...script, scenes }] }) > band.allowedMax && scenes.length > 3) {
+    let drop = 1;
+    let shortest = Number.POSITIVE_INFINITY;
+    for (let index = 1; index < scenes.length - 1; index += 1) {
+      const seconds = estimateScriptSeconds({
+        provider: "openai",
+        versions: [{ ...script, scenes: [scenes[index]!] }],
+      });
+      if (seconds < shortest) {
+        shortest = seconds;
+        drop = index;
+      }
+    }
+    scenes.splice(drop, 1);
+  }
+  return { ...script, scenes };
 }
 
 function draftAcceptable(script: ModelDraft, input: DraftInput) {
