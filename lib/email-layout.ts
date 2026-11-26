@@ -48,14 +48,12 @@ export function renderTransactionalEmail(input: {
     <td align="center" style="padding:24px 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
         <tr>
-          <td align="center" bgcolor="#ffffff" style="padding:28px 24px 8px;background:#ffffff;">
-            <img src="${EMAIL_LOGO_MARK}" width="96" height="96" alt="XOOMOTION" style="display:block;width:96px;height:96px;border:0;outline:none;text-decoration:none;">
-          </td>
+          <td bgcolor="#2563eb" style="background:#2563eb;height:4px;font-size:0;line-height:0;border-radius:12px 12px 0 0;">&nbsp;</td>
         </tr>
         <tr>
-          <td align="center" bgcolor="#ffffff" style="padding:8px 24px 20px;background:#ffffff;">
-            <img class="logo-light" src="${EMAIL_LOGO_LOCKUP}" width="480" height="88" alt="XOOMOTION" style="display:block;width:480px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;">
-            <img class="logo-dark" src="${EMAIL_LOGO_LOCKUP_DARK}" width="480" height="88" alt="XOOMOTION" style="display:none;width:480px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;">
+          <td align="center" bgcolor="#ffffff" style="padding:28px 32px 20px;background:#ffffff;">
+            <img class="logo-light" src="${EMAIL_LOGO_LOCKUP}" width="210" height="39" alt="XOOMOTION" style="display:block;width:210px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;">
+            <img class="logo-dark" src="${EMAIL_LOGO_LOCKUP_DARK}" width="210" height="39" alt="XOOMOTION" style="display:none;width:210px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;">
           </td>
         </tr>
         <tr>
@@ -67,7 +65,7 @@ export function renderTransactionalEmail(input: {
         ${thumbnailRow(input.thumbnailUrl, input.thumbnailAlt)}
         ${downloadRows(downloads)}
         <tr>
-          <td align="center" style="padding:24px 32px 8px;">
+          <td align="center" style="padding:32px 32px 12px;">
             ${button(input.href, input.primary.button)}
           </td>
         </tr>
@@ -89,9 +87,11 @@ export function renderTransactionalEmail(input: {
             <p style="margin:0;font-size:12px;letter-spacing:0.04em;color:#94a3b8;">${esc(input.secondaryLabel)}</p>
             <h2 style="margin:8px 0 0;font-size:20px;line-height:1.3;font-weight:700;color:#0f172a;">${esc(input.secondary.heading)}</h2>
             <p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:#334155;">${esc(input.secondary.body)}</p>
-            <p style="margin:12px 0 0;font-size:14px;line-height:1.5;">
-              <a href="${href}" style="color:#2563eb;">${esc(input.secondary.button)}</a>
-            </p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 32px 28px;">
+            ${button(input.href, input.secondary.button)}
           </td>
         </tr>
         <tr>
@@ -166,13 +166,13 @@ function button(href: string, label: string) {
   const safeHref = esc(href);
   const safeLabel = esc(label);
   return `<!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:office" href="${safeHref}" style="height:44px;v-text-anchor:middle;width:240px;" arcsize="18%" strokecolor="#2563eb" fillcolor="#2563eb">
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:office" href="${safeHref}" style="height:52px;v-text-anchor:middle;width:260px;" arcsize="18%" strokecolor="#2563eb" fillcolor="#2563eb">
 <w:anchorlock/>
 <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${safeLabel}</center>
 </v:roundrect>
 <![endif]-->
 <!--[if !mso]><!-->
-<a href="${safeHref}" style="display:inline-block;padding:14px 28px;background:#2563eb;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1;font-weight:bold;color:#ffffff;text-decoration:none;">${safeLabel}</a>
+<a href="${safeHref}" style="display:inline-block;padding:16px 36px;background:#2563eb;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.2;font-weight:bold;color:#ffffff;text-decoration:none;">${safeLabel}</a>
 <!--<![endif]-->`;
 }
 

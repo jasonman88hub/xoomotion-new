@@ -51,12 +51,14 @@ test("every transactional email is bilingual and links to a real absolute route"
         assert.match(message.text, /确认|登录|密码|额度|下载|没有做完/);
         assert.match(message.html, /确认|登录|密码|额度|下载|没有做完/);
         assert.match(message.html, /Confirm|Sign in|password|credit|ready|did not finish/);
-        assert.ok(message.html.includes(EMAIL_LOGO_MARK));
+        assert.equal(message.html.split(EMAIL_LOGO_MARK).length - 1, 1);
         assert.ok(message.html.includes(EMAIL_LOGO_LOCKUP));
         assert.ok(message.html.includes(EMAIL_LOGO_LOCKUP_DARK));
-        assert.ok(message.html.includes('width="96"'));
-        assert.ok(message.html.includes('width="480"'));
+        assert.ok(message.html.includes('width="210"'));
+        assert.equal(message.html.includes('width="96"'), false);
+        assert.equal(message.html.includes('width="480"'), false);
         assert.ok(message.html.includes('width="32"'));
+        assert.ok(message.html.includes('background:#2563eb;height:4px'));
         assert.ok(message.html.includes('alt="XOOMOTION"'));
         if (locale === "zh-CN") {
           assert.ok(message.html.indexOf("中文") === -1 || message.html.indexOf("English") > message.html.indexOf("<h1"));
