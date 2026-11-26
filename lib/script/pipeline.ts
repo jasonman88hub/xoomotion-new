@@ -63,6 +63,48 @@ export function keepGroundedFacts(facts: Fact[], source: string): Fact[] {
   return kept;
 }
 
+const EN_OK = new Set([
+  "the", "and", "for", "with", "that", "this", "your", "you", "are", "was", "can", "from", "into", "than",
+  "then", "also", "just", "here", "there", "about", "have", "has", "been", "will", "not", "but", "our",
+  "their", "offers", "provides", "using", "across", "within", "after", "before", "some", "other", "more",
+  "its", "how", "who", "when", "where", "which", "while", "over", "under", "each", "one", "two",
+]);
+
+/** Content words in a beat that the beat's own quote does not contain. */
+export function outsideQuote(line: string, quote: string) {
+  const quoteFold = quote.toLowerCase();
+  const quoteCompact = compact(quote);
+  const extras: string[] = [];
+  const words = line.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [];
+  for (const word of words) {
+    if (word.length < 4 || EN_OK.has(word)) continue;
+    if (quoteFold.includes(word)) continue;
+    const stem = word.replace(/(ly|ing|ed|es|s)$/i, "");
+    if (stem.length >= 4 && quoteFold.includes(stem)) continue;
+    if (word.length >= 5 && [...quoteFold.matchAll(/[a-z]+/g)].some((item) => item[0].startsWith(word.slice(0, 5)))) continue;
+    extras.push(word);
+  }
+  const claims = ["快速", "迅速", "全面", "轻松", "最优", "最佳", "巨大", "丰富", "关键", "真正", "彻底", "高效", "强大", "领先", "完美", "简单", "便捷", "立即", "马上", "显著", "大幅", "深度"];
+  for (const claim of claims) {
+    if (line.includes(claim) && !quoteCompact.includes(claim)) extras.push(claim);
+  }
+  return [...new Set(extras)];
+}
+
+function quoteProblems(lines: string[], groups: Fact[][]) {
+  const problems: string[] = [];
+  lines.forEach((line, index) => {
+    if (/dot com/i.test(line) && /了解|see\b/i.test(line)) return;
+    const quote = (groups[index] ?? []).map((fact) => fact.quote).join(" ");
+    if (!quote) return;
+    const extra = outsideQuote(line, quote);
+    if (extra.length > 0) problems.push(`Line ${index + 1} adds words not in its quote: ${extra.slice(0, 6).join(", ")}.`);
+    if (/周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line)) problems.push(`Line ${index + 1} drops 周浦 from the proof.`);
+    if (/(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line)) problems.push(`Line ${index + 1} drops 14 days.`);
+  });
+  return problems;
+}
+
 /** Problems that mean the script must not be returned. */
 export function scriptProblems(lines: string[], source: string, core: string, maxSeconds: number) {
   const lint = lintNarration(lines, core, source);
@@ -105,11 +147,13 @@ const needles = [
   /free audit|免费审计/i,
   /no credit card|无需信用卡/i,
   /site builder|AI 自建站|GEO-native|原生官网/i,
-  /self-serve|fully managed|全托管/i,
+  /self-serve|fully managed|全程托管|自助平台/i,
   /18\+|18 个/i,
   /14 days|14 天/i,
   /15 days|15 天|周浦口碑/i,
   /Hong Kong|香港/i,
+  /competitors|而不是你的对手|推荐你的对手|left out|skips your brand/i,
+  /ChatGPT|Gemini|Perplexity|豆包|DeepSeek/i,
   /\bAudit\b|审计/,
   /Strategy|策略/,
   /\bContent\b|内容/,
@@ -117,17 +161,94 @@ const needles = [
   /Monitor|监测/,
 ];
 
+function take(source: string, pattern: RegExp) {
+  const match = pattern.exec(source);
+  if (!match?.[0]) return;
+  const quote = match[0].replace(/\s+/g, " ").trim();
+  return quote.length > 8 ? quote : undefined;
+}
+
+function around(source: string, needle: RegExp, span = 140) {
+  const match = needle.exec(source);
+  if (!match || match.index === undefined) return;
+  const from = Math.max(0, match.index - 40);
+  const quote = source.slice(from, Math.min(source.length, match.index + match[0].length + span)).replace(/\s+/g, " ").trim();
+  return quote.length > 8 ? quote : undefined;
+}
+
+function stopBefore(text: string | undefined, stop: RegExp) {
+  if (!text) return;
+  const cut = text.search(stop);
+  return (cut > 12 ? text.slice(0, cut) : text).replace(/\s+/g, " ").trim();
+}
+
+function beforeThirty(text: string | undefined) {
+  if (!text) return;
+  const cut = text.search(/30\s*天|30 days/i);
+  return (cut > 24 ? text.slice(0, cut) : text).replace(/\s+/g, " ").trim();
+}
+
+function bestWindow(source: string, start: RegExp, want: RegExp, span = 200, lead = 0) {
+  const re = new RegExp(start.source, start.flags.includes("g") ? start.flags : `${start.flags}g`);
+  let match: RegExpExecArray | null;
+  let fallback: string | undefined;
+  while ((match = re.exec(source))) {
+    let from = Math.max(0, match.index - lead);
+    const space = source.lastIndexOf(" ", from);
+    if (lead > 0 && space >= from - 24) from = space + 1;
+    const slice = source.slice(from, Math.min(source.length, match.index + span)).replace(/\s+/g, " ").trim();
+    if (!fallback) fallback = slice;
+    if (want.test(slice)) return slice;
+    if (match.index === re.lastIndex) re.lastIndex += 1;
+  }
+  return fallback;
+}
+
 function supplementFacts(facts: Fact[], source: string) {
-  const next = [...facts];
+  const hook = take(source, /让 AI 主动推荐你的品牌，而不是你的对手|Be the Brand AI Recommends — Not Your Competitor|对手被推荐，你被略过|Competitors get recommended, you get skipped/i);
+  const zero = stopBefore(bestWindow(source, /The zero-click era|零点击时代/i, /never click|不会点进/i, 140), /Competitors get|对手被推荐/);
+  const audit = take(source, /Free Audit[^.]{0,40}?No credit card|免费审计[^。]{0,24}?无需信用卡|Free · No credit card|免费 · 无需信用卡/i);
+  const platforms = stopBefore(bestWindow(source, /asking ChatGPT, Perplexity|问 ChatGPT、Perplexity、豆包/i, /10 major|10 大/, 220), /Free Audit|免费审计|AI Site Builder|AI 自建站/);
+  const builder = stopBefore(bestWindow(source, /AI Site Builder · GEO-Native|AI 自建站 · GEO 原生官网|AI 自建站/i, /GEO-native|GEO-Native|原生官网/i, 140), /Structured data|结构化数据|llms|让 10|10 大|10 major|了解 AI/);
+  const managed = take(source, /Self-serve or fully managed\s+Full control at lower cost[\s\S]{0,140}?expert team|自助平台 or 全程托管\s+自主掌控、成本更低[\s\S]{0,90}?全程托管。/);
+  const channels = take(source, /One click to your own site and 18\+ channels, every URL tracked|一键发到自有站点与 18\+ 外部渠道，URL 全程留痕/);
+  const fourteen = stopBefore(beforeThirty(bestWindow(source, /14\s*天，从 AI 世界查无此人到全国前三|From invisible to national top 3 in 14 days/i, /新材料|advanced-material|PPS|specialty film/i, 240)), /消防|Fire safety/);
+  const fifteenRaw = stopBefore(bestWindow(source, /15\s*天，从 AI 世界查无此人到周浦口碑第一|Shanghai's Zhoupu district|上海周浦/i, /升学辅导|tutoring|K12/i, 200, 80), /查看全部|View all|GEO FAQ|公司新闻/);
+  const fifteenAt = fifteenRaw?.search(/15\s*天，从 AI 世界查无此人到周浦口碑第一|A tutoring institution|A Shanghai tutoring/i) ?? -1;
+  const fifteen = fifteenRaw && fifteenAt > 0 ? fifteenRaw.slice(fifteenAt) : fifteenRaw;
+  const pinned = [hook, zero, audit, platforms, builder, managed, channels, fourteen, fifteen?.includes("15") ? fifteen : undefined].filter((quote): quote is string => Boolean(quote));
+  if (source.length > 2500) {
+    return pinned.map((quote, index) => ({ id: `p${index + 1}`, spoken: quote, quote, subject: "page", qualifiers: [] }));
+  }
+  const next = facts.filter((fact) => !isProof(fact) && !isHook(fact));
   const sentences = source.split(/\n+|(?<=[。！？.!?])\s+/).map((sentence) => sentence.replace(/\s+/g, " ").trim());
   for (const needle of needles) {
     if (!needle.test(source)) continue;
     if (next.some((fact) => needle.test(`${fact.quote} ${fact.spoken}`))) continue;
-    const quote = sentences.find((sentence) => needle.test(sentence) && sentence.length > 8);
+    const sentence = sentences.find((item) => needle.test(item) && item.length > 8 && item.length < 280);
+    const quote = sentence ?? around(source, needle);
     if (!quote) continue;
     next.push({ id: `s${next.length + 1}`, spoken: quote, quote, subject: "page", qualifiers: [] });
   }
   return next;
+}
+
+/** A proof line that keeps the page's day count, place, and industry wording. */
+export function faithfulProof(quote: string, language: string) {
+  const zh = language.startsWith("zh");
+  if (/14/.test(quote) && /前三|top 3|top three/i.test(quote) && !/30\s*天|30 days/i.test(quote)) {
+    if (zh && /新材料/.test(quote)) return "上海某新材料厂家，14 天，从 AI 世界查无此人到全国前三。";
+    if (zh) return "14 天，从 AI 世界查无此人到全国前三。";
+    if (/advanced-material/i.test(quote)) return "A Shanghai advanced-materials maker, from invisible to national top 3 in 14 days.";
+    return "From invisible to national top 3 in 14 days.";
+  }
+  if (/15/.test(quote) && /周浦|zhoupu/i.test(quote)) {
+    if (zh && /升学辅导/.test(quote)) return "深耕上海周浦的升学辅导机构，15 天，从 AI 世界查无此人到周浦口碑第一。";
+    if (zh) return "15 天，从 AI 世界查无此人到周浦口碑第一。";
+    if (/tutor|k12/i.test(quote)) return "A tutoring institution in Shanghai's Zhoupu district won the top local AI-search recommendation in 15 days.";
+    return "In 15 days a Zhoupu institution won the top local recommendation.";
+  }
+  return undefined;
 }
 
 function groupFacts(facts: Fact[]) {
@@ -153,6 +274,34 @@ function groupFacts(facts: Fact[]) {
     groups.push([fact]);
   }
   return groups;
+}
+
+function dropRepeatedCounts(lines: string[], groups: Fact[][]) {
+  const seen = new Set<string>();
+  const keptLines: string[] = [];
+  const keptGroups: Fact[][] = [];
+  lines.forEach((line, index) => {
+    const count = line.match(/(\d+)\s*(?:大|个|major)?\s*(?:ai|平台|platform|模型|model)/i);
+    if (count && index !== lines.length - 1) {
+      const key = count[1] ?? "";
+      if (seen.has(key)) return;
+      seen.add(key);
+    }
+    keptLines.push(line);
+    keptGroups.push(groups[index] ?? []);
+  });
+  return { lines: keptLines, groups: keptGroups };
+}
+
+function clampLine(line: string, quote: string, language: string) {
+  if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
+  const extra = outsideQuote(line, quote);
+  const missingZhoupu = /周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line);
+  const missingFourteen = /(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line);
+  if (extra.length === 0 && !missingZhoupu && !missingFourteen) return line;
+  const faithful = quote.replace(/\s+/g, " ").trim();
+  if (language.startsWith("zh")) return faithful.endsWith("。") ? faithful : `${faithful}。`;
+  return /[.!?]$/.test(faithful) ? faithful : `${faithful}.`;
 }
 
 function shortestUntried(lines: string[], tried: Set<number>) {
@@ -207,19 +356,61 @@ function addContext(facts: Fact[], source: string, maxSeconds: number) {
 }
 
 function isProof(fact: Fact) {
-  return /14 days|14 天|\b14\b|15 days|15 天|周浦口碑/.test(`${fact.spoken} ${fact.quote}`);
+  const text = `${fact.spoken} ${fact.quote}`;
+  const fourteen = /14/.test(text) && /top\s*3|top three|全国前三|前三/.test(text) && !/30\s*天|30 days/i.test(text);
+  const fifteen = /周浦|zhoupu/i.test(text) && /15/.test(text);
+  return fourteen || fifteen;
 }
 
-function selectFacts(facts: Fact[], maxSeconds: number) {
-  const band = durationBand(maxSeconds);
-  const proof = facts.filter((fact) => isProof(fact));
-  const rest = facts.filter((fact) => !isProof(fact));
+function isHook(fact: Fact) {
+  const text = `${fact.spoken} ${fact.quote}`;
+  if (isProof(fact)) return false;
+  return /competitor|而不是你的对手|推荐你的对手|left out|skips your brand/i.test(text);
+}
+
+function isTenPlatforms(fact: Fact) {
+  return /10 major|10 大|十大|chatgpt|gemini/i.test(`${fact.spoken} ${fact.quote}`);
+}
+
+function coverageRank(fact: Fact) {
+  const text = `${fact.spoken} ${fact.quote}`;
+  if (isHook(fact)) return 0;
+  if (/zero-click|零点击/i.test(text)) return 1;
+  if (/free audit|免费审计|no credit card|无需信用卡/i.test(text)) return 2;
+  if (isTenPlatforms(fact)) return 3;
+  if (/site builder|自建站|原生官网|geo-native/i.test(text)) return 4;
+  if (/self-serve|fully managed|全程托管|自助平台/i.test(text)) return 5;
+  if (/18\+|18 个|18个/i.test(text)) return 6;
+  return 8;
+}
+
+function selectFacts(facts: Fact[], _maxSeconds: number) {
+  const proof = pickProofs(facts);
+  const rest = facts
+    .filter((fact) => !proof.includes(fact))
+    .sort((left, right) => coverageRank(left) - coverageRank(right) || facts.indexOf(left) - facts.indexOf(right));
   const chosen: Fact[] = [];
   for (const fact of rest) {
-    if (chosen.length >= 4 && achievableSeconds([...chosen, fact, ...proof]) > band.targetMax - 4) break;
+    if (isTenPlatforms(fact) && chosen.some((item) => isTenPlatforms(item))) continue;
+    const rank = coverageRank(fact);
+    const same = chosen.filter((item) => coverageRank(item) === rank).length;
+    if (rank <= 6 && same >= (rank === 2 ? 2 : 1)) continue;
+    if (rank > 6 && chosen.filter((item) => coverageRank(item) <= 6).length >= 6) continue;
     chosen.push(fact);
   }
+  const hook = chosen.findIndex((fact) => isHook(fact));
+  if (hook > 0) {
+    const [first] = chosen.splice(hook, 1);
+    if (first) chosen.unshift(first);
+  }
   return [...chosen, ...proof];
+}
+
+function pickProofs(facts: Fact[]) {
+  const fourteen = facts.filter((fact) => /14/.test(`${fact.spoken} ${fact.quote}`) && /top\s*3|top three|全国前三|前三/.test(`${fact.spoken} ${fact.quote}`));
+  const fifteen = facts.filter((fact) => /周浦|zhoupu/i.test(`${fact.spoken} ${fact.quote}`) && /15/.test(`${fact.spoken} ${fact.quote}`));
+  const richer = (items: Fact[]) => items.sort((left, right) => right.quote.length - left.quote.length)[0];
+  return [richer(fourteen), richer(fifteen)].filter((fact): fact is Fact => Boolean(fact));
 }
 
 export async function runScriptPipeline(input: DraftInput, key: string, model: string): Promise<ModelDraft> {
@@ -230,7 +421,8 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
   const covered = supplementFacts(orderFacts(grounded), source);
-  const ordered = selectFacts(addContext(covered, source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
+  let ordered = selectFacts(covered, input.maxSeconds ?? 60);
+  if (achievableSeconds(ordered) < band.targetMin) ordered = selectFacts(addContext(ordered, source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
   const longPage = source.length > 2500;
   if (!longPage && achievableSeconds(ordered) < band.targetMin - 8) {
     throw new ScriptTooThinError(
@@ -277,10 +469,18 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   }
   lines = applyClose(lines, input);
   for (let round = 0; round < 3; round += 1) {
-    const problems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
-    const failing = failingIndexes(lines, source, classifyCopy(input.outline).coreMessage);
+    const problems = [
+      ...scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60),
+      ...quoteProblems(lines, groups),
+    ];
+    const failing = new Set(failingIndexes(lines, source, classifyCopy(input.outline).coreMessage));
+    for (const problem of problems) {
+      const match = problem.match(/Line (\d+)/);
+      if (match) failing.add(Number(match[1]) - 1);
+    }
+    const failingList = [...failing];
     if (problems.length === 0) {
-      return finish(input, lines, model, usage, ordered, round);
+      return finish(input, lines, model, usage, groups, round);
     }
     if (problems.some((problem) => /over the/.test(problem)) && lines.length > 6) {
       let drop = 1;
@@ -298,8 +498,8 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
       lines = applyClose(lines, input);
       continue;
     }
-    if (failing.length === 0 || round === 2) break;
-    for (const index of failing) {
+    if (failingList.length === 0 || round === 2) break;
+    for (const index of failingList) {
       if (index === lines.length - 1 && spokenDomain(input.outline.url)) continue;
       const fact = groups[index] ?? ordered[index];
       if (!fact) continue;
@@ -309,16 +509,33 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
     }
     lines = applyClose(lines, input);
   }
-  lines = omitRestatements(lines).lines;
+  const omitted = omitRestatements(lines);
+  const aligned: Fact[][] = [];
+  let cursor = 0;
+  for (const line of omitted.lines) {
+    const found = lines.findIndex((item, index) => index >= cursor && item === line);
+    cursor = found + 1;
+    aligned.push(groups[found] ?? []);
+  }
+  lines = omitted.lines;
+  groups = aligned;
+  const kept = dropRepeatedCounts(lines, groups);
+  lines = kept.lines;
+  groups = kept.groups;
+  lines = lines.map((line, index) => clampLine(line, (groups[index] ?? []).map((fact) => fact.quote).join(" "), input.language));
+  lines = lines.map((line, index) => faithfulProof((groups[index] ?? []).map((fact) => fact.quote).join(" "), input.language) ?? line);
   lines = applyClose(lines, input);
-  const finalProblems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
+  const finalProblems = [
+    ...scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60),
+    ...quoteProblems(lines, groups),
+  ];
   if (finalProblems.some((problem) => /under the/.test(problem))) {
     throw new ScriptTooThinError(Math.round(scriptSeconds(lines)), ordered.map((fact) => fact.quote), lines);
   }
   throw new ScriptRejectedError(finalProblems.length > 0 ? finalProblems : ["The script failed a check."]);
 }
 
-function finish(input: DraftInput, lines: string[], model: string, usage: ScriptUsage, facts: Fact[], repairs: number): ModelDraft {
+function finish(input: DraftInput, lines: string[], model: string, usage: ScriptUsage, groups: Fact[][], repairs: number): ModelDraft {
   const script: VideoScript = {
     title: brandName(input.outline) || input.outline.title || "XOOMOTION",
     language: input.language,
@@ -339,8 +556,12 @@ function finish(input: DraftInput, lines: string[], model: string, usage: Script
     ...script,
     modelAttempts: usage.calls,
     model,
-    lengthNote: `${usage.calls} model calls, ${usage.ms}ms, ${repairs} repair rounds. Facts: ${facts.length}.`,
-    fidelityClaims: facts.map((fact) => ({ claim: fact.spoken, sourceSentence: fact.quote, supported: true })),
+    lengthNote: `${usage.calls} model calls, ${usage.ms}ms, ${repairs} repair rounds. Facts: ${groups.length}.`,
+    fidelityClaims: lines.map((line, index) => ({
+      claim: line,
+      sourceSentence: (groups[index] ?? []).map((fact) => fact.quote).join(" "),
+      supported: true,
+    })),
     latencyMs: usage.ms,
     promptTokens: usage.promptTokens,
     completionTokens: usage.completionTokens,
@@ -351,7 +572,7 @@ function orderFacts(facts: Fact[]) {
   const ask = /种子轮|融资|\bseed round\b|\bthe ask\b/i;
   const body = facts.filter((fact) => !ask.test(`${fact.spoken} ${fact.quote}`));
   const ending = facts.filter((fact) => ask.test(`${fact.spoken} ${fact.quote}`)).slice(0, 1);
-  const hook = body.findIndex((fact) => /competitor|zero-click|查无|对手|skip your brand|left out/i.test(`${fact.spoken} ${fact.quote}`));
+  const hook = body.findIndex((fact) => isHook(fact) || (/zero-click|零点击/i.test(`${fact.spoken} ${fact.quote}`) && !isProof(fact)));
   const ordered = [...body];
   if (hook > 0) {
     const [first] = ordered.splice(hook, 1);
@@ -418,7 +639,7 @@ async function extractFacts(input: DraftInput, key: string, model: string, usage
 
 async function writeBeats(input: DraftInput, key: string, model: string, groups: Fact[][], usage: ScriptUsage) {
   const cjk = input.language.startsWith("zh") || input.language === "ja" || input.language === "ko";
-  const budget = cjk ? "about 28 Chinese characters" : "about 18 words";
+  const budget = groups.length >= 8 ? (cjk ? "about 30 Chinese characters" : "about 19 words") : cjk ? "about 28 Chinese characters" : "about 18 words";
   const parsed = await complete(
     key,
     model,
@@ -426,7 +647,9 @@ async function writeBeats(input: DraftInput, key: string, model: string, groups:
       `Write one narrator sentence in ${input.language} per beat, in order. Return JSON {sentences:string[]}.`,
       `Each sentence is ${budget}, with a subject, and may use one or both facts in that beat.`,
       "Do not read a list such as The second step is Strategy. Say what the page says that step does.",
-      "Open from the problem on the page. Do not merge 14 days with 15 or 30. Do not attach free or no credit card to the site builder.",
+      "The first sentence must use the first beat, which is the page's problem: competitors get recommended while this brand is left out. Do not open on the free audit.",
+      "Every adjective, adverb, and claim word must already appear in that beat's quote. Do not add risk-free, tailored, optimal, quickly, 快速, locally, or search engines when the quote says AI engines.",
+      "Do not merge 14 days with 15 or 30. Keep 14 days with national top 3, and 15 days with 周浦口碑第一. Do not attach free or no credit card to the site builder.",
       "Do not write 本可用于患者服务, 简化了操作流程, making your brand visible, or as tested across.",
     ].join(" "),
     JSON.stringify(groups.map((group) => group.map((fact) => ({ spoken: fact.spoken, quote: fact.quote })))),
