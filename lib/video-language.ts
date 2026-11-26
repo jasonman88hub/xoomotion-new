@@ -1,5 +1,6 @@
 import { readEnv } from "@/lib/env";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
+import { isVoiceChoice, type VoiceChoice } from "@/lib/voices";
 
 export type VideoLanguageProfile = {
   id: VideoLanguage;
@@ -55,32 +56,64 @@ export function espeakVoice(language: VideoLanguage): string {
 
 export type EnvReader = (name: string) => string | undefined;
 
-/** Language-specific id, then HEYGEN_VOICE_ZH for either Chinese locale. */
-export function voiceFromEnv(language: VideoLanguage, read: EnvReader = readEnv): string | undefined {
+/**
+ * Gendered id first when a gender is asked for (`HEYGEN_VOICE_EN_FEMALE`), then the
+ * language id, then `HEYGEN_VOICE_ZH` for either Chinese locale.
+ */
+export function voiceFromEnv(
+  language: VideoLanguage,
+  read: EnvReader = readEnv,
+  choice?: VoiceChoice,
+): string | undefined {
+  if (choice) {
+    const suffix = choice.toUpperCase().replace(/-/g, "_");
+    const named = read(`${heygenVoiceEnvName(language)}_${suffix}`);
+    if (named) return named;
+    if (language === "zh-CN" || language === "zh-TW") {
+      const shared = read(`HEYGEN_VOICE_ZH_${suffix}`);
+      if (shared) return shared;
+    }
+  }
   const specific = read(heygenVoiceEnvName(language));
   if (specific) return specific;
   if (language === "zh-CN" || language === "zh-TW") return read("HEYGEN_VOICE_ZH");
   return undefined;
 }
 
+export function resolveVoiceChoice(value: string | null | undefined): VoiceChoice | null {
+  if (value && isVoiceChoice(value)) return value;
+  if (value === "young_woman") return "young-woman";
+  return null;
+}
+
 export type HeygenListedVoice = {
   voice_id?: string;
   language?: string | null;
   locale?: string | null;
+  gender?: string | null;
   status?: string | null;
 };
 
-/** Public voices are ranked best-first. Prefer the requested locale when the payload has one. */
-export function pickHeygenVoice(voices: HeygenListedVoice[], language: VideoLanguage): string | null {
+/** Public voices are ranked best-first. Prefer the requested locale, then the requested gender. */
+export function pickHeygenVoice(
+  voices: HeygenListedVoice[],
+  language: VideoLanguage,
+  gender?: VoiceChoice,
+): string | null {
   const usable = voices.filter((voice) => {
     if (!voice.voice_id) return false;
     if (!voice.status) return true;
     return voice.status === "ACTIVE";
   });
   if (usable.length === 0) return null;
+  const wanted = gender ?? "female";
+  const gendered = usable.filter((voice) => (voice.gender ?? "").toLowerCase() === wanted);
+  const pool = gendered.length > 0 ? gendered : usable;
   const locale = videoLanguageProfiles[language].heygenLocale?.toLowerCase();
   const localeHit = locale
-    ? usable.find((voice) => (voice.locale ?? "").toLowerCase() === locale)
+    ? pool.find((voice) => (voice.locale ?? "").toLowerCase() === locale)
     : undefined;
-  return (localeHit ?? usable[0]).voice_id ?? null;
+  if (localeHit?.voice_id) return localeHit.voice_id;
+  if (gendered.length === 0 && wanted === "male" && pool.length > 1) return pool[1]?.voice_id ?? null;
+  return pool[0]?.voice_id ?? null;
 }

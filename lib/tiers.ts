@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { DEFAULT_MUSIC, type MusicId } from "@/lib/music";
+import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
 export const creditTiers = ["pack1", "pack3", "pack6"] as const;
@@ -15,9 +16,15 @@ export function isCreditTier(value: string | null | undefined): value is CreditT
   return value === "pack1" || value === "pack3" || value === "pack6";
 }
 
-export function requiredTier(style: string, music: string | null | undefined): CreditTier {
-  if ((music ?? DEFAULT_MUSIC) !== DEFAULT_MUSIC) return "pack6";
+/** $9.90 can narrate English or Simplified Chinese. Traditional Chinese and the other ten languages need $24.90 or $39.90. */
+export function pack1Language(language: string | null | undefined) {
+  return language === "en" || language === "zh-CN";
+}
+
+export function requiredTier(style: string, music: string | null | undefined, language?: string | null): CreditTier {
+  if ((music ?? DEFAULT_MUSIC) !== DEFAULT_MUSIC) return "pack3";
   if (style !== DEFAULT_STYLE) return "pack3";
+  if (language && !pack1Language(language)) return "pack3";
   return "pack1";
 }
 
@@ -34,7 +41,13 @@ export function accessFromBalances(balances: CreditBalances) {
     balances,
     total: balances.pack1 + balances.pack3 + balances.pack6,
     styles: top === "pack3" || top === "pack6",
-    music: top === "pack6",
+    /** English and Simplified Chinese only, until a $24.90 or $39.90 credit is available. */
+    languages: top === "pack3" || top === "pack6",
+    /** Tech, Warm, Calm, and No music. $24.90 and $39.90. */
+    music: top === "pack3" || top === "pack6",
+    /** Young man, young woman, deep male, mature female. $9.90 keeps female and male. */
+    extendedVoices: top === "pack3" || top === "pack6",
+    maxSeconds: maxVideoSeconds(top),
   };
 }
 
@@ -67,6 +80,17 @@ export async function creditBalances(db: LedgerReader, userId: string, userCredi
   const extra = userCredits - (balances.pack1 + balances.pack3 + balances.pack6);
   if (extra > 0) balances.pack1 += extra;
   return balances;
+}
+
+export function primaryJobLanguage(raw: string | null | undefined) {
+  if (!raw) return "en";
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed) && typeof parsed[0] === "string") return parsed[0];
+  } catch {
+    return "en";
+  }
+  return "en";
 }
 
 export function musicIsCustom(music: string | null | undefined): music is Exclude<MusicId, "tech"> {

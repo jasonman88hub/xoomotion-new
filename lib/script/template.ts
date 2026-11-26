@@ -1,7 +1,9 @@
+import { englishExplainer, siteHost } from "@/lib/script/explainer";
 import type { DraftInput, NarrationStyle, VideoScript } from "@/lib/script/types";
 import { templateCopy } from "@/lib/script/template-copy";
 
 export function draftWithTemplate(input: DraftInput): VideoScript {
+  if (input.language === "en") return englishExplainer(input);
   const phrases = templateCopy[input.language];
   const style: NarrationStyle = input.style ?? "professional";
   const lines = phrases[style];
@@ -32,9 +34,10 @@ export function draftWithTemplate(input: DraftInput): VideoScript {
     });
   });
 
+  const host = siteHost(input.outline.url);
   scenes.push({
     id: `scene-${scenes.length + 1}`,
-    narration: lines.close(input.outline.title),
+    narration: `${lines.close(input.outline.title)} ${host}.`,
     caption: phrases.caption(input.outline.title),
     focusText: headings[headings.length - 1],
     highlightSelector: "#cta, h1",

@@ -1,46 +1,55 @@
 import { writeFile } from "node:fs/promises";
 import { readEnv } from "@/lib/env";
+import { speakForTts } from "@/lib/pronunciation";
 import type { VideoLanguage } from "@/lib/script/types";
 import {
   espeakVoice,
   heygenLanguage,
   pickHeygenVoice,
   videoLanguageProfiles,
+  resolveVoiceChoice,
   voiceFromEnv,
   type HeygenListedVoice,
 } from "@/lib/video-language";
+import type { VoiceChoice } from "@/lib/voices";
 import { run } from "@/worker/exec";
 
-const voiceCache = new Map<VideoLanguage, string | null>();
+const voiceCache = new Map<string, string | null>();
 
 export async function synthesize(input: {
   text: string;
   language: VideoLanguage;
   outputBase: string;
+  voice?: string | null;
 }) {
+  const spoken = { ...input, text: speakForTts(input.text) };
+  const choice = resolveVoiceChoice(input.voice);
+  const directVoiceId = input.voice && !choice ? input.voice : null;
   if (readEnv("HEYGEN_API_KEY")) {
-    const voiceId = await resolveHeygenVoiceId(input.language);
+    const voiceId = directVoiceId ?? (await resolveHeygenVoiceId(spoken.language, listHeygenVoices, choice ?? "female"));
     if (voiceId) {
-      const outputPath = `${input.outputBase}.mp3`;
-      await heygenSpeak({ ...input, outputPath, voiceId });
+      const outputPath = `${spoken.outputBase}.mp3`;
+      await heygenSpeak({ ...spoken, outputPath, voiceId });
       return { provider: "heygen" as const, path: outputPath };
     }
   }
-  const outputPath = `${input.outputBase}.wav`;
-  await espeak({ ...input, outputPath });
+  const outputPath = `${spoken.outputBase}.wav`;
+  await espeak({ ...spoken, outputPath });
   return { provider: "espeak" as const, path: outputPath };
 }
 
 export async function resolveHeygenVoiceId(
   language: VideoLanguage,
   list: (language: VideoLanguage) => Promise<HeygenListedVoice[]> = listHeygenVoices,
+  gender: VoiceChoice = "female",
 ): Promise<string | null> {
-  const fromEnv = voiceFromEnv(language);
+  const fromEnv = voiceFromEnv(language, readEnv, gender);
   if (fromEnv) return fromEnv;
+  const cacheKey = `${language}:${gender}`;
   const cacheable = list === listHeygenVoices;
-  if (cacheable && voiceCache.has(language)) return voiceCache.get(language) ?? null;
-  const picked = pickHeygenVoice(await list(language), language);
-  if (cacheable) voiceCache.set(language, picked);
+  if (cacheable && voiceCache.has(cacheKey)) return voiceCache.get(cacheKey) ?? null;
+  const picked = pickHeygenVoice(await list(language), language, gender);
+  if (cacheable) voiceCache.set(cacheKey, picked);
   return picked;
 }
 

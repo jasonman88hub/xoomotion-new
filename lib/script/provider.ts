@@ -19,6 +19,7 @@ export async function draftStoredScript(input: {
   outline: DraftInput["outline"];
   slideCount?: number;
   style?: NarrationStyle;
+  maxSeconds?: number;
 }): Promise<StoredScript> {
   const provider = activeProviderId();
   const versions = [];
@@ -30,6 +31,7 @@ export async function draftStoredScript(input: {
       outline: input.outline,
       slideCount: input.slideCount,
       style: input.style,
+      maxSeconds: input.maxSeconds,
     };
     if (provider === "openai") {
       try {
@@ -53,6 +55,7 @@ export async function draftAllStyles(input: {
   languages: VideoLanguage[];
   outline: DraftInput["outline"];
   slideCount?: number;
+  maxSeconds?: number;
 }) {
   const drafts = await Promise.all(
     narrationStyles.map(async (style) => [style, await draftStoredScript({ ...input, style })] as const),

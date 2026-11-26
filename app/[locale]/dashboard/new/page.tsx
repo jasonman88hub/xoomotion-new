@@ -16,7 +16,8 @@ import { musicCatalog } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { videoLanguages } from "@/lib/script/types";
-import { getCreditAccess } from "@/lib/tiers";
+import { getCreditAccess, pack1Language } from "@/lib/tiers";
+import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
 
 export default function NewVideoPage({
   params,
@@ -90,7 +91,7 @@ async function NewVideo({
           {studio.sample}
         </a>
       ) : null}
-      <p className="mt-2 text-sm text-slate-500">{dictionary.start.languageHint}</p>
+      <p className="mt-2 text-sm text-slate-500">{dictionary.start.languageHint.replace("60", String(access.maxSeconds))}</p>
       {query.error ? <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start, studio)}</p> : null}
       <MusicPicker
         labels={{
@@ -146,31 +147,73 @@ async function NewVideo({
             />
           </>
         )}
-        <Choices dictionary={dictionary} locale={locale} />
+        <Choices dictionary={dictionary} locale={locale} languagesOpen={access.languages} extendedVoices={access.extendedVoices} />
         <Button type="submit">{dictionary.office.draftCta}</Button>
       </form>
     </AppShell>
   );
 }
 
+const voiceLabelKey: Record<VoiceChoice, keyof ReturnType<typeof getDictionary>["office"]["voices"]> = {
+  female: "female",
+  male: "male",
+  "young-woman": "youngWoman",
+  "young-man": "youngMan",
+  "deep-male": "deepMale",
+  "mature-female": "matureFemale",
+};
+
 function Choices({
   dictionary,
   locale,
+  languagesOpen,
+  extendedVoices: fourVoices,
 }: {
   dictionary: ReturnType<typeof getDictionary>;
   locale: Locale;
+  languagesOpen: boolean;
+  extendedVoices: boolean;
 }) {
+  const fallback = pack1Language(locale) ? locale : "en";
+  const selectedLanguage = languagesOpen ? locale : fallback;
+  const voices = fourVoices ? extendedVoices : pack1Voices;
   return (
-    <fieldset className="grid gap-2">
-      <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {videoLanguages.map((value) => (
-          <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="radio" name="languages" value={value} defaultChecked={value === locale} />
-            {dictionary.start.videoLanguageNames[value]}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <>
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
+        <select
+          name="languages"
+          defaultValue={selectedLanguage}
+          className="h-10 max-w-md rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm"
+        >
+          {videoLanguages.map((value) => {
+            const locked = !languagesOpen && !pack1Language(value);
+            return (
+              <option key={value} value={value} disabled={locked}>
+                {dictionary.start.videoLanguageNames[value]}
+                {locked ? ` — ${dictionary.office.upgrade}` : ""}
+              </option>
+            );
+          })}
+        </select>
+        {languagesOpen ? null : (
+          <a href={`/${locale}#pricing`} className="text-xs font-medium text-[#2563EB] underline">
+            {dictionary.office.upgrade}
+          </a>
+        )}
+      </fieldset>
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">{dictionary.office.voiceLabel}</legend>
+        <div className="grid gap-2">
+          {voices.map((value, index) => (
+            <label key={value} className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
+              <input type="radio" name="voice" value={value} defaultChecked={index === 0} />
+              <span>{dictionary.office.voices[voiceLabelKey[value]]}</span>
+              <audio controls preload="none" src={`/api/voices/sample?voice=${value}&language=${selectedLanguage}`} className="h-8" />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </>
   );
 }

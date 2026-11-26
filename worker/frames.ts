@@ -1,4 +1,6 @@
 import sharp from "sharp";
+import { styleFramePng } from "@/lib/style-preview";
+import type { NarrationStyle } from "@/lib/script/types";
 import { captionFontFamily, textDirection } from "@/lib/video-language";
 import { wrapCaption } from "@/worker/line-break";
 
@@ -10,21 +12,21 @@ export async function frameScene(input: {
   caption: string;
   size: FrameSize;
   language?: string;
+  style?: NarrationStyle;
   box?: Box | null;
 }) {
-  const { width, height } = input.size;
-  const base = await sharp(input.png)
-    .resize(width, height, { fit: "cover", position: "attention" })
-    .png()
-    .toBuffer();
-  const overlay = captionSvg({
-    width,
-    height,
-    caption: input.caption,
-    language: input.language,
-    box: input.box,
-  });
-  return sharp(base).composite([{ input: overlay, top: 0, left: 0 }]).png().toBuffer();
+  const framed = await styleFramePng(
+    input.style ?? "professional",
+    input.png,
+    input.caption,
+    input.size.width,
+    input.size.height,
+  );
+  if (!input.box) return framed;
+  const highlight = Buffer.from(
+    `<svg width="${input.size.width}" height="${input.size.height}" xmlns="http://www.w3.org/2000/svg"><rect x="${input.box.x}" y="${input.box.y}" width="${input.box.width}" height="${input.box.height}" rx="12" fill="none" stroke="#2563eb" stroke-width="8"/></svg>`,
+  );
+  return sharp(framed).composite([{ input: highlight, top: 0, left: 0 }]).png().toBuffer();
 }
 
 export async function endCardPng(input: {

@@ -249,7 +249,7 @@ export function PricingSection({ locale, showHeading = true }: { locale: Locale;
                     <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
                     <li>{dictionary.pricing.oneLanguage}</li>
                     <li>{dictionary.pricing.bothFormats}</li>
-                    <li>{dictionary.pricing.maxLength}</li>
+                    <li>{plan.id === "pack6" ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}</li>
                     <li>{dictionary.pricing.endCard}</li>
                     <li>{dictionary.pricing.includes[plan.id]}</li>
                   </ul>

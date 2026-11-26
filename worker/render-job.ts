@@ -1,17 +1,21 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "puppeteer-core";
+import sharp from "sharp";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { scriptFitsLimit } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
-import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
+import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
-import { storedScriptSchema, type Scene } from "@/lib/script/types";
+import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
+import { explainerTune } from "@/lib/explainer-tune";
+import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
-import { concatClips, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
+import { concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
+import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
 import { endCardPng, frameScene, type FrameSize } from "@/worker/frames";
 import { synthesize } from "@/worker/tts";
 
@@ -48,10 +52,18 @@ export async function renderJob(jobId: string) {
   let browser: Browser | null = null;
   try {
     // Re-check length before any paid TTS call. The web app checks too, but this is the last gate.
-    if (!scriptFitsLimit(script).ok) {
-      throw new Error(`The script is too long. Each video must be ${MAX_VIDEO_SECONDS}s or shorter, including the end card.`);
+    const charge = await prisma.creditLedger.findFirst({
+      where: { jobId: job.id, reason: "render", delta: { lt: 0 } },
+      orderBy: { createdAt: "desc" },
+    });
+    const durationCap = maxVideoSeconds(charge?.tier);
+    if (!scriptFitsLimit(script, durationCap).ok) {
+      throw new Error(`The script is too long. This video must be ${durationCap}s or shorter, including the end card.`);
     }
-    if (job.sourceType === "url") {
+    const storedShots = await loadStoredShots(job.previewJson, dir);
+    const bedPath = await materializeMusicBed(job.musicId, dir);
+    const narrationStyle = job.style && isNarrationStyle(job.style) ? job.style : "professional";
+    if (job.sourceType === "url" && storedShots.length === 0) {
       if (!job.sourceUrl) throw new Error("URL jobs need a page address");
       await assertPublicHttpUrl(job.sourceUrl);
       browser = await launchBrowser();
@@ -66,28 +78,64 @@ export async function renderJob(jobId: string) {
 
     for (const version of script.versions) {
       const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
+      const logo = job.logoFile ? await readFile(job.logoFile).catch(() => null) : null;
+      for (const aspect of Object.keys(formats) as Aspect[]) {
+        const size = formats[aspect];
+        const openPng = await endCardPng({
+          size,
+          headline: version.title,
+          url: displayUrl(version.endCard.url),
+          contact: version.endCard.contact,
+          logoText: version.endCard.logoText,
+          language: version.language,
+          logoPng: logo,
+        });
+        const openPath = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.png`);
+        await writeFile(openPath, openPng);
+        const openClip = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.mp4`);
+        await encodeHold({
+          imagePath: openPath,
+          outputPath: openClip,
+          width: size.width,
+          height: size.height,
+          seconds: explainerTune.openCardSec,
+        });
+        clips[aspect].push(openClip);
+      }
       let spokenSeconds = 0;
       for (const [index, scene] of version.scenes.entries()) {
         const spoken = await synthesize({
           text: scene.narration,
           language: version.language,
           outputBase: path.join(dir, `${version.language}-${index}`),
+          voice: job.voice,
         });
         ttsProvider = spoken.provider;
         spokenSeconds += await probeDuration(spoken.path);
-        if (spokenSeconds + 2.5 > MAX_VIDEO_SECONDS) {
+        if (spokenSeconds + explainerTune.openCardSec + explainerTune.endCardSec > durationCap) {
           throw new Error(
-            `Narration runs about ${Math.ceil(spokenSeconds + 2.5)}s. Each video must be ${MAX_VIDEO_SECONDS}s or shorter, including the end card.`,
+            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + explainerTune.endCardSec)}s. This video must be ${durationCap}s or shorter, including the end card.`,
           );
         }
         for (const aspect of Object.keys(formats) as Aspect[]) {
           const size = formats[aspect];
-          const raw = await capture(job.sourceType, job.sourceUrl, slides, scene, index, size, browser);
+          const raw = await capture(
+            job.sourceType,
+            job.sourceUrl,
+            slides,
+            storedShots,
+            scene,
+            index,
+            size,
+            browser,
+            narrationStyle,
+          );
           const framed = await frameScene({
             png: raw.png,
             caption: scene.caption,
             size,
             language: version.language,
+            style: narrationStyle,
             box: raw.box,
           });
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
@@ -110,7 +158,6 @@ export async function renderJob(jobId: string) {
         });
       }
 
-      const logo = job.logoFile ? await readFile(job.logoFile).catch(() => null) : null;
       for (const aspect of Object.keys(formats) as Aspect[]) {
         const size = formats[aspect];
         const card = await endCardPng({
@@ -130,11 +177,13 @@ export async function renderJob(jobId: string) {
           outputPath: cardClip,
           width: size.width,
           height: size.height,
-          seconds: 2.5,
+          seconds: explainerTune.endCardSec,
         });
         clips[aspect].push(cardClip);
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
-        await concatClips(clips[aspect], path.join(dir, name));
+        const full = path.join(dir, name);
+        await concatCrossfade(clips[aspect], full);
+        await applySoundtrack(full, bedPath);
         files.push({ name, language: version.language, format: aspect });
       }
     }
@@ -183,24 +232,61 @@ async function capture(
   sourceType: string,
   sourceUrl: string | null,
   slides: string[],
+  storedShots: Buffer[],
   scene: Scene,
   index: number,
   size: FrameSize,
   browser: Browser | null,
+  style: NarrationStyle,
 ) {
   if (sourceType === "upload") {
     const slide = slides[scene.slideIndex ?? index] ?? slides[slides.length - 1];
     if (!slide) throw new Error("The deck did not produce any pages");
     return { png: await readFile(slide), box: null };
   }
-  if (!browser || !sourceUrl) throw new Error("URL jobs need a page address and Chrome");
-  const shot = await screenshotPage(browser, sourceUrl, {
-    width: size.width,
-    height: size.height,
-    focusText: scene.focusText,
-    selector: scene.highlightSelector,
-  });
-  return shot;
+  const stored = storedShots[index] ?? storedShots[storedShots.length - 1];
+  if (stored) return { png: stored, box: null };
+  if (browser && sourceUrl) {
+    const shot = await screenshotPage(browser, sourceUrl, {
+      width: size.width,
+      height: size.height,
+      focusText: scene.focusText,
+      selector: scene.highlightSelector,
+    });
+    if (!shot.blocked && shot.png.length > 0) return { png: shot.png, box: shot.box };
+  }
+  const blank = await sharpBlank(size);
+  return { png: await frameScene({ png: blank, caption: scene.caption, size, style }), box: null };
+}
+
+async function loadStoredShots(previewJson: string | null, directory: string) {
+  if (!previewJson) return [];
+  let pages: string[] = [];
+  try {
+    const parsed = JSON.parse(previewJson) as { pages?: unknown; page?: unknown };
+    if (Array.isArray(parsed.pages)) pages = parsed.pages.filter((item): item is string => typeof item === "string");
+    else if (typeof parsed.page === "string") pages = [parsed.page];
+  } catch {
+    return [];
+  }
+  const shots: Buffer[] = [];
+  for (const key of pages) {
+    const bytes = await readStoredObject(key).catch(() => null);
+    if (bytes?.length) {
+      const dest = path.join(directory, path.basename(key));
+      await writeFile(dest, bytes);
+      shots.push(bytes);
+    }
+  }
+  return shots;
+}
+
+async function sharpBlank(size: FrameSize) {
+  return sharp({
+    create: { width: size.width, height: size.height, channels: 3, background: "#0f172a" },
+  })
+    .png()
+    .toBuffer();
 }
 
 function displayUrl(value: string) {

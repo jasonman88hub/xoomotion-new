@@ -1,4 +1,4 @@
-import { scriptFitsLimit } from "@/lib/duration";
+import { estimateScriptSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
 import { recordEvent } from "@/lib/events";
 import path from "node:path";
 import { z } from "zod";
@@ -16,7 +16,8 @@ import {
   type VideoLanguage,
 } from "@/lib/script/types";
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
-import { allocateCredits, creditBalances, DEFAULT_STYLE, requiredTier } from "@/lib/tiers";
+import { maxVideoSeconds } from "@/lib/pricing";
+import { allocateCredits, creditBalances, DEFAULT_STYLE, highestTier, pack1Language, primaryJobLanguage, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
 
@@ -69,6 +70,7 @@ export async function createDraftJob(input: {
   slides?: SlideDraft[];
   /** Word documents use the website script (headings), not slide frames. */
   scriptSource?: "url" | "upload";
+  maxSeconds?: number;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -84,6 +86,7 @@ export async function createDraftJob(input: {
           languages: input.languages,
           outline: input.outline,
           slideCount: input.slideCount,
+          maxSeconds: input.maxSeconds,
         });
   const job = await prisma.job.create({
     data: {
@@ -143,24 +146,32 @@ export async function createBrowsingJob(input: {
 }
 
 /** Writes the script for a job the worker has claimed (`reading`). A second worker loses the update. */
-export async function completeBrowsingJob(jobId: string, outline: PageOutline, screenshot?: Buffer) {
+export async function completeBrowsingJob(jobId: string, outline: PageOutline, screenshots: Buffer[] = []) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
   const job = await prisma.job.findUnique({ where: { id: jobId } });
   if (!job || job.status !== "reading") return null;
   const languages = storedLanguages(job.languages);
+  const owner = await prisma.user.findUnique({ where: { id: job.userId } });
+  const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
+  const maxSeconds = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
   const variants = await draftAllStyles({
     sourceType: "url",
     languages,
     outline,
+    maxSeconds,
   });
   const previewJson = await writeStylePreviews(job.id, variants);
-  const previews = JSON.parse(previewJson) as Record<string, string>;
-  if (screenshot && screenshot.length > 0) {
-    const key = outputObjectKey(job.id, "page.png");
+  const previews = JSON.parse(previewJson) as Record<string, string | string[]>;
+  const pages: string[] = [];
+  for (const [index, screenshot] of screenshots.entries()) {
+    if (!screenshot.length) continue;
+    const key = outputObjectKey(job.id, `page-${index + 1}.png`);
     await putStoredObject(key, screenshot, "image/png");
-    previews.page = key;
+    pages.push(key);
   }
+  if (pages[0]) previews.page = pages[0];
+  if (pages.length > 0) previews.pages = pages;
   const saved = await prisma.job.updateMany({
     where: { id: job.id, status: "reading" },
     data: {
@@ -232,19 +243,30 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     if (!user.emailVerified) return { ok: false as const, reason: "verify" as const };
     const variants = readStyleVariants(job.variantsJson);
     if (!variants) return { ok: false as const, reason: "script" as const };
-    if (styles.some((style) => !scriptFitsLimit(variants[style]).ok)) {
-      return { ok: false as const, reason: "length" as const };
-    }
     const balances = await creditBalances(tx, userId, user.credits);
     const music = job.musicId ?? "tech";
+    const language = primaryJobLanguage(job.languages);
     if (balances.pack6 < 1 && balances.pack3 < 1 && styles.some((style) => style !== DEFAULT_STYLE)) {
       return { ok: false as const, reason: "tier" as const };
     }
-    if (music !== "tech" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
-    const allocation = allocateCredits(
-      balances,
-      styles.map((style) => requiredTier(style, music)),
-    );
+    if (!pack1Language(language) && balances.pack6 < 1 && balances.pack3 < 1) {
+      return { ok: false as const, reason: "tier" as const };
+    }
+    if (music !== "tech" && balances.pack6 < 1 && balances.pack3 < 1) {
+      return { ok: false as const, reason: "tier" as const };
+    }
+    const requirements: Array<"pack1" | "pack3" | "pack6"> = [];
+    for (const style of styles) {
+      const script = variants[style];
+      const seconds = estimateScriptSeconds(script);
+      const feature = requiredTier(style, music, language);
+      const tier = tierForDuration(seconds, feature);
+      if (!tier || !scriptFitsLimit(script, maxVideoSeconds(tier)).ok) {
+        return { ok: false as const, reason: "length" as const };
+      }
+      requirements.push(tier);
+    }
+    const allocation = allocateCredits(balances, requirements);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     const claimed = await tx.job.updateMany({
       where: { id: job.id, userId, status: "choosing" },
@@ -307,14 +329,17 @@ export async function queueRender(jobId: string, userId: string) {
     if (!user.emailVerified) return { ok: false as const, reason: "verify" as const };
     if (!job.scriptJson) return { ok: false as const, reason: "script" as const };
     const stored = readStoredScript(job.scriptJson);
-    if (!stored || !scriptFitsLimit(stored).ok) {
+    const seconds = stored ? estimateScriptSeconds(stored) : 0;
+    const feature = requiredTier(job.style ?? DEFAULT_STYLE, job.musicId, primaryJobLanguage(job.languages));
+    const durationTier = stored ? tierForDuration(seconds, feature) : null;
+    if (!stored || !durationTier || !scriptFitsLimit(stored, maxVideoSeconds(durationTier)).ok) {
       return { ok: false as const, reason: "length" as const };
     }
     if (job.status === "queued" || job.status === "rendering") {
       return { ok: true as const, job };
     }
     const balances = await creditBalances(tx, userId, user.credits);
-    const allocation = allocateCredits(balances, [requiredTier(job.style ?? DEFAULT_STYLE, job.musicId)]);
+    const allocation = allocateCredits(balances, [durationTier]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     const claimed = await tx.job.updateMany({
       where: { id: jobId, userId, status: job.status },

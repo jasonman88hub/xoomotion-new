@@ -22,8 +22,9 @@ export type MusicCatalogTrack = {
 };
 
 /**
- * Catalog metadata only. These rows describe where a royalty-free file will live in R2.
- * No audio is downloaded or committed.
+ * FreePD public-domain tracks, mirrored at archive.org/details/freepd.
+ * The files in public/audio/placeholders are the beds the preview button plays.
+ * The worker reads the same audio from the R2 fileKey and fails the render if it is missing.
  */
 export const musicCatalog: MusicCatalogTrack[] = [
   {
@@ -31,10 +32,10 @@ export const musicCatalog: MusicCatalogTrack[] = [
     mood: "tech",
     choice: "tech",
     title: "Tech upbeat",
-    sourceLibrary: "Pixabay Music",
-    licenseType: "Pixabay Content License",
-    licenseUrl: "https://pixabay.com/service/license-summary/",
-    durationSec: 96,
+    sourceLibrary: "FreePD public domain: Screen Saver by Kevin MacLeod (archive.org/details/freepd)",
+    licenseType: "CC0 1.0",
+    licenseUrl: "https://archive.org/download/freepd/upbeat/Screen%20Saver.mp3",
+    durationSec: 90,
     fileKey: "music/tech/tech-upbeat.mp3",
     previewPath: "/audio/placeholders/tech-upbeat.mp3",
   },
@@ -43,10 +44,10 @@ export const musicCatalog: MusicCatalogTrack[] = [
     mood: "warm",
     choice: "warm",
     title: "Warm storytelling",
-    sourceLibrary: "FreePD",
-    licenseType: "CC0",
-    licenseUrl: "https://freepd.com/",
-    durationSec: 104,
+    sourceLibrary: "FreePD public domain: The Story by Alexander Nakarada (archive.org/details/freepd)",
+    licenseType: "CC0 1.0",
+    licenseUrl: "https://archive.org/download/freepd/world/The%20Story.mp3",
+    durationSec: 90,
     fileKey: "music/warm/warm-story.mp3",
     previewPath: "/audio/placeholders/warm-story.mp3",
   },
@@ -55,10 +56,10 @@ export const musicCatalog: MusicCatalogTrack[] = [
     mood: "corporate",
     choice: "corporate",
     title: "Calm corporate",
-    sourceLibrary: "YouTube Audio Library",
-    licenseType: "YouTube Audio Library, commercial use",
-    licenseUrl: "https://www.youtube.com/audiolibrary",
-    durationSec: 90,
+    sourceLibrary: "FreePD public domain: Calm Sketch for Piano by Kevin MacLeod (archive.org/details/freepd)",
+    licenseType: "CC0 1.0",
+    licenseUrl: "https://archive.org/download/freepd/Page2/Calm%20Sketch%20for%20Piano.mp3",
+    durationSec: 64,
     fileKey: "music/corporate/calm-corporate.mp3",
     previewPath: "/audio/placeholders/calm-corporate.mp3",
   },

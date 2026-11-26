@@ -209,10 +209,11 @@ test("site locales translate every video-language label", () => {
   assert.equal(formatJobLanguages(JSON.stringify(["vi", "ar"]), en.start.videoLanguageNames), "Vietnamese, Arabic");
 });
 
-test("job form lists every video language and does not pin the voice", () => {
+test("job form lists every video language and offers a male or female voice", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const source = readFileSync(join(root, "app/[locale]/dashboard/new/page.tsx"), "utf8");
   assert.match(source, /videoLanguages\.map/);
   assert.match(source, /name="languages"/);
-  assert.equal(source.includes('name="voice"'), false);
+  assert.match(source, /name="voice"/);
+  assert.match(source, /pack1Language/);
 });

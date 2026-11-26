@@ -8,11 +8,11 @@ import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
-import { creditBalances, accessFromBalances } from "@/lib/tiers";
+import { accessFromBalances, creditBalances, pack1Language } from "@/lib/tiers";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { draftAllowed } from "@/lib/draft-limit";
 import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
-import { defaultVoice, isVoiceId } from "@/lib/voices";
+import { defaultVoice, isPack1Voice, isVoiceChoice, storedVoiceId } from "@/lib/voices";
 import { uploadIssue } from "@/lib/sources/upload";
 import type { SourceKind } from "@/lib/sources/kind";
 
@@ -25,13 +25,19 @@ export async function POST(request: Request) {
   const tab = tabFrom(String(form.get("sourceType") ?? "url"));
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
   const requestedVoice = String(form.get("voice") ?? "");
-  const voice = isVoiceId(requestedVoice) ? requestedVoice : defaultVoice(languages[0] ?? "en");
   const requestedMusic = String(form.get("music") ?? "");
   const requested = isMusicId(requestedMusic) ? requestedMusic : DEFAULT_MUSIC;
   const quota = await draftAllowed(getPrisma()!, user);
   if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`), 303);
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
-  const musicId = accessFromBalances(balances).music ? requested : DEFAULT_MUSIC;
+  const access = accessFromBalances(balances);
+  if (!access.languages && languages.some((language) => !pack1Language(language))) {
+    return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=language`), 303);
+  }
+  let voiceChoice = isVoiceChoice(requestedVoice) ? requestedVoice : defaultVoice();
+  if (!access.extendedVoices && !isPack1Voice(voiceChoice)) voiceChoice = defaultVoice();
+  const voice = storedVoiceId(languages[0] ?? "en", voiceChoice);
+  const musicId = access.music ? requested : DEFAULT_MUSIC;
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
   try {
     if (tab !== "website") {
@@ -65,6 +71,7 @@ export async function POST(request: Request) {
         slideCount: outline.slideCount,
         slides: outline.slides,
         scriptSource: docx ? "url" : "upload",
+        maxSeconds: access.maxSeconds,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: docx ? "doc" : "ppt" } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
@@ -109,6 +116,7 @@ export async function POST(request: Request) {
       musicId,
       uiLocale: locale,
       outline,
+      maxSeconds: access.maxSeconds,
     });
     await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

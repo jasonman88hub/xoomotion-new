@@ -10,7 +10,7 @@ export async function browseJob(jobId: string) {
   if (!job || job.status !== "reading" || !job.sourceUrl) return;
   try {
     const page = await readPageWithChromium(job.sourceUrl);
-    await completeBrowsingJob(job.id, page.outline, page.screenshot);
+    await completeBrowsingJob(job.id, page.outline, page.screenshots);
   } catch (error) {
     const message =
       error instanceof BlockedUrlError

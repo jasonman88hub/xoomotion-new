@@ -101,6 +101,7 @@ export type Dictionary = {
     bestValue: string;
     perVideo: string;
     maxLength: string;
+    maxLengthLong: string;
     videos: string;
     videoOne: string;
     oneLanguage: string;
@@ -263,7 +264,14 @@ export type Dictionary = {
     uploadTitle: string;
     draftCta: string;
     voiceLabel: string;
-    voices: { avery: string; jordan: string; lin: string; chen: string };
+    voices: {
+      female: string;
+      male: string;
+      youngWoman: string;
+      youngMan: string;
+      deepMale: string;
+      matureFemale: string;
+    };
     stillDrafting: string;
     scene: string;
     progress: string;

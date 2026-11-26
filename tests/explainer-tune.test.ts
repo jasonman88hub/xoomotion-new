@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { isBlockPage } from "@/lib/block-page";
+import { scriptFitsLimit, tierForDuration } from "@/lib/duration";
+import { explainerTune } from "@/lib/explainer-tune";
+import { maxVideoSeconds } from "@/lib/pricing";
+import { musicCatalog } from "@/lib/music";
+import { speakForTts } from "@/lib/pronunciation";
+import { englishExplainer } from "@/lib/script/explainer";
+import { browserActionDelayMs } from "@/worker/browse-page";
+import { musicDuck } from "@/worker/music";
+
+test("XOO brands are spoken as zoo and captions are not this function", () => {
+  assert.equal(speakForTts("XOOBAY ships worldwide."), "Zoo Bay ships worldwide.");
+  assert.equal(speakForTts("Visit xoobay.com today."), "Visit Zoo Bay dot com today.");
+  assert.equal(speakForTts("www.xootour.com"), "Zoo Tour dot com");
+  assert.equal(speakForTts("XOOMOTION and XOOCITY and XOOER"), "Zoo Motion and Zoo City and Zoo-er");
+  assert.equal(speakForTts("xooshop"), "Zoo Shop");
+  assert.equal(speakForTts("notXOOBAY"), "notXOOBAY");
+  assert.equal(
+    speakForTts("XOOLAB", [{ brand: "XOOLAB", spoken: "Zoo Lab" }]),
+    "Zoo Lab",
+  );
+});
+
+test("a Cloudflare block page is recognized and a normal page is not", () => {
+  assert.equal(isBlockPage("Sorry, you have been blocked. You are unable to access xoobay.com"), true);
+  assert.equal(isBlockPage("Shop factory-direct products globally."), false);
+});
+
+test("browser actions wait about two seconds with small jitter", () => {
+  assert.equal(browserActionDelayMs(2000, () => 0.5), 2000);
+  assert.ok(browserActionDelayMs(2000, () => 0) < 2000);
+  assert.ok(browserActionDelayMs(2000, () => 1) > 2000);
+  assert.equal(explainerTune.browserActionDelayMs, 2000);
+});
+
+test("an English explainer is a hook, a problem, benefits, and a spoken domain", () => {
+  const script = englishExplainer({
+    sourceType: "url",
+    language: "en",
+    style: "professional",
+    outline: {
+      url: "https://www.xoobay.com/",
+      title: "XOOBAY | Global wholesale",
+      description: "Factory prices with worldwide shipping.",
+      headings: ["XOOBAY", "Find products", "Open a shop", "Ship worldwide"],
+    },
+  });
+  assert.match(script.scenes[0]?.narration ?? "", /^XOOBAY\.$/);
+  assert.match(script.scenes[1]?.narration ?? "", /Factory prices/);
+  assert.ok(script.scenes.length >= 5);
+  assert.match(script.scenes.at(-1)?.narration ?? "", /xoobay\.com/);
+  for (const scene of script.scenes.slice(0, -1)) {
+    assert.equal((scene.narration.match(/[.!?]/g) ?? []).length, 1);
+  }
+  const friendly = englishExplainer({
+    sourceType: "url",
+    language: "en",
+    style: "friendly",
+    outline: {
+      url: "https://www.xootour.com/",
+      title: "XOOTOUR",
+      description: "Plan a trip.",
+      headings: ["XOOTOUR", "Trending cities", "AI itineraries"],
+    },
+  });
+  assert.match(friendly.scenes[0]?.narration ?? "", /^Meet XOOTOUR\.$/);
+  assert.equal(musicDuck.underSpeechDb, -18);
+  assert.equal(explainerTune.loudnessLufs, -14);
+  assert.equal(maxVideoSeconds("pack1"), 60);
+  assert.equal(maxVideoSeconds("pack3"), 60);
+  assert.equal(maxVideoSeconds("pack6"), 90);
+  const long = {
+    provider: "template",
+    versions: [
+      {
+        title: "Long",
+        language: "en" as const,
+        scenes: [{ id: "s", narration: "word ".repeat(180), caption: "c", zoom: true }],
+        endCard: { headline: "h", url: "https://example.com", contact: "a@example.com", logoText: "X" },
+      },
+    ],
+  };
+  assert.equal(scriptFitsLimit(long, 60).ok, false);
+  assert.equal(scriptFitsLimit(long, 90).ok, true);
+  assert.equal(tierForDuration(70, "pack1"), "pack6");
+  assert.equal(tierForDuration(40, "pack1"), "pack1");
+  assert.equal(tierForDuration(100, "pack6"), null);
+  assert.equal(explainerTune.truePeakDb, -1);
+  for (const track of musicCatalog) {
+    assert.equal(existsSync(fileURLToPath(new URL(`../public${track.previewPath}`, import.meta.url))), true);
+    assert.match(track.licenseType, /CC0/);
+    assert.match(track.licenseUrl, /^https:\/\/archive\.org\/download\/freepd\//);
+  }
+});

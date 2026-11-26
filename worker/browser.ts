@@ -30,7 +30,17 @@ export async function screenshotPage(
 ) {
   const page = await browser.newPage();
   await page.setViewport({ width: options.width, height: options.height, deviceScaleFactor: 1 });
-  await page.goto(url, { waitUntil: "networkidle2", timeout: 35000 });
+  await page.setUserAgent({
+    userAgent:
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  });
+  await page.setExtraHTTPHeaders({ "accept-language": "en-US,en;q=0.9" });
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 35000 });
+  const text = await page.evaluate(() => document.body?.innerText ?? "");
+  if (/sorry,\s*you have been blocked|you are unable to access|cloudflare ray id|attention required/i.test(text)) {
+    await page.close();
+    return { png: Buffer.alloc(0), box: null, blocked: true as const };
+  }
   const box = await page.evaluate(
     (focusText, selector) => {
       const selectors = (selector ?? "").split(",").map((item) => item.trim()).filter(Boolean);
@@ -54,5 +64,5 @@ export async function screenshotPage(
   );
   const png = Buffer.from(await page.screenshot({ type: "png" }));
   await page.close();
-  return { png, box };
+  return { png, box, blocked: false as const };
 }

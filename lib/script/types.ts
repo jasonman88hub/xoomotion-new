@@ -68,6 +68,8 @@ export type DraftInput = {
   outline: PageOutline;
   slideCount?: number;
   style?: NarrationStyle;
+  /** Target cap for this draft. $39.90 accounts use 90. Others stay at 60. */
+  maxSeconds?: number;
 };
 
 export function isVideoLanguage(value: string): value is VideoLanguage {

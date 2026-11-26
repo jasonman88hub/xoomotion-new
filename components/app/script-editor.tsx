@@ -14,12 +14,14 @@ export function ScriptEditor({
   jobId,
   script,
   canRender,
+  maxSeconds = MAX_VIDEO_SECONDS,
   labels,
 }: {
   locale: string;
   jobId: string;
   script: StoredScript;
   canRender: boolean;
+  maxSeconds?: number;
   labels: {
     scene: string;
     narration: string;
@@ -50,8 +52,8 @@ export function ScriptEditor({
     };
     return Math.ceil(estimateScriptSeconds(next));
   }, [script, versions, endUrl, endContact]);
-  const tooLong = seconds > MAX_VIDEO_SECONDS;
-  const width = Math.min(100, Math.round((seconds / MAX_VIDEO_SECONDS) * 100));
+  const tooLong = seconds > maxSeconds;
+  const width = Math.min(100, Math.round((seconds / maxSeconds) * 100));
 
   return (
     <form className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -168,7 +170,7 @@ export function ScriptEditor({
         <p className={tooLong ? "mt-3 font-display text-4xl font-semibold text-rose-600" : "mt-3 font-display text-4xl font-semibold text-slate-900"}>
           {seconds}s
         </p>
-        <p className="text-sm text-slate-500">/ {MAX_VIDEO_SECONDS}s</p>
+        <p className="text-sm text-slate-500">/ {maxSeconds}s</p>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EFF6FF]">
           <div className={tooLong ? "h-full rounded-full bg-rose-500" : "h-full rounded-full bg-[#2563EB]"} style={{ width: `${width}%` }} />
         </div>

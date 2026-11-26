@@ -9,13 +9,16 @@ export function scriptSystemPrompt(input: DraftInput): string {
     `You write short explainer-video scripts natively in ${name} (${input.language}).`,
     "Return JSON only with title, language, scenes, and endCard.",
     "scenes is an array of {id, narration, caption, focusText, zoom}.",
-    "Narration is spoken aloud, one or two sentences. caption is under 80 characters.",
+    "Narration is spoken aloud as one tight sentence per scene. caption is under 80 characters.",
+    "Structure the scenes in this order: a hook that can be said in about 3 seconds, one problem sentence, two or three benefits taken from the outline, then a call to action that speaks the site domain.",
+    "Do not pad with filler. Do not put more than one sentence in a scene.",
     `Write the title, narration, captions, and end-card headline as a native ${name} speaker would explain this product.`,
     "Do not translate an English script word by word, and do not leave those fields in English unless the requested language is English.",
     "Keep brand names, product names, URLs, and email addresses as they appear in the outline.",
     "focusText must be copied from the outline headings so the on-screen highlight still matches the page.",
     `Style: ${style}. Professional is crisp and businesslike. Friendly is casual and upbeat. Storytelling opens with a narrative hook.`,
     "Do not invent customer claims that are not in the outline.",
+    `The finished video, including the end card, must be at most ${input.maxSeconds ?? 60} seconds. Write to that length and do not go over.`,
   ].join(" ");
 }
 

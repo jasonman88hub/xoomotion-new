@@ -170,6 +170,39 @@ export async function ensureLocalFile(keyOrPath: string, directory: string) {
   return dest;
 }
 
+export async function readCatalogObject(key: string) {
+  const safe = catalogKey(key);
+  const config = readR2Config();
+  if (!config) throw new Error(`Music track is missing because R2 is not configured: ${safe}`);
+  const result = await r2Client(config).send(new GetObjectCommand({ Bucket: config.bucket, Key: safe }));
+  const bytes = await result.Body?.transformToByteArray();
+  if (!bytes?.byteLength) throw new Error(`Music track is missing from storage: ${safe}`);
+  return Buffer.from(bytes);
+}
+
+export async function putCatalogObject(key: string, body: Buffer, contentType: string) {
+  const safe = catalogKey(key);
+  const config = readR2Config();
+  if (!config) throw new Error(`Music track is missing because R2 is not configured: ${safe}`);
+  await r2Client(config).send(
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: safe,
+      Body: body,
+      ContentLength: body.length,
+      ContentType: contentType,
+    }),
+  );
+  return { key: safe };
+}
+
+function catalogKey(key: string) {
+  if ((!key.startsWith("music/") && !key.startsWith("jobs/") && !key.startsWith("voices/")) || key.includes("..")) {
+    throw new Error(`Refusing storage key ${key}`);
+  }
+  return key;
+}
+
 function objectKey(key: string) {
   if (!key.startsWith("jobs/") || key.includes("..")) throw new Error("Bad object key");
   return key;

@@ -3,6 +3,12 @@
  * so the Stripe lookup keys match. There are no subscriptions.
  */
 export const MAX_VIDEO_SECONDS = 60;
+export const MAX_VIDEO_SECONDS_PACK6 = 90;
+
+/** $39.90 videos may run to 90 seconds. $9.90 and $24.90 stay at 60. */
+export function maxVideoSeconds(tier: string | null | undefined) {
+  return tier === "pack6" ? MAX_VIDEO_SECONDS_PACK6 : MAX_VIDEO_SECONDS;
+}
 
 export const pricing = {
   currency: "usd",

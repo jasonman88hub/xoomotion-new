@@ -1,5 +1,8 @@
-import type { HTTPRequest } from "puppeteer-core";
-import { outlineFromExtracted, isBrowserChallenge } from "@/lib/script/outline";
+import type { HTTPRequest, Page } from "puppeteer-core";
+import { isBlockPage } from "@/lib/block-page";
+import { readEnv } from "@/lib/env";
+import { explainerTune } from "@/lib/explainer-tune";
+import { isBrowserChallenge, outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
 import { launchBrowser } from "@/worker/browser";
@@ -7,55 +10,120 @@ import { launchBrowser } from "@/worker/browser";
 const browserUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-export async function readPageWithChromium(url: string): Promise<{ outline: PageOutline; screenshot: Buffer }> {
+const scrollStops = [0, 0.33, 0.66, 1];
+
+export function browserActionDelayMs(
+  base = configuredBrowserActionDelayMs(),
+  random: () => number = Math.random,
+) {
+  const span = Math.round(base * explainerTune.browserJitterRatio);
+  const jitter = Math.round((random() * 2 - 1) * span);
+  return Math.max(0, base + jitter);
+}
+
+export function configuredBrowserActionDelayMs() {
+  const raw = Number(readEnv("BROWSER_ACTION_DELAY_MS"));
+  if (Number.isFinite(raw) && raw >= 0) return raw;
+  return explainerTune.browserActionDelayMs;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * One Chromium session reads the page and captures the frames the video will use.
+ * The render step does not open the site again.
+ */
+export async function readPageWithChromium(
+  url: string,
+  pause: (ms: number) => Promise<void> = sleep,
+): Promise<{ outline: PageOutline; screenshots: Buffer[] }> {
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
-    await page.setUserAgent({ userAgent: browserUserAgent });
-    await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
-    await page.setRequestInterception(true);
-    page.on("request", (request) => {
-      void allowOrAbort(request);
-    });
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25000 });
-    await page
-      .waitForFunction(
-        () => {
-          const text = document.body?.innerText ?? "";
-          const challenged = /Just a moment|Checking your browser|cf-browser-verification|challenge-platform/i.test(text);
-          return !challenged && text.trim().length > 40;
-        },
-        { timeout: 12000 },
-      )
-      .catch(() => undefined);
-    const finalUrl = page.url();
-    await assertPublicHttpUrl(finalUrl);
-    const extracted = await page.evaluate(() => {
-      const description =
-        document.querySelector('meta[name="description"]')?.getAttribute("content") ??
-        document.querySelector('meta[property="og:description"]')?.getAttribute("content") ??
-        "";
-      const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
-        .map((node) => (node.textContent ?? "").replace(/\s+/g, " ").trim())
-        .filter(Boolean)
-        .slice(0, 8);
-      const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 4000);
-      return { title: document.title ?? "", description, headings, text };
-    });
-    if (isBrowserChallenge(`${extracted.title}\n${extracted.text}`)) {
-      throw new Error(`Could not read ${url} (browser check)`);
+    await preparePage(page);
+    let pass = await walkPage(page, url, pause);
+    if (pass.blocked) {
+      await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
+      pass = await walkPage(page, url, pause);
     }
-    const screenshot = Buffer.from(await page.screenshot({ type: "png" }));
     await page.close();
-    const outline = outlineFromExtracted({ ...extracted, url: finalUrl });
-    if (outline.headings.length === 0 && outline.title === finalUrl) {
+    if (pass.blocked || isBlockPage(pass.text) || isBrowserChallenge(pass.text)) {
+      throw new Error(`Could not read ${url} (blocked)`);
+    }
+    const outline = outlineFromExtracted({ ...pass.extracted, url: pass.finalUrl });
+    if (outline.headings.length === 0 && outline.title === pass.finalUrl) {
       throw new Error(`Could not read ${url}`);
     }
-    return { outline, screenshot };
+    return { outline, screenshots: pass.screenshots };
   } finally {
     await browser.close();
   }
+}
+
+async function preparePage(page: Page) {
+  await page.setUserAgent({ userAgent: browserUserAgent });
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  await page.setExtraHTTPHeaders({
+    "accept-language": "en-US,en;q=0.9",
+    accept: "text/html,application/xhtml+xml",
+  });
+  await page.setRequestInterception(true);
+  page.on("request", (request) => {
+    void allowOrAbort(request);
+  });
+}
+
+async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<void>) {
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page
+    .waitForFunction(
+      () => {
+        const text = document.body?.innerText ?? "";
+        return !/Just a moment|Checking your browser|cf-browser-verification|challenge-platform/i.test(text);
+      },
+      { timeout: 20000 },
+    )
+    .catch(() => undefined);
+  await pause(browserActionDelayMs());
+  const finalUrl = page.url();
+  await assertPublicHttpUrl(finalUrl);
+  const extracted = await readExtracted(page);
+  const text = `${extracted.title}\n${extracted.text}`;
+  if (isBlockPage(text) || isBrowserChallenge(text)) {
+    return { blocked: true, text, extracted, finalUrl, screenshots: [] as Buffer[] };
+  }
+  const screenshots: Buffer[] = [];
+  for (const stop of scrollStops) {
+    await page.evaluate((fraction) => {
+      const height = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.round(height * fraction), behavior: "smooth" });
+    }, stop);
+    await pause(browserActionDelayMs());
+    const slice = await page.evaluate(() => document.body?.innerText ?? "");
+    if (isBlockPage(slice)) {
+      return { blocked: true, text: slice, extracted, finalUrl, screenshots };
+    }
+    screenshots.push(Buffer.from(await page.screenshot({ type: "png" })));
+  }
+  return { blocked: false, text, extracted, finalUrl, screenshots };
+}
+
+async function readExtracted(page: Page) {
+  return page.evaluate(() => {
+    const description =
+      document.querySelector('meta[name="description"]')?.getAttribute("content") ??
+      document.querySelector('meta[property="og:description"]')?.getAttribute("content") ??
+      "";
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
+      .map((node) => (node.textContent ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .slice(0, 8);
+    const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 4000);
+    return { title: document.title ?? "", description, headings, text };
+  });
 }
 
 async function allowOrAbort(request: HTTPRequest) {

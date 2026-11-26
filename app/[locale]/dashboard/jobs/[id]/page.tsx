@@ -193,6 +193,7 @@ async function Job({
             jobId={job.id}
             script={script}
             canRender={canRender && !refreshing}
+            maxSeconds={access.maxSeconds}
             labels={{
               scene: dictionary.office.scene,
               narration: dictionary.job.narration,

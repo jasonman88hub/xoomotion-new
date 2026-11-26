@@ -60,11 +60,28 @@ Prices stay one-time USD packs: 1 video $9.90, 3 videos $24.90, 6 videos $39.90.
 
 Each credit remembers the pack it came from. `CreditLedger.tier` is `pack1`, `pack3`, or `pack6`. The workspace looks at the highest tier still unused:
 
-| Available credit | Narration styles | Background music |
-| --- | --- | --- |
-| $9.90 only | Locked. The default style (Professional) is used. | Locked. Tech upbeat is used. |
-| $24.90 | The three styles can be chosen. | Locked. Tech upbeat is used. |
-| $39.90 | The three styles can be chosen. | Tech upbeat, Warm storytelling, Calm corporate, or No music. |
+| Available credit | Narration styles | Video language | Voice | Background music |
+| --- | --- | --- | --- | --- |
+| $9.90 only | Locked. Professional is used. | English or Simplified Chinese (`en`, `zh-CN`). Traditional Chinese is not included. | Female or male. | Locked. Tech upbeat is used. Up to 60 seconds. |
+| $24.90 | The three styles can be chosen. | All 12 languages, from a dropdown. | Young woman, young man, deep male, mature female, with a sample before render. | Tech upbeat, Warm storytelling, Calm corporate, or No music. Up to 60 seconds. |
+| $39.90 | Same as $24.90. | Same as $24.90. | Same as $24.90. | Same as $24.90. Up to 90 seconds. |
+
+A language other than English or Simplified Chinese requires a $24.90 or $39.90 credit, even when the style is Professional and the music is Tech upbeat. The check is `requiredTier(style, music, language)` and the same rule is what `allocateCredits` spends. The new-video form greys the locked languages and links them to pricing. The draft API rejects a locked language before a job is created.
+
+Music other than Tech upbeat, including No music, requires a $24.90 or $39.90 credit. The $39.90 pack includes everything in the $24.90 pack.
+
+### Length
+
+| Pack | Maximum, including the end card |
+| --- | --- |
+| $9.90 and $24.90 | 60 seconds |
+| $39.90 | 90 seconds |
+
+The draft targets that cap (`maxVideoSeconds` of the highest credit the account holds). A script estimated over 60 seconds can only be paid with a $39.90 credit. The render reads the credit that was actually spent and stops if the spoken audio, opening card, and end card pass that pack's cap. Nothing may pass 90 seconds.
+
+The $9.90 pack stores `female` or `male`. The $24.90 and $39.90 packs store `young-woman`, `young-man`, `deep-male`, or `mature-female`. At draft time the server resolves that choice to a HeyGen id and saves it on `Job.voice`. Names are `HEYGEN_VOICE_EN_FEMALE`, `HEYGEN_VOICE_EN_YOUNG_WOMAN`, and the same pattern for each language. Chinese can share `HEYGEN_VOICE_ZH_FEMALE` and the other suffixes. A language-only id such as `HEYGEN_VOICE_EN` is still accepted when the specific name is unset. The render uses the stored id.
+
+Sample clips live at `voices/<voiceId>/<language>.mp3` in R2. The new-video form plays `/api/voices/sample` for the selected language before a video is made. The sample line names XOOMOTION so the pronunciation map is what the customer hears.
 
 Locked cards stay on screen, greyed, with a lock and an Upgrade to unlock link to pricing.
 

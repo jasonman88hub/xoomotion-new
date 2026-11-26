@@ -26,8 +26,13 @@ test("music ducks under narration with sidechaincompress", () => {
 
 test("a custom style or custom bed spends a credit from a pack that includes it", () => {
   assert.equal(requiredTier("professional", "tech"), "pack1");
-  assert.equal(requiredTier("friendly", "tech"), "pack3");
-  assert.equal(requiredTier("professional", "none"), "pack6");
+  assert.equal(requiredTier("professional", "tech", "en"), "pack1");
+  assert.equal(requiredTier("professional", "tech", "zh-CN"), "pack1");
+  assert.equal(requiredTier("professional", "tech", "zh-TW"), "pack3");
+  assert.equal(requiredTier("professional", "tech", "ja"), "pack3");
+  assert.equal(requiredTier("friendly", "tech", "en"), "pack3");
+  assert.equal(requiredTier("professional", "warm", "zh-CN"), "pack3");
+  assert.equal(requiredTier("professional", "none"), "pack3");
   const mixed = allocateCredits({ pack1: 1, pack3: 1, pack6: 0 }, ["pack1", "pack3"]);
   assert.deepEqual(mixed.spent, ["pack1", "pack3"]);
   const music = allocateCredits({ pack1: 2, pack3: 2, pack6: 1 }, ["pack6", "pack6"]);
