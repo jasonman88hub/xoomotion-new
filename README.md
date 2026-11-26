@@ -87,7 +87,7 @@ Copy `.env.example` for the full list.
 
 ## Stripe
 
-Prices live in `lib/pricing.ts`: 1 video $9.90, 3 videos $24.90, 6 videos $39.90. All are one-time Checkout payments. Each video is at most 60 seconds. After you change them, recreate the Stripe prices:
+Prices live in `lib/pricing.ts`: 1 video $9.90, 3 videos $24.90, 6 videos $59.90. All are one-time Checkout payments. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. After you change them, recreate the Stripe prices:
 
 ```bash
 npm run stripe:setup

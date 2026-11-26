@@ -5,7 +5,7 @@
 export const MAX_VIDEO_SECONDS = 60;
 export const MAX_VIDEO_SECONDS_PACK6 = 90;
 
-/** $39.90 videos may run to 90 seconds. $9.90 and $24.90 stay at 60. */
+/** $59.90 videos may run to 90 seconds. $9.90 and $24.90 stay at 60. */
 export function maxVideoSeconds(tier: string | null | undefined) {
   return tier === "pack6" ? MAX_VIDEO_SECONDS_PACK6 : MAX_VIDEO_SECONDS;
 }
@@ -40,9 +40,9 @@ export const pricing = {
     {
       id: "pack6",
       mode: "payment",
-      unitAmount: 3990,
+      unitAmount: 5990,
       videos: 6,
-      perVideoAmount: 665,
+      perVideoAmount: 998,
       languages: 1,
       formats: ["16:9", "9:16"],
       customLogo: false,
@@ -77,8 +77,8 @@ export function withUsdPrices(text: string, locale = "en") {
     pack1: formatMoney(990, pricing.currency, locale),
     pack3: formatMoney(2490, pricing.currency, locale),
     each3: formatMoney(830, pricing.currency, locale),
-    pack6: formatMoney(3990, pricing.currency, locale),
-    each6: formatMoney(665, pricing.currency, locale),
+    pack6: formatMoney(5990, pricing.currency, locale),
+    each6: formatMoney(998, pricing.currency, locale),
   };
   return text.replace(/\{(pack1|pack3|each3|pack6|each6)\}/g, (match, key: string) => values[key] ?? match);
 }

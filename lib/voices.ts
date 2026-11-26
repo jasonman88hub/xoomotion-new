@@ -4,7 +4,7 @@ import { heygenVoiceEnvName, voiceFromEnv } from "@/lib/video-language";
 
 /** $9.90 pack. */
 export const pack1Voices = ["female", "male"] as const;
-/** $24.90 and $39.90. */
+/** $24.90 and $59.90. */
 export const extendedVoices = ["young-woman", "young-man", "deep-male", "mature-female"] as const;
 export const voiceChoices = [...pack1Voices, ...extendedVoices] as const;
 export type VoiceChoice = (typeof voiceChoices)[number];

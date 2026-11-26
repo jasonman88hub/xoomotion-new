@@ -8,7 +8,7 @@ import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
-import { accessFromBalances, creditBalances, pack1Language } from "@/lib/tiers";
+import { accessFromBalances, creditBalances, languageAllowed } from "@/lib/tiers";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { draftAllowed } from "@/lib/draft-limit";
 import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`), 303);
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
   const access = accessFromBalances(balances);
-  if (!access.languages && languages.some((language) => !pack1Language(language))) {
+  if (languages.some((language) => !languageAllowed(language, access.languages))) {
     return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=language`), 303);
   }
   let voiceChoice = isVoiceChoice(requestedVoice) ? requestedVoice : defaultVoice();

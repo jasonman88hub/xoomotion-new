@@ -172,7 +172,7 @@ test("llms files state the product, prices, and languages without a personal nam
     for (const text of [brief, full]) {
       assert.match(text, /\$9\.90/);
       assert.match(text, /\$24\.90/);
-      assert.match(text, /\$39\.90/);
+      assert.match(text, /\$59\.90/);
       assert.match(text, /Japanese/);
       assert.match(text, /Korean/);
       assert.match(text, /Thai/);
@@ -285,7 +285,7 @@ function assertJsonLd(locale: Locale, page: PublicPage) {
     if (node["@type"] === "Offer" && typeof node.price === "string") offerPrices.add(node.price);
   });
   if (page === "home" || page === "pricing") {
-    assert.deepEqual([...offerPrices].sort(), ["24.90", "39.90", "9.90"]);
+    assert.deepEqual([...offerPrices].sort(), ["24.90", "59.90", "9.90"]);
   } else {
     assert.equal(offerPrices.size, 0);
   }

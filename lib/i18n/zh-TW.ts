@@ -294,7 +294,7 @@ export const zhTW: Dictionary = {
   pages: {
     homeCrumb: "首頁",
     how: { title: "如何製作 AI解說影片", description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。", ogTitle: "用網址或簡報製作 AI解說影片", crumb: "如何運作", intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。" },
-    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $39.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。" },
+    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $59.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。" },
     faq: { title: "常見問題：多語言AI影片", description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。", ogTitle: "多語言 AI 影片工具的常見問題", crumb: "常見問題", intro: "購買額度包之前，先看這幾件實事。" },
   },
   auth: {

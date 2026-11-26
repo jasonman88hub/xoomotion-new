@@ -132,7 +132,7 @@ export const zhCN: Dictionary = {
     tourTitle: "第一条视频",
     tourBody: "选来源，改场景，选风格，再渲染。购买之前可以先起草。",
     tourDismiss: "知道了",
-    steps: ["来源", "脚本和场景", "风格", "预览并购买", "渲染并下载"],
+    steps: ["来源", "脚本", "风格、声音、语言和音乐", "预览并购买", "渲染"],
     tabs: { website: "网站", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
       website: "公开的 http 或 https 页面。一种语言，最长 60 秒。",
@@ -185,7 +185,7 @@ export const zhCN: Dictionary = {
   pricing: {
     eyebrow: "价格",
     title: "买额度。没有订阅。",
-    note: "一次性付款，美元计价。每条视频最长 60 秒，含两种画幅。",
+    note: "一次性付款，美元计价。$9.90 和 $24.90 每条 60 秒。$59.90 每条 90 秒。含两种画幅。",
     oneTime: "一次性",
     cta: "购买这个额度包",
     popular: "最受欢迎",
@@ -199,9 +199,9 @@ export const zhCN: Dictionary = {
     bothFormats: "每条视频都含 16:9 和 9:16",
     endCard: "片尾含网址和联系方式",
     includes: {
-      pack1: "专业风格，英语或简体中文，男女声，科技轻快",
-      pack3: "3 种旁白风格",
-      pack6: "3 种风格 + 3 种背景音乐",
+      pack1: "1 条视频，60 秒，专业风格，默认音乐，男女声，英语或简体中文",
+      pack3: "3 条视频，60 秒，3 种风格，4 种音乐，4 种声音，英语、中文、日语、韩语、西班牙语，可试听",
+      pack6: "6 条视频，90 秒，包含 $24.90 的全部内容，并开放全部 12 种语言",
     },
     names: { pack1: "1 条视频", pack3: "3 条视频", pack6: "6 条视频" },
     blurbs: {
@@ -294,7 +294,7 @@ export const zhCN: Dictionary = {
   pages: {
     homeCrumb: "首页",
     how: { title: "如何制作 AI解说视频", description: "三步完成多语言解说：提供网站或演示文稿，修改脚本，再渲染带 AI 配音的 16:9 与 9:16 成片。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。你先改脚本，再花一条额度，得到两种画幅，最长 60 秒。" },
-    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，6 条 $39.90。每条含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "美元一次性付款，没有订阅。一条额度对应一条视频、一种语言、两种画幅。" },
+    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，6 条 $59.90。每条含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "美元一次性付款，没有订阅。一条额度对应一条视频、一种语言、两种画幅。" },
     faq: { title: "常见问题：多语言AI视频", description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。", ogTitle: "多语言 AI 视频工具的常见问题", crumb: "常见问题", intro: "购买额度包之前，先看这几件实事。" },
   },
   auth: {

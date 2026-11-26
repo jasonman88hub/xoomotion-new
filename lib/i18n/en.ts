@@ -132,7 +132,7 @@ export const en: Dictionary = {
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
     tourDismiss: "Got it",
-    steps: ["Source", "Script & scenes", "Style", "Preview & purchase", "Render & download"],
+    steps: ["Source", "Script", "Style, voice, language & music", "Preview & buy", "Render"],
     tabs: { website: "Website", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
       website: "A public http or https page. One language, up to 60 seconds.",
@@ -185,7 +185,7 @@ export const en: Dictionary = {
   pricing: {
     eyebrow: "Pricing",
     title: "Buy credits. No subscription.",
-    note: "One-time payment in USD. $9.90 and $24.90 videos are 60 seconds. $39.90 videos are 90 seconds. Both formats included.",
+    note: "One-time payment in USD. $9.90 and $24.90 videos are 60 seconds. $59.90 videos are 90 seconds. Both formats included.",
     oneTime: "one time",
     cta: "Buy this pack",
     popular: "Most popular",
@@ -199,9 +199,9 @@ export const en: Dictionary = {
     bothFormats: "16:9 and 9:16 on every video",
     endCard: "End card with URL and contact",
     includes: {
-      pack1: "Professional, English or Simplified Chinese, male or female voice, Tech upbeat",
-      pack3: "3 styles, 4 music beds, 4 voices, all 12 languages, 60 seconds",
-      pack6: "Everything in the $24.90 pack, up to 90 seconds each",
+      pack1: "1 video, 60 seconds, Professional, Tech upbeat, male or female voice, English or Simplified Chinese",
+      pack3: "3 videos, 60 seconds, 3 styles, 4 music beds, 4 voices, English, Chinese, Japanese, Korean, Spanish, voice samples",
+      pack6: "6 videos, 90 seconds, everything in the $24.90 pack, plus all 12 languages",
     },
     names: { pack1: "1 video", pack3: "3 videos", pack6: "6 videos" },
     blurbs: {
@@ -220,7 +220,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which voice-over languages are included?",
-        a: "The $9.90 pack speaks English or Simplified Chinese, with a male or female voice, Professional style, and Tech upbeat. The $24.90 and $39.90 packs add Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish, plus the other narration styles. The $39.90 pack also unlocks the other music beds. You pick the video language per job, separate from the site language. Each video uses one language.",
+        a: "The $9.90 pack speaks English or Simplified Chinese, with a male or female voice, Professional style, and Tech upbeat. The $24.90 pack adds Japanese, Korean, and Spanish, the other two styles, four voices with samples, and every music bed. The $59.90 pack adds Traditional Chinese, Thai, Vietnamese, Portuguese, Arabic, Russian, and Swedish, and runs to 90 seconds. You pick the video language per job, separate from the site language. Each video uses one language.",
       },
       {
         q: "Do you film the live website?",
@@ -248,7 +248,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 6 videos are {pack6}, about {each6} each. Each video is at most 60 seconds and includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 6 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
@@ -279,7 +279,7 @@ export const en: Dictionary = {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
     terms: [
-      "XOOMOTION turns a public website URL, or a PPT, PPTX, or PDF deck, into a narrated explainer. Each video is at most 60 seconds and includes landscape 16:9 and vertical 9:16.",
+      "XOOMOTION turns a public website URL, or a PPT, PPTX, or PDF deck, into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes landscape 16:9 and vertical 9:16.",
       "Credits are a one-time purchase in USD. There is no subscription. A credit is used when you start a render. Drafting a script does not use a credit.",
       "You can review and edit the script before rendering. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
       "The prices on the pricing section are the prices charged. Card payments are processed by Stripe.",
@@ -302,7 +302,7 @@ export const en: Dictionary = {
     },
     pricing: {
       title: "AI video generator pricing",
-      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $39.90. Each video includes 16:9 and 9:16.",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $59.90. Each video includes 16:9 and 9:16.",
       ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
       intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",

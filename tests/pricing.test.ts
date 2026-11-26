@@ -10,13 +10,13 @@ import { draftWithTemplate } from "@/lib/script/template";
 test("prices match the published offer", () => {
   assert.equal(pricing.plans.find((plan) => plan.id === "pack1")?.unitAmount, 990);
   assert.equal(pricing.plans.find((plan) => plan.id === "pack3")?.unitAmount, 2490);
-  assert.equal(pricing.plans.find((plan) => plan.id === "pack6")?.unitAmount, 3990);
+  assert.equal(pricing.plans.find((plan) => plan.id === "pack6")?.unitAmount, 5990);
   assert.equal(pricing.plans.find((plan) => plan.id === "pack3")?.perVideoAmount, 830);
-  assert.equal(pricing.plans.find((plan) => plan.id === "pack6")?.perVideoAmount, 665);
+  assert.equal(pricing.plans.find((plan) => plan.id === "pack6")?.perVideoAmount, 998);
   assert.equal(pricing.plans.every((plan) => plan.mode === "payment"), true);
   assert.equal(formatMoney(990), "$9.90");
   assert.equal(formatMoney(2490), "$24.90");
-  assert.equal(formatMoney(3990), "$39.90");
+  assert.equal(formatMoney(5990), "$59.90");
   assert.equal(entitlementFor("pack3")?.videos, 3);
   assert.equal(entitlementFor("pack6")?.videos, 6);
   assert.equal(entitlementFor("missing"), null);

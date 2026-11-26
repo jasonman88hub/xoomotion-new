@@ -28,8 +28,10 @@ test("a custom style or custom bed spends a credit from a pack that includes it"
   assert.equal(requiredTier("professional", "tech"), "pack1");
   assert.equal(requiredTier("professional", "tech", "en"), "pack1");
   assert.equal(requiredTier("professional", "tech", "zh-CN"), "pack1");
-  assert.equal(requiredTier("professional", "tech", "zh-TW"), "pack3");
+  assert.equal(requiredTier("professional", "tech", "zh-TW"), "pack6");
   assert.equal(requiredTier("professional", "tech", "ja"), "pack3");
+  assert.equal(requiredTier("professional", "tech", "es"), "pack3");
+  assert.equal(requiredTier("professional", "tech", "th"), "pack6");
   assert.equal(requiredTier("friendly", "tech", "en"), "pack3");
   assert.equal(requiredTier("professional", "warm", "zh-CN"), "pack3");
   assert.equal(requiredTier("professional", "none"), "pack3");

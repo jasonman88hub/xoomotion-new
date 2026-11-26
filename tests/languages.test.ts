@@ -53,7 +53,7 @@ test("pricing is unchanged and still one language per video", () => {
     [
       ["pack1", 990, 1],
       ["pack3", 2490, 1],
-      ["pack6", 3990, 1],
+      ["pack6", 5990, 1],
     ],
   );
 });

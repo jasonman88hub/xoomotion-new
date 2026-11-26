@@ -16,7 +16,7 @@ import { musicCatalog } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { videoLanguages } from "@/lib/script/types";
-import { getCreditAccess, pack1Language } from "@/lib/tiers";
+import { getCreditAccess, languageAllowed, pack1Language, type LanguageAccess } from "@/lib/tiers";
 import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
 
 export default function NewVideoPage({
@@ -69,6 +69,9 @@ async function NewVideo({
       </div>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
       <Stepper labels={studio.steps} status={null} />
+      <p className="mt-3 inline-flex rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-medium text-[#1D4ED8]">
+        {access.maxSeconds === 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}
+      </p>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         {(["website", "ppt", "doc"] as const).map((item) => (
           <a
@@ -147,7 +150,25 @@ async function NewVideo({
             />
           </>
         )}
-        <Choices dictionary={dictionary} locale={locale} languagesOpen={access.languages} extendedVoices={access.extendedVoices} />
+        <StyleChoices
+          locked={!access.styles}
+          locale={locale}
+          labels={{
+            professional: dictionary.office.styleProfessional,
+            friendly: dictionary.office.styleFriendly,
+            storytelling: dictionary.office.styleStorytelling,
+            professionalBody: dictionary.office.styleProfessionalBody,
+            friendlyBody: dictionary.office.styleFriendlyBody,
+            storytellingBody: dictionary.office.styleStorytellingBody,
+            upgrade: dictionary.office.upgrade,
+          }}
+        />
+        <Choices
+          dictionary={dictionary}
+          locale={locale}
+          languageAccess={access.languages}
+          extendedVoices={access.extendedVoices}
+        />
         <Button type="submit">{dictionary.office.draftCta}</Button>
       </form>
     </AppShell>
@@ -163,53 +184,109 @@ const voiceLabelKey: Record<VoiceChoice, keyof ReturnType<typeof getDictionary>[
   "mature-female": "matureFemale",
 };
 
+function StyleChoices({
+  locked,
+  locale,
+  labels,
+}: {
+  locked: boolean;
+  locale: Locale;
+  labels: {
+    professional: string;
+    friendly: string;
+    storytelling: string;
+    professionalBody: string;
+    friendlyBody: string;
+    storytellingBody: string;
+    upgrade: string;
+  };
+}) {
+  const cards = [
+    ["professional", labels.professional, labels.professionalBody, "brightness-90 saturate-75"],
+    ["friendly", labels.friendly, labels.friendlyBody, "brightness-110 saturate-125"],
+    ["storytelling", labels.storytelling, labels.storytellingBody, "brightness-75 saturate-50"],
+  ] as const;
+  return (
+    <div className="mt-4 grid gap-3 md:grid-cols-3">
+      {cards.map(([id, title, body, tone]) => {
+        const cardLocked = locked && id !== "professional";
+        return (
+          <article
+            key={id}
+            className={cardLocked ? "rounded-2xl border border-[#E2E8F0] bg-slate-50 p-3 text-slate-400" : "rounded-2xl border border-[#BFDBFE] bg-white p-3"}
+          >
+            <img src="/videos/xooer-demo-en-16x9-poster.jpg" alt="" className={`aspect-video w-full rounded-xl object-cover ${tone}`} />
+            <h2 className="mt-3 font-display text-lg font-semibold">{title}</h2>
+            <p className="mt-1 text-sm">{body}</p>
+            {cardLocked ? (
+              <a href={`/${locale}#pricing`} className="mt-2 inline-block text-xs font-medium text-[#2563EB] underline">
+                {labels.upgrade}
+              </a>
+            ) : null}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 function Choices({
   dictionary,
   locale,
-  languagesOpen,
+  languageAccess,
   extendedVoices: fourVoices,
 }: {
   dictionary: ReturnType<typeof getDictionary>;
   locale: Locale;
-  languagesOpen: boolean;
+  languageAccess: LanguageAccess;
   extendedVoices: boolean;
 }) {
   const fallback = pack1Language(locale) ? locale : "en";
-  const selectedLanguage = languagesOpen ? locale : fallback;
+  const selectedLanguage = languageAllowed(locale, languageAccess) ? locale : fallback;
   const voices = fourVoices ? extendedVoices : pack1Voices;
   return (
     <>
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{dictionary.start.languages}</legend>
-        <select
-          name="languages"
-          defaultValue={selectedLanguage}
-          className="h-10 max-w-md rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm"
-        >
-          {videoLanguages.map((value) => {
-            const locked = !languagesOpen && !pack1Language(value);
-            return (
-              <option key={value} value={value} disabled={locked}>
-                {dictionary.start.videoLanguageNames[value]}
-                {locked ? ` — ${dictionary.office.upgrade}` : ""}
-              </option>
-            );
-          })}
-        </select>
-        {languagesOpen ? null : (
-          <a href={`/${locale}#pricing`} className="text-xs font-medium text-[#2563EB] underline">
-            {dictionary.office.upgrade}
-          </a>
-        )}
+        <details open className="max-w-md rounded-xl border border-[#E2E8F0] bg-white">
+          <summary className="cursor-pointer px-3 py-2 text-sm">{dictionary.start.videoLanguageNames[selectedLanguage]}</summary>
+          <div className="border-t border-[#E2E8F0]">
+            {videoLanguages.map((value) => {
+              const locked = !languageAllowed(value, languageAccess);
+              return (
+                <label
+                  key={value}
+                  className={
+                    locked
+                      ? "flex items-center justify-between gap-3 px-3 py-2 text-sm text-slate-400"
+                      : "flex items-center justify-between gap-3 px-3 py-2 text-sm text-slate-800"
+                  }
+                >
+                  <span className="flex items-center gap-2">
+                    <input type="radio" name="languages" value={value} defaultChecked={value === selectedLanguage} disabled={locked} />
+                    {dictionary.start.videoLanguageNames[value]}
+                  </span>
+                  {locked ? (
+                    <a href={`/${locale}#pricing`} className="text-xs font-medium text-[#2563EB] underline">
+                      {dictionary.office.upgrade}
+                    </a>
+                  ) : null}
+                </label>
+              );
+            })}
+          </div>
+        </details>
       </fieldset>
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{dictionary.office.voiceLabel}</legend>
-        <div className="grid gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           {voices.map((value, index) => (
-            <label key={value} className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
-              <input type="radio" name="voice" value={value} defaultChecked={index === 0} />
-              <span>{dictionary.office.voices[voiceLabelKey[value]]}</span>
-              <audio controls preload="none" src={`/api/voices/sample?voice=${value}&language=${selectedLanguage}`} className="h-8" />
+            <label key={value} className="rounded-2xl border border-[#BFDBFE] bg-[#F8FAFC] p-3 text-sm text-slate-700">
+              <span className="flex items-center gap-2 font-medium">
+                <input type="radio" name="voice" value={value} defaultChecked={index === 0} />
+                {dictionary.office.voices[voiceLabelKey[value]]}
+              </span>
+              <audio controls preload="none" src={`/api/voices/sample?voice=${value}&language=${selectedLanguage}`} className="mt-2 h-8 w-full" />
             </label>
           ))}
         </div>

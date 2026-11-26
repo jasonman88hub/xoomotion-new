@@ -54,7 +54,7 @@ export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SEC
   return { seconds, ok: seconds <= maxSeconds && narrationChars(script) <= chars };
 }
 
-/** A cut longer than 60 seconds can only be paid with a $39.90 credit, and nothing may pass 90. */
+/** A cut longer than 60 seconds can only be paid with a $59.90 credit, and nothing may pass 90. */
 export function tierForDuration(seconds: number, featureTier: "pack1" | "pack3" | "pack6") {
   if (seconds > maxVideoSeconds("pack6")) return null;
   if (seconds > MAX_VIDEO_SECONDS) return "pack6" as const;

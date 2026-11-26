@@ -222,7 +222,7 @@ export const pt: Dictionary = {
   pages: {
     homeCrumb: "Início",
     how: { title: "Como criar um vídeo explicativo com IA", description: "Traga um site ou uma apresentação, edite o guião e renderize um vídeo com voz de IA em 16:9 e 9:16.", ogTitle: "Crie um vídeo explicativo com IA a partir de um URL ou de uma apresentação", crumb: "Como funciona", intro: "Este é o fluxo de site para vídeo. Aprova o guião e um crédito entrega os dois enquadramentos, até 60 segundos." },
-    pricing: { title: "Preços do gerador de vídeo com IA", description: "Pacotes de créditos de pagamento único: 1 vídeo por $9.90, 3 por $24.90 ou 6 por $39.90. Cada vídeo inclui 16:9 e 9:16.", ogTitle: "Créditos a partir de $9.90, sem subscrição", crumb: "Preços", intro: "Paga-se uma vez, em USD. Não há subscrição. Cada crédito é um vídeo, uma língua e os dois enquadramentos." },
+    pricing: { title: "Preços do gerador de vídeo com IA", description: "Pacotes de créditos de pagamento único: 1 vídeo por $9.90, 3 por $24.90 ou 6 por $59.90. Cada vídeo inclui 16:9 e 9:16.", ogTitle: "Créditos a partir de $9.90, sem subscrição", crumb: "Preços", intro: "Paga-se uma vez, em USD. Não há subscrição. Cada crédito é um vídeo, uma língua e os dois enquadramentos." },
     faq: { title: "Perguntas: vídeo de IA multilingue", description: "Respostas sobre línguas, edição do guião, captura do site, carregamentos, tempo de render e preços dos créditos.", ogTitle: "Perguntas sobre a ferramenta de vídeo de IA multilingue", crumb: "Perguntas", intro: "Respostas práticas antes de comprar um pacote de créditos." },
   },
   auth: {

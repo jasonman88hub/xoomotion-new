@@ -26,7 +26,8 @@ function pageLines() {
 function priceLines() {
   return pricing.plans.map((plan) => {
     const each = formatMoney(plan.perVideoAmount);
-    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). One language. 16:9 and 9:16. 60 seconds maximum, including the end card.`;
+    const seconds = plan.id === "pack6" ? 90 : 60;
+    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). One language. 16:9 and 9:16. ${seconds} seconds maximum, including the end card.`;
   });
 }
 
@@ -38,7 +39,7 @@ export function buildLlmsTxt() {
     "> It turns a website, deck, or URL into a polished explainer video with a script, AI voiceover, and animation.",
     `> ${LANGUAGE_LINE}`,
     "> Every video includes landscape 16:9 (1920×1080) and vertical 9:16 (1080×1920).",
-    "> Each video is at most 60 seconds, including the end card.",
+    "> $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds, including the end card.",
     "> Credits are one-time packs. There is no subscription.",
     "",
     ...pageLines(),

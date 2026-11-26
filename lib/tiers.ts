@@ -16,16 +16,39 @@ export function isCreditTier(value: string | null | undefined): value is CreditT
   return value === "pack1" || value === "pack3" || value === "pack6";
 }
 
-/** $9.90 can narrate English or Simplified Chinese. Traditional Chinese and the other ten languages need $24.90 or $39.90. */
+/** $9.90: English or Simplified Chinese. */
+export const pack1Languages = ["en", "zh-CN"] as const;
+/** $24.90 adds Japanese, Korean, and Spanish. The other seven languages need $59.90. */
+export const pack3Languages = ["en", "zh-CN", "ja", "ko", "es"] as const;
+
+export type LanguageAccess = "two" | "five" | "all";
+
 export function pack1Language(language: string | null | undefined) {
   return language === "en" || language === "zh-CN";
 }
 
+export function languageTier(language: string | null | undefined): CreditTier {
+  if (!language || (pack1Languages as readonly string[]).includes(language)) return "pack1";
+  if ((pack3Languages as readonly string[]).includes(language)) return "pack3";
+  return "pack6";
+}
+
+export function languageAllowed(language: string, access: LanguageAccess) {
+  if (access === "all") return true;
+  if (access === "five") return (pack3Languages as readonly string[]).includes(language);
+  return pack1Language(language);
+}
+
+function higherTier(left: CreditTier, right: CreditTier): CreditTier {
+  return rank[left] >= rank[right] ? left : right;
+}
+
 export function requiredTier(style: string, music: string | null | undefined, language?: string | null): CreditTier {
-  if ((music ?? DEFAULT_MUSIC) !== DEFAULT_MUSIC) return "pack3";
-  if (style !== DEFAULT_STYLE) return "pack3";
-  if (language && !pack1Language(language)) return "pack3";
-  return "pack1";
+  let tier: CreditTier = "pack1";
+  if ((music ?? DEFAULT_MUSIC) !== DEFAULT_MUSIC) tier = higherTier(tier, "pack3");
+  if (style !== DEFAULT_STYLE) tier = higherTier(tier, "pack3");
+  if (language) tier = higherTier(tier, languageTier(language));
+  return tier;
 }
 
 export function highestTier(balances: CreditBalances): CreditTier | null {
@@ -41,9 +64,9 @@ export function accessFromBalances(balances: CreditBalances) {
     balances,
     total: balances.pack1 + balances.pack3 + balances.pack6,
     styles: top === "pack3" || top === "pack6",
-    /** English and Simplified Chinese only, until a $24.90 or $39.90 credit is available. */
-    languages: top === "pack3" || top === "pack6",
-    /** Tech, Warm, Calm, and No music. $24.90 and $39.90. */
+    /** two = $9.90, five = $24.90, all = $59.90. */
+    languages: (top === "pack6" ? "all" : top === "pack3" ? "five" : "two") as LanguageAccess,
+    /** Tech, Warm, Calm, and No music. $24.90 and $59.90. */
     music: top === "pack3" || top === "pack6",
     /** Young man, young woman, deep male, mature female. $9.90 keeps female and male. */
     extendedVoices: top === "pack3" || top === "pack6",

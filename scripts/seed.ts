@@ -192,7 +192,7 @@ async function main() {
   const packs = [
     { id: "seed_mina_0", user: demo, planId: "pack3", amount: 2490, days: 0 },
     { id: "seed_ken_1", user: ken, planId: "pack1", amount: 990, days: 1 },
-    { id: "seed_priya_3", user: priya, planId: "pack6", amount: 3990, days: 3 },
+    { id: "seed_priya_3", user: priya, planId: "pack6", amount: 5990, days: 3 },
     { id: "seed_mina_6", user: demo, planId: "pack3", amount: 2490, days: 6 },
     { id: "seed_ken_11", user: ken, planId: "pack1", amount: 990, days: 11 },
   ];
