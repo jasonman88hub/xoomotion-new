@@ -33,7 +33,7 @@ export const zhCN: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用这个网址起草",
     uploadCta: "上传 PPT、PDF 或 Word",
-    note: "额度包 {pack1} 起。$9.90 是 60 秒、一种画幅。$24.90 和 $59.90 含两种画幅。$59.90 最长 90 秒。渲染前可以改脚本。",
+    note: "{pack1} 起 · 渲染前可改脚本 · 附 SRT 字幕",
   },
   how: {
     eyebrow: "如何运作",
@@ -186,7 +186,7 @@ export const zhCN: Dictionary = {
   pricing: {
     eyebrow: "价格",
     title: "买额度。没有订阅。",
-    note: "一次性付款，美元计价。$9.90：1 条、60 秒、一种画幅。$24.90：3 条、60 秒、两种画幅。$59.90：8 条、90 秒、两种画幅。",
+    note: "$9.90 起 · 一次付清 · 附 SRT 字幕",
     oneTime: "一次性",
     cta: "购买这个额度包",
     popular: "最受欢迎",
@@ -333,7 +333,7 @@ export const zhCN: Dictionary = {
   pages: {
     homeCrumb: "首页",
     how: { title: "如何制作 AI解说视频", description: "三步做成讲解：提供网站、演示文稿或 Word，修改脚本，再渲染。画幅和时长跟额度包走。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。先改脚本。一条额度出一条视频。$9.90 一种画幅、最长 60 秒。$24.90 和 $59.90 含两种画幅。$59.90 最长 90 秒。" },
-    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，8 条 $59.90。$9.90 一种画幅。$24.90 和 $59.90 含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "美元一次性付款，没有订阅。一条额度是一条视频、一种语言。画幅和时长跟额度包走。" },
+    pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，8 条 $59.90。$9.90 一种画幅。$24.90 和 $59.90 含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "$9.90 起 · 一次付清 · 附 SRT 字幕" },
     faq: { title: "常见问题：多语言AI视频", description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。", ogTitle: "多语言 AI 视频工具的常见问题", crumb: "常见问题", intro: "购买额度包之前，先看这几件实事。" },
   },
   auth: {

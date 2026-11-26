@@ -34,7 +34,7 @@ export const vi: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Soạn từ URL này",
     uploadCta: "Tải PPT hoặc PDF",
-    note: "Gói từ {pack1}. $9.90 là 60 giây và một khung. $24.90 và $59.90 có cả hai. $59.90 tới 90 giây. Bạn sửa kịch bản trước.",
+    note: "Từ {pack1} · sửa kịch bản trước · kèm SRT",
   },
   how: {
     eyebrow: "Cách làm",
@@ -169,7 +169,7 @@ export const vi: Dictionary = {
   pricing: {
     eyebrow: "Giá",
     title: "Mua credit. Không thuê bao.",
-    note: "Trả một lần bằng USD. $9.90: 1 video, 60 giây, một khung. $24.90: 3 video, 60 giây, cả hai khung. $59.90: 8 video, 90 giây, cả hai khung.",
+    note: "Từ $9.90 · trả một lần · kèm SRT",
     oneTime: "một lần",
     cta: "Mua gói này",
     popular: "Được chọn nhiều nhất",
@@ -305,7 +305,7 @@ export const vi: Dictionary = {
   pages: {
     homeCrumb: "Trang chủ",
     how: { title: "Cách tạo video thuyết minh AI", description: "Đưa website hoặc slide, sửa kịch bản, rồi xuất video lồng tiếng AI ở cả 16:9 và 9:16.", ogTitle: "Tạo video thuyết minh AI từ URL hoặc slide", crumb: "Cách làm", intro: "Đây là quy trình website thành video. Bạn sửa kịch bản trước, rồi dùng một credit để có cả hai khung. Tối đa 60 giây." },
-    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 8 video $59.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Trả một lần bằng USD. Không thuê bao. Một credit là một video, một ngôn ngữ, cả hai khung." },
+    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 8 video $59.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Từ $9.90 · trả một lần · kèm SRT" },
     faq: { title: "Câu hỏi thường gặp: video AI đa ngôn ngữ", description: "Câu trả lời về ngôn ngữ, sửa kịch bản, chụp website, tải file, thời gian render và giá credit.", ogTitle: "Câu hỏi về công cụ video AI đa ngôn ngữ", crumb: "Câu hỏi thường gặp", intro: "Những câu trả lời thực tế trước khi mua credit." },
   },
   auth: {

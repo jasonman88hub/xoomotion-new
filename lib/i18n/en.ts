@@ -33,7 +33,7 @@ export const en: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
     uploadCta: "Upload a PPT, PDF, or Word file",
-    note: "Packs from {pack1}. $9.90 is 60 seconds and one aspect. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds. You edit the script first.",
+    note: "From {pack1} · edit the script first · SRT included",
   },
   how: {
     eyebrow: "How it works",
@@ -186,7 +186,7 @@ export const en: Dictionary = {
   pricing: {
     eyebrow: "Pricing",
     title: "Buy credits. No subscription.",
-    note: "One-time payment in USD. $9.90 is 1 video, 60 seconds, one aspect. $24.90 is 3 videos, 60 seconds, both formats. $59.90 is 8 videos, 90 seconds, both formats.",
+    note: "Pay once · from $9.90 · SRT included",
     oneTime: "one time",
     cta: "Buy this pack",
     popular: "Most popular",
@@ -344,7 +344,7 @@ export const en: Dictionary = {
       description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
       ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
-      intro: "Pay once in USD. There is no subscription. Each credit is one explainer in one language. Aspect and length follow the pack.",
+      intro: "Pay once · from $9.90 · SRT included",
     },
     faq: {
       title: "FAQ — multilingual AI video",

@@ -7,6 +7,7 @@ type BrandCopy = {
   replace: string;
   remove: string;
   locked: string;
+  preview: string;
 };
 
 const copy: Record<string, BrandCopy> = {
@@ -19,6 +20,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Replace",
     remove: "Remove",
     locked: "A logo on a white plate, bottom-right for the whole video, and a brand colour need the $59.90 pack.",
+    preview: "In the video the logo sits bottom-right on a white plate.",
   },
   "zh-CN": {
     title: "品牌",
@@ -29,6 +31,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "替换",
     remove: "移除",
     locked: "右下角白色底托上的 Logo，以及品牌色，需要 $59.90 额度包。",
+    preview: "成片里的样子：Logo 在右下角的白色底托上。",
   },
   "zh-TW": {
     title: "品牌",
@@ -39,6 +42,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "替換",
     remove: "移除",
     locked: "右下角白色底托上的 Logo，以及品牌色，需要 $59.90 額度包。",
+    preview: "成片裡的樣子：Logo 在右下角的白色底托上。",
   },
   ja: {
     title: "ブランド",
@@ -49,6 +53,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "差し替え",
     remove: "削除",
     locked: "右下の白い台に載るロゴとブランドカラーは $59.90 パックです。",
+    preview: "動画ではロゴが右下の白い台に載ります。",
   },
   ko: {
     title: "브랜드",
@@ -59,6 +64,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "교체",
     remove: "제거",
     locked: "오른쪽 아래 흰 받침대 위의 로고와 브랜드 색은 $59.90 팩입니다.",
+    preview: "영상에서는 로고가 오른쪽 아래 흰 받침대 위에 있습니다.",
   },
   es: {
     title: "Marca",
@@ -69,6 +75,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Reemplazar",
     remove: "Quitar",
     locked: "El logo sobre una placa blanca, abajo a la derecha, y el color de marca son del pack de $59.90.",
+    preview: "En el vídeo el logo queda abajo a la derecha, sobre una placa blanca.",
   },
   pt: {
     title: "Marca",
@@ -79,6 +86,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Substituir",
     remove: "Remover",
     locked: "O logo numa placa branca, em baixo à direita, e a cor da marca são do pacote de $59.90.",
+    preview: "No vídeo o logo fica em baixo à direita, sobre uma placa branca.",
   },
   ru: {
     title: "Бренд",
@@ -89,6 +97,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Заменить",
     remove: "Удалить",
     locked: "Логотип на белой плашке справа снизу и цвет бренда входят в пакет $59.90.",
+    preview: "В ролике логотип стоит справа снизу на белой плашке.",
   },
   sv: {
     title: "Varumärke",
@@ -99,6 +108,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Byt",
     remove: "Ta bort",
     locked: "En logotyp på en vit platta nere till höger och en färg kräver paketet för $59.90.",
+    preview: "I filmen sitter logotypen nere till höger på en vit platta.",
   },
   th: {
     title: "แบรนด์",
@@ -109,6 +119,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "เปลี่ยน",
     remove: "ลบ",
     locked: "โลโก้มุมขวาล่างบนแผ่นขาวและสีแบรนด์ต้องใช้แพ็ก $59.90",
+    preview: "ในวิดีโอ โลโก้อยู่มุมขวาล่างบนแผ่นขาว",
   },
   vi: {
     title: "Thương hiệu",
@@ -119,6 +130,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "Thay",
     remove: "Xóa",
     locked: "Logo trên tấm nền trắng ở góc dưới bên phải và màu thương hiệu thuộc gói $59.90.",
+    preview: "Trong video, logo nằm góc dưới bên phải trên tấm nền trắng.",
   },
   ar: {
     title: "العلامة",
@@ -129,6 +141,7 @@ const copy: Record<string, BrandCopy> = {
     replace: "استبدال",
     remove: "إزالة",
     locked: "الشعار على لوحة بيضاء أسفل اليمين ولون العلامة يحتاجان باقة $59.90.",
+    preview: "في الفيديو يظهر الشعار أسفل اليمين على لوحة بيضاء.",
   },
 };
 

@@ -84,6 +84,15 @@ async function Settings({
             <Input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" />
             <Label htmlFor="brandColor">{brand.color}</Label>
             <Input id="brandColor" name="brandColor" type="color" defaultValue={user.brandColor ?? "#2563eb"} className="h-11 w-24" />
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0F172A]">
+              {user.logoKey ? (
+                <span className="absolute right-[3.5%] bottom-[3.5%] rounded-xl bg-white/80 p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/api/account/brand" alt="" className="h-10 w-auto max-w-24 object-contain" />
+                </span>
+              ) : null}
+            </div>
+            <p className="text-xs text-slate-500">{brand.preview}</p>
             <div className="flex gap-2">
               <Button type="submit">{user.logoKey ? brand.replace : brand.upload}</Button>
               {user.logoKey ? (

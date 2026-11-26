@@ -34,7 +34,7 @@ export const sv: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Skriv utkast från den här URL:en",
     uploadCta: "Ladda upp PPT eller PDF",
-    note: "Krediter från {pack1}. $9.90 är 60 sekunder och ett format. $24.90 och $59.90 har båda. $59.90 går till 90 sekunder. Du redigerar manuset först.",
+    note: "Från {pack1} · redigera manuset först · med SRT",
   },
   how: {
     eyebrow: "Så fungerar det",
@@ -152,7 +152,7 @@ export const sv: Dictionary = {
   pricing: {
     eyebrow: "Priser",
     title: "Köp krediter. Ingen prenumeration.",
-    note: "Engångsbetalning i USD. $9.90: 1 film, 60 sekunder, ett format. $24.90: 3 filmer, 60 sekunder, båda formaten. $59.90: 8 filmer, 90 sekunder, båda formaten.",
+    note: "Från $9.90 · engångsbetalning · med SRT",
     oneTime: "en gång",
     cta: "Köp det här paketet",
     popular: "Mest valt",
@@ -261,7 +261,7 @@ export const sv: Dictionary = {
   pages: {
     homeCrumb: "Hem",
     how: { title: "Så skapar du en AI-förklaringsfilm", description: "Ta med en webbplats eller en presentation, redigera manuset och rendera en video med AI-röst i 16:9 och 9:16.", ogTitle: "Skapa en AI-förklaringsfilm från en URL eller en presentation", crumb: "Så fungerar det", intro: "Det här är flödet från webbplats till video. Du godkänner manuset, sedan ger en kredit båda formaten, högst 60 sekunder." },
-    pricing: { title: "Priser för AI-videogeneratorn", description: "Engångspaket med krediter: 1 film för $9.90, 3 för $24.90 eller 8 för $59.90. Varje film har 16:9 och 9:16.", ogTitle: "Krediter från $9.90, ingen prenumeration", crumb: "Priser", intro: "Du betalar en gång, i USD. Ingen prenumeration. En kredit är en film, ett språk och båda formaten." },
+    pricing: { title: "Priser för AI-videogeneratorn", description: "Engångspaket med krediter: 1 film för $9.90, 3 för $24.90 eller 8 för $59.90. Varje film har 16:9 och 9:16.", ogTitle: "Krediter från $9.90, ingen prenumeration", crumb: "Priser", intro: "Från $9.90 · engångsbetalning · med SRT" },
     faq: { title: "Frågor: flerspråkig AI-video", description: "Svar om språk, manusredigering, webbfångst, uppladdning, rendertid och kreditpriser.", ogTitle: "Frågor om det flerspråkiga AI-videoverktyget", crumb: "Frågor", intro: "Praktiska svar innan du köper ett kreditpaket." },
   },
   auth: {

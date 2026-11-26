@@ -34,7 +34,7 @@ export const ja: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "このURLから下書き",
     uploadCta: "PPTまたはPDFを上げる",
-    note: "クレジットは{pack1}から。$9.90は60秒で画角は1つ。$24.90と$59.90は両方の比率。$59.90は最長90秒。台本は先に直せます。",
+    note: "{pack1}から · 書き出す前に台本を直せる · SRT付き",
   },
   how: {
     eyebrow: "使い方",
@@ -169,7 +169,7 @@ export const ja: Dictionary = {
   pricing: {
     eyebrow: "料金",
     title: "クレジットを買う。サブスクはありません。",
-    note: "支払いは米ドルの一回限り。$9.90は1本・60秒・画角1つ。$24.90は3本・60秒・両方。$59.90は8本・90秒・両方。",
+    note: "$9.90から · 一回払い · SRT付き",
     oneTime: "一回限り",
     cta: "このパックを買う",
     popular: "いちばん選ばれています",
@@ -305,7 +305,7 @@ export const ja: Dictionary = {
   pages: {
     homeCrumb: "ホーム",
     how: { title: "AI解説動画の作り方", description: "サイトか資料を渡し、台本を直し、AIナレーション動画を16:9と9:16で書き出します。", ogTitle: "URLや資料からAI解説動画を作る", crumb: "使い方", intro: "サイトを動画にする流れです。台本を直してから、1クレジットで両方の比率を書き出します。最長60秒です。" },
-    pricing: { title: "AI動画生成の料金", description: "XOOMOTIONの買い切りクレジット。1本 $9.90、3本 $24.90、8本 $59.90。各動画に16:9と9:16が含まれます。", ogTitle: "クレジットは $9.90 から。サブスクはありません", crumb: "料金", intro: "支払いは米ドルの一回きりです。1クレジットで1本、1言語、両方の比率です。" },
+    pricing: { title: "AI動画生成の料金", description: "XOOMOTIONの買い切りクレジット。1本 $9.90、3本 $24.90、8本 $59.90。各動画に16:9と9:16が含まれます。", ogTitle: "クレジットは $9.90 から。サブスクはありません", crumb: "料金", intro: "$9.90から · 一回払い · SRT付き" },
     faq: { title: "よくある質問：多言語AI動画", description: "言語、台本の修正、サイトの撮影、アップロード、書き出し時間、クレジット料金について。", ogTitle: "多言語AI動画ツールへの質問", crumb: "よくある質問", intro: "クレジットを買う前に、実務的な答えをまとめました。" },
   },
   auth: {
