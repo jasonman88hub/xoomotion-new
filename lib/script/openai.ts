@@ -24,7 +24,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "When the beats cover the target length, the source is not thin. Speak every fact those beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain. A short copy of one sentence per slide is too short while listed facts are still unused.",
+    "When length.thin is false, the narration must reach length.minimum in length.unit. Speak every fact the beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
@@ -61,6 +61,9 @@ export function sourceCapture(outline: PageOutline) {
 
 export function scriptUserMessage(input: DraftInput, revision?: string) {
   const copy = classifyCopy(input.outline);
+  const coverage = sourceCoverage(input);
+  const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
+  const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
   return {
     language: input.language,
     style: input.style ?? "professional",
@@ -70,6 +73,9 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
     coreMessage: copy.coreMessage,
     brand: brandName(input.outline) || null,
     close: closePlan(input.outline),
+    length: coverage.thin
+      ? { thin: true, unit, reason: coverage.reason }
+      : { thin: false, minimum: floor, unit, reason: coverage.reason },
     beats: buildBeatPlan(input),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
@@ -158,7 +164,14 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   let best: ModelDraft | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const script = await requestScript(input, key, revision);
+    let script;
+    try {
+      script = await requestScript(input, key, revision);
+    } catch (error) {
+      if (attempt === maxAttempts && !best) throw error;
+      revision = "The last reply was not valid script JSON. Include endCard.contact and endCard.logoText as strings, and reach the length minimum with the listed facts.";
+      continue;
+    }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     const notes = scriptRevisionNotes(input, script, seconds);
     const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
@@ -205,7 +218,17 @@ async function requestScript(input: DraftInput, key: string, revision: string) {
   const payload = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("OpenAI returned an empty script");
-  const parsed = videoScriptSchema.parse(JSON.parse(content));
+  const raw = JSON.parse(content) as { endCard?: { headline?: unknown; url?: unknown; contact?: unknown; logoText?: unknown } };
+  const endCard = raw.endCard ?? {};
+  const parsed = videoScriptSchema.parse({
+    ...raw,
+    endCard: {
+      headline: typeof endCard.headline === "string" && endCard.headline ? endCard.headline : brandName(input.outline) || input.outline.title || "XOOMOTION",
+      url: typeof endCard.url === "string" && endCard.url ? endCard.url : input.outline.url,
+      contact: typeof endCard.contact === "string" && endCard.contact ? endCard.contact : "hello@xoomotion.com",
+      logoText: typeof endCard.logoText === "string" && endCard.logoText ? endCard.logoText : "XOOMOTION",
+    },
+  });
   return { ...parsed, language: input.language };
 }
 

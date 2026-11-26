@@ -128,9 +128,9 @@ export function isFileTitle(outline: PageOutline, value: string) {
 /** A closing line taken from the content when the source has no https domain and no brand. */
 export function contentCallToAction(outline: PageOutline) {
   const lines = sourceLines(outline).filter((line) => !isFileTitle(outline, line) && !sectionLabel.test(line));
-  const preferred = lines.find((line) =>
-    /\b(the ask is|seed round|by the end|you can|publish|next step|ships in|book a|sign up|get started|register)\b/i.test(line),
-  );
+  const preferred =
+    lines.find((line) => /\b(the ask is|seed round|by the end you can)\b/i.test(line)) ??
+    lines.find((line) => /\b(you can publish|publish the|ships in|book a|sign up|get started|register)\b/i.test(line));
   const picked = preferred ?? [...lines].reverse().find((line) => line.length > 20) ?? lines[0] ?? "";
   const text = stripEnd(picked);
   return text ? `${text}.` : "";
