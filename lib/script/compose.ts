@@ -1,5 +1,5 @@
 import { estimateNarrationSeconds } from "@/lib/duration";
-import { beatRank, classifyCopy, isSeriousSource, type CopyTypeId } from "@/lib/script/copy-type";
+import { classifyCopy, isSeriousSource, type CopyTypeId } from "@/lib/script/copy-type";
 import { speakForTts } from "@/lib/pronunciation";
 import type { DraftInput, NarrationStyle, VideoLanguage, VideoScript } from "@/lib/script/types";
 
@@ -23,12 +23,10 @@ export function composeExplainer(input: DraftInput): VideoScript {
   const maxSeconds = input.maxSeconds ?? 60;
   const serious = isSeriousSource(input.outline);
   const type = classifyCopy(input.outline).primary;
-  let lines = renderLines({ outline: input.outline, style, name, host, type, language: input.language, serious, expand: false });
-  if (scriptSeconds(lines) < failUnder(maxSeconds)) {
-    const fuller = renderLines({ outline: input.outline, style, name, host, type, language: input.language, serious, expand: true });
-    if (scriptSeconds(fuller) > scriptSeconds(lines)) lines = fuller;
-  }
-  lines = fitLength(lines, maxSeconds);
+  const lines = fitLength(
+    renderLines({ outline: input.outline, style, name, host, type, language: input.language, serious }),
+    maxSeconds,
+  );
   const scenes = lines.map((narration, index, all) => ({
     id: `scene-${index + 1}`,
     narration,
@@ -89,54 +87,156 @@ function renderLines(input: {
   type: CopyTypeId;
   language: VideoLanguage;
   serious: boolean;
-  expand: boolean;
 }) {
-  const facts = orderFacts(collectFacts(input.outline, input.expand), input.type);
-  const opening = openingLine(input.style, input.name, facts);
+  const facts = collectFacts(input.outline, false).filter(
+    (line) => ((wordCount(line) >= 4 && !/^how to\b/i.test(line)) || /\d/.test(line)),
+  );
+  const hookSource = hookFact(input.type, facts) ?? facts[0] ?? input.name;
+  const hook = hookLine(hookSource, input.style, input.name, input.serious);
+  const used = [hook, hookSource];
+  const middle = facts.filter((fact) => !overlaps(fact, used)).slice(0, 3);
+  used.push(...middle);
+  const turn = facts.find((fact) => isTurn(input.type, fact) && !overlaps(fact, used));
+  if (turn) used.push(turn);
+  if (middle.length + (turn ? 1 : 0) < 1) {
+    const extra = headingLines(input.outline, input.name).filter((line) => !overlaps(line, used)).slice(0, 2);
+    middle.push(...extra);
+  }
   const lines: string[] = [];
-  const seen = new Set<string>();
-  const push = (value: string) => {
+  const push = (value: string, allowEcho = false) => {
     const narration = oneSentence(value);
     const key = keyOf(narration);
-    if (!narration || seen.has(key)) return;
+    if (!narration || lines.some((line) => keyOf(line) === key)) return;
+    if (!allowEcho && lines.some((line) => overlaps(line, [narration]))) return;
     if (spokenMarks(narration) !== 1) return;
-    seen.add(key);
+    if (isFileName(narration) || isMeta(narration)) return;
     lines.push(narration);
   };
-  push(opening);
-  for (const fact of facts) {
-    if (keyOf(fact) === keyOf(input.name)) continue;
-    const grounded = isFragment(fact) ? `${input.name} includes ${clause(fact)}` : fact;
-    push(withTone(grounded, input.style, input.name, input.language, input.serious));
-  }
-  push(closeLine(input.name, input.host));
+  const titled = sentence(input.name);
+  if (input.style === "friendly" && estimateNarrationSeconds(titled) <= 5) push(titled);
+  push(hook);
+  for (const fact of middle) push(fact);
+  if (turn) push(turn);
+  push(closeLine(input.name, input.host || null, echoPhrase(hook, input.name).toLowerCase()), true);
   return lines;
 }
 
-function openingLine(style: NarrationStyle, name: string, facts: string[]) {
-  const titled = sentence(name);
-  if (style === "friendly" && estimateNarrationSeconds(titled) <= 5) return titled;
-  const short = facts.map((fact) => oneSentence(fact)).filter((line) => estimateNarrationSeconds(line) <= 5);
-  if (style === "storytelling") return short[1] ?? short[0] ?? titled;
-  return short[0] ?? titled;
+function hookFact(type: CopyTypeId, facts: string[]) {
+  const pain = facts.find((fact) => isPain(fact));
+  const proof = facts.find((fact) => isProof(fact));
+  const result = facts.find((fact) => /by the end|you can|you'll|publish|able to/i.test(fact));
+  const desire = facts.find((fact) => /shop|price|ship|need|cart/i.test(fact));
+  if (type === "tutorial" || type === "process") return result ?? facts[0];
+  if (type === "report") return proof ?? facts[0];
+  if (type === "marketplace") return desire ?? facts[0];
+  if (type === "pitch" || type === "product") return pain ?? desire ?? facts[0];
+  return pain ?? desire ?? proof ?? facts[0];
 }
 
-function withTone(fact: string, style: NarrationStyle, name: string, language: VideoLanguage, serious: boolean) {
-  const base = oneSentence(fact);
-  if (language !== "en" || serious || style === "professional" || isProof(fact)) return base;
-  const body = clause(base);
-  const toned =
-    style === "friendly" ? `${body}, which is there for you` : `${name} reaches the moment of ${body}`;
-  const spoken = oneSentence(toned);
-  if (estimateNarrationSeconds(spoken) > 7) return base;
-  if ((spoken.match(/[.!?]/g) ?? []).length !== 1) return base;
-  return spoken;
+function hookLine(fact: string, style: NarrationStyle, name: string, serious: boolean) {
+  const task = fact.match(/\byou can\s+(.+)/i)?.[1];
+  if (task && !serious) {
+    const spoken = oneSentence(`You can ${clause(task)}`);
+    if (estimateNarrationSeconds(spoken) <= 5 && spokenMarks(spoken) === 1) return spoken;
+  }
+  const short = shorten(fact);
+  if (serious || style === "storytelling" || keyOf(short) === keyOf(name)) return short;
+  if (/^(shop|need|want)\b/i.test(clause(short))) {
+    const question = `${clause(short)}?`;
+    if (estimateNarrationSeconds(question) <= 5) return question;
+  }
+  return short;
 }
 
-function closeLine(name: string, host: string) {
-  const line = oneSentence(`See ${name} at ${host}`);
-  if (spokenMarks(line) === 1 && estimateNarrationSeconds(line) <= 7) return line;
-  return oneSentence(host);
+function headingLines(outline: DraftInput["outline"], name: string) {
+  return outline.headings
+    .map((heading) => heading.trim())
+    .filter((heading) => isFragment(heading) && !isNoise(heading) && keyOf(heading) !== keyOf(name))
+    .map((heading) => speakHeading(name, heading));
+}
+
+function speakHeading(name: string, heading: string) {
+  const text = clause(heading);
+  if (/^(find|open|ship|plan|shop|add|get|book|join|see|hold|order|create|invite|export)\b/i.test(text)) {
+    return oneSentence(`${name} lets you ${lowerFirst(text)}`);
+  }
+  return oneSentence(`${name} covers ${text}`);
+}
+
+function closeLine(name: string, host: string | null, echo: string) {
+  if (host) {
+    const withEcho = oneSentence(`See ${name} for ${echo} at ${host}`);
+    if (echo && spokenMarks(withEcho) === 1 && estimateNarrationSeconds(withEcho) <= 7) return withEcho;
+    return oneSentence(`See ${name} at ${host}`);
+  }
+  if (/^(publish|find|open|shop|get|build|create|invite|order)\b/i.test(echo)) {
+    const acted = oneSentence(`${echo.charAt(0).toUpperCase()}${echo.slice(1)} with ${name}`);
+    if (spokenMarks(acted) === 1 && estimateNarrationSeconds(acted) <= 7) return acted;
+  }
+  const landed = oneSentence(`${name} is for ${echo || name}`);
+  if (spokenMarks(landed) === 1 && estimateNarrationSeconds(landed) <= 7) return landed;
+  return oneSentence(name);
+}
+
+function echoPhrase(hook: string, name: string) {
+  const task = hook.match(/\byou can\s+(.+)/i)?.[1];
+  if (task) return clause(task).split(/\s+/).slice(0, 5).join(" ");
+  const weak = new Set([
+    "each", "week", "guide", "this", "that", "full", "same", "just", "only", "back", "end", "your", "they", "them",
+    "with", "from", "into", "over", "than", "then", "have", "been", "will", "here", "there", "lose", "lost",
+  ]);
+  const words = clause(hook).match(/[\p{L}\p{N}]{4,}/gu) ?? [];
+  const picked = words.filter((word) => !STOP.has(word.toLowerCase()) && !weak.has(word.toLowerCase()) && word.toLowerCase() !== name.toLowerCase());
+  const pool = picked.length > 0 ? picked : words;
+  const take = /shop|price|factory/i.test(hook) ? pool.slice(-2) : pool.slice(0, 2);
+  return take.join(" ") || name;
+}
+
+function isTurn(type: CopyTypeId, fact: string) {
+  if (type === "tutorial" || type === "process") return /warning|do not|don't/i.test(fact);
+  if (type === "marketplace") return /cart|order|checkout|browse|filter/i.test(fact);
+  if (type === "pitch" || type === "report" || type === "product") return isProof(fact);
+  return isProof(fact);
+}
+
+function overlaps(value: string, others: string[]) {
+  return others.some((other) => keyOf(value) === keyOf(other) || nearDuplicate(value, other));
+}
+
+function nearDuplicate(a: string, b: string) {
+  const left = contentWords(a);
+  const right = contentWords(b);
+  if (left.size < 2 || right.size < 2) return false;
+  let shared = 0;
+  for (const word of left) if (right.has(word)) shared += 1;
+  return shared / Math.min(left.size, right.size) >= 0.72;
+}
+
+function shorten(value: string) {
+  const words = clause(value).split(/\s+/).filter(Boolean);
+  const weakEnd = /^(a|an|the|of|to|for|and|or|can|you|with|in|on|at|by|do|still|they|hand)$/i;
+  let count = words.length;
+  while (count > 4 && estimateNarrationSeconds(oneSentence(words.slice(0, count).join(" "))) > 5) count -= 1;
+  while (count > 4 && weakEnd.test(words[count - 1] ?? "")) count -= 1;
+  return oneSentence(words.slice(0, count).join(" "));
+}
+
+function lowerFirst(value: string) {
+  return value ? `${value.charAt(0).toLowerCase()}${value.slice(1)}` : value;
+}
+
+function wordCount(value: string) {
+  return value.split(/\s+/).filter(Boolean).length;
+}
+
+function isPain(value: string) {
+  return /\b(problem|hard|slow|struggle|waste|lose|losing|lost|pain|difficult|cannot|without|paperwork)\b/i.test(value);
+}
+
+export function thinScriptWarning(seconds: number, maxSeconds = 60) {
+  const target = maxSeconds >= 90 ? 70 : 45;
+  if (seconds >= target) return undefined;
+  return "The source is thin, so this script is shorter than the target. Nothing was added to fill the time.";
 }
 
 /** Dots inside a hostname are not sentence breaks. */
@@ -144,22 +244,15 @@ function spokenMarks(value: string) {
   return (value.replace(/[\p{L}\p{N}]\.[\p{L}\p{N}]/gu, (match) => match.replace(".", "")).match(/[.!?]/g) ?? []).length;
 }
 
-function orderFacts(facts: string[], type: CopyTypeId) {
-  return facts
-    .map((fact, index) => ({ fact, index, rank: beatRank(type, fact) }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map((item) => item.fact);
-}
-
 export function collectFacts(outline: DraftInput["outline"], expand: boolean) {
   const raw = [outline.description, ...(outline.capture ?? []), ...outline.headings];
   const seen = new Set<string>();
   const kept: string[] = [];
   const add = (line: string) => {
-    if (isNoise(line) || isLabelList(line)) return;
+    if (isNoise(line) || isLabelList(line) || isMeta(line) || isFileName(line)) return;
     if (!expand && isFragment(line)) return;
     const key = keyOf(line);
-    if (!key || seen.has(key)) return;
+    if (!key || seen.has(key) || kept.some((prev) => nearDuplicate(prev, line))) return;
     seen.add(key);
     kept.push(line.trim());
   };
@@ -196,10 +289,6 @@ function fitLength(lines: string[], maxSeconds: number) {
   return unique;
 }
 
-function failUnder(maxSeconds: number) {
-  return maxSeconds >= 90 ? 60 : 40;
-}
-
 function scriptSeconds(lines: string[]) {
   return lines.reduce((sum, line) => sum + estimateNarrationSeconds(line) + SCENE_GAP_SECONDS, 0) + END_CARD_SECONDS;
 }
@@ -211,6 +300,14 @@ function isNoise(value: string) {
 /** A comma pile such as "Problem, solution, market, and the ask" is not a spoken line. */
 function isLabelList(value: string) {
   return (value.match(/,/g) ?? []).length >= 3;
+}
+
+function isMeta(value: string) {
+  return /\b(invented|fixture|source says|placeholder|do not invent)\b/i.test(value);
+}
+
+function isFileName(value: string) {
+  return /\.(pptx|docx|pdf|ppt|doc|txt)\b/i.test(value);
 }
 
 function isFragment(value: string) {
@@ -238,14 +335,14 @@ function productName(title: string) {
 }
 
 function spokenPlace(url: string) {
-  if (/^https?:\/\//i.test(url)) {
-    try {
-      return new URL(url).hostname.replace(/^www\./i, "");
-    } catch {
-      return url;
-    }
+  if (!/^https?:\/\//i.test(url)) return "";
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "");
+    if (!host.includes(".") || isFileName(host)) return "";
+    return host;
+  } catch {
+    return "";
   }
-  return url.replace(/\s+/g, " ").trim() || url;
 }
 
 function contentWords(value: string) {
@@ -267,7 +364,7 @@ function oneSentence(value: string) {
   const first = splitSentences(value)[0] ?? value;
   const text = clause(first);
   if (!text) return "";
-  return `${text}.`;
+  return /\?\s*$/.test(value.trim()) ? `${text}?` : `${text}.`;
 }
 
 function keyOf(value: string) {

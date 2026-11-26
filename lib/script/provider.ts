@@ -1,4 +1,6 @@
+import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
+import { thinScriptWarning } from "@/lib/script/compose";
 import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
@@ -45,7 +47,7 @@ export async function draftStoredScript(input: {
     versions.push(draftWithTemplate(draftInput));
   }
   const copy = classifyCopy(input.outline);
-  return {
+  const stored: StoredScript = {
     provider: warning ? "template" : provider,
     warning,
     copyType: copy.primary,
@@ -53,6 +55,11 @@ export async function draftStoredScript(input: {
     coreMessage: copy.coreMessage,
     versions,
   };
+  if (!stored.warning && (stored.provider === "template" || stored.provider === "slides")) {
+    const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds);
+    if (thin) stored.warning = thin;
+  }
+  return stored;
 }
 
 export async function draftAllStyles(input: {

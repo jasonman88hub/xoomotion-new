@@ -96,31 +96,50 @@ export function classifyCopy(outline: PageOutline): CopyClassification {
   };
 }
 
-/** Lower ranks are spoken earlier. Proof and pain move only when the type calls for it. */
-export function beatRank(type: CopyTypeId, fact: string) {
-  const proof = /\d|%|\b(trusted|since|award|customers?|results?)\b/i.test(fact);
-  const pain = /\b(problem|hard|slow|struggle|waste|lose|losing|lost|pain|difficult|cannot|without)\b/i.test(fact);
-  const step = /\b(step\s*[1-9]|first|then|finally)\b/i.test(fact);
-  if (type === "report" && proof) return 0;
-  if (type === "product" && pain) return 0;
-  if (type === "product" && proof) return 3;
-  if (type === "pitch" && pain) return 0;
-  if (type === "pitch" && proof) return 2;
-  if ((type === "process" || type === "tutorial") && step) return 0;
-  if (type === "launch" && /\b(introducing|now available|new)\b/i.test(fact)) return 0;
-  if (proof && (type === "case-study" || type === "marketplace")) return 2;
-  return 1;
-}
-
 function coreMessage(type: CopyTypeId, outline: PageOutline) {
   const name = outline.title.split(/[|–—]/)[0]?.trim() || outline.title.trim() || "This";
-  const lead = [outline.description, ...outline.headings, ...(outline.capture ?? [])]
-    .map((line) => (line.replace(/\s+/g, " ").trim().split(/(?<=[.!?。])\s+/)[0] ?? "").trim())
-    .find((line) => line.length > 12 && (line.match(/,/g) ?? []).length < 3);
-  const point = (lead ?? name).replace(/[.!?。]+$/g, "").slice(0, 160);
-  if (type === "report") return `${name} finding: ${point}.`;
-  if (type === "tutorial" || type === "process") return `${name} shows how: ${point}.`;
-  if (type === "pitch") return `${name} proposes: ${point}.`;
-  if (type === "marketplace") return `${name} is the place for: ${point}.`;
-  return `${name}: ${point}.`;
+  const lines = sourceLines(outline);
+  const problem = lines.find((line) => /^the problem is\s+/i.test(line));
+  const task = lines.find((line) => /by the end|you can|you'll be able/i.test(line));
+  const finding = lines.find((line) => /\d|%|percent/i.test(line));
+  const promise = lines.find((line) => /price|ship|return|deliver|shop/i.test(line));
+  if (type === "marketplace") return `${name} is where you find ${point(promise ?? lines[0], name)}.`;
+  if (type === "pitch" && problem) return `${name} solves ${point(problem.replace(/^the problem is\s+/i, ""), name)}.`;
+  if (type === "pitch") return `${name} solves ${point(lines[0], name)}.`;
+  if ((type === "tutorial" || type === "process") && task) {
+    const action = task.replace(/^by the end of (?:this )?(?:guide|page) you can\s+/i, "").replace(/^you can\s+/i, "");
+    return `By the end you can ${point(action, name)}.`;
+  }
+  if (type === "tutorial" || type === "process") return `By the end you can follow ${point(lines[0], name)}.`;
+  if (type === "report" && finding) return `${name} shows that ${point(finding, name)}.`;
+  if (type === "product") {
+    const owned = lines.find((line) => new RegExp(`^${escapeRegExp(name)}\\s+keeps\\s+`, "i").test(line));
+    if (owned) return `${name} lets you keep ${point(owned.replace(/^.*?keeps\s+/i, ""), name)}.`;
+    return `${name} lets you ${point(lines[0], name)}.`;
+  }
+  return `${name} is about ${point(lines[0], name)}.`;
+}
+
+function sourceLines(outline: PageOutline) {
+  return [outline.description, ...outline.headings, ...(outline.capture ?? [])]
+    .flatMap((block) => block.split(/(?<=[.!?。])\s+/))
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter((line) => line.length > 12 && (line.match(/,/g) ?? []).length < 3)
+    .filter((line) => !/\b(invented|fixture|source says|placeholder)\b/i.test(line))
+    .filter((line) => !/\.(pptx|docx|pdf|ppt|doc|txt)\b/i.test(line));
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function point(value: string | undefined, name: string) {
+  const cleaned = (value ?? name)
+    .replace(new RegExp(`^${name}\\s+(is|are|keeps|lets)\\s+`, "i"), "")
+    .replace(/^(shop now for|shop for|the problem is)\s+/i, "")
+    .replace(/[.!?。]+$/g, "")
+    .split(/\s+/)
+    .slice(0, 10)
+    .join(" ");
+  return cleaned ? `${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}` : name;
 }

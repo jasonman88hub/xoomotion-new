@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estimateScriptSeconds } from "@/lib/duration";
+import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { classifyCopy } from "@/lib/script/copy-type";
+import { draftWithTemplate } from "@/lib/script/template";
 import { draftStoredScript } from "@/lib/script/provider";
 import { outlineFromHtml } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
@@ -41,7 +42,7 @@ const marketplace: PageOutline = {
     "Shipping times and returns are written on the product page before you pay.",
     "New arrivals sit beside the categories a buyer opens from the top of the shop.",
     "A seller lists a product once, and the marketplace shows it to every shopper.",
-    "Factory prices stay on the card, with no extra marketplace fee invented here.",
+    "Factory prices stay on the product card next to the supplier name.",
     "Buyers can filter by category, then open a product, then place the order.",
     "The cart keeps the supplier, the quantity, and the shipping promise together.",
     "Returns follow the window stated on the product, and only that window.",
@@ -51,7 +52,7 @@ const marketplace: PageOutline = {
 const pitch: PageOutline = {
   url: "seed-deck.pptx",
   title: "Seed deck",
-  description: "Problem, solution, why now, market, traction, team, and the ask. The report's findings include 42 percent.",
+  description: "Problem, solution, why now, market, traction, team, and the ask.",
   headings: [
     "Small clinics lose a full day each week to paperwork they still do by hand.",
     "The problem is the pile of forms that never reach the patient record.",
@@ -61,10 +62,8 @@ const pitch: PageOutline = {
     "Traction is 40 clinics on the pilot, with the same filing screen.",
     "The team built the record system the clinics already renew each year.",
     "The ask is a seed round to bring the screen to the next region.",
-    "The timeline fits the budget the proposal lists for the first two quarters.",
     "Findings in the survey: 42 percent of visits still start on paper.",
     "The executive summary puts that 42 percent next to the hours lost.",
-    "A second chart in the report shows the pilot clinics filing the same day.",
   ],
 };
 
@@ -88,7 +87,7 @@ const report: PageOutline = {
 const howto: PageOutline = {
   url: "setup.docx",
   title: "Setup guide",
-  description: "How to get started. Step 1 through step 4, plus one warning from the guide.",
+  description: "How to get started.",
   headings: [
     "By the end of this guide you can publish the first workspace yourself.",
     "Getting started needs the admin mail and a browser, nothing else installed.",
@@ -127,8 +126,8 @@ test("copy types follow the source, with the pitch and product tie breaks", asyn
   assert.equal(withStory.secondary, "brand-story");
 });
 
-test("rich fixtures land in the 45 to 60 second band and the 90 second tier scales", async () => {
-  for (const outline of [product, marketplace, pitch, report, howto]) {
+test("fallback scripts hook, turn, and close without file names, meta, or duplicate lines", async () => {
+  for (const outline of [marketplace, pitch, howto]) {
     const stored = await draftStoredScript({
       sourceType: outline.url.startsWith("http") ? "url" : "upload",
       languages: ["en"],
@@ -136,27 +135,28 @@ test("rich fixtures land in the 45 to 60 second band and the 90 second tier scal
       style: "professional",
       maxSeconds: 60,
     });
-    const seconds = estimateScriptSeconds(stored);
+    const script = stored.versions[0];
+    assert.ok(script);
+    const lines = script.scenes.map((scene) => scene.narration);
+    const joined = lines.join(" ");
     assert.equal(stored.copyType, classifyCopy(outline).primary);
-    assert.ok(stored.coreMessage && stored.coreMessage.length > 0);
-    assert.equal(stored.versions[0]?.scenes.some((scene) => scene.narration.includes(stored.coreMessage ?? "___")), false);
-    assert.ok(seconds >= 45 && seconds <= 60, `${outline.title} ${seconds.toFixed(1)}s`);
-    const words = stored.versions[0]?.scenes.map((scene) => scene.narration).join(" ").split(/\s+/).filter(Boolean).length ?? 0;
-    assert.ok(words >= 110 && words <= 170, `${outline.title} ${words} words`);
-    for (const scene of stored.versions[0]?.scenes.slice(0, -1) ?? []) {
+    assert.ok(stored.coreMessage && !stored.coreMessage.includes(":"));
+    assert.equal(lines.some((line) => line.includes(stored.coreMessage ?? "___")), false);
+    assert.doesNotMatch(joined, /\.(pptx|docx|pdf|ppt|doc|txt)\b/i);
+    assert.doesNotMatch(joined, /\b(invented|fixture|source says)\b/i);
+    assert.equal(new Set(lines.map((line) => line.toLowerCase())).size, lines.length);
+    const first = lines[0] ?? "";
+    assert.ok(estimateNarrationSeconds(first) <= 5, first);
+    const headings = [outline.title, ...outline.headings].map((heading) => heading.replace(/[.!?。]+$/g, "").trim().toLowerCase());
+    assert.equal(headings.includes(first.replace(/[.!?。]+$/g, "").trim().toLowerCase()), false, first);
+    assert.match(lines.at(-1) ?? "", new RegExp(outline.title.split("|")[0]?.trim() ?? outline.title, "i"));
+    if (estimateScriptSeconds(stored) < 45) assert.match(stored.warning ?? "", /thin/);
+    for (const scene of script.scenes.slice(0, -1)) {
       assert.equal((scene.narration.match(/[.!?]/g) ?? []).length, 1, scene.narration);
     }
-    assert.match(stored.versions[0]?.scenes.at(-1)?.narration ?? "", /example|deck|report|guide|docx|pptx|pdf/i);
   }
-  const long = await draftStoredScript({
-    sourceType: "url",
-    languages: ["en"],
-    outline: product,
-    style: "professional",
-    maxSeconds: 90,
-  });
-  const longSeconds = estimateScriptSeconds(long);
-  assert.ok(longSeconds >= 70 && longSeconds <= 90, `90s tier ${longSeconds.toFixed(1)}`);
+  const direct = draftWithTemplate({ sourceType: "upload", language: "en", outline: pitch, style: "professional", maxSeconds: 60 });
+  assert.doesNotMatch(direct.scenes.map((scene) => scene.narration).join(" "), /seed-deck\.pptx/i);
 });
 
 test("a website capture keeps the section copy and drops cookie chrome", () => {

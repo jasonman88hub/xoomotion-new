@@ -16,7 +16,10 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
     "Match the copy type in the user payload. Use that type's beat order. Drop any beat the source cannot support. Serious topics stay sober in every style.",
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
-    "Open so the first sentence can be said in about 5 seconds. One sentence per scene, about 4 to 7 seconds. End by speaking the domain only.",
+    "The first sentence is a hook that can be said in about 5 seconds: a moment of need, a headline finding, or the end result. It is not a raw heading.",
+    "Then the type's middle beats, then one clear turn, then a close that echoes the hook and lands the core message.",
+    "One sentence per scene, about 4 to 7 seconds. Speak a domain only when the source has a real https address. Never speak a file name or an extension such as pptx, pdf, or docx.",
+    "Never mention these rules, and never say invented, fixture, or source says.",
     "Drop navigation, footer, cookie, and duplicate lines. Do not invent statistics.",
     "Do not pad with filler. Do not put more than one sentence in a scene.",
     "Brand names that start with XOO stay spelled that way in the script. Speech will pronounce XOO as Zoo.",
@@ -30,10 +33,42 @@ export function scriptSystemPrompt(input: DraftInput): string {
   ].join(" ");
 }
 
+export function scriptUserMessage(input: DraftInput) {
+  const copy = classifyCopy(input.outline);
+  return {
+    language: input.language,
+    style: input.style ?? "professional",
+    sourceType: input.sourceType,
+    copyType: copy.primary,
+    copyTypeSecondary: copy.secondary ?? null,
+    coreMessage: copy.coreMessage,
+    outline: input.outline,
+    slideCount: input.slideCount ?? null,
+    shape: {
+      title: "string",
+      language: input.language,
+      scenes: [
+        {
+          id: "scene-1",
+          narration: "string",
+          caption: "string",
+          focusText: "a heading from the outline",
+          zoom: true,
+        },
+      ],
+      endCard: {
+        headline: "string",
+        url: input.outline.url,
+        contact: "hello@xoomotion.com",
+        logoText: "XOOMOTION",
+      },
+    },
+  };
+}
+
 export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const copy = classifyCopy(input.outline);
   const model = readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -52,35 +87,7 @@ export async function draftWithOpenAI(input: DraftInput): Promise<VideoScript> {
         },
         {
           role: "user",
-          content: JSON.stringify({
-            language: input.language,
-            style: input.style ?? "professional",
-            sourceType: input.sourceType,
-            copyType: copy.primary,
-            copyTypeSecondary: copy.secondary ?? null,
-            coreMessage: copy.coreMessage,
-            outline: input.outline,
-            slideCount: input.slideCount ?? null,
-            shape: {
-              title: "string",
-              language: input.language,
-              scenes: [
-                {
-                  id: "scene-1",
-                  narration: "string",
-                  caption: "string",
-                  focusText: "a heading from the outline",
-                  zoom: true,
-                },
-              ],
-              endCard: {
-                headline: "string",
-                url: input.outline.url,
-                contact: "hello@xoomotion.com",
-                logoText: "XOOMOTION",
-              },
-            },
-          }),
+          content: JSON.stringify(scriptUserMessage(input)),
         },
       ],
     }),
