@@ -21,9 +21,13 @@ export function MusicPicker({
   previews,
   locked = false,
   upgradeHref,
+  onChange,
+  bare = false,
 }: {
   locked?: boolean;
   upgradeHref: string;
+  onChange?: (id: MusicId) => void;
+  bare?: boolean;
   labels: {
     title: string;
     intro: string;
@@ -44,6 +48,7 @@ export function MusicPicker({
   function select(id: MusicId) {
     if (locked) return;
     setSelected(id);
+    onChange?.(id);
     document.querySelectorAll<HTMLInputElement>('input[name="music"]').forEach((input) => {
       input.value = id;
     });
@@ -74,9 +79,9 @@ export function MusicPicker({
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="font-display text-2xl font-semibold text-slate-900">{labels.title}</h2>
-      <p className="mt-2 max-w-3xl text-sm text-slate-600">{labels.intro}</p>
+    <section className={bare ? "mt-4" : "mt-8"}>
+      {bare ? null : <h2 className="font-display text-2xl font-semibold text-slate-900">{labels.title}</h2>}
+      {bare ? null : <p className="mt-2 max-w-3xl text-sm text-slate-600">{labels.intro}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {order.map((id) => {
           const on = selected === id;

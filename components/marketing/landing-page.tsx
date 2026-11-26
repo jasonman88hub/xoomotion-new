@@ -245,13 +245,16 @@ export function PricingSection({ locale, showHeading = true }: { locale: Locale;
                       ? ` · ${dictionary.pricing.perVideo.replace("{price}", formatMoney(plan.perVideoAmount, "usd", locale))}`
                       : ""}
                   </p>
-                  <ul className={popular ? "mt-6 flex-1 space-y-2 text-sm text-white" : "mt-6 flex-1 space-y-2 text-sm text-slate-700"}>
-                    <li>{plan.videos === 1 ? dictionary.pricing.videoOne : dictionary.pricing.videos.replace("{count}", String(plan.videos))}</li>
-                    <li>{dictionary.pricing.oneLanguage}</li>
-                    <li>{dictionary.pricing.bothFormats}</li>
-                    <li>{plan.id === "pack6" ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}</li>
-                    <li>{dictionary.pricing.endCard}</li>
-                    <li>{dictionary.pricing.includes[plan.id]}</li>
+                  <ul
+                    className={
+                      popular
+                        ? "mt-6 flex-1 list-disc space-y-2 pl-5 text-sm text-white marker:text-white"
+                        : "mt-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700 marker:text-[#2563EB]"
+                    }
+                  >
+                    {dictionary.pricing.checklist[planId].map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
                   </ul>
                   <Suspense fallback={<div className="mt-6 h-11" />}>
                     <BuyControl locale={locale} planId={plan.id} tone={popular ? "inverse" : "default"} className="mt-6" />

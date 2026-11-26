@@ -155,7 +155,30 @@ export const sv: Dictionary = {
     oneTime: "en gång",
     cta: "Köp det här paketet",
     popular: "Mest valt",
-    bestValue: "Bäst pris",
+    bestValue: "Allt ingår",
+    checklist: {
+      pack1: [
+        "1 film, högst 60 sekunder",
+        "1 stil: Professionell",
+        "1 musik: Tech upbeat",
+        "2 röster: man eller kvinna",
+        "Språk: engelska och förenklad kinesiska",
+      ],
+      pack3: [
+        "3 filmer, högst 60 sekunder vardera (~$8.30/film)",
+        "3 stilar: Professionell, Vänlig, Berättande",
+        "4 musikval: Tech upbeat, Varm, Företag, Ingen musik",
+        "4 röster: ung man, ung kvinna, djup man, mogen kvinna, med prov innan filmen görs",
+        "5 språk: engelska, förenklad kinesiska, japanska, koreanska, spanska",
+      ],
+      pack6: [
+        "6 filmer, högst 90 sekunder vardera (~$9.98/film)",
+        "3 stilar: Professionell, Vänlig, Berättande",
+        "4 musikval: Tech upbeat, Varm, Företag, Ingen musik",
+        "4 röster: ung man, ung kvinna, djup man, mogen kvinna, med prov innan filmen görs",
+        "Alla 12 språk",
+      ],
+    },
     perVideo: "{price} per film",
     maxLength: "Högst 60 sekunder vardera",
     maxLengthLong: "Högst 90 sekunder vardera",
@@ -169,7 +192,7 @@ export const sv: Dictionary = {
     blurbs: {
       pack1: "En förklarande film, när du behöver den.",
       pack3: "Räcker till en lansering och två uppföljningar.",
-      pack6: "Flera versioner, till lägsta pris per film.",
+      pack6: "Sex filmer, upp till 90 sekunder, på alla 12 språk.",
     },
   },
   faq: {

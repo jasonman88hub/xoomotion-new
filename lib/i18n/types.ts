@@ -108,6 +108,7 @@ export type Dictionary = {
     bothFormats: string;
     endCard: string;
     includes: { pack1: string; pack3: string; pack6: string };
+    checklist: { pack1: string[]; pack3: string[]; pack6: string[] };
     names: { pack1: string; pack3: string; pack6: string };
     blurbs: { pack1: string; pack3: string; pack6: string };
   };

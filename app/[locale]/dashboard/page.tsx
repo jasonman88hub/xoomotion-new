@@ -114,7 +114,11 @@ async function Dashboard({
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-semibold">{dictionary.pricing.names[plan.id]}</h3>
                 <p className={popular ? "mt-1 text-sm text-white/80" : "mt-1 text-sm text-slate-500"}>{dictionary.pricing.blurbs[plan.id]}</p>
-                <p className={popular ? "mt-2 text-sm font-medium text-white" : "mt-2 text-sm font-medium text-[#1D4ED8]"}>{dictionary.pricing.includes[plan.id]}</p>
+                <ul className={popular ? "mt-3 list-disc space-y-1 pl-5 text-sm text-white marker:text-white" : "mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700 marker:text-[#2563EB]"}>
+                  {dictionary.pricing.checklist[plan.id].map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
                 <p className="mt-4 font-display text-4xl font-semibold">{formatMoney(plan.unitAmount, "usd", locale)}</p>
                 <p className={popular ? "text-sm text-white/75" : "text-sm text-slate-500"}>
                   {dictionary.pricing.oneTime}

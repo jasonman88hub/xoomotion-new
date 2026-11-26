@@ -155,7 +155,30 @@ export const pt: Dictionary = {
     oneTime: "pagamento único",
     cta: "Comprar este pacote",
     popular: "O mais escolhido",
-    bestValue: "Melhor preço",
+    bestValue: "Tudo incluído",
+    checklist: {
+      pack1: [
+        "1 vídeo, máximo 60 segundos",
+        "1 estilo: Profissional",
+        "1 música: Tech upbeat",
+        "2 vozes: homem ou mulher",
+        "Línguas: inglês e chinês simplificado",
+      ],
+      pack3: [
+        "3 vídeos, máximo 60 segundos cada (~$8.30/vídeo)",
+        "3 estilos: Profissional, Próximo, Narrativo",
+        "4 músicas: Tech upbeat, Quente, Corporativa, Sem música",
+        "4 vozes: homem jovem, mulher jovem, homem grave, mulher madura, com amostras antes de criar",
+        "5 línguas: inglês, chinês simplificado, japonês, coreano e espanhol",
+      ],
+      pack6: [
+        "6 vídeos, máximo 90 segundos cada (~$9.98/vídeo)",
+        "3 estilos: Profissional, Próximo, Narrativo",
+        "4 músicas: Tech upbeat, Quente, Corporativa, Sem música",
+        "4 vozes: homem jovem, mulher jovem, homem grave, mulher madura, com amostras antes de criar",
+        "As 12 línguas",
+      ],
+    },
     perVideo: "{price} por vídeo",
     maxLength: "Até 60 segundos cada",
     maxLengthLong: "Até 90 segundos cada",
@@ -169,7 +192,7 @@ export const pt: Dictionary = {
     blurbs: {
       pack1: "Um explicativo, quando precisa.",
       pack3: "Chega para um lançamento e dois seguimentos.",
-      pack6: "Vários cortes, ao preço mais baixo por vídeo.",
+      pack6: "Seis vídeos, até 90 segundos, nos 12 idiomas.",
     },
   },
   faq: {

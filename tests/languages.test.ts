@@ -211,7 +211,7 @@ test("site locales translate every video-language label", () => {
 
 test("job form lists every video language and offers a male or female voice", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const source = readFileSync(join(root, "app/[locale]/dashboard/new/page.tsx"), "utf8");
+  const source = readFileSync(join(root, "components/studio/create-studio.tsx"), "utf8");
   assert.match(source, /videoLanguages\.map/);
   assert.match(source, /name="languages"/);
   assert.match(source, /name="voice"/);

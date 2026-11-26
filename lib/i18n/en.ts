@@ -189,7 +189,30 @@ export const en: Dictionary = {
     oneTime: "one time",
     cta: "Buy this pack",
     popular: "Most popular",
-    bestValue: "Best value",
+    bestValue: "Everything included",
+    checklist: {
+      pack1: [
+        "1 video, max 60 seconds",
+        "1 style: Professional",
+        "1 music option: Tech upbeat",
+        "2 voices: male or female",
+        "Languages: English, Simplified Chinese",
+      ],
+      pack3: [
+        "3 videos, max 60 seconds each (~$8.30/video)",
+        "3 styles: Professional, Friendly, Storytelling",
+        "4 music options: Tech upbeat, Warm storytelling, Calm corporate, No music",
+        "4 voices: young man, young woman, deep male, mature female, with samples before making",
+        "5 languages: English, Simplified Chinese, Japanese, Korean, Spanish",
+      ],
+      pack6: [
+        "6 videos, max 90s each (~$9.98/video)",
+        "3 styles: Professional, Friendly, Storytelling",
+        "4 music options: Tech upbeat, Warm storytelling, Calm corporate, No music",
+        "4 voices: young man, young woman, deep male, mature female, with samples before making",
+        "All 12 languages",
+      ],
+    },
     perVideo: "{price} per video",
     maxLength: "Up to 60 seconds each",
     maxLengthLong: "Up to 90 seconds each",
@@ -201,13 +224,13 @@ export const en: Dictionary = {
     includes: {
       pack1: "1 video, 60 seconds, Professional, Tech upbeat, male or female voice, English or Simplified Chinese",
       pack3: "3 videos, 60 seconds, 3 styles, 4 music beds, 4 voices, English, Chinese, Japanese, Korean, Spanish, voice samples",
-      pack6: "6 videos, 90 seconds, everything in the $24.90 pack, plus all 12 languages",
+      pack6: "6 videos, 90 seconds, 3 styles, 4 music beds, 4 voices with samples, all 12 languages",
     },
     names: { pack1: "1 video", pack3: "3 videos", pack6: "6 videos" },
     blurbs: {
       pack1: "One explainer, when you need it.",
       pack3: "Enough for a launch and two follow-ups.",
-      pack6: "A small stack of cuts, at the lowest rate.",
+      pack6: "Six videos, up to 90 seconds, in every language.",
     },
   },
   faq: {

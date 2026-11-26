@@ -1,0 +1,372 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { MusicPicker } from "@/components/app/music-picker";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { createCopy, type CreateStep, type CreateTier } from "@/lib/create-notes";
+import type { MusicId } from "@/lib/music";
+import type { Locale } from "@/lib/locales";
+import type { NarrationStyle, VideoLanguage } from "@/lib/script/types";
+import { videoLanguages } from "@/lib/script/types";
+import { languageAllowed, pack1Language, type LanguageAccess } from "@/lib/tiers";
+import type { SourceKind } from "@/lib/sources/kind";
+import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
+
+const styles: NarrationStyle[] = ["professional", "friendly", "storytelling"];
+
+const voiceLabelKey = {
+  female: "female",
+  male: "male",
+  "young-woman": "youngWoman",
+  "young-man": "youngMan",
+  "deep-male": "deepMale",
+  "mature-female": "matureFemale",
+} as const;
+
+export function CreateStudio({
+  locale,
+  tab,
+  url,
+  tier,
+  credits,
+  stylesLocked,
+  musicLocked,
+  extendedVoices: fourVoices,
+  languageAccess,
+  frames,
+  tabs,
+  limits,
+  tips,
+  estimate,
+  sampleHref,
+  urlLabel,
+  fileLabel,
+  languageTitle,
+  languageNames,
+  voiceTitle,
+  voiceNames,
+  styleNames,
+  styleBodies,
+  music,
+  upgrade,
+  upgradeHref,
+  lengthLabel,
+  musicFiles,
+  sampleLabel,
+}: {
+  locale: Locale;
+  tab: SourceKind;
+  url: string;
+  tier: CreateTier;
+  credits: number;
+  stylesLocked: boolean;
+  musicLocked: boolean;
+  extendedVoices: boolean;
+  languageAccess: LanguageAccess;
+  frames: Record<NarrationStyle, string>;
+  tabs: Record<SourceKind, string>;
+  limits: Record<SourceKind, string>;
+  tips: Record<SourceKind, string>;
+  estimate: string;
+  sampleHref: string | null;
+  urlLabel: string;
+  fileLabel: string;
+  languageTitle: string;
+  languageNames: Record<VideoLanguage, string>;
+  voiceTitle: string;
+  voiceNames: Record<(typeof voiceLabelKey)[VoiceChoice], string>;
+  styleNames: Record<NarrationStyle, string>;
+  styleBodies: Record<NarrationStyle, string>;
+  music: {
+    title: string;
+    intro: string;
+    names: Record<MusicId, string>;
+    bodies: Record<MusicId, string>;
+    play: string;
+    stop: string;
+    missing: string;
+  };
+  musicFiles: Record<"tech" | "warm" | "corporate", string>;
+  sampleLabel: string | null;
+  upgrade: string;
+  upgradeHref: string;
+  lengthLabel: string;
+}) {
+  const copy = createCopy(locale, tier);
+  const fallback = pack1Language(locale) ? locale : "en";
+  const initialLanguage = languageAllowed(locale, languageAccess) ? locale : fallback;
+  const voices = fourVoices ? extendedVoices : pack1Voices;
+  const [style, setStyle] = useState<NarrationStyle>("professional");
+  const [voice, setVoice] = useState<VoiceChoice>(voices[0]);
+  const [language, setLanguage] = useState<VideoLanguage>(initialLanguage);
+  const [musicId, setMusicId] = useState<MusicId>("tech");
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const steps: CreateStep[] = ["source", "style", "voice", "language", "music"];
+
+  return (
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <form id="create-video" action="/api/jobs" method="post" encType="multipart/form-data" className="grid gap-4">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="sourceType" value={tab} />
+        <input type="hidden" name="music" value={musicId} />
+        <input type="hidden" name="languages" value={language} />
+        {steps.map((step, index) => (
+          <section key={step} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {index + 1}. {step === "language" ? languageTitle : step === "voice" ? voiceTitle : step === "music" ? music.title : copy.titles[step]}
+            </h2>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
+              {copy.notes[step].map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {step === "source" ? (
+              <SourceStep
+                locale={locale}
+                tab={tab}
+                url={url}
+                tabs={tabs}
+                limits={limits}
+                tips={tips}
+                estimate={estimate}
+                sampleHref={sampleHref}
+                sampleLabel={sampleLabel}
+                urlLabel={urlLabel}
+                fileLabel={fileLabel}
+              />
+            ) : null}
+            {step === "style" ? (
+              <div className="mt-4 grid gap-4">
+                {styles.map((id) => {
+                  const locked = stylesLocked && id !== "professional";
+                  const on = style === id;
+                  return (
+                    <label
+                      key={id}
+                      className={
+                        locked
+                          ? "rounded-2xl border border-[#E2E8F0] bg-slate-50 p-3 text-slate-400"
+                          : on
+                            ? "rounded-2xl border-2 border-[#2563EB] bg-white p-3 text-slate-900"
+                            : "rounded-2xl border border-[#BFDBFE] bg-white p-3 text-slate-900"
+                      }
+                    >
+                      <Image src={frames[id]} alt="" width={1280} height={720} className="aspect-video h-auto w-full rounded-xl object-cover" />
+                      <span className="mt-3 flex items-center gap-2 font-display text-lg font-semibold">
+                        <input
+                          type="radio"
+                          name="stylePreview"
+                          value={id}
+                          checked={on}
+                          disabled={locked}
+                          onChange={() => setStyle(id)}
+                        />
+                        {styleNames[id]}
+                      </span>
+                      <span className="mt-1 block text-sm">{styleBodies[id]}</span>
+                      {locked ? (
+                        <a href={upgradeHref} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] underline">
+                          <LockMark />
+                          {upgrade}
+                        </a>
+                      ) : null}
+                    </label>
+                  );
+                })}
+              </div>
+            ) : null}
+            {step === "voice" ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {voices.map((value) => (
+                  <label key={value} className="rounded-2xl border border-[#BFDBFE] bg-[#F8FAFC] p-3 text-sm text-slate-700">
+                    <span className="flex items-center gap-2 font-medium">
+                      <input type="radio" name="voice" value={value} checked={voice === value} onChange={() => setVoice(value)} />
+                      {voiceNames[voiceLabelKey[value]]}
+                    </span>
+                    <audio controls preload="none" src={`/api/voices/sample?voice=${value}&language=${language}`} className="mt-2 h-8 w-full" />
+                  </label>
+                ))}
+              </div>
+            ) : null}
+            {step === "language" ? (
+              <div className="relative mt-4 max-w-md">
+                <button
+                  id="language-menu"
+                  type="button"
+                  aria-expanded={languageOpen}
+                  aria-haspopup="listbox"
+                  onClick={() => setLanguageOpen((open) => !open)}
+                  className="flex h-11 w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-3 text-left text-sm"
+                >
+                  <span>{languageNames[language]}</span>
+                  <span aria-hidden className="text-slate-400">
+                    {languageOpen ? "▴" : "▾"}
+                  </span>
+                </button>
+                {languageOpen ? (
+                  <ul role="listbox" className="mt-1 max-h-80 overflow-auto rounded-xl border border-[#E2E8F0] bg-white shadow-lg">
+                    {videoLanguages.map((value) => {
+                      const locked = !languageAllowed(value, languageAccess);
+                      if (locked) {
+                        return (
+                          <li key={value} className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-slate-400">
+                            <span className="flex items-center gap-2">
+                              <LockMark />
+                              {languageNames[value]}
+                            </span>
+                            <a href={upgradeHref} className="text-xs font-medium text-[#2563EB] underline">
+                              {upgrade}
+                            </a>
+                          </li>
+                        );
+                      }
+                      return (
+                        <li key={value}>
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={language === value}
+                            className="block w-full px-3 py-2 text-left text-sm text-slate-800 hover:bg-[#EFF6FF]"
+                            onClick={() => {
+                              setLanguage(value);
+                              setLanguageOpen(false);
+                            }}
+                          >
+                            {languageNames[value]}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
+            {step === "music" ? (
+              <MusicPicker
+                labels={{ ...music, upgrade }}
+                locked={musicLocked}
+                upgradeHref={upgradeHref}
+                onChange={setMusicId}
+                bare
+                previews={musicFiles}
+              />
+            ) : null}
+          </section>
+        ))}
+      </form>
+      <aside className="rounded-2xl border border-[#BFDBFE] bg-white p-5 lg:sticky lg:top-6">
+        <h2 className="font-display text-xl font-semibold text-slate-900">{copy.summary}</h2>
+        <Image src={frames[style]} alt="" width={1280} height={720} className="mt-3 aspect-video h-auto w-full rounded-xl object-cover" />
+        <p className="mt-3 inline-flex rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-medium text-[#1D4ED8]">{lengthLabel}</p>
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <li>
+            {copy.style}: {styleNames[style]}
+          </li>
+          <li>
+            {copy.voice}: {voiceNames[voiceLabelKey[voice]]}
+          </li>
+          <li>
+            {copy.language}: {languageNames[language]}
+          </li>
+          <li>
+            {copy.music}: {music.names[musicId]}
+          </li>
+          <li>
+            {copy.credits}: {credits}
+          </li>
+        </ul>
+        <Button type="submit" form="create-video" className="mt-5 w-full">
+          {copy.generate}
+        </Button>
+      </aside>
+    </div>
+  );
+}
+
+function SourceStep({
+  locale,
+  tab,
+  url,
+  tabs,
+  limits,
+  tips,
+  estimate,
+  sampleHref,
+  sampleLabel,
+  urlLabel,
+  fileLabel,
+}: {
+  locale: Locale;
+  tab: SourceKind;
+  url: string;
+  tabs: Record<SourceKind, string>;
+  limits: Record<SourceKind, string>;
+  tips: Record<SourceKind, string>;
+  estimate: string;
+  sampleHref: string | null;
+  sampleLabel: string | null;
+  urlLabel: string;
+  fileLabel: string;
+}) {
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap gap-2 text-sm">
+        {(["website", "ppt", "doc"] as const).map((item) => (
+          <a
+            key={item}
+            href={`/${locale}/dashboard/new?tab=${item}`}
+            className={item === tab ? "rounded-full bg-[#2563EB] px-3 py-1 text-white" : "rounded-full border border-[#E2E8F0] bg-white px-3 py-1"}
+          >
+            {tabs[item]}
+          </a>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-slate-600">
+        {limits[tab]} {tips[tab]}
+      </p>
+      <p className="mt-1 text-sm text-slate-500">{estimate}</p>
+      {sampleHref && sampleLabel ? (
+        <a className="mt-1 inline-block text-sm font-medium text-[#2563EB]" href={sampleHref}>
+          {sampleLabel}
+        </a>
+      ) : null}
+      <div className="mt-4 grid max-w-xl gap-2">
+        {tab === "website" ? (
+          <>
+            <Label htmlFor="url">{urlLabel}</Label>
+            <Input id="url" name="url" type="url" required defaultValue={url} placeholder="https://" />
+          </>
+        ) : (
+          <>
+            <Label htmlFor="file">{fileLabel}</Label>
+            <Input
+              id="file"
+              name="file"
+              type="file"
+              required
+              accept={
+                tab === "ppt"
+                  ? ".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                  : ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              }
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LockMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"
+      />
+    </svg>
+  );
+}

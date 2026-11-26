@@ -172,7 +172,30 @@ export const vi: Dictionary = {
     oneTime: "một lần",
     cta: "Mua gói này",
     popular: "Được chọn nhiều nhất",
-    bestValue: "Đáng giá nhất",
+    bestValue: "Đủ mọi tính năng",
+    checklist: {
+      pack1: [
+        "1 video, tối đa 60 giây",
+        "1 phong cách: Chuyên nghiệp",
+        "1 nhạc: Tech upbeat",
+        "2 giọng: nam hoặc nữ",
+        "Ngôn ngữ: tiếng Anh và tiếng Trung giản thể",
+      ],
+      pack3: [
+        "3 video, tối đa 60 giây mỗi video (~$8.30/video)",
+        "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
+        "4 nhạc: Tech upbeat, Ấm, Doanh nghiệp, Không nhạc",
+        "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
+        "5 ngôn ngữ: Anh, Trung giản thể, Nhật, Hàn, Tây Ban Nha",
+      ],
+      pack6: [
+        "6 video, tối đa 90 giây mỗi video (~$9.98/video)",
+        "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
+        "4 nhạc: Tech upbeat, Ấm, Doanh nghiệp, Không nhạc",
+        "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
+        "Đủ 12 ngôn ngữ",
+      ],
+    },
     perVideo: "{price} mỗi video",
     maxLength: "Tối đa 60 giây mỗi video",
     maxLengthLong: "Tối đa 90 giây mỗi video",
@@ -186,7 +209,7 @@ export const vi: Dictionary = {
     blurbs: {
       pack1: "Một video thuyết minh, khi bạn cần.",
       pack3: "Đủ cho buổi ra mắt và hai video theo sau.",
-      pack6: "Một chồng bản cắt, với giá mỗi video thấp nhất.",
+      pack6: "6 video, tối đa 90 giây, đủ 12 ngôn ngữ.",
     },
   },
   faq: {
