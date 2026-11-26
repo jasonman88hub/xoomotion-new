@@ -7,12 +7,37 @@ import { run } from "@/worker/exec";
 
 export async function deckFrames(file: string, dir: string) {
   const lower = file.toLowerCase();
-  if (lower.endsWith(".docx")) {
-    throw new Error("Word documents are narrated from headings, not drawn as slides.");
-  }
+  if (lower.endsWith(".docx")) return docxPages(file, dir);
   if (lower.endsWith(".pdf")) return pdfPages(file, dir);
   if (lower.endsWith(".pptx")) return pptxPages(file, dir);
   return pdfPages(file, dir);
+}
+
+async function docxPages(file: string, dir: string) {
+  const zip = await JSZip.loadAsync(await readFile(file));
+  const xml = (await zip.files["word/document.xml"]?.async("text")) ?? "";
+  const lines = Array.from(xml.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g))
+    .map((match) => decode(match[1] ?? ""))
+    .filter(Boolean)
+    .slice(0, 6);
+  const title = lines[0] || "Document";
+  const bullets = lines.slice(1, 5);
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1920" height="1080" fill="#f7f1e8"/>
+  <rect x="0" y="0" width="18" height="1080" fill="#2563EB"/>
+  <text x="96" y="220" font-family="${captionFontFamily}" font-size="72" fill="#1c1915">${escapeXml(title)}</text>
+  ${bullets
+    .map(
+      (line, lineIndex) =>
+        `<text x="110" y="${360 + lineIndex * 90}" font-family="${captionFontFamily}" font-size="36" fill="#3d3832">${escapeXml(line)}</text>`,
+    )
+    .join("")}
+  <text x="96" y="1000" font-family="${captionFontFamily}" font-size="24" fill="#5c564c">XOOMOTION · document</text>
+</svg>`;
+  const target = path.join(dir, "deck-1.png");
+  await writeFile(target, await sharp(Buffer.from(svg)).png().toBuffer());
+  return [target];
 }
 
 async function pdfPages(file: string, dir: string) {

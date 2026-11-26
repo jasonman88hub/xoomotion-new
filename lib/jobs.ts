@@ -45,7 +45,7 @@ async function spendTransaction<T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T | { ok: false; reason: "credits" }> {
   try {
-    return await prisma.$transaction(fn);
+    return await prisma.$transaction(fn, { maxWait: 10000, timeout: 20000 });
   } catch (error) {
     if (error instanceof CreditSpendError) return { ok: false as const, reason: "credits" as const };
     throw error;
