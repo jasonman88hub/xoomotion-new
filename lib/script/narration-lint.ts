@@ -392,7 +392,7 @@ export function cleanUnsupported(lines: string[], source: string) {
   const dropped: string[] = [];
   const next: string[] = [];
   for (const line of lines) {
-    let text = normalizeNarration(line);
+    let text = stripSpin(normalizeNarration(line), source);
     const merged = text.match(/\b(\d+)\s+or\s+(\d+)\b/i);
     if (merged && !source.toLowerCase().includes(`${merged[1]} or ${merged[2]}`.toLowerCase())) {
       dropped.push(merged[0]);
@@ -450,6 +450,20 @@ function joinFragments(lines: string[]) {
   return next.filter((line) => line && !isFragment(line));
 }
 
+function stripSpin(text: string, source: string) {
+  let next = text;
+  const cuts = [
+    /,?\s*streamlin\w*[^，,。.]*/gi,
+    /,?\s*making\s+[^，,。.]{0,50}\b(clear|organized|simple|easy)\b/gi,
+    /,?\s*ensuring only\b[^，,。.]*/gi,
+    /，?[^，。]{0,16}(取决于|优先解决|决策|就等于)[^，。]*/g,
+  ];
+  for (const pattern of cuts) {
+    next = next.replace(pattern, (match) => (source.includes(match.trim()) ? match : ""));
+  }
+  return next.replace(/\s{2,}/g, " ").replace(/\s+([，,。])/g, "$1").replace(/^[，,]\s*/, "").trim();
+}
+
 function ensureAsk(lines: string[], source: string) {
   if (!askMark.test(source) || lines.some((line) => askMark.test(line))) return lines;
   const sentence = source
@@ -482,6 +496,10 @@ function splitClauses(text: string, keepDelimiter = false) {
 }
 
 function splitQualifierDrift(text: string, source: string) {
+  const andSplit = text.split(/\s+\band\b\s+/i);
+  if (andSplit.length === 2 && andSplit[0] && andSplit[1] && qualifiersIn(andSplit[0]).length > 0 && qualifiersIn(andSplit[1]).length === 0) {
+    return [andSplit[0], andSplit[1]];
+  }
   if (!qualifierDrift(text, source)) return [text];
   const pieces = splitClauses(text).flatMap((piece) => piece.split(/\s+\band\b\s+/i))
     .map((piece) => piece.replace(/^(?:and|with|so)\s+/i, "").trim())

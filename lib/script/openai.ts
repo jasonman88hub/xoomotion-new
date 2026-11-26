@@ -156,7 +156,7 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
       ? "The source is thin, so explain each real fact more fully: context, the problem it solves, how it works, who it is for, the benefit, the concrete step, and a recap. Do not invent numbers, names, claims, or features."
       : "Place every unused fact. Do not invent facts.";
     notes.unshift(
-      `The draft is ${Math.round(seconds)} seconds and ${measured} ${unit}. Every script must reach ${band.targetMin} to ${band.targetMax} seconds, at least ${floor} ${unit}. ${thinNote}`,
+      `The draft is ${Math.round(seconds)} seconds and ${measured} ${unit}. Every script must reach ${band.targetMin} to ${band.targetMax} seconds, at least ${floor} ${unit}. Write each sentence at 15 to 25 English words, or about 30 Chinese characters, using only nouns from the source. ${thinNote}`,
     );
   }
   if (seconds > band.allowedMax) {
@@ -295,6 +295,12 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
     if (estimateScriptSeconds({ provider: "openai", versions: [grounded] }) > band.allowedMax) {
       grounded = trimIfOver(grounded, input);
     }
+    if (estimateScriptSeconds({ provider: "openai", versions: [grounded] }) < band.targetMin) {
+      const filled = appendUnusedSource(grounded, input);
+      if (estimateScriptSeconds({ provider: "openai", versions: [filled] }) > estimateScriptSeconds({ provider: "openai", versions: [grounded] })) {
+        grounded = filled;
+      }
+    }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [grounded] });
     const lint = reviewOf(grounded, input);
     const clean = lint.duplicates.length + lint.cliches.length + lint.fidelity.length + lint.clarity.length === 0;
@@ -338,10 +344,6 @@ function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {
       zoom: existing?.zoom ?? true,
     };
   });
-  const flagged = lintNarration(scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage, source);
-  if (flagged.fidelity.length > 0) {
-    scenes = scenes.filter((scene) => lintNarration([scene.narration], "", source).fidelity.length === 0);
-  }
   const closed = ensureClose({ ...script, scenes }, input.outline);
   const deduped = omitRestatements(closed.scenes.map((scene) => scene.narration));
   const spoken = deduped.lines.map((narration, index) => {
@@ -441,6 +443,24 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
   const after = reviewOf({ ...script, ...closed }, input);
   if (after.fidelity.length > before.fidelity.length) return { ...script, fidelityClaims: keptClaims };
   return { ...script, ...closed, fidelityClaims: keptClaims };
+}
+
+function appendUnusedSource(script: ModelDraft, input: DraftInput): ModelDraft {
+  const extra = unusedSourceSentences(sourceText(input.outline), script.scenes.map((scene) => scene.narration));
+  if (extra.length === 0) return script;
+  const scenes = [...script.scenes];
+  const close = scenes[scenes.length - 1];
+  const body = scenes.slice(0, -1);
+  for (const sentence of extra) {
+    body.push({
+      id: `source-${body.length + 1}`,
+      narration: sentence,
+      caption: sentence.slice(0, 24),
+      zoom: false,
+    });
+  }
+  if (close) body.push(close);
+  return groundDraft({ ...script, scenes: body }, input);
 }
 
 function unusedSourceSentences(source: string, lines: string[]) {
