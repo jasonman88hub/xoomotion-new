@@ -282,7 +282,8 @@ export function padNarrations(lines: string[], maxSeconds = 60) {
     const built = frames[Math.floor(frame / facts.length) % frames.length]?.(fact) ?? fact;
     const line = cjk ? `${clause(built)}。` : oneSentence(built);
     frame += 1;
-    if (!line || spokenMarks(line) !== 1 || next.some((item) => keyOf(item) === keyOf(line))) {
+    const marks = (line.match(/[.!?。]/g) ?? []).length;
+    if (!line || marks !== 1 || next.some((item) => keyOf(item) === keyOf(line))) {
       blocked += 1;
       continue;
     }
