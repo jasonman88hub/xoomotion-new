@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
-import { classifyCopy } from "@/lib/script/copy-type";
+import { brandName, classifyCopy } from "@/lib/script/copy-type";
+import { scriptRevisionNotes } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
 import { draftStoredScript } from "@/lib/script/provider";
 import { outlineFromHtml } from "@/lib/script/outline";
@@ -157,6 +158,63 @@ test("fallback scripts hook, turn, and close without file names, meta, or duplic
   }
   const direct = draftWithTemplate({ sourceType: "upload", language: "en", outline: pitch, style: "professional", maxSeconds: 60 });
   assert.doesNotMatch(direct.scenes.map((scene) => scene.narration).join(" "), /seed-deck\.pptx/i);
+});
+
+test("the core message uses the brand and stays grammatical", () => {
+  const xooer = classifyCopy({
+    url: "https://www.xooer.com/",
+    title: "XOOER | Cross-Border GEO Platform for China & Global AI",
+    siteName: "XOOER",
+    description: "XOOER is a cross-border GEO platform. Measure and improve how your brand is recommended by ChatGPT.",
+    headings: ["Be the Brand AI Recommends — Not Your Competitor"],
+  });
+  assert.equal(brandName({
+    url: "https://www.xooer.com/",
+    title: "XOOER | Cross-Border GEO Platform for China & Global AI",
+    siteName: "XOOER",
+    description: "",
+    headings: [],
+  }), "XOOER");
+  assert.equal(xooer.coreMessage, "XOOER is a cross-border GEO platform.");
+  assert.doesNotMatch(xooer.coreMessage, /lets you a\b/i);
+
+  const deck = {
+    url: "seed-deck.pptx",
+    title: "Problem",
+    description: "Small clinics lose a full day each week to paperwork.",
+    headings: ["Problem", "The problem is the pile of forms that never reach the patient record.", "42 percent of visits still start on paper."],
+  };
+  assert.equal(brandName(deck), "Seed deck");
+  const pitchCopy = classifyCopy(deck);
+  assert.match(pitchCopy.coreMessage, /Seed deck/);
+  assert.doesNotMatch(pitchCopy.coreMessage, /^Problem\b/);
+  assert.doesNotMatch(pitchCopy.coreMessage, /lets you a\b/i);
+});
+
+test("a short or generic model draft asks for another pass", () => {
+  const outline = {
+    url: "https://www.xooer.com/",
+    title: "XOOER",
+    description: "42 percent of answers skip the brand.",
+    headings: ["Be the brand AI recommends"],
+  };
+  const notes = scriptRevisionNotes(
+    { sourceType: "url", language: "en", outline, style: "professional", maxSeconds: 60 },
+    {
+      title: "XOOER",
+      language: "en",
+      scenes: [
+        { id: "scene-1", narration: "In today's digital landscape, visibility matters.", caption: "Visibility", zoom: true },
+        { id: "scene-2", narration: "XOOER measures recommendations.", caption: "XOOER", zoom: true },
+      ],
+      endCard: { headline: "XOOER", url: outline.url, contact: "hello@xoomotion.com", logoText: "XOOMOTION" },
+    },
+    20,
+  );
+  assert.match(notes.join(" "), /45 seconds/);
+  assert.match(notes.join(" "), /generic/i);
+  assert.match(notes.join(" "), /xooer\.com/);
+  assert.match(notes.join(" "), /42/);
 });
 
 test("a website capture keeps the section copy and drops cookie chrome", () => {

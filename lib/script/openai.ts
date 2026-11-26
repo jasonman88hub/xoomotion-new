@@ -1,9 +1,14 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { collectFacts } from "@/lib/script/compose";
-import { classifyCopy } from "@/lib/script/copy-type";
-import { videoScriptSchema, type DraftInput, type VideoScript } from "@/lib/script/types";
+import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
+import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
 import { videoLanguageProfiles } from "@/lib/video-language";
+
+/** Enough of the source for the model without sending an unbounded page. */
+export const CAPTURE_CHAR_BUDGET = 12000;
+
+const genericHook =
+  /in today'?s|digital landscape|modern world|ever wondered|in this day and age|fast-paced|crucial for success/i;
 
 export function scriptSystemPrompt(input: DraftInput): string {
   const name = videoLanguageProfiles[input.language].englishName;
@@ -16,9 +21,10 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
     "Match the copy type in the user payload. Use that type's beat order. Drop any beat the source cannot support. Serious topics stay sober in every style.",
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
-    "The first sentence is a hook that can be said in about 5 seconds: a moment of need, a headline finding, or the end result. It is not a raw heading.",
-    "Then the type's middle beats, then one clear turn, then a close that echoes the hook and lands the core message.",
-    "One sentence per scene, about 4 to 7 seconds. Speak a domain only when the source has a real https address. Never speak a file name or an extension such as pptx, pdf, or docx.",
+    "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
+    "Then the type's middle beats, then one clear turn, then a close that echoes the hook, says the brand, and speaks the https domain when the source has one.",
+    "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
+    "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
     "Drop navigation, footer, cookie, and duplicate lines. Do not invent statistics.",
     "Do not pad with filler. Do not put more than one sentence in a scene.",
@@ -33,7 +39,25 @@ export function scriptSystemPrompt(input: DraftInput): string {
   ].join(" ");
 }
 
-export function scriptUserMessage(input: DraftInput) {
+export function sourceCapture(outline: PageOutline) {
+  const parts = [outline.siteName, outline.description, ...outline.headings, ...(outline.capture ?? [])].filter(
+    (part): part is string => Boolean(part && part.trim()),
+  );
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const part of parts) {
+    const text = part.replace(/\s+/g, " ").trim();
+    const key = text.toLowerCase();
+    if (!text || seen.has(key)) continue;
+    seen.add(key);
+    lines.push(text);
+  }
+  const joined = lines.join("\n");
+  if (joined.length <= CAPTURE_CHAR_BUDGET) return joined;
+  return `${joined.slice(0, CAPTURE_CHAR_BUDGET)}\n[capture truncated]`;
+}
+
+export function scriptUserMessage(input: DraftInput, revision?: string) {
   const copy = classifyCopy(input.outline);
   return {
     language: input.language,
@@ -42,8 +66,11 @@ export function scriptUserMessage(input: DraftInput) {
     copyType: copy.primary,
     copyTypeSecondary: copy.secondary ?? null,
     coreMessage: copy.coreMessage,
+    brand: brandName(input.outline),
+    sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
     slideCount: input.slideCount ?? null,
+    ...(revision ? { revision } : {}),
     shape: {
       title: "string",
       language: input.language,
@@ -66,9 +93,68 @@ export function scriptUserMessage(input: DraftInput) {
   };
 }
 
-export async function draftWithOpenAI(input: DraftInput, options?: { allowShort?: boolean }): Promise<VideoScript> {
+export type ModelDraft = VideoScript & { modelAttempts: number };
+
+/** What still has to change before a model draft is long enough and follows the source. */
+export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
+  const notes: string[] = [];
+  const maxSeconds = input.maxSeconds ?? 60;
+  const target = maxSeconds >= 90 ? 70 : 45;
+  if (seconds < target) {
+    notes.push(
+      `The draft is about ${Math.round(seconds)} seconds. Expand it to at least ${target} seconds using more facts from sourceCapture. Do not invent facts and do not pad.`,
+    );
+  } else if (seconds > maxSeconds) {
+    notes.push(`The draft is over ${maxSeconds} seconds. Shorten it without dropping headline numbers or the closing domain.`);
+  }
+  const first = script.scenes[0]?.narration ?? "";
+  if (genericHook.test(first)) {
+    notes.push(
+      "Rewrite the first line from a concrete moment, finding, or end result in the source. Do not open with a generic line.",
+    );
+  }
+  const host = httpsHost(input.outline.url);
+  const last = script.scenes.at(-1)?.narration ?? "";
+  const brand = brandName(input.outline);
+  if (host && !last.toLowerCase().includes(host.toLowerCase())) {
+    notes.push(`The last line must echo the hook, say ${brand}, and speak the domain ${host}.`);
+  } else if (!host && brand && !last.toLowerCase().includes(brand.toLowerCase())) {
+    notes.push(`The last line must echo the hook and say ${brand}. Do not speak a file name.`);
+  }
+  const number = headlineNumber(input.outline);
+  const spoken = script.scenes.map((scene) => scene.narration).join(" ");
+  if (number && !spoken.includes(number)) {
+    notes.push(`Keep the headline number ${number} from the source. Do not drop it.`);
+  }
+  return notes;
+}
+
+export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
+  let revision = "";
+  let best: ModelDraft | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const script = await requestScript(input, key, revision);
+    const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
+    const notes = scriptRevisionNotes(input, script, seconds);
+    const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
+    const score = notes.length * 1000 + Math.abs(seconds - aim);
+    if (!best || score < bestScore) {
+      best = { ...script, modelAttempts: attempt };
+      bestScore = score;
+    }
+    if (notes.length === 0 || attempt === 3) {
+      return { ...(best ?? { ...script, modelAttempts: attempt }), modelAttempts: attempt };
+    }
+    revision = notes.join(" ");
+  }
+  if (!best) throw new Error("OpenAI returned an empty script");
+  return best;
+}
+
+async function requestScript(input: DraftInput, key: string, revision: string) {
   const model = readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -81,32 +167,30 @@ export async function draftWithOpenAI(input: DraftInput, options?: { allowShort?
       temperature: 0.4,
       response_format: { type: "json_object" },
       messages: [
-        {
-          role: "system",
-          content: scriptSystemPrompt(input),
-        },
-        {
-          role: "user",
-          content: JSON.stringify(scriptUserMessage(input)),
-        },
+        { role: "system", content: scriptSystemPrompt(input) },
+        { role: "user", content: JSON.stringify(scriptUserMessage(input, revision || undefined)) },
       ],
     }),
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(40000),
   });
-  if (!response.ok) {
-    throw new Error(`OpenAI request failed (${response.status})`);
-  }
-  const payload = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
+  if (!response.ok) throw new Error(`OpenAI request failed (${response.status})`);
+  const payload = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("OpenAI returned an empty script");
   const parsed = videoScriptSchema.parse(JSON.parse(content));
-  const script = { ...parsed, language: input.language };
-  const maxSeconds = input.maxSeconds ?? 60;
-  const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
-  if (!options?.allowShort && maxSeconds <= 60 && seconds < 40 && collectFacts(input.outline, true).length >= 8) {
-    throw new Error("Script is under 40 seconds");
+  return { ...parsed, language: input.language };
+}
+
+function httpsHost(url: string) {
+  if (!/^https?:\/\//i.test(url)) return "";
+  try {
+    return new URL(url).hostname.replace(/^www\./i, "");
+  } catch {
+    return "";
   }
-  return script;
+}
+
+function headlineNumber(outline: PageOutline) {
+  const match = sourceText(outline).match(/\b(\d+(?:\.\d+)?)\s*(?:%|percent)\b/i);
+  return match?.[1] ?? "";
 }

@@ -81,7 +81,15 @@ export function pageIsEmpty(html: string) {
 export function outlineFromHtml(html: string, url: string): PageOutline {
   const title = htmlTitle(html) || url;
   const description = htmlDescription(html) || title;
-  return { url, title, description, headings: htmlHeadings(html), capture: htmlCapture(html) };
+  const siteName = htmlSiteName(html);
+  return {
+    url,
+    title,
+    description,
+    ...(siteName ? { siteName } : {}),
+    headings: htmlHeadings(html),
+    capture: htmlCapture(html),
+  };
 }
 
 export function outlineFromExtracted(input: {
@@ -118,6 +126,14 @@ export function outlineFromExtracted(input: {
   };
 }
 
+function htmlSiteName(html: string) {
+  return decode(
+    html.match(/<meta[^>]+property=["']og:site_name["'][^>]+content=["']([\s\S]*?)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+property=["']og:site_name["']/i)?.[1] ??
+      "",
+  );
+}
+
 function htmlTitle(html: string) {
   return decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
 }
@@ -138,7 +154,7 @@ function htmlHeadings(html: string) {
   return Array.from(withoutChrome.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
     .map((match) => decode(match[1] ?? ""))
     .filter((heading) => heading.length > 0 && !isChromeHeading(heading))
-    .slice(0, 8);
+    .slice(0, 40);
 }
 
 function isChromeHeading(value: string) {
@@ -149,7 +165,14 @@ const captureNoise =
   /^(home|menu|log ?in|sign ?in|sign ?up|register|privacy|privacy policy|terms|terms of service|cookies?|cookie policy|subscribe|follow us|all rights reserved|search|skip to content|facebook|twitter|linkedin|instagram)$/i;
 
 function htmlCapture(html: string) {
-  return uniqueLines([htmlDescription(html), htmlOg(html), ...htmlNav(html), ...htmlSections(html), ...htmlFooter(html)]).slice(0, 80);
+  return uniqueLines([
+    htmlSiteName(html),
+    htmlDescription(html),
+    htmlOg(html),
+    ...htmlNav(html),
+    ...htmlSections(html),
+    ...htmlFooter(html),
+  ]).slice(0, 160);
 }
 
 function htmlOg(html: string) {
@@ -180,7 +203,7 @@ function htmlSections(html: string) {
     lines.push(heading);
     const start = (matches[index]?.index ?? 0) + (matches[index]?.[0].length ?? 0);
     const end = matches[index + 1]?.index ?? body.length;
-    const following = decode(body.slice(start, end)).slice(0, 500);
+    const following = decode(body.slice(start, end)).slice(0, 900);
     if (following.length > 24) lines.push(following);
   }
   return lines;
@@ -222,8 +245,12 @@ export async function extractUploadOutline(bytes: Buffer, filename: string): Pro
     const capture = slides.flatMap((slide) => [slide.title, ...slide.body, slide.notes].map((line) => line.trim()).filter(Boolean));
     return {
       url: filename,
-      title: slides[0]?.title || filename,
-      description: slides.map((slide) => slide.notes || slide.title).filter(Boolean).join(" · ").slice(0, 500),
+      title: deckTitle(filename, slides[0]?.title),
+      description: slides
+        .map((slide) => [slide.title, slide.notes, ...slide.body].filter(Boolean).join(". "))
+        .filter(Boolean)
+        .join(" ")
+        .slice(0, 8000),
       headings: slides.map((slide) => slide.notes || slide.title).filter(Boolean),
       capture,
       slideCount: slides.length,
@@ -274,6 +301,24 @@ async function readPptxSlides(bytes: Buffer) {
     });
   }
   return slides;
+}
+
+const slideSection =
+  /^(problem|solution|why now|market|traction|team|the ask|ask|findings|agenda|thank you|introduction|overview|summary|step\s*\d+|warning)$/i;
+
+function deckTitle(filename: string, firstSlide: string | undefined) {
+  const stem = fileStem(filename);
+  const first = (firstSlide ?? "").trim();
+  if (!first || slideSection.test(first)) return stem || first || filename;
+  if (first.split(/\s+/).length <= 4 && !/[.!?。]$/.test(first)) return first;
+  return stem || first;
+}
+
+function fileStem(filename: string) {
+  const base = filename.split(/[/\\]/).pop() ?? filename;
+  const stem = base.replace(/\.(pptx|ppt|pdf|docx|doc|txt)$/i, "").replace(/[-_]+/g, " ").trim();
+  if (!stem || stem.toLowerCase() === base.toLowerCase()) return "";
+  return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
 
 function slideNumber(name: string) {

@@ -27,6 +27,7 @@ export async function draftStoredScript(input: {
   const provider = activeProviderId();
   const versions = [];
   let warning: string | undefined;
+  let modelAttempts: number | undefined;
   for (const language of input.languages) {
     const draftInput: DraftInput = {
       sourceType: input.sourceType,
@@ -38,7 +39,15 @@ export async function draftStoredScript(input: {
     };
     if (provider === "openai") {
       try {
-        versions.push(await draftWithOpenAI(draftInput));
+        const drafted = await draftWithOpenAI(draftInput);
+        const seconds = estimateScriptSeconds({ provider: "openai", versions: [drafted] });
+        modelAttempts = drafted.modelAttempts;
+        if (seconds < 40) {
+          warning = "Model script stayed under 40 seconds";
+          versions.push(draftWithTemplate(draftInput));
+          continue;
+        }
+        versions.push(drafted);
         continue;
       } catch (error) {
         warning = error instanceof Error ? error.message : "OpenAI draft failed";
@@ -50,6 +59,7 @@ export async function draftStoredScript(input: {
   const stored: StoredScript = {
     provider: warning ? "template" : provider,
     warning,
+    ...(modelAttempts ? { modelAttempts } : {}),
     copyType: copy.primary,
     ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
     coreMessage: copy.coreMessage,

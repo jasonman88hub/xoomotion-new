@@ -49,6 +49,8 @@ export const storedScriptSchema = z.object({
   copyTypeSecondary: z.string().optional(),
   /** One-sentence core message. Internal, never spoken. */
   coreMessage: z.string().optional(),
+  /** Model calls used for this draft, including the first attempt. */
+  modelAttempts: z.number().int().positive().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 
@@ -61,6 +63,8 @@ export type PageOutline = {
   title: string;
   description: string;
   headings: string[];
+  /** og:site_name when the page publishes one. */
+  siteName?: string;
   /**
    * Whole-source capture in reading order: website hero, nav, sections, meta and footer;
    * deck slide titles, body and speaker notes; document headings, intro, conclusion and tables.

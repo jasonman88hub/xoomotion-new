@@ -2,8 +2,7 @@ import { connection } from "next/server";
 import JSZip from "jszip";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
-import { classifyCopy } from "@/lib/script/copy-type";
-import { draftWithOpenAI } from "@/lib/script/openai";
+import { draftStoredScript } from "@/lib/script/provider";
 import type { DraftInput, NarrationStyle, VideoLanguage } from "@/lib/script/types";
 
 type SampleDraft = {
@@ -15,9 +14,9 @@ type SampleDraft = {
   maxSeconds: number;
 };
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
-const kinds = ["website", "pitch", "howto"] as const;
+const kinds = ["website", "zh", "pitch", "howto"] as const;
 type Kind = (typeof kinds)[number];
 
 /**
@@ -35,31 +34,21 @@ export async function GET(request: Request) {
   if (!isKind(kind)) return Response.json({ error: "kind" }, { status: 400 });
   try {
     const draft = await draftFor(kind);
-    const language = draft.languages[0];
-    if (!language) throw new Error("Missing language");
-    const input = {
-      sourceType: draft.sourceType,
-      language,
-      outline: draft.outline,
-      slideCount: draft.slideCount,
-      style: draft.style,
-      maxSeconds: draft.maxSeconds,
-    };
-    const copy = classifyCopy(draft.outline);
-    const script = await draftWithOpenAI(input, { allowShort: true });
-    const lines = script.scenes.map((scene) => scene.narration);
+    const stored = await draftStoredScript(draft);
+    const script = stored.versions[0];
+    const lines = script?.scenes.map((scene) => scene.narration) ?? [];
     const text = lines.join(" ");
-    const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     return Response.json({
       kind,
-      provider: "openai",
-      warning: seconds < 45 ? "Model script is under the 45 second target. Production would fall back to the template." : null,
-      copyType: copy.primary,
-      copyTypeSecondary: copy.secondary ?? null,
-      coreMessage: copy.coreMessage,
-      language: script.language,
-      title: script.title,
-      seconds,
+      provider: stored.provider,
+      warning: stored.warning ?? null,
+      modelAttempts: stored.modelAttempts ?? null,
+      copyType: stored.copyType ?? null,
+      copyTypeSecondary: stored.copyTypeSecondary ?? null,
+      coreMessage: stored.coreMessage ?? null,
+      language: script?.language ?? draft.languages[0],
+      title: script?.title ?? draft.outline.title,
+      seconds: script ? estimateScriptSeconds({ provider: stored.provider, versions: [script] }) : 0,
       hookSeconds: estimateNarrationSeconds(lines[0] ?? ""),
       words: text.split(/\s+/).filter(Boolean).length,
       chars: [...text.replace(/\s+/g, "")].length,
@@ -79,6 +68,10 @@ async function draftFor(kind: Kind): Promise<SampleDraft> {
   if (kind === "website") {
     const outline = await extractOutline("https://www.xooer.com/");
     return { sourceType: "url", languages: ["en"], outline, style: "professional", maxSeconds: 60 };
+  }
+  if (kind === "zh") {
+    const outline = await extractOutline("https://www.xooer.com/zh-CN");
+    return { sourceType: "url", languages: ["zh-CN"], outline, style: "professional", maxSeconds: 60 };
   }
   if (kind === "pitch") {
     const outline = await extractUploadOutline(await pitchPptx(), "seed-deck.pptx");

@@ -96,28 +96,54 @@ export function classifyCopy(outline: PageOutline): CopyClassification {
   };
 }
 
+const sectionLabel =
+  /^(problem|solution|why now|market|traction|team|the ask|ask|findings|agenda|thank you|introduction|overview|summary|step\s*\d+|warning|before you start)$/i;
+
+/** Site name, og:site_name, document title, or file name. Never a slide label such as Problem. */
+export function brandName(outline: PageOutline) {
+  const site = outline.siteName?.trim();
+  if (site && !sectionLabel.test(site)) return clipName(site);
+  const titled = outline.title.split(/[|–—]/)[0]?.trim() ?? "";
+  if (titled && !sectionLabel.test(titled) && !isUploadName(titled)) return clipName(titled);
+  const stem = fileStem(outline.url);
+  if (stem && !sectionLabel.test(stem)) return stem;
+  return clipName(titled || stem || "This");
+}
+
 function coreMessage(type: CopyTypeId, outline: PageOutline) {
-  const name = outline.title.split(/[|–—]/)[0]?.trim() || outline.title.trim() || "This";
+  const name = brandName(outline);
   const lines = sourceLines(outline);
-  const problem = lines.find((line) => /^the problem is\s+/i.test(line));
+  const identity = lines.find((line) => new RegExp(`^${escapeRegExp(name)}\\s+is\\s+(a|an|the)\\b`, "i").test(line));
   const task = lines.find((line) => /by the end|you can|you'll be able/i.test(line));
   const finding = lines.find((line) => /\d|%|percent/i.test(line));
-  const promise = lines.find((line) => /price|ship|return|deliver|shop/i.test(line));
-  if (type === "marketplace") return `${name} is where you find ${point(promise ?? lines[0], name)}.`;
-  if (type === "pitch" && problem) return `${name} solves ${point(problem.replace(/^the problem is\s+/i, ""), name)}.`;
-  if (type === "pitch") return `${name} solves ${point(lines[0], name)}.`;
-  if ((type === "tutorial" || type === "process") && task) {
-    const action = task.replace(/^by the end of (?:this )?(?:guide|page) you can\s+/i, "").replace(/^you can\s+/i, "");
-    return `By the end you can ${point(action, name)}.`;
+  const promise = lines.find((line) => /\b(price|prices|shipping|returns|shop)\b/i.test(line));
+  const pain = lines.find((line) => /\b(problem is|lose|losing|paperwork|struggle)\b/i.test(line) && !sectionLabel.test(line));
+  if (type === "marketplace") return `${name} is where you find ${nounPhrase(promise ?? lines[0], name)}.`;
+  if (type === "pitch") return pitchSentence(name, pain);
+  if ((type === "tutorial" || type === "process") && task) return `By the end you can ${actionPhrase(task)}.`;
+  if (type === "tutorial" || type === "process") return `By the end you can follow the steps in ${name}.`;
+  if (type === "report" && finding) return `${name} shows that ${lowerFirst(stripEnd(finding))}.`;
+  if (identity) return finish(identity);
+  if (type === "product") return productSentence(name, lines);
+  return `${name} is about ${nounPhrase(lines[0], name)}.`;
+}
+
+function pitchSentence(name: string, pain: string | undefined) {
+  if (!pain) return `${name} is the proposal for the problem in this deck.`;
+  const text = stripEnd(pain).replace(/^the problem is\s+/i, "");
+  if (/^[A-Z]/.test(text) && /\b(lose|need|cannot|struggle)\b/i.test(text)) {
+    return `${text}, and ${name} is the proposed answer.`;
   }
-  if (type === "tutorial" || type === "process") return `By the end you can follow ${point(lines[0], name)}.`;
-  if (type === "report" && finding) return `${name} shows that ${point(finding, name)}.`;
-  if (type === "product") {
-    const owned = lines.find((line) => new RegExp(`^${escapeRegExp(name)}\\s+keeps\\s+`, "i").test(line));
-    if (owned) return `${name} lets you keep ${point(owned.replace(/^.*?keeps\s+/i, ""), name)}.`;
-    return `${name} lets you ${point(lines[0], name)}.`;
-  }
-  return `${name} is about ${point(lines[0], name)}.`;
+  return `${name} solves ${lowerFirst(text)}.`;
+}
+
+function productSentence(name: string, lines: string[]) {
+  const verb = /^(get|keep|build|publish|find|measure|improve|track|see|make|turn|create|invite|export|become)\b/i;
+  const outcome = lines.map((line) => nounPhrase(line, name)).find((phrase) => verb.test(phrase));
+  if (outcome) return `${name} lets you ${lowerFirst(outcome)}.`;
+  const about = nounPhrase(lines[0], name);
+  if (/^(a|an|the)\b/i.test(about)) return `${name} is ${about}.`;
+  return `${name} is about ${about}.`;
 }
 
 function sourceLines(outline: PageOutline) {
@@ -133,13 +159,49 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function point(value: string | undefined, name: string) {
-  const cleaned = (value ?? name)
-    .replace(new RegExp(`^${name}\\s+(is|are|keeps|lets)\\s+`, "i"), "")
-    .replace(/^(shop now for|shop for|the problem is)\s+/i, "")
-    .replace(/[.!?。]+$/g, "")
-    .split(/\s+/)
-    .slice(0, 10)
-    .join(" ");
-  return cleaned ? `${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}` : name;
+function nounPhrase(value: string | undefined, name: string) {
+  const cleaned = stripEnd(value ?? name)
+    .replace(new RegExp(`^${escapeRegExp(name)}\\s+(is|are|keeps|lets)\\s+`, "i"), "")
+    .replace(/^(shop now for|shop for|the problem is)\s+/i, "");
+  const words = cleaned.split(/\s+/).filter(Boolean).slice(0, 12);
+  const phrase = words.join(" ");
+  return phrase || name;
+}
+
+function actionPhrase(value: string) {
+  const action = stripEnd(value)
+    .replace(/^by the end of (?:this )?(?:guide|page)[, ]+you can\s+/i, "")
+    .replace(/^by the end[, ]+you can\s+/i, "")
+    .replace(/^you can\s+/i, "");
+  return lowerFirst(action);
+}
+
+function finish(value: string) {
+  const text = stripEnd(value);
+  return `${text}.`;
+}
+
+function stripEnd(value: string) {
+  return value.replace(/\s+/g, " ").trim().replace(/[.!?。]+$/g, "");
+}
+
+function lowerFirst(value: string) {
+  return value ? `${value.charAt(0).toLowerCase()}${value.slice(1)}` : value;
+}
+
+function clipName(value: string) {
+  return value.split(/\s+/).slice(0, 6).join(" ");
+}
+
+function isUploadName(value: string) {
+  return /\.(pptx|ppt|pdf|docx|doc|txt)$/i.test(value);
+}
+
+function fileStem(url: string) {
+  if (/^https?:\/\//i.test(url)) return "";
+  const base = url.split(/[/\\]/).pop() ?? url;
+  if (!isUploadName(base)) return "";
+  const stem = base.replace(/\.(pptx|ppt|pdf|docx|doc|txt)$/i, "").replace(/[-_]+/g, " ").trim();
+  if (!stem) return "";
+  return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
