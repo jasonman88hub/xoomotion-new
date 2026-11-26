@@ -1,11 +1,11 @@
-import type { HTTPRequest, Page } from "puppeteer-core";
+import type { Browser, HTTPRequest, Page } from "puppeteer-core";
 import { isBlockedCapture } from "@/lib/block-page";
 import { readEnv } from "@/lib/env";
 import { explainerTune } from "@/lib/explainer-tune";
 import { outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
-import { launchBrowser } from "@/worker/browser";
+import { installEvaluateNameShim, launchBrowser } from "@/worker/browser";
 
 const browserUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -42,8 +42,7 @@ export async function readPageWithChromium(
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage();
-    await preparePage(page);
+    const page = await openWorkerPage(browser);
     let pass = await walkPage(page, url, pause);
     if (pass.blocked) {
       await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
@@ -63,7 +62,14 @@ export async function readPageWithChromium(
   }
 }
 
+export async function openWorkerPage(browser: Browser) {
+  const page = await browser.newPage();
+  await preparePage(page);
+  return page;
+}
+
 async function preparePage(page: Page) {
+  await installEvaluateNameShim(page);
   await page.setUserAgent({ userAgent: browserUserAgent });
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   await page.setExtraHTTPHeaders({
@@ -90,7 +96,7 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
   await pause(browserActionDelayMs());
   const finalUrl = page.url();
   await assertPublicHttpUrl(finalUrl);
-  const extracted = await readExtracted(page);
+  const extracted = await extractLoadedPage(page);
   const text = `${extracted.title}\n${extracted.text}`;
   if (isBlockedCapture(text)) {
     return { blocked: true, text, extracted, finalUrl, screenshots: [] as Buffer[] };
@@ -111,7 +117,7 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
   return { blocked: false, text, extracted, finalUrl, screenshots };
 }
 
-async function readExtracted(page: Page) {
+export async function extractLoadedPage(page: Page) {
   return page.evaluate(() => {
     const description =
       document.querySelector('meta[name="description"]')?.getAttribute("content") ??
