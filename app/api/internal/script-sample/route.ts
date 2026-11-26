@@ -5,7 +5,6 @@ import { extractOutline, extractUploadOutline } from "@/lib/script/outline";
 import { draftStoredScript } from "@/lib/script/provider";
 import type { DraftInput } from "@/lib/script/types";
 
-export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const kinds = ["website", "pitch", "howto"] as const;
@@ -15,9 +14,13 @@ type Kind = (typeof kinds)[number];
  * Preview-only dry run of the model script path. No database, no email, no render.
  * Production and local requests get 404.
  */
+export function scriptSampleAllowed() {
+  return process.env.VERCEL_ENV === "preview";
+}
+
 export async function GET(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview") return new Response("Not found", { status: 404 });
   await connection();
+  if (!scriptSampleAllowed()) return new Response("Not found", { status: 404 });
   const kind = new URL(request.url).searchParams.get("kind");
   if (!isKind(kind)) return Response.json({ error: "kind" }, { status: 400 });
   try {
