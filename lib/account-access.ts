@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
 import { renderResetEmail, renderVerifyEmail } from "@/lib/email-links";
+import { activeRateStore, maybePruneRateHits, type RateSlot } from "@/lib/rate-limit";
 import { hashToken, newToken } from "@/lib/tokens";
 
 /**
@@ -59,13 +60,33 @@ export function clientIp(header: (name: string) => string | null) {
 }
 
 export async function consumeRate(bucket: string, limit: number, windowMs = RATE_WINDOW_MS) {
-  const prisma = getPrisma();
-  if (!prisma) return true;
-  const since = new Date(Date.now() - windowMs);
-  const recent = await prisma.rateHit.count({ where: { bucket, createdAt: { gte: since } } });
-  if (!allowHit(recent, limit)) return false;
-  await prisma.rateHit.create({ data: { bucket } });
-  return true;
+  return consumeRateSlots([{ bucket, limit, windowMs }]);
+}
+
+/** Inserts a hit for every slot, or for none of them. The check and the insert share one lock. */
+export async function consumeRateSlots(slots: RateSlot[]) {
+  const store = activeRateStore();
+  if (!store) return true;
+  maybePruneRateHits(store);
+  return store.consume(slots);
+}
+
+export async function rateHasRoom(bucket: string, limit: number, windowMs = RATE_WINDOW_MS) {
+  const store = activeRateStore();
+  if (!store) return true;
+  return allowHit(await store.count(bucket, windowMs), limit);
+}
+
+export async function clearRateBucket(bucket: string) {
+  const store = activeRateStore();
+  if (!store) return;
+  await store.clear(bucket);
+}
+
+export async function pruneRateHits(olderThan = Date.now() - RATE_WINDOW_MS) {
+  const store = activeRateStore();
+  if (!store) return 0;
+  return store.prune(olderThan);
 }
 
 export async function issueAuthToken(input: { purpose: "verify" | "reset"; email: string; userId?: string | null; ttlMs: number }) {

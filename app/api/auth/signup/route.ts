@@ -24,10 +24,10 @@ export async function POST(request: Request) {
   if (issue) return back("invalid");
   const prisma = getPrisma();
   if (!prisma) return back("config");
-  const allowed = await consumeRate(`signup:ip:${clientIp((name) => request.headers.get(name))}`, SIGNUP_IP_LIMIT);
-  if (!allowed) return back("rate");
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return back("exists");
+  const allowed = await consumeRate(`signup:ip:${clientIp((name) => request.headers.get(name))}`, SIGNUP_IP_LIMIT);
+  if (!allowed) return back("rate");
   const place = readVercelGeo((header) => request.headers.get(header));
   let user;
   try {

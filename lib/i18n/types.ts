@@ -143,6 +143,7 @@ export type Dictionary = {
     noAccount: string;
     hasAccount: string;
     badLogin: string;
+    rateLimited: string;
     disabled: string;
     magicLocal: string;
     passwordRule: string;

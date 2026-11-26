@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, consumeRateSlots, FORGOT_EMAIL_LIMIT, FORGOT_IP_LIMIT, RATE_WINDOW_MS } from "@/lib/account-access";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { allowOnScreenMagicLink } from "@/lib/magic-link";
@@ -16,6 +17,14 @@ export async function POST(request: Request) {
   const prisma = getPrisma();
   if (!prisma || !emailPattern.test(email)) {
     return NextResponse.redirect(absolute(`/${locale}/login?error=1`), 303);
+  }
+  const ip = clientIp((name) => request.headers.get(name));
+  const allowed = await consumeRateSlots([
+    { bucket: `magic:email:${email}`, limit: FORGOT_EMAIL_LIMIT, windowMs: RATE_WINDOW_MS },
+    { bucket: `magic:ip:${ip}`, limit: FORGOT_IP_LIMIT, windowMs: RATE_WINDOW_MS },
+  ]);
+  if (!allowed) {
+    return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
   }
   const token = newToken();
   await prisma.magicLink.create({

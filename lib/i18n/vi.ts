@@ -318,6 +318,7 @@ export const vi: Dictionary = {
     noAccount: "Mới dùng XOOMOTION?",
     hasAccount: "Đã có tài khoản?",
     badLogin: "Email và mật khẩu không khớp.",
+    rateLimited: "Quá nhiều lần đăng nhập. Hãy đợi 15 phút rồi thử lại.",
     disabled: "Tài khoản này đã bị khóa.",
     magicLocal: "Chưa cấu hình gửi email. Liên kết dùng một lần này sẽ đăng nhập cho bạn:",
     passwordRule: "Ít nhất 10 ký tự.",

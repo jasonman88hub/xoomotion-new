@@ -4,11 +4,7 @@ XOOMOTION turns a public website URL, or a PPT/PDF deck, into a narrated explain
 
 It is a product of XOOCITY Meta Technology Ltd., Hong Kong. Jason Wan is the owner.
 
-The marketing site is one long page in three locales:
-
-- `/en`
-- `/zh-CN`
-- `/zh-TW`
+The site UI is available in 12 languages: English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `th`, `vi`, `es`, `pt`, `ar`, `ru`, `sv`).
 
 The app is Next.js (App Router, TypeScript) and is meant to deploy on Vercel. Postgres (Neon is the intended host) stores users, orders, and render jobs through Prisma. Stripe Checkout sells one-time credit packs. A separate Node worker, not a Vercel function, runs Chromium and ffmpeg.
 
@@ -29,7 +25,7 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
 `npm run db:seed` resets the fixture accounts `demo@xoomotion.test` / `Xoomotion-demo-1` (5 credits, plus a style-picker draft) and `admin@xoomotion.test` / `Xoomotion-admin-1`. Those addresses are fixtures, not customers. `paused@xoomotion.test` is a disabled account with the same password.
 
-`npm test` checks pricing, the three dictionaries, locale detection, and the template script.
+`npm test` checks pricing, the dictionaries, locale detection, and the template script.
 
 `npm run build` must succeed with `DATABASE_URL` and the API keys unset. Prisma generate is given a placeholder connection string only inside its own process, and the build does not push or seed. Pages that need the database render a not-configured state instead of throwing.
 
@@ -38,7 +34,7 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | Variable | Required for | Notes |
 | --- | --- | --- |
 | `DATABASE_URL` | accounts, checkout, jobs, worker | Neon pooled URL is fine. Absent: build still passes. |
-| `SITE_URL` | canonical, sitemap, Stripe return URLs | No trailing slash. On Vercel, if this is unset, the app uses `https://$VERCEL_PROJECT_PRODUCTION_URL`, then `https://$VERCEL_URL`. It does not use `127.0.0.1` on a deployment. |
+| `SITE_URL` | canonical, sitemap, Stripe return URLs | No trailing slash. On Vercel, if this is unset, canonical URLs use `https://$VERCEL_PROJECT_PRODUCTION_URL`, then `https://$VERCEL_URL`. Email links use `emailOrigin()` in `lib/email-links.ts`: a preview deployment uses that deployment's host; production and the Fly worker use `https://xoomotion.com` when `SITE_URL` is missing or is not a public https origin. |
 | `STRIPE_SECRET_KEY` | Checkout and webhooks | `sk_test_...` until you go live. |
 | `STRIPE_WEBHOOK_SECRET` | `POST /api/stripe/webhook` | From the Stripe CLI or the Dashboard endpoint. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Checkout client | Stored for the live switch. The server creates the Checkout Session. |
@@ -60,7 +56,7 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
-| `RESEND_API_KEY` | email | Magic links, purchase receipts, “video ready” mail, and outreach. Absent: magic links are shown on screen, product mail is skipped, and a campaign cannot be started. |
+| `RESEND_API_KEY` | email | Confirm-email, sign-in, password reset, credit receipt, video-ready, video-failed, and outreach mail. Absent: magic-link sign-in fails closed. The link is shown on screen only when `MAGIC_LINK_ON_SCREEN=1` and the process is not production and not running on Vercel. Other product mail is skipped, and a campaign cannot be started. |
 | `RESEND_FROM` | email from address | Optional. Default `XOOMOTION <hello@xoomotion.com>`. |
 | `OUTREACH_FROM` | outreach from address | Optional. Recommended so cold email is not the same address as receipts. Falls back to `RESEND_FROM`. |
 | `RESEND_WEBHOOK_SECRET` | outreach bounces | Svix signing secret for `POST /api/outreach/resend`. Required before bounce and complaint events can suppress an address. |
@@ -130,8 +126,8 @@ Packs are one-time payments, so the app does not open the Stripe customer billin
 2. Buy a credit pack. Credits land on the user.
 3. Paste a URL or upload a PPT, PPTX, or PDF.
 4. Edit the scene-by-scene script.
-5. Queue the render. One credit is spent here. A failed render puts the credit back.
-6. Download the 1920×1080 and 1080×1920 MP4s from the job page.
+5. Queue the render. One credit is spent here. A failed render puts the credit back. The worker sends one failure email for that job, with a link to the job page, and says the credit was returned only when it actually was.
+6. Download the 1920×1080 and 1080×1920 MP4s from the job page. When the video is ready, the worker emails the same job link.
 
 Each video uses one language, includes both formats, and must finish within 60 seconds including the end card.
 

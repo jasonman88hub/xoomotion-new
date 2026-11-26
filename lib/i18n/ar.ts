@@ -274,6 +274,7 @@ export const ar: Dictionary = {
     noAccount: "جديد على XOOMOTION؟",
     hasAccount: "لديك حساب؟",
     badLogin: "البريد وكلمة المرور غير متطابقين.",
+    rateLimited: "محاولات تسجيل الدخول كثيرة. انتظر 15 دقيقة ثم أعد المحاولة.",
     disabled: "هذا الحساب معلّق.",
     magicLocal: "إرسال البريد غير مضبوط. هذا الرابط لمرة واحدة يسجّل دخولك:",
     passwordRule: "10 أحرف على الأقل.",

@@ -274,6 +274,7 @@ export const sv: Dictionary = {
     noAccount: "Ny på XOOMOTION?",
     hasAccount: "Har du redan ett konto?",
     badLogin: "Den e-postadressen och det lösenordet hör inte ihop.",
+    rateLimited: "För många inloggningsförsök. Vänta 15 minuter och försök igen.",
     disabled: "Det här kontot är avstängt.",
     magicLocal: "E-post är inte inställt. Den här engångslänken loggar in dig:",
     passwordRule: "Minst 10 tecken.",

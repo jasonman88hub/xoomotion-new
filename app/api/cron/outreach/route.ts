@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { pruneRateHits } from "@/lib/account-access";
 import { tokenMatches } from "@/lib/outreach/message";
 import { processOutreachTick } from "@/lib/outreach/process";
 import { readEnv } from "@/lib/env";
@@ -15,8 +16,9 @@ function authorized(request: Request) {
 async function run(request: Request) {
   await connection();
   if (!authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const rateHitsRemoved = await pruneRateHits();
   const result = await processOutreachTick(undefined, { domains: 3, sends: 5 });
-  return Response.json(result);
+  return Response.json({ ...result, rateHitsRemoved });
 }
 
 export async function GET(request: Request) {

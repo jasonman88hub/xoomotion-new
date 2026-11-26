@@ -274,6 +274,7 @@ export const es: Dictionary = {
     noAccount: "¿Nuevo en XOOMOTION?",
     hasAccount: "¿Ya tienes cuenta?",
     badLogin: "Ese correo y esa contraseña no coinciden.",
+    rateLimited: "Demasiados intentos de acceso. Espera 15 minutos y vuelve a intentarlo.",
     disabled: "Esta cuenta está desactivada.",
     magicLocal: "El envío de correo no está configurado. Este enlace de un solo uso te inicia sesión:",
     passwordRule: "Al menos 10 caracteres.",

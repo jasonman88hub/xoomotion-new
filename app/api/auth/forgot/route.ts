@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import {
   clientIp,
-  consumeRate,
+  consumeRateSlots,
   FORGOT_EMAIL_LIMIT,
   FORGOT_IP_LIMIT,
   issueAuthToken,
+  RATE_WINDOW_MS,
   RESET_TTL_MS,
   sendResetLink,
 } from "@/lib/account-access";
@@ -20,15 +21,15 @@ export async function POST(request: Request) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL.test(email)) return sent;
   const ip = clientIp((name) => request.headers.get(name));
-  const [byEmail, byIp] = await Promise.all([
-    consumeRate(`forgot:email:${email}`, FORGOT_EMAIL_LIMIT),
-    consumeRate(`forgot:ip:${ip}`, FORGOT_IP_LIMIT),
-  ]);
-  if (!byEmail || !byIp) return sent;
   const prisma = getPrisma();
   if (!prisma) return sent;
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || user.disabled) return sent;
+  const allowed = await consumeRateSlots([
+    { bucket: `forgot:email:${email}`, limit: FORGOT_EMAIL_LIMIT, windowMs: RATE_WINDOW_MS },
+    { bucket: `forgot:ip:${ip}`, limit: FORGOT_IP_LIMIT, windowMs: RATE_WINDOW_MS },
+  ]);
+  if (!allowed) return sent;
   const token = await issueAuthToken({ purpose: "reset", email, userId: user.id, ttlMs: RESET_TTL_MS });
   if (token) await sendResetLink({ to: email, token, locale });
   return sent;

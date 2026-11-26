@@ -346,6 +346,7 @@ export const zhCN: Dictionary = {
     noAccount: "还没有账户？",
     hasAccount: "已经有账户？",
     badLogin: "邮箱和密码不匹配。",
+    rateLimited: "登录尝试太多。请 15 分钟后再试。",
     disabled: "这个账户已停用。",
     magicLocal: "邮件发送尚未配置。用下面的一次性链接登录：",
     passwordRule: "至少 10 个字符。",

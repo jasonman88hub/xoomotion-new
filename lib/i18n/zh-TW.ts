@@ -346,6 +346,7 @@ export const zhTW: Dictionary = {
     noAccount: "還沒有帳戶？",
     hasAccount: "已經有帳戶？",
     badLogin: "電子郵件和密碼不相符。",
+    rateLimited: "登入嘗試太多。請 15 分鐘後再試。",
     disabled: "這個帳戶已停用。",
     magicLocal: "郵件寄送尚未設定。用下面的一次性連結登入：",
     passwordRule: "至少 10 個字元。",

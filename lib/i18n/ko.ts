@@ -270,6 +270,7 @@ export const ko: Dictionary = {
     noAccount: "XOOMOTION이 처음이신가요?",
     hasAccount: "이미 계정이 있나요?",
     badLogin: "이메일과 비밀번호가 맞지 않습니다.",
+    rateLimited: "로그인 시도가 너무 많습니다. 15분 후에 다시 시도하세요.",
     disabled: "이 계정은 사용이 중지되었습니다.",
     magicLocal: "메일 발송이 아직 설정되지 않았습니다. 이 일회용 링크로 로그인하세요.",
     passwordRule: "10자 이상.",

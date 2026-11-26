@@ -318,6 +318,7 @@ export const ja: Dictionary = {
     noAccount: "XOOMOTIONは初めてですか？",
     hasAccount: "すでにアカウントがありますか？",
     badLogin: "メールとパスワードが一致しません。",
+    rateLimited: "ログインの試行が多すぎます。15分後にもう一度お試しください。",
     disabled: "このアカウントは停止されています。",
     magicLocal: "メール送信はまだ設定されていません。この一度きりのリンクでログインできます。",
     passwordRule: "10文字以上。",

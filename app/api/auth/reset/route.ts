@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { applyPasswordReset, claimAuthToken, clientIp, consumeRate, prismaResetStore, RESET_IP_LIMIT, resetIssue } from "@/lib/account-access";
+import { applyPasswordReset, claimAuthToken, clientIp, consumeRate, prismaResetStore, rateHasRoom, RESET_IP_LIMIT, resetIssue } from "@/lib/account-access";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -12,15 +12,19 @@ export async function POST(request: Request) {
   const confirm = String(form.get("confirm") ?? "");
   const fail = (code: string) =>
     NextResponse.redirect(absolute(`/${locale}/reset?token=${encodeURIComponent(token)}&error=${code}`), 303);
-  const allowed = await consumeRate(`reset:ip:${clientIp((name) => request.headers.get(name))}`, RESET_IP_LIMIT);
-  if (!allowed) return fail("rate");
+  const bucket = `reset:ip:${clientIp((name) => request.headers.get(name))}`;
+  if (!(await rateHasRoom(bucket, RESET_IP_LIMIT))) return fail("rate");
+  const failed = async (code: string) => {
+    const allowed = await consumeRate(bucket, RESET_IP_LIMIT);
+    return fail(allowed ? code : "rate");
+  };
   const issue = resetIssue({ password, confirm });
-  if (issue) return fail(issue);
+  if (issue) return failed(issue);
   const claimed = await claimAuthToken("reset", token);
-  if (!claimed) return fail("invalid");
+  if (!claimed) return failed("invalid");
   const prisma = getPrisma();
   const user = prisma ? await prisma.user.findUnique({ where: { email: claimed.email } }) : null;
-  if (!user || user.disabled) return fail("invalid");
+  if (!user || user.disabled) return failed("invalid");
   const store = prismaResetStore(user.id);
   if (!store) return fail("invalid");
   const result = await applyPasswordReset({ password, confirm }, store);
