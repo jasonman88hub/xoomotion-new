@@ -36,7 +36,11 @@ async function fetchPublicPage(url: string) {
     const response = await fetch(current, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
-      headers: { "user-agent": "XOOMOTIONBot/1.0" },
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        accept: "text/html,application/xhtml+xml",
+      },
     });
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location) {
