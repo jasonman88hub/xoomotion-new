@@ -1,7 +1,21 @@
 import { existsSync } from "node:fs";
-import puppeteer, { type Browser } from "puppeteer-core";
+import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { isBlockedCapture } from "@/lib/block-page";
 import { readEnv } from "@/lib/env";
+
+/**
+ * tsx compiles the worker with esbuild `keepNames`. A named function inside
+ * `page.evaluate` is rewritten to `__name(fn, "fn")`, and that call runs in
+ * the page, where the helper does not exist. The source is a string so the
+ * compiler cannot wrap the shim itself. It returns the function, as esbuild's
+ * helper does, and keeps the name when the page allows it.
+ */
+const EVALUATE_NAME_SHIM =
+  "globalThis.__name = function (target, value) { try { Object.defineProperty(target, \"name\", { value: value, configurable: true }); } catch (error) {} return target; };";
+
+export async function installEvaluateNameShim(page: Page) {
+  await page.evaluateOnNewDocument(EVALUATE_NAME_SHIM);
+}
 
 export function chromePath() {
   const candidates = [
@@ -30,6 +44,7 @@ export async function screenshotPage(
   options: { width: number; height: number; focusText?: string; selector?: string },
 ) {
   const page = await browser.newPage();
+  await installEvaluateNameShim(page);
   await page.setViewport({ width: options.width, height: options.height, deviceScaleFactor: 1 });
   await page.setUserAgent({
     userAgent:
