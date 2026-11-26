@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { estimateScriptSeconds } from "@/lib/duration";
+import { classifyCopy } from "@/lib/script/copy-type";
+import { draftStoredScript } from "@/lib/script/provider";
+import { outlineFromHtml } from "@/lib/script/outline";
+import type { PageOutline } from "@/lib/script/types";
+
+const product: PageOutline = {
+  url: "https://www.acme.example/product",
+  title: "Acme | Team workspace",
+  description: "Features, pricing, and a way to get started. Integrations and an FAQ sit beside the book a demo button.",
+  headings: [
+    "Teams still rebuild the same product page by hand every single week.",
+    "Acme keeps the brief, the pages, and the review together in one workspace.",
+    "Features include a shared draft, a comment thread, and a one click export.",
+    "Pricing starts with a free workspace for the first two editors on a team.",
+    "Get started in one afternoon, with no install on the team laptop at all.",
+    "Integrations cover the drive, the calendar, and the chat the team already uses.",
+    "The FAQ shows how a new editor joins an existing shared workspace today.",
+    "Trusted by 80 product teams since 2019, with the same shared review page.",
+    "Book a demo when the team is ready to move the whole review across.",
+    "A second reviewer can mark a line without leaving the shared draft page.",
+    "The export keeps the comments, the version, and the file name in one pack.",
+    "Editors finish the first pass before lunch instead of rebuilding it later.",
+    "Producers see the status of every page without asking the editor again.",
+    "Clients comment on the same page, so the thread never leaves the workspace.",
+    "The workspace stores the brief next to the pages the team is reviewing.",
+    "Nothing in the review is emailed as a loose file once the team moves over.",
+  ],
+};
+
+const marketplace: PageOutline = {
+  url: "https://www.xoobay.example/",
+  title: "XOOBAY | Global wholesale marketplace",
+  description: "Shop now for factory prices. Shipping and returns are spelled out, and new arrivals land every week.",
+  headings: [
+    "XOOBAY is a wholesale marketplace for factory direct goods shipped worldwide.",
+    "Shop now across home, tools, and apparel without leaving the same product grid.",
+    "Add to cart from a supplier page, then check out with the cards already shown.",
+    "Shipping times and returns are written on the product page before you pay.",
+    "New arrivals sit beside the categories a buyer opens from the top of the shop.",
+    "A seller lists a product once, and the marketplace shows it to every shopper.",
+    "Factory prices stay on the card, with no extra marketplace fee invented here.",
+    "Buyers can filter by category, then open a product, then place the order.",
+    "The cart keeps the supplier, the quantity, and the shipping promise together.",
+    "Returns follow the window stated on the product, and only that window.",
+  ],
+};
+
+const pitch: PageOutline = {
+  url: "seed-deck.pptx",
+  title: "Seed deck",
+  description: "Problem, solution, why now, market, traction, team, and the ask. The report's findings include 42 percent.",
+  headings: [
+    "Small clinics lose a full day each week to paperwork they still do by hand.",
+    "The problem is the pile of forms that never reach the patient record.",
+    "Our solution puts the form, the note, and the next step on one screen.",
+    "Why now: three regions changed the filing rule in the same year.",
+    "The market is the clinics that still move paper between two desks.",
+    "Traction is 40 clinics on the pilot, with the same filing screen.",
+    "The team built the record system the clinics already renew each year.",
+    "The ask is a seed round to bring the screen to the next region.",
+    "The timeline fits the budget the proposal lists for the first two quarters.",
+    "Findings in the survey: 42 percent of visits still start on paper.",
+    "The executive summary puts that 42 percent next to the hours lost.",
+    "A second chart in the report shows the pilot clinics filing the same day.",
+  ],
+};
+
+const report: PageOutline = {
+  url: "work-report.pdf",
+  title: "Work report",
+  description: "Executive summary of the survey findings. Year-over-year figures stay as printed in the report.",
+  headings: [
+    "Six in ten teams now work across three time zones, the survey found.",
+    "The executive summary leads with that finding and the sample of 400 teams.",
+    "Findings: 61 percent split the week across three zones, up from 44 percent.",
+    "Year-over-year, the share of teams with no shared hour grew by 9 percent.",
+    "The report covers 400 teams in 12 countries during the last full year.",
+    "A second finding: meetings booked outside local hours rose to 28 percent.",
+    "Key insights keep the 28 percent next to the teams that lost a focus block.",
+    "The white paper does not round the 28 percent or extend it past the sample.",
+    "Readers who want the tables can open the full report on the same site.",
+  ],
+};
+
+const howto: PageOutline = {
+  url: "setup.docx",
+  title: "Setup guide",
+  description: "How to get started. Step 1 through step 4, plus one warning from the guide.",
+  headings: [
+    "By the end of this guide you can publish the first workspace yourself.",
+    "Getting started needs the admin mail and a browser, nothing else installed.",
+    "Step 1 creates the workspace and names the team in the same form.",
+    "Step 2 invites the editors with the mail already on the account.",
+    "Step 3 turns on the review page so comments land next to the draft.",
+    "Step 4 exports one file and checks that the comments stayed attached.",
+    "Warning: do not skip the admin mail, or the invite in step 2 will fail.",
+    "Onboarding ends when the first editor opens the review page and comments.",
+    "The full guide stays at the same address if a later step needs a repeat.",
+  ],
+};
+
+test("copy types follow the source, with the pitch and product tie breaks", async () => {
+  assert.equal(classifyCopy(product).primary, "product");
+  assert.equal(classifyCopy(marketplace).primary, "marketplace");
+  const deck = classifyCopy(pitch);
+  assert.equal(deck.primary, "pitch");
+  assert.equal(deck.secondary, "report");
+  assert.equal(classifyCopy(report).primary, "report");
+  assert.equal(classifyCopy(howto).primary, "tutorial");
+  const thin = classifyCopy({
+    url: "https://example.com",
+    title: "Notes",
+    description: "A short page.",
+    headings: ["Notes"],
+  });
+  assert.equal(thin.primary, "overview");
+  assert.equal(thin.secondary, undefined);
+
+  const withStory = classifyCopy({
+    ...product,
+    description: `${product.description} Our mission and why we exist sit in the founder note.`,
+  });
+  assert.equal(withStory.primary, "product");
+  assert.equal(withStory.secondary, "brand-story");
+});
+
+test("rich fixtures land in the 45 to 60 second band and the 90 second tier scales", async () => {
+  for (const outline of [product, marketplace, pitch, report, howto]) {
+    const stored = await draftStoredScript({
+      sourceType: outline.url.startsWith("http") ? "url" : "upload",
+      languages: ["en"],
+      outline,
+      style: "professional",
+      maxSeconds: 60,
+    });
+    const seconds = estimateScriptSeconds(stored);
+    assert.equal(stored.copyType, classifyCopy(outline).primary);
+    assert.ok(stored.coreMessage && stored.coreMessage.length > 0);
+    assert.equal(stored.versions[0]?.scenes.some((scene) => scene.narration.includes(stored.coreMessage ?? "___")), false);
+    assert.ok(seconds >= 45 && seconds <= 60, `${outline.title} ${seconds.toFixed(1)}s`);
+    const words = stored.versions[0]?.scenes.map((scene) => scene.narration).join(" ").split(/\s+/).filter(Boolean).length ?? 0;
+    assert.ok(words >= 110 && words <= 170, `${outline.title} ${words} words`);
+    for (const scene of stored.versions[0]?.scenes.slice(0, -1) ?? []) {
+      assert.equal((scene.narration.match(/[.!?]/g) ?? []).length, 1, scene.narration);
+    }
+    assert.match(stored.versions[0]?.scenes.at(-1)?.narration ?? "", /example|deck|report|guide|docx|pptx|pdf/i);
+  }
+  const long = await draftStoredScript({
+    sourceType: "url",
+    languages: ["en"],
+    outline: product,
+    style: "professional",
+    maxSeconds: 90,
+  });
+  const longSeconds = estimateScriptSeconds(long);
+  assert.ok(longSeconds >= 70 && longSeconds <= 90, `90s tier ${longSeconds.toFixed(1)}`);
+});
+
+test("a website capture keeps the section copy and drops cookie chrome", () => {
+  const html = `<!doctype html><html><head>
+<title>Acme</title>
+<meta name="description" content="A workspace for reviews.">
+<meta property="og:description" content="Reviews that stay on the page.">
+</head><body>
+<nav><a>Home</a><a>Features</a><a>Pricing</a></nav>
+<h1>Acme</h1>
+<h2>Shared drafts</h2>
+<p>Editors comment on the same page instead of emailing files around the team.</p>
+<footer><a>Cookie policy</a><p>All rights reserved</p><a>Contact the team</a></footer>
+</body></html>`;
+  const outline = outlineFromHtml(html, "https://acme.example");
+  assert.equal(outline.headings.includes("Cookie policy"), false);
+  assert.match(outline.capture?.join(" ") ?? "", /Editors comment on the same page/);
+  assert.match(outline.capture?.join(" ") ?? "", /Features/);
+  assert.equal((outline.capture ?? []).some((line) => /cookie policy/i.test(line)), false);
+});

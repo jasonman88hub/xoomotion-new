@@ -43,6 +43,12 @@ export const videoScriptSchema = z.object({
 export const storedScriptSchema = z.object({
   provider: z.string(),
   warning: z.string().optional(),
+  /** Primary copy type chosen from the source. Internal metadata, not spoken. */
+  copyType: z.string().optional(),
+  /** Second type when two patterns fit. It lends one beat; it does not replace the order. */
+  copyTypeSecondary: z.string().optional(),
+  /** One-sentence core message. Internal, never spoken. */
+  coreMessage: z.string().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 
@@ -55,6 +61,11 @@ export type PageOutline = {
   title: string;
   description: string;
   headings: string[];
+  /**
+   * Whole-source capture in reading order: website hero, nav, sections, meta and footer;
+   * deck slide titles, body and speaker notes; document headings, intro, conclusion and tables.
+   */
+  capture?: string[];
 };
 
 export const narrationStyles = ["professional", "friendly", "storytelling"] as const;

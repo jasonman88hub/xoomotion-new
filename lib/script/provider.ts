@@ -1,4 +1,5 @@
 import { readEnv } from "@/lib/env";
+import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
 import { narrationStyles, type DraftInput, type NarrationStyle, type StoredScript, type VideoLanguage } from "@/lib/script/types";
@@ -43,9 +44,13 @@ export async function draftStoredScript(input: {
     }
     versions.push(draftWithTemplate(draftInput));
   }
+  const copy = classifyCopy(input.outline);
   return {
     provider: warning ? "template" : provider,
     warning,
+    copyType: copy.primary,
+    ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
+    coreMessage: copy.coreMessage,
     versions,
   };
 }
