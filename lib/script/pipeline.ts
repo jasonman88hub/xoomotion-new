@@ -105,8 +105,14 @@ function addContext(facts: Fact[], source: string, maxSeconds: number) {
   const covered = compact(chosen.map((fact) => fact.quote).join(" "));
   const sentences = source
     .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
-    .filter((sentence) => sentence.length > 40 && sentence.length < 220);
+    .flatMap((sentence) => {
+      const text = sentence.replace(/\s+/g, " ").trim();
+      if (text.length <= 200) return [text];
+      const slices: string[] = [];
+      for (let index = 0; index < Math.min(text.length, 640); index += 160) slices.push(text.slice(index, index + 160).trim());
+      return slices;
+    })
+    .filter((sentence) => sentence.length > 40);
   for (const sentence of sentences) {
     if (achievableSeconds(chosen) >= band.targetMin) break;
     const key = compact(sentence).slice(0, 28);
