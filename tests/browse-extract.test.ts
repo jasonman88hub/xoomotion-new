@@ -4,9 +4,26 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
-import { extractLoadedPage, openWorkerPage } from "@/worker/browse-page";
+import { extractLoadedPage, openWorkerPage, readWithNavigationRetry } from "@/worker/browse-page";
 
 const fixture = path.join(process.cwd(), "tests/fixtures/browse-page.html");
+
+test("a navigation timeout is retried once, and other errors are not", async () => {
+  const timeouts: number[] = [];
+  const value = await readWithNavigationRetry(async (timeoutMs) => {
+    timeouts.push(timeoutMs);
+    if (timeouts.length === 1) throw new Error("Navigation timeout of 30000 ms exceeded");
+    return "ok";
+  }, async () => undefined);
+  assert.equal(value, "ok");
+  assert.deepEqual(timeouts, [30_000, 45_000]);
+  await assert.rejects(
+    () => readWithNavigationRetry(async () => {
+      throw new Error("Could not read that page");
+    }, async () => undefined),
+    /Could not read that page/,
+  );
+});
 
 test("tsx keepNames extraction reads a local page in Chromium", { timeout: 60_000 }, async () => {
   assert.match(extractLoadedPage.toString(), /__name\(/);

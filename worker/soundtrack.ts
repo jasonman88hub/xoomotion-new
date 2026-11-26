@@ -24,7 +24,7 @@ export async function fitMusicBed(bedPath: string, videoSeconds: number, directo
   const bedSeconds = await probeDuration(bedPath);
   const copies = bedCopiesNeeded(bedSeconds, videoSeconds, explainerTune.musicLoopCrossfadeSec);
   const out = path.join(directory, "bed-fitted.wav");
-  const args = ["-y"];
+  const args = ["-y", "-threads", "1", "-filter_threads", "1"];
   for (let index = 0; index < copies; index += 1) args.push("-i", bedPath);
   args.push("-filter_complex", fittedBedFilter(bedSeconds, videoSeconds), "-map", "[bed]", "-c:a", "pcm_s16le", out);
   await runCaptured(ffmpeg(), args);
@@ -45,7 +45,7 @@ export async function applySoundtrack(videoPath: string, bedPath: string | null)
   const normal = loudnormFilter(measured);
   const filter = fitted ? `${mix},[mix]${normal}[aout]` : `[0:a]${normal}[aout]`;
   const out = `${videoPath}.loud.mp4`;
-  const args = ["-y", "-i", videoPath];
+  const args = ["-y", "-threads", "1", "-filter_threads", "1", "-i", videoPath];
   if (fitted) args.push("-i", fitted);
   args.push(
     "-filter_complex",
@@ -73,9 +73,9 @@ export async function applySoundtrack(videoPath: string, bedPath: string | null)
 async function measureLoudness(videoPath: string, bedPath: string | null, mix: string) {
   const normal = loudnormFilter();
   const filter = bedPath ? `${mix},[mix]${normal}` : `[0:a]${normal}`;
-  const args = ["-i", videoPath];
+  const args = ["-threads", "1", "-filter_threads", "1", "-i", videoPath];
   if (bedPath) args.push("-i", bedPath);
-  args.push("-filter_complex", filter, "-f", "null", "-");
+  args.push("-filter_complex", filter, "-vn", "-f", "null", "-");
   const { stderr } = await runCaptured(ffmpeg(), args);
   const start = stderr.lastIndexOf("{");
   const end = stderr.lastIndexOf("}");

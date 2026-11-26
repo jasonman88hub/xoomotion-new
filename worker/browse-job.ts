@@ -4,14 +4,15 @@ import { getPrisma } from "@/lib/prisma";
 import { BlockedUrlError } from "@/lib/url-guard";
 import { readPageWithChromium } from "@/worker/browse-page";
 
-export async function browseJob(jobId: string) {
+export async function browseJob(jobId: string): Promise<{ failed: boolean; message: string }> {
   const prisma = getPrisma();
   if (!prisma) throw new Error("DATABASE_URL is not set");
   const job = await prisma.job.findUnique({ where: { id: jobId } });
-  if (!job || job.status !== "reading" || !job.sourceUrl) return;
+  if (!job || job.status !== "reading" || !job.sourceUrl) return { failed: false, message: "" };
   try {
     const page = await readPageWithChromium(job.sourceUrl);
     await completeBrowsingJob(job.id, page.outline, page.screenshots);
+    return { failed: false, message: "" };
   } catch (error) {
     const message =
       error instanceof BlockedUrlError
@@ -25,5 +26,6 @@ export async function browseJob(jobId: string) {
     });
     if (failed.count === 1) await notifyJobFailed(job.id, false);
     console.error(`Browse ${job.id} failed`, message);
+    return { failed: true, message };
   }
 }

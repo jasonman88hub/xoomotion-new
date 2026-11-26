@@ -6,6 +6,7 @@ import { outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
 import { installEvaluateNameShim, launchBrowser } from "@/worker/browser";
+import { isNavigationTimeout } from "@/worker/pace";
 
 const browserUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -42,13 +43,11 @@ export async function readPageWithChromium(
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
   try {
-    const page = await openWorkerPage(browser);
-    let pass = await walkPage(page, url, pause);
+    let pass = await readWithNavigationRetry((timeoutMs) => readPass(browser, url, pause, timeoutMs), pause);
     if (pass.blocked) {
       await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
-      pass = await walkPage(page, url, pause);
+      pass = await readPass(browser, url, pause, 30_000);
     }
-    await page.close();
     if (pass.blocked || isBlockedCapture(pass.text)) {
       throw new Error(`Could not read ${url} (blocked)`);
     }
@@ -59,6 +58,33 @@ export async function readPageWithChromium(
     return { outline, screenshots: pass.screenshots };
   } finally {
     await browser.close();
+  }
+}
+
+export async function readWithNavigationRetry<T>(
+  read: (timeoutMs: number) => Promise<T>,
+  pause: (ms: number) => Promise<void>,
+) {
+  try {
+    return await read(30_000);
+  } catch (error) {
+    if (!isNavigationTimeout(error)) throw error;
+    await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
+    return await read(45_000);
+  }
+}
+
+async function readPass(
+  browser: Browser,
+  url: string,
+  pause: (ms: number) => Promise<void>,
+  timeoutMs: number,
+) {
+  const page = await openWorkerPage(browser);
+  try {
+    return await walkPage(page, url, pause, timeoutMs);
+  } finally {
+    await page.close();
   }
 }
 
@@ -82,8 +108,8 @@ async function preparePage(page: Page) {
   });
 }
 
-async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<void>) {
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<void>, timeoutMs: number) {
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   await page
     .waitForFunction(
       () => {

@@ -1,5 +1,6 @@
 import { estimateScriptSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
 import { recordEvent } from "@/lib/events";
+import { planRenderRefund } from "@/lib/render-refund";
 import path from "node:path";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
@@ -461,19 +462,22 @@ export async function refundRenderCredit(jobId: string) {
       await tx.job.updateMany({ where: { id: jobId, regenPending: true }, data: { regenPending: false } });
       return false;
     }
+    const ledger = await tx.creditLedger.findMany({
+      where: { jobId },
+      orderBy: { createdAt: "asc" },
+      select: { delta: true, reason: true, tier: true },
+    });
+    const plan = planRenderRefund({ creditCharged: true, regenPending: false, ledger });
     // Flip the flag first so a worker failure and an admin cancel cannot both refund.
     const flipped = await tx.job.updateMany({ where: { id: jobId, creditCharged: true }, data: { creditCharged: false } });
     if (flipped.count !== 1) return false;
+    if (plan.action !== "refund") return false;
     await tx.user.update({
       where: { id: job.userId },
       data: { credits: { increment: 1 } },
     });
-    const spent = await tx.creditLedger.findFirst({
-      where: { jobId, delta: { lt: 0 } },
-      orderBy: { createdAt: "desc" },
-    });
     await tx.creditLedger.create({
-      data: { userId: job.userId, delta: 1, tier: spent?.tier ?? "pack1", reason: "render_failed", jobId },
+      data: { userId: job.userId, delta: 1, tier: plan.tier, reason: "render_failed", jobId },
     });
     await recordEvent({ type: "refund", userId: job.userId, jobId, meta: { reason: "render_failed" } });
     return true;
