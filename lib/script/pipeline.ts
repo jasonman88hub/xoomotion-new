@@ -18,12 +18,14 @@ export class ScriptTooThinError extends Error {
   seconds: number;
   facts: string[];
   lines: string[];
-  constructor(seconds: number, facts: string[], lines: string[]) {
+  usage?: ScriptUsage;
+  constructor(seconds: number, facts: string[], lines: string[], usage?: ScriptUsage) {
     super(`Source supports about ${seconds}s without restating or inventing. No padded script was returned.`);
     this.name = "ScriptTooThinError";
     this.seconds = seconds;
     this.facts = facts;
     this.lines = lines;
+    this.usage = usage;
   }
 }
 
@@ -97,6 +99,23 @@ function achievableSeconds(facts: Fact[]) {
   return scriptSeconds(facts.map((fact) => (fact.quote.length > fact.spoken.length ? fact.quote : fact.spoken)));
 }
 
+function addContext(facts: Fact[], source: string, maxSeconds: number) {
+  const band = durationBand(maxSeconds);
+  const chosen = [...facts];
+  const covered = compact(chosen.map((fact) => fact.quote).join(" "));
+  const sentences = source
+    .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.length > 40 && sentence.length < 220);
+  for (const sentence of sentences) {
+    if (achievableSeconds(chosen) >= band.targetMin) break;
+    const key = compact(sentence).slice(0, 28);
+    if (!key || covered.includes(key)) continue;
+    chosen.push({ id: `c${chosen.length + 1}`, spoken: sentence, quote: sentence, subject: "source", qualifiers: [] });
+  }
+  return chosen;
+}
+
 function selectFacts(facts: Fact[], maxSeconds: number) {
   const band = durationBand(maxSeconds);
   const chosen: Fact[] = [];
@@ -114,12 +133,13 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   const grounded = keepGroundedFacts(facts, source);
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
-  const ordered = selectFacts(orderFacts(grounded), input.maxSeconds ?? 60);
+  const ordered = selectFacts(addContext(orderFacts(grounded), source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
   if (achievableSeconds(ordered) < band.targetMin) {
     throw new ScriptTooThinError(
       Math.round(achievableSeconds(ordered)),
       ordered.map((fact) => fact.quote),
       ordered.map((fact) => fact.spoken),
+      usage,
     );
   }
   let lines = await writeBeats(input, key, model, ordered, usage);
@@ -142,8 +162,8 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
     lines = applyClose(lines, input);
   }
   const finalProblems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
-  if (finalProblems.some((problem) => /under the/.test(problem)) && achievableSeconds(ordered) < band.targetMin) {
-    throw new ScriptTooThinError(Math.round(achievableSeconds(ordered)), ordered.map((fact) => fact.quote), lines);
+  if (finalProblems.some((problem) => /under the/.test(problem))) {
+    throw new ScriptTooThinError(Math.round(scriptSeconds(lines)), ordered.map((fact) => fact.quote), lines);
   }
   throw new ScriptRejectedError(finalProblems.length > 0 ? finalProblems : ["The script failed a check."]);
 }

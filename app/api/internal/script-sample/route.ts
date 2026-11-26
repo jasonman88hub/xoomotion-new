@@ -81,6 +81,10 @@ export async function GET(request: Request) {
         seconds: error.seconds,
         facts: error.facts,
         lines: error.lines,
+        latencyMs: error.usage?.ms ?? null,
+        promptTokens: error.usage?.promptTokens ?? null,
+        completionTokens: error.usage?.completionTokens ?? null,
+        modelAttempts: error.usage?.calls ?? null,
         error: error.message,
       });
     }
