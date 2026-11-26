@@ -59,6 +59,8 @@ export const storedScriptSchema = z.object({
   fidelityClaims: z
     .array(z.object({ claim: z.string(), sourceSentence: z.string(), supported: z.boolean() }))
     .optional(),
+  /** What the extra length retry did when a draft was still under the minimum. */
+  lengthNote: z.string().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 

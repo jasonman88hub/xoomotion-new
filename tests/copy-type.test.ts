@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { buildBeatPlan, ensureClose, sourceCoverage } from "@/lib/script/beats";
-import { cleanUnsupported, lintNarration } from "@/lib/script/narration-lint";
+import { claimGrounded, cleanUnsupported, lintNarration, normalizeNarration } from "@/lib/script/narration-lint";
 import { brandName, classifyCopy } from "@/lib/script/copy-type";
 import { scriptRevisionNotes } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
@@ -368,6 +368,18 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.ok(cleaned.dropped.some((item) => item.includes("深知")));
   assert.equal(cleaned.lines.some((line) => /14 or 30/.test(line)), false);
   assert.ok(cleaned.lines.some((line) => /\b14\b/.test(line)));
+  const source = "14 天，从 AI 世界查无此人到全国前三。15 天，从 AI 世界查无此人到周浦口碑第一。15 天拿下本地 AI 搜索推荐首位。";
+  const blended = lintNarration(["有品牌 15 天拿下本地口碑第一。", "三大区域改了规定，现在正是关键时机。", "团队具备丰富的行业经验。"], "", source);
+  assert.ok(blended.fidelity.some((note) => note.includes("本地口碑第一")));
+  assert.ok(blended.fidelity.some((note) => note.includes("关键时机")));
+  assert.ok(blended.fidelity.some((note) => note.includes("行业经验")));
+  const stripped = cleanUnsupported(["有品牌 14 天到全国前三，15 天拿下本地口碑第一。"], source);
+  assert.equal(stripped.lines.some((line) => line.includes("本地口碑第一")), false);
+  assert.ok(stripped.lines.some((line) => line.includes("全国前三")));
+  assert.equal(normalizeNarration("你的品牌总是被忽略？。"), "你的品牌总是被忽略？");
+  assert.equal(normalizeNarration("了解XOOER"), "了解 XOOER");
+  assert.equal(claimGrounded("15天拿下本地口碑第一", "15天拿下本地AI搜索推荐首位", source), false);
+  assert.equal(claimGrounded("14天到全国前三", "14天，从AI世界查无此人到全国前三", source), true);
   const recap = lintNarration(
     ["Small clinics lose a full day each week to paperwork they still do by hand.", "The ask is a seed round to bring the screen to the next region."],
     "Small clinics lose a full day each week to paperwork.",

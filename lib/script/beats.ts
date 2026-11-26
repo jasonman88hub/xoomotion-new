@@ -346,7 +346,8 @@ function escapeRegExp(value: string) {
 
 function closeNarration(language: VideoLanguage, brand: string, domain: string) {
   if (language === "zh-CN" || language === "zh-TW") {
-    return domain ? `了解${brand}，${domain}。` : `${brand}。`;
+    const gap = /^[A-Za-z]/.test(brand) ? " " : "";
+    return domain ? `了解${gap}${brand}，${domain}。` : `${brand}。`;
   }
   return domain ? `See ${brand} at ${domain}.` : `${brand}.`;
 }

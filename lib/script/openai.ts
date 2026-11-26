@@ -1,6 +1,6 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { cleanUnsupported, lintNarration } from "@/lib/script/narration-lint";
+import { claimGrounded, cleanUnsupported, lintNarration, normalizeNarration } from "@/lib/script/narration-lint";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
@@ -26,7 +26,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "Every script must reach the tier minimum, even when length.thin is true. Elaborate only what the source says. No market-size, speed, superlative, or outcome claim unless those words are in the source. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every sentence says one specific thing from the source, in at most 25 English words or 40 Chinese characters. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
+    "Every script must reach the tier minimum, even when length.thin is true. Elaborate only what the source says. No market-size, speed, superlative, or outcome claim unless those words are in the source. Never write 关键时机, 丰富的行业经验, or 市场空间巨大 unless the source states that phrase. Never blend two case studies: a number and its result must appear together in one source sentence, so do not write 15天拿下本地口碑第一 unless the source states that exact result. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every sentence says one specific thing from the source, in at most 25 English words or 40 Chinese characters. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
     "Do not repeat a sentence, a near-copy, or an opener such as In context, 就背景来说, or Remember. Only the final line may echo the core message, and only once.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
@@ -122,6 +122,8 @@ export type ModelDraft = VideoScript & {
   modelAttempts: number;
   model: string;
   fidelityClaims?: FidelityClaim[];
+  /** What the extra length retry did when the draft was still under the minimum. */
+  lengthNote?: string;
 };
 
 /** What still has to change before a model draft is long enough and follows the source. */
@@ -279,9 +281,35 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
   } catch {
     reviewed = trimmed;
   }
-  const cleaned = cleanUnsupported(reviewed.scenes.map((scene) => scene.narration), sourceText(input.outline));
-  const scenes = cleaned.lines.filter(Boolean).map((narration, index) => {
-    const existing = reviewed.scenes.find((scene) => scene.narration === narration) ?? reviewed.scenes[index];
+  let grounded = groundDraft(reviewed, input);
+  const band = durationBand(input.maxSeconds ?? 60);
+  let seconds = estimateScriptSeconds({ provider: "openai", versions: [grounded] });
+  let lengthNote = `No length retry. The draft was ${Math.round(seconds)} seconds after unsupported claims were dropped.`;
+  if (seconds < band.targetMin) {
+    const started = Math.round(seconds);
+    try {
+      const elaborated = await requestElaboration(input, key, grounded);
+      const again = groundDraft(elaborated, input);
+      const after = estimateScriptSeconds({ provider: "openai", versions: [again] });
+      grounded = {
+        ...again,
+        modelAttempts: grounded.modelAttempts + 1,
+        fidelityClaims: [...(grounded.fidelityClaims ?? []), ...(again.fidelityClaims ?? [])],
+      };
+      seconds = after;
+      lengthNote = `Length retry elaborated each real step, what the user sees and why it matters, from ${started}s to ${Math.round(after)}s. Unsupported claims were dropped before this retry and again after it.`;
+    } catch {
+      lengthNote = `Length retry failed. The fidelity-safe draft stayed at ${started}s.`;
+    }
+  }
+  return trimIfOver({ ...grounded, lengthNote }, input);
+}
+
+function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {
+  const source = sourceText(input.outline);
+  const cleaned = cleanUnsupported(script.scenes.map((scene) => scene.narration), source);
+  let scenes = cleaned.lines.filter(Boolean).map((narration, index) => {
+    const existing = script.scenes.find((scene) => normalizeNarration(scene.narration) === narration) ?? script.scenes[index];
     return {
       id: existing?.id ?? `scene-${index + 1}`,
       narration,
@@ -290,12 +318,20 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
       zoom: existing?.zoom ?? true,
     };
   });
-  const closed = ensureClose({ ...reviewed, scenes }, input.outline);
+  const flagged = lintNarration(scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage, source);
+  if (flagged.fidelity.length > 0) {
+    scenes = scenes.filter((scene) => lintNarration([scene.narration], "", source).fidelity.length === 0);
+  }
+  const closed = ensureClose({ ...script, scenes }, input.outline);
+  const normalized = {
+    ...closed,
+    scenes: closed.scenes.map((scene) => ({ ...scene, narration: normalizeNarration(scene.narration) })),
+  };
   const dropped = [
-    ...(reviewed.fidelityClaims ?? []).filter((claim) => !claim.supported),
-    ...cleaned.dropped.map((claim) => ({ claim, sourceSentence: "", supported: false })),
+    ...(script.fidelityClaims ?? []).filter((claim) => !claim.supported),
+    ...cleaned.dropped.map((claim) => ({ claim, sourceSentence: "", supported: false as const })),
   ];
-  return trimIfOver({ ...reviewed, ...closed, fidelityClaims: dropped }, input);
+  return { ...script, ...normalized, fidelityClaims: dropped };
 }
 
 async function requestFidelityReview(input: DraftInput, key: string, script: ModelDraft): Promise<ModelDraft> {
@@ -313,8 +349,9 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
           content: [
             "You check a video script against its source.",
             "For every narration sentence, name the claim and quote the source sentence that supports it.",
-            "If a market-size, speed, superlative, or outcome claim has no source sentence, supported is false.",
-            "Rewrite unsupported sentences so they say only what the source says, or drop them.",
+            "If a market-size, speed, superlative, timing, experience, or outcome claim has no source sentence, supported is false.",
+            "Quote the source sentence verbatim. A paraphrase is not support.",
+            "Drop any sentence you cannot support. Do not keep 关键时机, 丰富的行业经验, or a blended result such as 本地口碑第一.",
             "Keep one idea per sentence and the same language. Do not add claims. Return JSON only.",
           ].join(" "),
         },
@@ -350,22 +387,44 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
     }));
   const rewritten = (parsed.scenes ?? []).filter((scene) => scene.narration && scene.narration.trim() && scene.caption);
   if (rewritten.length < 3) return { ...script, fidelityClaims: claims };
-  const scenes = rewritten.map((scene, index) => ({
-    id: scene.id || script.scenes[index]?.id || `scene-${index + 1}`,
-    narration: scene.narration ?? "",
-    caption: scene.caption ?? "",
-    focusText: scene.focusText,
-    zoom: scene.zoom ?? true,
+  const keptClaims = claims.map((claim) => ({
+    ...claim,
+    supported: claim.supported && claimGrounded(claim.claim, claim.sourceSentence, source),
   }));
+  const unsupportedNarrations = new Set(
+    (parsed.claims ?? [])
+      .filter((claim) => claim.narration && !keptClaims.some((item) => item.claim === claim.claim && item.supported))
+      .map((claim) => claim.narration ?? ""),
+  );
+  const scenes = rewritten
+    .filter((scene) => !unsupportedNarrations.has(scene.narration ?? ""))
+    .map((scene, index) => ({
+      id: scene.id || script.scenes[index]?.id || `scene-${index + 1}`,
+      narration: scene.narration ?? "",
+      caption: scene.caption ?? "",
+      focusText: scene.focusText,
+      zoom: scene.zoom ?? true,
+    }));
+  if (scenes.length < 3) return { ...script, fidelityClaims: keptClaims };
   const closed = ensureClose({ ...script, scenes }, input.outline);
   const before = reviewOf(script, input);
   const after = reviewOf({ ...script, ...closed }, input);
-  const beforeIssues = before.fidelity.length + before.clarity.length + before.duplicates.length;
-  const afterIssues = after.fidelity.length + after.clarity.length + after.duplicates.length;
-  const afterSeconds = estimateScriptSeconds({ provider: "openai", versions: [closed] });
+  if (after.fidelity.length > before.fidelity.length) return { ...script, fidelityClaims: keptClaims };
+  return { ...script, ...closed, fidelityClaims: keptClaims };
+}
+
+async function requestElaboration(input: DraftInput, key: string, script: ModelDraft): Promise<ModelDraft> {
+  const seconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [script] }));
   const band = durationBand(input.maxSeconds ?? 60);
-  if (afterIssues > beforeIssues || afterSeconds < band.targetMin) return { ...script, fidelityClaims: claims };
-  return { ...script, ...closed, fidelityClaims: claims };
+  const revision = [
+    `The draft is ${seconds} seconds. It must reach ${band.targetMin} to ${band.targetMax} seconds.`,
+    "Add new sentences that elaborate facts already in the source and already used above.",
+    "For each real step, add what the user sees and why that step matters, using only the source.",
+    "Do not invent a number, a ranking, a market claim, or an outcome. Do not repeat a sentence.",
+    "One idea per sentence. Stay at or under the maximum.",
+  ].join(" ");
+  const elaborated = await requestScript(input, key, revision, script.model);
+  return { ...ensureClose(elaborated, input.outline), modelAttempts: script.modelAttempts, model: script.model };
 }
 
 async function draftWithModel(input: DraftInput, key: string, model: string): Promise<ModelDraft | null> {

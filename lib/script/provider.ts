@@ -31,6 +31,7 @@ export async function draftStoredScript(input: {
   let modelAttempts: number | undefined;
   let model: string | undefined;
   let fidelityClaims: StoredScript["fidelityClaims"];
+  let lengthNote: string | undefined;
   for (const language of input.languages) {
     const draftInput: DraftInput = {
       sourceType: input.sourceType,
@@ -46,6 +47,7 @@ export async function draftStoredScript(input: {
         modelAttempts = drafted.modelAttempts;
         model = drafted.model;
         fidelityClaims = drafted.fidelityClaims;
+        lengthNote = drafted.lengthNote;
         const failure = scriptRuleFailure(drafted, draftInput.outline);
         if (failure) {
           warning = failure;
@@ -67,6 +69,7 @@ export async function draftStoredScript(input: {
     ...(modelAttempts ? { modelAttempts } : {}),
     ...(model ? { model } : {}),
     ...(fidelityClaims ? { fidelityClaims } : {}),
+    ...(lengthNote ? { lengthNote } : {}),
     copyType: copy.primary,
     ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
     coreMessage: copy.coreMessage,

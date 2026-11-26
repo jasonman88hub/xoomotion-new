@@ -40,7 +40,13 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /需求迫切|迫切/, label: "urgency" },
   { pattern: /迅速提升|迅速/, label: "speed" },
   { pattern: /真正见证|彻底改变|全面提升/, label: "outcome" },
+  { pattern: /关键时机|关键时刻/, label: "unsupported timing" },
+  { pattern: /丰富的行业经验|行业经验/, label: "unsupported experience" },
+  { pattern: /本地口碑第一/, label: "blended outcome" },
 ];
+
+/** Ranking phrases that count only when the source states that exact phrase. */
+const exactOutcomes = ["本地口碑第一", "周浦口碑第一", "全国行业前三", "全国前三", "推荐首位", "口碑第一"];
 
 export type NarrationLint = { duplicates: string[]; cliches: string[]; fidelity: string[]; clarity: string[] };
 
@@ -103,7 +109,34 @@ function fidelityLine(line: string, index: number, source: string) {
       notes.push(`Line ${index + 1} merges numbers as "${merged[0]}". State only the number the source states.`);
     }
   }
+  const blended = blendedOutcome(line, source);
+  if (blended) notes.push(`Line ${index + 1} blends a result the source does not state as one claim ("${blended}"). Drop it.`);
   return notes;
+}
+
+/** A claim is grounded only when its source quote is verbatim and contains the same result. */
+export function claimGrounded(claim: string, quote: string, source: string) {
+  const compact = (value: string) => value.replace(/[\s，。,.!?？！、]/g, "").toLowerCase();
+  const quoted = compact(quote);
+  if (quoted.length < 6 || !compact(source).includes(quoted)) return false;
+  if (blendedOutcome(claim, quote)) return false;
+  const numbers = claim.match(/\d+/g) ?? [];
+  return numbers.every((number) => quote.includes(number));
+}
+
+function blendedOutcome(line: string, source: string) {
+  const compactLine = line.replace(/\s+/g, "");
+  const compactSource = source.replace(/\s+/g, "");
+  for (const phrase of exactOutcomes) {
+    if (!compactLine.includes(phrase)) continue;
+    if (!compactSource.includes(phrase)) return phrase;
+    break;
+  }
+  const day = compactLine.match(/(\d+)天/);
+  const outcome = exactOutcomes.find((phrase) => compactLine.includes(phrase));
+  if (!day || !outcome) return "";
+  const grounded = compactSource.split(/[。！？\n]/).some((sentence) => sentence.includes(`${day[1]}天`) && sentence.includes(outcome));
+  return grounded ? "" : `${day[0]}${outcome}`;
 }
 
 function clarityLine(line: string, index: number) {
@@ -147,12 +180,24 @@ function tokens(line: string) {
   return found;
 }
 
+/** Collapse doubled end marks and put a space between Chinese and Latin letters. */
+export function normalizeNarration(value: string) {
+  let text = value.replace(/\s+/g, " ").trim();
+  text = text.replace(/([\u3400-\u9fff])([A-Za-z])/g, "$1 $2");
+  text = text.replace(/([A-Za-z])([\u3400-\u9fff])/g, "$1 $2");
+  text = text.replace(/[？?]+[。．.]+/g, (mark) => (mark.includes("？") || /[\u3400-\u9fff]/.test(text) ? "？" : "?"));
+  text = text.replace(/[！!]+[。．.]+/g, (mark) => (mark.includes("！") || /[\u3400-\u9fff]/.test(text) ? "！" : "!"));
+  text = text.replace(/。{2,}/g, "。");
+  text = text.replace(/([.!?])\1+/g, "$1");
+  return text;
+}
+
 /** Remove evaluative claims and merged numbers the source does not state. Split a run-on into two sentences. */
 export function cleanUnsupported(lines: string[], source: string) {
   const dropped: string[] = [];
   const next: string[] = [];
   for (const line of lines) {
-    let text = line;
+    let text = normalizeNarration(line);
     const merged = text.match(/\b(\d+)\s+or\s+(\d+)\b/i);
     if (merged && !source.toLowerCase().includes(`${merged[1]} or ${merged[2]}`.toLowerCase())) {
       dropped.push(merged[0]);
@@ -160,8 +205,8 @@ export function cleanUnsupported(lines: string[], source: string) {
     }
     const pieces = text.split(/(?<=[，,；;])/);
     const kept = pieces.filter((piece) => {
-      const hit = evaluative.find((item) => item.pattern.test(piece) && !source.toLowerCase().includes((piece.match(item.pattern)?.[0] ?? "").toLowerCase()));
-      if (!hit) return true;
+      const reason = unsupportedClause(piece, source);
+      if (!reason) return true;
       dropped.push(piece.trim());
       return false;
     });
@@ -183,10 +228,26 @@ export function cleanUnsupported(lines: string[], source: string) {
   return { lines: next, dropped };
 }
 
+function unsupportedClause(piece: string, source: string) {
+  const sourceFold = source.toLowerCase();
+  for (const item of evaluative) {
+    const match = piece.match(item.pattern);
+    if (!match) continue;
+    if (sourceFold.includes(match[0].toLowerCase())) continue;
+    return match[0];
+  }
+  return blendedOutcome(piece, source);
+}
+
 function finishSentence(value: string) {
-  const text = value.replace(/\s+/g, " ").trim().replace(/[.!?。]+$/g, "");
+  const normalized = normalizeNarration(value);
+  const ending = normalized.match(/[？?！!。.!?]+$/u)?.[0] ?? "";
+  const text = normalized.replace(/[？?！!。.!?]+$/u, "").trim();
   if (!text) return "";
-  return /\p{Script=Han}/u.test(text) ? `${text}。` : `${text}.`;
+  const han = /\p{Script=Han}/u.test(text);
+  if (/[？?]/.test(ending)) return han ? `${text}？` : `${text}?`;
+  if (/[！!]/.test(ending)) return han ? `${text}！` : `${text}!`;
+  return han ? `${text}。` : `${text}.`;
 }
 
 function clip(line: string) {
