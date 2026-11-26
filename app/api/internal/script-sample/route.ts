@@ -111,6 +111,7 @@ function modelCost(model: string, prompt: number, completion: number) {
     "gpt-4.1-mini": [0.4, 1.6],
     "gpt-5": [1.25, 10],
     "gpt-5.1": [1.25, 10],
+    "gpt-5.5": [1.25, 10],
     o3: [2, 8],
   };
   const rate = rates[model] ?? [2, 8];

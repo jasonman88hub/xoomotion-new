@@ -140,7 +140,7 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
   const ordered = selectFacts(addContext(orderFacts(grounded), source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
-  if (achievableSeconds(ordered) < band.targetMin) {
+  if (achievableSeconds(ordered) < band.targetMin - 8) {
     throw new ScriptTooThinError(
       Math.round(achievableSeconds(ordered)),
       ordered.map((fact) => fact.quote),
@@ -308,12 +308,13 @@ async function repairBeat(input: DraftInput, key: string, model: string, fact: F
 
 async function complete(key: string, model: string, system: string, user: string, usage: ScriptUsage) {
   const started = Date.now();
+  const newer = /^(gpt-5|o[134])/.test(model);
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model,
-      temperature: 0.2,
+      ...(newer ? {} : { temperature: 0.2 }),
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: system },
@@ -324,7 +325,10 @@ async function complete(key: string, model: string, system: string, user: string
   });
   usage.ms += Date.now() - started;
   usage.calls += 1;
-  if (!response.ok) throw new Error(`OpenAI request failed (${response.status})`);
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`OpenAI request failed (${response.status}) ${detail.slice(0, 160)}`);
+  }
   const payload = (await response.json()) as {
     usage?: { prompt_tokens?: number; completion_tokens?: number };
     choices?: Array<{ message?: { content?: string } }>;
