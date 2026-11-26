@@ -45,6 +45,10 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /关键时机|关键时刻/, label: "unsupported timing" },
   { pattern: /丰富的行业经验|行业经验/, label: "unsupported experience" },
   { pattern: /本地口碑第一/, label: "blended outcome" },
+  { pattern: /streamlin/i, label: "editorial spin" },
+  { pattern: /making [\s\S]{0,40}(clear|organized|simple|easy)/i, label: "editorial spin" },
+  { pattern: /ensuring only/i, label: "editorial spin" },
+  { pattern: /取决于|优先解决|决策时|就等于/, label: "editorial spin" },
 ];
 
 /** Ranking phrases that count only when the source states that exact phrase. */
@@ -80,6 +84,10 @@ export function lintNarration(lines: string[], coreMessage = "", source = ""): N
     }
     fidelity.push(...fidelityLine(line, index, source));
     clarity.push(...clarityLine(line, index));
+    if (index === 0 && vagueOpener(line, source)) {
+      clarity.push("Line 1 is a vague hook. Open with a concrete moment, number, or result from the source.");
+    }
+    fidelity.push(...unmappedClause(line, index, source));
   });
   duplicates.push(...semanticDuplicateNotes(lines));
   duplicates.push(...repeatedAskNotes(lines));
@@ -273,6 +281,35 @@ function blendedOutcome(line: string, source: string) {
   return grounded ? "" : `${day[0]}${outcome}`;
 }
 
+function vagueOpener(line: string, source: string) {
+  if (/取决于|优先解决|ever wondered|in today/i.test(line)) return true;
+  if (!source.trim()) return false;
+  return !mapsToSource(line, source);
+}
+
+function mapsToSource(clause: string, source: string) {
+  if (anchors(clause, source).length > 0) return true;
+  const sourceFold = source.toLowerCase();
+  const words = clause.toLowerCase().match(/[a-z]{5,}/g) ?? [];
+  if (words.some((word) => sourceFold.includes(word))) return true;
+  const han = [...clause].filter((char) => /\p{Script=Han}/u.test(char)).join("");
+  for (let index = 0; index < han.length - 1; index += 1) {
+    if (source.includes(han.slice(index, index + 2))) return true;
+  }
+  return false;
+}
+
+function unmappedClause(line: string, index: number, source: string) {
+  if (!source.trim()) return [];
+  const clauses = line.split(/[，,；;]/).map((clause) => clause.trim()).filter((clause) => clause.length > 8);
+  const notes: string[] = [];
+  for (const clause of clauses) {
+    if (mapsToSource(clause, source)) continue;
+    notes.push(`Line ${index + 1} has a clause that does not map to the source ("${clip(clause)}"). Drop the spin.`);
+  }
+  return notes;
+}
+
 function clarityLine(line: string, index: number) {
   const notes: string[] = [];
   const han = [...line].filter((char) => /\p{Script=Han}/u.test(char)).length;
@@ -282,6 +319,7 @@ function clarityLine(line: string, index: number) {
   } else if (words.length > 25) {
     notes.push(`Line ${index + 1} is ${words.length} English words. Keep it to one idea, about 25 words.`);
   }
+  if (isFragment(line)) notes.push(`Line ${index + 1} is a fragment. Write one complete sentence with a subject.`);
   const verbs = line.match(/\b(is|are|was|were|have|has|had|been|focused|tested|taking|makes|keeps)\b/gi) ?? [];
   if (han < 8 && words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(line)) {
     notes.push(`Line ${index + 1} joins two ideas. Split it so each sentence says one thing from the source.`);
@@ -312,6 +350,24 @@ function tokens(line: string) {
   const han = [...line].filter((char) => /\p{Script=Han}/u.test(char)).join("");
   for (let index = 0; index < han.length - 1; index += 1) found.add(han.slice(index, index + 2));
   return found;
+}
+
+/** A beat that is only a time phrase, a bare verb, or a chopped remnant. */
+export function isFragment(line: string) {
+  const bare = line.replace(/[.!?。！？]+$/g, "").trim();
+  if (!bare) return true;
+  if (/dot com/i.test(bare) && /了解|see\b/i.test(bare)) return false;
+  const han = [...bare].filter((char) => /\p{Script=Han}/u.test(char)).length;
+  if (han >= 2) {
+    const compact = bare.replace(/\s+/g, "");
+    if (/^\d+天内?$/.test(compact)) return true;
+    if (han < 8) return true;
+    if (/^(覆盖|支持|让|错过|取决于)/.test(compact)) return true;
+    return false;
+  }
+  if (/^(making|ensuring|supporting|tested|building)\b/i.test(bare)) return true;
+  if (/^(both|this|it)\b/i.test(bare) && bare.split(/\s+/).length < 8) return true;
+  return bare.split(/\s+/).length < 5;
 }
 
 /** Collapse doubled end marks and put a space between Chinese and Latin letters. */
@@ -361,8 +417,32 @@ export function cleanUnsupported(lines: string[], source: string) {
       }
     }
   }
-  const asked = ensureAsk(keepAskInClose(next.map((line) => repairFragment(line)), dropped), source);
+  const asked = ensureAsk(keepAskInClose(joinFragments(next.map((line) => repairFragment(line))), dropped), source);
   return dropRestatements(asked, dropped);
+}
+
+function joinFragments(lines: string[]) {
+  const next: string[] = [];
+  let pending = "";
+  for (const line of lines) {
+    const glue = /\p{Script=Han}/u.test(`${line}${next.at(-1) ?? ""}${pending}`) ? "，" : ", ";
+    if (!isFragment(line)) {
+      const sentence = pending ? finishSentence(`${pending.replace(/[，,。.]?$/g, "")}${glue}${line.replace(/[.!?。]+$/g, "")}`) : line;
+      next.push(sentence);
+      pending = "";
+      continue;
+    }
+    const bit = line.replace(/[.!?。]+$/g, "");
+    if (next.length > 0) {
+      next[next.length - 1] = finishSentence(`${next[next.length - 1].replace(/[。.]?$/g, "")}${glue}${bit}`);
+    } else {
+      pending = pending ? `${pending}${glue}${bit}` : bit;
+    }
+  }
+  if (pending && next.length > 0) {
+    next[next.length - 1] = finishSentence(`${pending}，${next[next.length - 1].replace(/[.!?。]+$/g, "")}`);
+  }
+  return next.filter((line) => line && !isFragment(line));
 }
 
 function ensureAsk(lines: string[], source: string) {

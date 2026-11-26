@@ -26,7 +26,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "Every script must reach the tier minimum, even when length.thin is true. Elaborate only what the source says. No market-size, speed, superlative, or outcome claim unless those words are in the source. Never write 关键时机, 丰富的行业经验, or 市场空间巨大 unless the source states that phrase. Never blend two case studies: a number and its result must appear together in one source sentence, so do not write 15天拿下本地口碑第一 unless the source states that exact result. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every sentence says one specific thing from the source, in at most 25 English words or 40 Chinese characters. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
+    "Every script must reach the tier minimum, even when length.thin is true. A script under that minimum is rejected. Elaborate only what the source says. No market-size, speed, superlative, outcome, or editorial spin unless those words are in the source. Do not write streamlining, making it clear, ensuring only, 取决于, or 就等于. Never write 关键时机, 丰富的行业经验, or 市场空间巨大 unless the source states that phrase. Never blend two case studies. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every beat is one complete sentence with a subject, in at most 25 English words or 40 Chinese characters. Never leave a fragment such as a bare time phrase or a verb with no subject. The first line is a concrete hook from a real moment, number, or result on the page.",
     "Do not repeat a sentence, a near-copy, or the same fact in different words. Two beats must not carry the same claim. The last line must not restate the opening claim. The ask, such as a seed round, is spoken only once, in the last line. A qualifier such as free, no credit card, or a number of days stays on the noun the source attaches it to. Split it into its own sentence when it belongs to a different fact.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
@@ -117,6 +117,13 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
 }
 
 export type FidelityClaim = { claim: string; sourceSentence: string; supported: boolean };
+
+export class ScriptUnderFloorError extends Error {
+  constructor(seconds: number, minimum: number) {
+    super(`Script is ${seconds}s after cleanup, under the ${minimum}s floor. No short video was returned.`);
+    this.name = "ScriptUnderFloorError";
+  }
+}
 
 export type ModelDraft = VideoScript & {
   modelAttempts: number;
@@ -283,31 +290,39 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
   }
   let grounded = groundDraft(reviewed, input);
   const band = durationBand(input.maxSeconds ?? 60);
-  let seconds = estimateScriptSeconds({ provider: "openai", versions: [grounded] });
-  let lengthNote = `No length retry. The draft was ${Math.round(seconds)} seconds after unsupported claims were dropped.`;
-  if (seconds < band.targetMin) {
+  const notes: string[] = [];
+  for (let pass = 1; pass <= 5; pass += 1) {
+    if (estimateScriptSeconds({ provider: "openai", versions: [grounded] }) > band.allowedMax) {
+      grounded = trimIfOver(grounded, input);
+    }
+    const seconds = estimateScriptSeconds({ provider: "openai", versions: [grounded] });
+    const lint = reviewOf(grounded, input);
+    const clean = lint.duplicates.length + lint.cliches.length + lint.fidelity.length + lint.clarity.length === 0;
+    if (seconds >= band.targetMin && seconds <= band.allowedMax && clean) {
+      const lengthNote = notes.length > 0 ? notes.join(" ") : `In band at ${Math.round(seconds)}s after cleanup.`;
+      return { ...grounded, lengthNote };
+    }
+    if (pass === 5) break;
     const started = Math.round(seconds);
     try {
       const elaborated = await requestElaboration(input, key, grounded);
       const again = groundDraft(elaborated, input);
       const after = estimateScriptSeconds({ provider: "openai", versions: [again] });
-      grounded = {
-        ...again,
-        modelAttempts: grounded.modelAttempts + 1,
-        fidelityClaims: [...(grounded.fidelityClaims ?? []), ...(again.fidelityClaims ?? [])],
-      };
-      seconds = after;
-      lengthNote = `Length retry elaborated each real step, what the user sees and why it matters, from ${started}s to ${Math.round(after)}s. Unsupported claims were dropped before this retry and again after it.`;
+      notes.push(`Expansion ${pass} went from ${started}s to ${Math.round(after)}s using other source details.`);
+      if (after >= seconds) {
+        grounded = {
+          ...again,
+          modelAttempts: grounded.modelAttempts + 1,
+          fidelityClaims: [...(grounded.fidelityClaims ?? []), ...(again.fidelityClaims ?? [])],
+        };
+      }
     } catch {
-      lengthNote = `Length retry failed. The fidelity-safe draft stayed at ${started}s.`;
+      notes.push(`Expansion ${pass} failed. The draft stayed at ${started}s.`);
     }
   }
-  const capped = trimIfOver({ ...grounded, lengthNote }, input);
-  const cappedSeconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [capped] }));
-  if (cappedSeconds !== Math.round(seconds)) {
-    return { ...capped, lengthNote: `${lengthNote} Capping at ${band.allowedMax} seconds left ${cappedSeconds}.` };
-  }
-  return capped;
+  const finalSeconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [grounded] }));
+  if (finalSeconds < band.targetMin) throw new ScriptUnderFloorError(finalSeconds, band.targetMin);
+  return { ...trimIfOver(grounded, input), lengthNote: notes.join(" ") };
 }
 
 function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {
@@ -428,15 +443,32 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
   return { ...script, ...closed, fidelityClaims: keptClaims };
 }
 
+function unusedSourceSentences(source: string, lines: string[]) {
+  const spoken = lines.join(" ").toLowerCase();
+  return source
+    .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.length > 24 && sentence.length < 180)
+    .filter((sentence) => {
+      const words = sentence.toLowerCase().match(/[a-z]{5,}|[\u3400-\u9fff]{2}/g) ?? [];
+      if (words.length === 0) return false;
+      const hit = words.filter((word) => spoken.includes(word)).length;
+      return hit / words.length < 0.35;
+    })
+    .slice(0, 4);
+}
+
 async function requestElaboration(input: DraftInput, key: string, script: ModelDraft): Promise<ModelDraft> {
   const seconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [script] }));
   const band = durationBand(input.maxSeconds ?? 60);
+  const unused = unusedSourceSentences(sourceText(input.outline), script.scenes.map((scene) => scene.narration));
   const revision = [
-    `The draft is ${seconds} seconds. It must reach ${band.targetMin} to ${band.targetMax} seconds.`,
-    "Add new sentences that expand a different source detail from the ones already spoken.",
-    "For each real step, add what the user sees and why that step matters, using only the source.",
-    "Do not restate a fact, the opening line, or the ask. Do not invent a number, a ranking, a market claim, or an outcome.",
-    "One idea per sentence. Stay at or under the maximum.",
+    `The draft is ${seconds} seconds. After cleanup it must still be ${band.targetMin} to ${band.targetMax} seconds. A shorter script is rejected.`,
+    "Add full sentences for source details that are not spoken yet. Use the unused source sentences below.",
+    "Each new sentence needs a subject and one fact: what is on screen, which step it is, which platforms or stages the source lists, or which proof point it states.",
+    "Do not restate a spoken fact, the opening line, or the ask. Do not add spin such as streamlining, making it clear, ensuring only, 取决于, or 就等于.",
+    "Do not leave a fragment. Stay at or under the maximum.",
+    unused.length > 0 ? `Unused source sentences: ${unused.join(" | ")}` : "Reuse a listed source fact in a new full sentence without repeating a line.",
   ].join(" ");
   const elaborated = await requestScript(input, key, revision, script.model);
   return { ...ensureClose(elaborated, input.outline), modelAttempts: script.modelAttempts, model: script.model };

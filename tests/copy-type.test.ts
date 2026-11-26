@@ -407,6 +407,17 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   const splitOffer = cleanUnsupported(["With a free audit, no credit card, the AI Site Builder creates GEO-native websites."], offer);
   assert.equal(splitOffer.lines.some((line) => /free/i.test(line) && /builder/i.test(line)), false);
   assert.ok(splitOffer.lines.some((line) => /builder/i.test(line)));
+  const joined = cleanUnsupported(
+    ["14 天内。", "品牌从 AI 世界查无此人跃升全国前三。", "Both are required to proceed."],
+    "14 天，从 AI 世界查无此人到全国前三。",
+  );
+  assert.equal(joined.lines.some((line) => line === "14 天内。" || /^Both are required/i.test(line)), false);
+  const spin = lintNarration(
+    ["Turn on the review page, streamlining collaboration.", "品牌能否被推荐，取决于优先解决哪些问题。"],
+    "",
+    "Turn on the review page so comments appear next to the draft. 品牌在 AI 中被推荐。",
+  );
+  assert.ok(spin.fidelity.some((note) => /streamlin|取决于|does not map/.test(note)));
   const spelled = cleanUnsupported(["Brands moved in fourteen days."], "In 14 days a brand reached the top 3.");
   assert.ok(spelled.lines.some((line) => /\b14\b/.test(line)));
   assert.equal(spelled.lines.some((line) => /fourteen/.test(line)), false);
