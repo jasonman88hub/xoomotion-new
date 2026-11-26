@@ -6,6 +6,8 @@ import { createBrowsingJob, createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
+import { sourceText } from "@/lib/script/copy-type";
+import { sourceSufficiency } from "@/lib/script/sufficiency";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { accessFromBalances, creditBalances, highestTier, languageAllowed } from "@/lib/tiers";
@@ -65,6 +67,8 @@ export async function POST(request: Request) {
         return back(code);
       }
       const docx = filename.toLowerCase().endsWith(".docx");
+      const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
+      if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor);
       const job = await createDraftJob({
         userId: user.id,
         sourceType: "upload",
@@ -116,6 +120,8 @@ export async function POST(request: Request) {
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
     }
+    const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
+    if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, parsed.toString());
     const job = await createDraftJob({
       userId: user.id,
       sourceType: "url",
@@ -134,6 +140,12 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "draft failed";
     return back(encodeURIComponent(message.slice(0, 120)));
   }
+}
+
+function thinBack(locale: string, tab: string, have: number, need: number, url?: string) {
+  const params = new URLSearchParams({ tab, error: "thin", have: String(have), need: String(need) });
+  if (url) params.set("url", url);
+  return NextResponse.redirect(absolute(`/${locale}/dashboard/new?${params}`), 303);
 }
 
 function tabFrom(value: string): SourceKind {

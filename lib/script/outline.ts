@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import { DOC_MAX_PAGES, PPT_MAX_SLIDES } from "@/lib/sources/limits";
 import type { SlideDraft } from "@/lib/sources/script";
 import type { PageOutline } from "@/lib/script/types";
-import { isBlockedCapture, isBrowserChallengeText } from "@/lib/block-page";
+import { isBrowserChallengeText } from "@/lib/block-page";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 
 export class OutlineLimitError extends Error {
@@ -68,7 +68,7 @@ export function isBrowserChallenge(html: string) {
 
 export function pageNeedsBrowser(status: number, html: string) {
   if (status === 401 || status === 403 || status === 429 || status === 503) return true;
-  if (isBlockedCapture(html)) return true;
+  if (isBrowserChallenge(html)) return true;
   return status >= 200 && status < 300 && pageIsEmpty(html);
 }
 
@@ -80,7 +80,15 @@ export function pageIsEmpty(html: string) {
 export function outlineFromHtml(html: string, url: string): PageOutline {
   const title = htmlTitle(html) || url;
   const description = htmlDescription(html) || title;
-  return { url, title, description, headings: htmlHeadings(html) };
+  const siteName = htmlSiteName(html);
+  return {
+    url,
+    title,
+    description,
+    ...(siteName ? { siteName } : {}),
+    headings: htmlHeadings(html),
+    capture: htmlCapture(html),
+  };
 }
 
 export function outlineFromExtracted(input: {
@@ -89,21 +97,40 @@ export function outlineFromExtracted(input: {
   description: string;
   headings: string[];
   text: string;
+  nav?: string[];
+  sections?: string[];
+  footer?: string[];
 }): PageOutline {
-  const headings = input.headings.map((heading) => heading.trim()).filter(Boolean).slice(0, 8);
+  const headings = input.headings.map((heading) => heading.trim()).filter(Boolean).slice(0, 24);
   const lines = input.text
     .split(/(?<=[.!?])\s+/)
     .map((line) => line.trim())
     .filter((line) => line.length > 2)
-    .slice(0, 8);
+    .slice(0, 40);
   const title = input.title.trim() || lines[0] || input.url;
   const description = (input.description.trim() || input.text.trim() || title).slice(0, 500);
+  const capture = uniqueLines([
+    input.description,
+    ...(input.nav ?? []),
+    ...(input.sections ?? []),
+    ...(input.footer ?? []),
+    ...lines,
+  ]);
   return {
     url: input.url,
     title,
     description,
-    headings: headings.length > 0 ? headings : lines,
+    headings: headings.length > 0 ? headings : lines.slice(0, 8),
+    capture,
   };
+}
+
+function htmlSiteName(html: string) {
+  return decode(
+    html.match(/<meta[^>]+property=["']og:site_name["'][^>]+content=["']([\s\S]*?)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+property=["']og:site_name["']/i)?.[1] ??
+      "",
+  );
 }
 
 function htmlTitle(html: string) {
@@ -126,11 +153,78 @@ function htmlHeadings(html: string) {
   return Array.from(withoutChrome.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
     .map((match) => decode(match[1] ?? ""))
     .filter((heading) => heading.length > 0 && !isChromeHeading(heading))
-    .slice(0, 8);
+    .slice(0, 40);
 }
 
 function isChromeHeading(value: string) {
   return /^(home|menu|about|contact|log ?in|sign ?in|sign ?up|privacy|terms|cookies?|subscribe|首页|登录|注册|隐私|条款)$/i.test(value.trim());
+}
+
+const captureNoise =
+  /^(home|menu|log ?in|sign ?in|sign ?up|register|privacy|privacy policy|terms|terms of service|cookies?|cookie policy|subscribe|follow us|all rights reserved|search|skip to content|facebook|twitter|linkedin|instagram)$/i;
+
+function htmlCapture(html: string) {
+  return uniqueLines([
+    htmlSiteName(html),
+    htmlDescription(html),
+    htmlOg(html),
+    ...htmlNav(html),
+    ...htmlSections(html),
+    ...htmlFooter(html),
+  ]).slice(0, 160);
+}
+
+function htmlOg(html: string) {
+  return decode(
+    html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+property=["']og:description["']/i)?.[1] ??
+      "",
+  );
+}
+
+function htmlNav(html: string) {
+  const nav = html.match(/<nav\b[\s\S]*?<\/nav>/i)?.[0] ?? "";
+  return textItems(nav, /<(?:a|button|li|h[1-3])[^>]*>([\s\S]*?)<\/(?:a|button|li|h[1-3])>/gi);
+}
+
+function htmlFooter(html: string) {
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] ?? "";
+  return textItems(footer, /<(?:a|p|li|h[1-3])[^>]*>([\s\S]*?)<\/(?:a|p|li|h[1-3])>/gi);
+}
+
+function htmlSections(html: string) {
+  const body = html.replace(/<(nav|script|style|footer)\b[\s\S]*?<\/\1>/gi, " ");
+  const matches = Array.from(body.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi));
+  const lines: string[] = [];
+  for (let index = 0; index < matches.length; index += 1) {
+    const heading = decode(matches[index]?.[1] ?? "");
+    if (!heading || captureNoise.test(heading)) continue;
+    lines.push(heading);
+    const start = (matches[index]?.index ?? 0) + (matches[index]?.[0].length ?? 0);
+    const end = matches[index + 1]?.index ?? body.length;
+    const following = decode(body.slice(start, end)).slice(0, 900);
+    if (following.length > 24) lines.push(following);
+  }
+  return lines;
+}
+
+function textItems(html: string, pattern: RegExp) {
+  return Array.from(html.matchAll(pattern))
+    .map((match) => decode(match[1] ?? ""))
+    .filter((line) => line.length > 1 && !captureNoise.test(line));
+}
+
+function uniqueLines(lines: string[]) {
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const line of lines) {
+    const text = line.replace(/\s+/g, " ").trim();
+    const key = text.toLowerCase();
+    if (text.length < 2 || seen.has(key)) continue;
+    seen.add(key);
+    kept.push(text);
+  }
+  return kept;
 }
 
 export async function extractOutline(url: string): Promise<PageOutline> {
@@ -147,11 +241,17 @@ export async function extractUploadOutline(bytes: Buffer, filename: string): Pro
     const slides = await readPptxSlides(bytes);
     if (slides.length === 0) throw new OutlineLimitError("empty");
     if (slides.length > PPT_MAX_SLIDES) throw new OutlineLimitError("slides");
+    const capture = slides.flatMap((slide) => [slide.title, ...slide.body, slide.notes].map((line) => line.trim()).filter(Boolean));
     return {
       url: filename,
-      title: slides[0]?.title || filename,
-      description: slides.map((slide) => slide.notes || slide.title).filter(Boolean).join(" · ").slice(0, 500),
+      title: deckTitle(filename, slides[0]?.title),
+      description: slides
+        .map((slide) => [slide.title, slide.notes, ...slide.body].filter(Boolean).join(". "))
+        .filter(Boolean)
+        .join(" ")
+        .slice(0, 8000),
       headings: slides.map((slide) => slide.notes || slide.title).filter(Boolean),
+      capture,
       slideCount: slides.length,
       slides,
     };
@@ -161,12 +261,13 @@ export async function extractUploadOutline(bytes: Buffer, filename: string): Pro
     const pages = text.split("\f").map((page) => page.trim()).filter(Boolean);
     if (pages.length === 0) throw new OutlineLimitError("empty");
     if (pages.length > DOC_MAX_PAGES) throw new OutlineLimitError("pages");
-    const lines = pages.flatMap((page) => page.split("\n").map((line) => line.trim()).filter((line) => line.length > 2)).slice(0, 12);
+    const lines = pages.flatMap((page) => page.split("\n").map((line) => line.trim()).filter((line) => line.length > 2)).slice(0, 80);
     return {
       url: filename,
       title: lines[0] || filename,
       description: lines.slice(0, 3).join(" "),
-      headings: lines,
+      headings: lines.slice(0, 12),
+      capture: lines,
       slideCount: pages.length,
     };
   }
@@ -201,6 +302,24 @@ async function readPptxSlides(bytes: Buffer) {
   return slides;
 }
 
+const slideSection =
+  /^(problem|solution|why now|market|traction|team|the ask|ask|findings|agenda|thank you|introduction|overview|summary|step\s*\d+|warning)$/i;
+
+function deckTitle(filename: string, firstSlide: string | undefined) {
+  const stem = fileStem(filename);
+  const first = (firstSlide ?? "").trim();
+  if (!first || slideSection.test(first)) return stem || first || filename;
+  if (first.split(/\s+/).length <= 4 && !/[.!?。]$/.test(first)) return first;
+  return stem || first;
+}
+
+function fileStem(filename: string) {
+  const base = filename.split(/[/\\]/).pop() ?? filename;
+  const stem = base.replace(/\.(pptx|ppt|pdf|docx|doc|txt)$/i, "").replace(/[-_]+/g, " ").trim();
+  if (!stem || stem.toLowerCase() === base.toLowerCase()) return "";
+  return stem.charAt(0).toUpperCase() + stem.slice(1);
+}
+
 function slideNumber(name: string) {
   return Number(name.match(/slide(\d+)/)?.[1] ?? 0);
 }
@@ -219,15 +338,21 @@ async function docxOutline(bytes: Buffer, filename: string): Promise<UploadOutli
   const paragraphs = Array.from(html.value.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
     .map((match) => decode(match[1] ?? ""))
     .filter((line) => line.length > 2);
+  const tables = Array.from(html.value.matchAll(/<table[\s\S]*?<\/table>/gi))
+    .map((match) => decode(match[0] ?? ""))
+    .filter((line) => line.length > 2);
   const lines = headings.length > 0 ? headings : paragraphs;
-  if (lines.length === 0) throw new OutlineLimitError("empty");
+  if (lines.length === 0 && tables.length === 0) throw new OutlineLimitError("empty");
   const pages = Math.max(1, Math.ceil((headings.length > 0 ? headings.length : paragraphs.length) / 2));
   if (pages > DOC_MAX_PAGES) throw new OutlineLimitError("pages");
+  const intro = paragraphs.slice(0, 2);
+  const conclusion = paragraphs.length > 4 ? paragraphs.slice(-2) : [];
   return {
     url: filename,
     title: lines[0] || filename,
     description: paragraphs.slice(0, 3).join(" ") || lines[0] || filename,
     headings: lines.slice(0, 12),
+    capture: uniqueLines([...headings, ...intro, ...conclusion, ...tables, ...paragraphs]).slice(0, 80),
     slideCount: pages,
   };
 }

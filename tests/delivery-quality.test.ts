@@ -12,6 +12,8 @@ import {
   parseLoudnormLufs,
   type DeliveryCheck,
 } from "@/lib/delivery-qa";
+import { durationBand } from "@/lib/duration";
+import { maxVideoSeconds } from "@/lib/pricing";
 import { renderAdminFailureEmail } from "@/lib/email-links";
 import {
   assertEspeakFallbackDisabledInProduction,
@@ -34,6 +36,10 @@ test("delivery passes only inside the tier window with a HeyGen voice", () => {
   assert.deepEqual(durationWindow("pack3"), { floorSec: 60, capSec: 70 });
   assert.deepEqual(durationWindow(null), { floorSec: 60, capSec: 70 });
   assert.deepEqual(durationWindow("pack6"), { floorSec: 90, capSec: 120 });
+  for (const tier of ["pack1", "pack3", "pack6", null] as const) {
+    const band = durationBand(maxVideoSeconds(tier));
+    assert.deepEqual(durationWindow(tier), { floorSec: band.targetMin, capSec: band.allowedMax });
+  }
   assert.equal(assessDelivery(passing).ok, true);
   assert.equal(assessDelivery({ ...passing, tier: "pack6", outputs: [{ durationSec: 90, loudnessLufs: -13 }] }).ok, true);
   assert.equal(assessDelivery({ ...passing, tier: "pack6", outputs: [{ durationSec: 120, loudnessLufs: -15 }] }).ok, true);

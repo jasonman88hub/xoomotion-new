@@ -4,9 +4,10 @@ import type { Browser } from "puppeteer-core";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
 import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
-import { scriptFitsLimit } from "@/lib/duration";
+import { scriptFitsLimit, underDurationFloor } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { musicForRender } from "@/lib/music";
+import { maxVideoSeconds } from "@/lib/pricing";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 import { getPrisma } from "@/lib/prisma";
 import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type Scene } from "@/lib/script/types";
@@ -64,16 +65,21 @@ export async function renderJob(jobId: string) {
       where: { jobId: job.id, reason: "render", delta: { lt: 0 } },
       orderBy: { createdAt: "desc" },
     });
+    const tierMax = maxVideoSeconds(charge?.tier);
     const bounds = durationWindow(charge?.tier);
     const watermark = xoomotionEndCard(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
-    if (!scriptFitsLimit(script, bounds.capSec).ok) {
+    if (!scriptFitsLimit(script, tierMax).ok) {
       throw new Error(
         `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
       );
+    }
+    const floor = underDurationFloor(script, tierMax);
+    if (floor.under) {
+      throw new Error(`thin:${Math.round(floor.seconds)}:${floor.floor}`);
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
     const bedPath = await materializeMusicBed(job.musicId, dir, job.id);

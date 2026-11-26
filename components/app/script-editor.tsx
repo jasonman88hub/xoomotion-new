@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { estimateScriptSeconds } from "@/lib/duration";
+import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import type { StoredScript } from "@/lib/script/types";
 
@@ -52,8 +52,9 @@ export function ScriptEditor({
     };
     return Math.ceil(estimateScriptSeconds(next));
   }, [script, versions, endUrl, endContact]);
-  const tooLong = seconds > maxSeconds;
-  const width = Math.min(100, Math.round((seconds / maxSeconds) * 100));
+  const allowedMax = durationBand(maxSeconds).allowedMax;
+  const tooLong = seconds > allowedMax;
+  const width = Math.min(100, Math.round((seconds / allowedMax) * 100));
 
   return (
     <form className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -170,7 +171,7 @@ export function ScriptEditor({
         <p className={tooLong ? "mt-3 font-display text-4xl font-semibold text-rose-600" : "mt-3 font-display text-4xl font-semibold text-slate-900"}>
           {seconds}s
         </p>
-        <p className="text-sm text-slate-500">/ {maxSeconds}s</p>
+        <p className="text-sm text-slate-500">/ {allowedMax}s</p>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EFF6FF]">
           <div className={tooLong ? "h-full rounded-full bg-rose-500" : "h-full rounded-full bg-[#2563EB]"} style={{ width: `${width}%` }} />
         </div>

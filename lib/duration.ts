@@ -1,4 +1,4 @@
-import { MAX_VIDEO_SECONDS, maxVideoSeconds } from "@/lib/pricing";
+import { MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS_PACK6 } from "@/lib/pricing";
 import type { StoredScript } from "@/lib/script/types";
 
 const END_CARD_SECONDS = 2.5;
@@ -48,15 +48,33 @@ export function estimateScriptSeconds(script: StoredScript) {
   return Math.max(0, ...perVersion);
 }
 
-export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
-  const seconds = estimateScriptSeconds(script);
-  const chars = Math.round((MAX_NARRATION_CHARS * maxSeconds) / MAX_VIDEO_SECONDS);
-  return { seconds, ok: seconds <= maxSeconds && narrationChars(script) <= chars };
+/** 60s tiers run 60–70s. The $59.90 tier runs 90–120s. */
+export function durationBand(maxSeconds = MAX_VIDEO_SECONDS) {
+  if (maxSeconds >= MAX_VIDEO_SECONDS_PACK6) {
+    return { tierSeconds: 90, targetMin: 90, targetMax: 120, allowedMax: 120 };
+  }
+  return { tierSeconds: 60, targetMin: 60, targetMax: 70, allowedMax: 70 };
 }
 
-/** A cut longer than 60 seconds can only be paid with a $59.90 credit, and nothing may pass 90. */
+/** A stored script that cannot fill its tier. Render throws, and the failure path returns the credit. */
+export function underDurationFloor(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
+  const floor = durationBand(maxSeconds).targetMin;
+  const seconds = estimateScriptSeconds(script);
+  return { seconds, floor, under: seconds < floor };
+}
+
+export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
+  const band = durationBand(maxSeconds);
+  const seconds = estimateScriptSeconds(script);
+  const chars = Math.round((MAX_NARRATION_CHARS * band.allowedMax) / MAX_VIDEO_SECONDS);
+  return { seconds, ok: seconds <= band.allowedMax && narrationChars(script) <= chars };
+}
+
+/** A cut past 70 seconds needs a $59.90 credit. Nothing may pass 120 seconds. */
 export function tierForDuration(seconds: number, featureTier: "pack1" | "pack3" | "pack6") {
-  if (seconds > maxVideoSeconds("pack6")) return null;
-  if (seconds > MAX_VIDEO_SECONDS) return "pack6" as const;
+  const standard = durationBand(MAX_VIDEO_SECONDS);
+  const long = durationBand(MAX_VIDEO_SECONDS_PACK6);
+  if (seconds > long.allowedMax) return null;
+  if (seconds > standard.allowedMax) return "pack6" as const;
   return featureTier;
 }

@@ -1,3 +1,6 @@
+import { durationBand } from "@/lib/duration";
+import { maxVideoSeconds } from "@/lib/pricing";
+
 /** HeyGen is the only voice a customer may receive. */
 export const PREMIUM_TTS_PROVIDER = "heygen";
 
@@ -10,11 +13,11 @@ export const MISSING_NARRATION_MESSAGE = "A scene has no narration. This video w
 
 /**
  * Measured length of the finished file, including the opening card and the end card.
- * $9.90 and $24.90 must land in 60–70s. $59.90 (`pack6`) must land in 90–120s.
+ * The floor and cap come from durationBand: 60–70s, or 90–120s on the $59.90 pack.
  */
 export function durationWindow(tier: string | null | undefined) {
-  if (tier === "pack6") return { floorSec: 90, capSec: 120 };
-  return { floorSec: 60, capSec: 70 };
+  const band = durationBand(maxVideoSeconds(tier));
+  return { floorSec: band.targetMin, capSec: band.allowedMax };
 }
 
 export type DeliveryOutput = {

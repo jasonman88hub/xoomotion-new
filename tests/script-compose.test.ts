@@ -62,7 +62,9 @@ test("a deck and a document stay inside 60 seconds without duplicate scenes", ()
     assert.equal(scriptFitsLimit({ provider: "template", versions: [script] }, 60).ok, true);
     assert.equal(scriptFitsLimit({ provider: "template", versions: [zh] }, 60).ok, true);
     assert.equal(new Set(script.scenes.map((scene) => scene.narration)).size, script.scenes.length);
-    assert.match(script.scenes.at(-1)?.narration ?? "", /launch-deck|brief\.docx|Field notes|Launch deck/i);
+    const last = script.scenes.at(-1)?.narration ?? "";
+    assert.doesNotMatch(last, /launch-deck\.pptx|brief\.docx/i);
+    assert.match(last, /March|price|Field notes|next step|clinics/i);
     for (const scene of script.scenes) assert.equal(sharesSourceWords(scene.narration, outline), true, scene.narration);
     for (const scene of zh.scenes) assert.ok([...scene.caption].length <= 16);
     assert.equal(sourceSentences(outline).some((line) => /cookie policy/i.test(line)), false);

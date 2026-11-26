@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
 import { VerifyBanner } from "@/components/auth/verify-banner";
 import { ConfirmPair } from "@/components/studio/confirm-pair";
+import { ThinSourcePrompt } from "@/components/studio/thin-source-prompt";
 import { CopyLink } from "@/components/studio/copy-link";
 import { Stepper } from "@/components/studio/stepper";
 import { estimateScriptSeconds } from "@/lib/duration";
@@ -182,7 +183,19 @@ async function Job({
           </button>
         </form>
       ) : null}
-      {job.error ? (
+      {(() => {
+        const thin = thinReading(job.error);
+        if (!thin) return null;
+        return (
+          <div className="mt-4">
+            <ThinSourcePrompt locale={locale} have={thin.have} need={thin.need} />
+            <a className="mt-3 inline-block text-sm font-medium text-[#2563EB]" href={thinRetryHref(locale, job.sourceUrl, thin)}>
+              {dictionary.office.newTitle}
+            </a>
+          </div>
+        );
+      })()}
+      {job.error && !thinReading(job.error) ? (
         <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <p>{dictionary.job.failed}</p>
           <p className="mt-2">{job.error}</p>
@@ -236,6 +249,18 @@ async function Job({
       ) : null}
     </AppShell>
   );
+}
+
+function thinReading(error: string | null) {
+  const match = error?.match(/^thin:(\d+):(\d+)$/);
+  if (!match) return null;
+  return { have: Number(match[1]), need: Number(match[2]) };
+}
+
+function thinRetryHref(locale: Locale, sourceUrl: string | null, thin: { have: number; need: number }) {
+  const params = new URLSearchParams({ error: "thin", have: String(thin.have), need: String(thin.need) });
+  if (sourceUrl) params.set("url", sourceUrl);
+  return `/${locale}/dashboard/new?${params}`;
 }
 
 function musicLine(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {
