@@ -63,8 +63,10 @@ export function checkoutSessionParams(input: {
   priceId: string;
   customerId?: string | null;
   origin?: string;
+  returnTo?: string | null;
 }): Stripe.Checkout.SessionCreateParams {
   const origin = input.origin ?? siteUrl();
+  const next = input.returnTo ? `&next=${encodeURIComponent(input.returnTo)}` : "";
   const customer = input.customerId
     ? { customer: input.customerId }
     : { customer_email: input.email, customer_creation: "always" as const };
@@ -73,7 +75,7 @@ export function checkoutSessionParams(input: {
     locale: stripeCheckoutLocale(input.locale),
     client_reference_id: input.userId,
     line_items: [{ price: input.priceId, quantity: 1 }],
-    success_url: `${origin}/${input.locale}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${origin}/${input.locale}/checkout/success?session_id={CHECKOUT_SESSION_ID}${next}`,
     cancel_url: `${origin}/${input.locale}/checkout/cancel`,
     metadata: { userId: input.userId, planId: input.planId, locale: input.locale },
     payment_intent_data: {
@@ -90,6 +92,7 @@ export async function startCheckout(input: {
   planId: string;
   locale: Locale;
   customerId?: string | null;
+  returnTo?: string | null;
 }) {
   const plan = getPlan(input.planId);
   if (!plan) return { ok: false as const, error: "price" as const };

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { brandColorOrNull, logoContentType, logoIssue } from "@/lib/brand-kit";
+import { prepareLogo } from "@/worker/logo";
 import { readBrandLogo, writeBrandLogo } from "@/lib/brand-store";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ export async function GET() {
   const bytes = await readBrandLogo(user.logoKey);
   if (!bytes?.byteLength) return new Response("No logo", { status: 404 });
   const type = logoContentType(bytes, user.logoKey);
-  return new Response(new Uint8Array(bytes), { headers: { "content-type": type, "cache-control": "private, max-age=60" } });
+  return new Response(new Uint8Array(bytes), { headers: { "content-type": type, "cache-control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -39,7 +40,8 @@ export async function POST(request: Request) {
     const bytes = Buffer.from(await file.arrayBuffer());
     const issue = logoIssue(bytes, file.name || "logo");
     if (issue) return NextResponse.redirect(absolute(`/${locale}/dashboard/settings?error=${issue}`), 303);
-    logoKey = await writeBrandLogo(user.id, bytes, logoContentType(bytes, file.name || "logo"));
+    const prepared = await prepareLogo(bytes);
+    logoKey = await writeBrandLogo(user.id, prepared, "image/png");
   }
   await prisma.user.update({
     where: { id: user.id },

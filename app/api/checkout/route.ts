@@ -2,6 +2,7 @@ import { connection, NextResponse } from "next/server";
 import { canPurchaseOrRender } from "@/lib/account-access";
 import { currentUser } from "@/lib/auth";
 import { buyResumePath, startCheckout } from "@/lib/checkout";
+import { safeJobReturn } from "@/lib/publish-flow";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
     planId: plan.id,
     locale,
     customerId: user.stripeCustomerId,
+    returnTo: safeJobReturn(locale, String(form.get("returnTo") ?? "")),
   });
   if (!result.ok) {
     return NextResponse.redirect(absolute(`/${locale}/checkout/cancel?error=${result.error}`), 303);

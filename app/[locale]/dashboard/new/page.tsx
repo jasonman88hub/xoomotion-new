@@ -4,6 +4,9 @@ import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { CreateStudio } from "@/components/studio/create-studio";
 import { Stepper } from "@/components/studio/stepper";
+import { readBrandLogo } from "@/lib/brand-store";
+import { publishCopy } from "@/lib/publish-flow";
+import { logoPixelSize } from "@/worker/logo";
 import { draftError } from "@/lib/i18n/errors";
 import { estimateCut } from "@/lib/sources/limits";
 import { isSourceKind, type SourceKind } from "@/lib/sources/kind";
@@ -69,6 +72,9 @@ async function NewVideo({
     locked: !trackAllowed(track.id, tierFor(access.languages)),
     lockLabel: tierPrices[track.minimumTier],
   }));
+  const logoBytes = gate.user.logoKey ? await readBrandLogo(gate.user.logoKey) : null;
+  const logoPixels = logoBytes?.byteLength ? await logoPixelSize(logoBytes) : null;
+  const logoSrc = gate.user.logoKey ? `/api/account/brand?v=${gate.user.updatedAt.getTime()}` : null;
   const musicNames = {
     random: dictionary.office.musicRandom,
     ...Object.fromEntries(musicCatalog.map((track) => [track.id, track.title])),
@@ -89,7 +95,7 @@ async function NewVideo({
         </a>
       </div>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
-      <Stepper labels={studio.steps} status={null} />
+      <Stepper labels={[...publishCopy(locale).steps]} status={null} />
       {query.error ? <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start, studio)}</p> : null}
       <CreateStudio
         locale={locale}
@@ -142,7 +148,9 @@ async function NewVideo({
         upgradeHref={`/${locale}#pricing`}
         lengthLabel={access.maxSeconds === 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}
         brandOpen={access.languages === "all"}
-        logoUrl={gate.user.logoKey ? "/api/account/brand" : null}
+        logoUrl={logoPixels ? logoSrc : null}
+        logoWidth={logoPixels?.width ?? 1}
+        logoHeight={logoPixels?.height ?? 1}
         brandColor={gate.user.brandColor}
       />
     </AppShell>

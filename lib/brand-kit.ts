@@ -22,12 +22,62 @@ export function logoContentType(bytes: Buffer, filename: string) {
   return "application/octet-stream";
 }
 
-/** Bottom-right badge: about 9% of the frame width, 3.5% in from the edges. */
+/**
+ * Fixed badge slot. 16:9 uses 14% of the width and 7% of the height.
+ * 9:16 uses the same pixel size on a 1080×1920 frame, lifted so it clears captions.
+ * Callers cannot move or resize it.
+ */
+export function logoFrame(width: number, height: number) {
+  const portrait = height > width;
+  const maxWidthRatio = portrait ? 0.249 : 0.14;
+  const maxHeightRatio = portrait ? 0.0394 : 0.07;
+  const marginXRatio = 0.04;
+  const marginYRatio = portrait ? 0.1 : 0.045;
+  const maxWidth = Math.max(1, Math.round(width * maxWidthRatio));
+  const maxHeight = Math.max(1, Math.round(height * maxHeightRatio));
+  const marginX = Math.round(width * marginXRatio);
+  const marginY = Math.round(height * marginYRatio);
+  const pad = Math.max(4, Math.round(Math.min(maxWidth, maxHeight) * 0.12));
+  const innerWidth = Math.max(1, maxWidth - pad * 2);
+  const innerHeight = Math.max(1, maxHeight - pad * 2);
+  return {
+    maxWidth,
+    maxHeight,
+    marginX,
+    marginY,
+    pad,
+    innerWidth,
+    innerHeight,
+    maxWidthRatio,
+    maxHeightRatio,
+    marginXRatio,
+    marginYRatio,
+    opacity: 0.82,
+  };
+}
+
+export function fitLogo(srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number) {
+  const frame = logoFrame(frameWidth, frameHeight);
+  const scale = Math.min(frame.innerWidth / Math.max(1, srcWidth), frame.innerHeight / Math.max(1, srcHeight));
+  const logoWidth = Math.max(1, Math.round(srcWidth * scale));
+  const logoHeight = Math.max(1, Math.round(srcHeight * scale));
+  const plateWidth = Math.min(frame.maxWidth, logoWidth + frame.pad * 2);
+  const plateHeight = Math.min(frame.maxHeight, logoHeight + frame.pad * 2);
+  const left = frameWidth - frame.marginX - plateWidth;
+  const top = frameHeight - frame.marginY - plateHeight;
+  return { ...frame, logoWidth, logoHeight, plateWidth, plateHeight, left, top };
+}
+
+/** Bottom-right slot used by older callers. The size is the fixed max box, not a free placement. */
 export function logoBadgeBox(width: number, height: number) {
-  const logoWidth = Math.round(width * 0.09);
-  const marginX = Math.round(width * 0.035);
-  const marginY = Math.round(height * 0.035);
-  return { width: logoWidth, marginX, marginY, left: width - marginX - logoWidth, top: height - marginY - logoWidth };
+  const frame = logoFrame(width, height);
+  return {
+    width: frame.maxWidth,
+    marginX: frame.marginX,
+    marginY: frame.marginY,
+    left: width - frame.marginX - frame.maxWidth,
+    top: height - frame.marginY - frame.maxHeight,
+  };
 }
 
 /** White plate behind the mark so a dark logo stays readable on any frame. */

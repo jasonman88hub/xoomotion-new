@@ -8,7 +8,11 @@ import { Label } from "@/components/ui/label";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { displayName, formatWhen, requireCustomer } from "@/lib/office";
+import { LogoFrames } from "@/components/brand/logo-frames";
 import { brandCopy } from "@/lib/brand-copy";
+import { readBrandLogo } from "@/lib/brand-store";
+import { publishCopy } from "@/lib/publish-flow";
+import { logoPixelSize } from "@/worker/logo";
 import { getCreditAccess } from "@/lib/tiers";
 import { isAdmin } from "@/lib/roles";
 
@@ -44,6 +48,10 @@ async function Settings({
   const access = await getCreditAccess(user.id, user.credits);
   const brandOpen = access.languages === "all";
   const brand = brandCopy(locale);
+  const flow = publishCopy(locale);
+  const logoBytes = user.logoKey ? await readBrandLogo(user.logoKey) : null;
+  const logoPixels = logoBytes?.byteLength ? await logoPixelSize(logoBytes) : null;
+  const logoSrc = user.logoKey ? `/api/account/brand?v=${user.updatedAt.getTime()}` : null;
   return (
     <AppShell
       locale={locale}
@@ -76,7 +84,7 @@ async function Settings({
             <input type="hidden" name="locale" value={locale} />
             {user.logoKey ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/api/account/brand" alt="" className="h-20 w-20 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] object-contain" />
+              <img src={logoSrc ?? "/api/account/brand"} alt="" className="h-20 w-20 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] object-contain" />
             ) : (
               <p className="text-sm text-slate-500">{brand.empty}</p>
             )}
@@ -84,15 +92,10 @@ async function Settings({
             <Input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" />
             <Label htmlFor="brandColor">{brand.color}</Label>
             <Input id="brandColor" name="brandColor" type="color" defaultValue={user.brandColor ?? "#2563eb"} className="h-11 w-24" />
-            <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0F172A]">
-              {user.logoKey ? (
-                <span className="absolute right-[3.5%] bottom-[3.5%] rounded-xl bg-white/80 p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/api/account/brand" alt="" className="h-10 w-auto max-w-24 object-contain" />
-                </span>
-              ) : null}
-            </div>
-            <p className="text-xs text-slate-500">{brand.preview}</p>
+            {logoSrc && logoPixels ? (
+              <LogoFrames src={logoSrc} wide={flow.wide} tall={flow.tall} logoWidth={logoPixels.width} logoHeight={logoPixels.height} />
+            ) : null}
+            <p className="text-xs text-slate-500">{flow.fixed}</p>
             <div className="flex gap-2">
               <Button type="submit">{user.logoKey ? brand.replace : brand.upload}</Button>
               {user.logoKey ? (

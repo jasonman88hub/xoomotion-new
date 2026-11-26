@@ -10,6 +10,7 @@ import { sendPurchaseEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { entitlementFor } from "@/lib/pricing";
+import { safeJobReturn } from "@/lib/publish-flow";
 import { getPrisma } from "@/lib/prisma";
 import { getStripe, stripeId } from "@/lib/stripe";
 
@@ -18,7 +19,7 @@ export default function SuccessPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ session_id?: string; next?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8">Loading…</p>}>
@@ -32,7 +33,7 @@ async function Success({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ session_id?: string; next?: string }>;
 }) {
   await connection();
   const { locale: raw } = await params;
@@ -78,7 +79,7 @@ async function Success({
         <h1 className="font-display text-5xl">{dictionary.checkout.successTitle}</h1>
         <p className="mt-4 text-muted-foreground">{detail}</p>
         <Button asChild className="mt-8">
-          <a href={`/${locale}/dashboard`}>{dictionary.checkout.toDashboard}</a>
+          <a href={safeJobReturn(locale, query.next) ?? `/${locale}/dashboard`}>{dictionary.checkout.toDashboard}</a>
         </Button>
       </main>
     </>

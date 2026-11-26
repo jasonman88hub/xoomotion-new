@@ -12,15 +12,14 @@ export function stepIndex(status: string | null | undefined): number {
     case "browsing":
     case "reading":
     case "script_ready":
-      return 1;
     case "choosing":
-      return 2;
+      return 1;
     case "queued":
     case "rendering":
     case "done":
     case "failed":
     case "canceled":
-      return 4;
+      return 2;
     default:
       return 1;
   }

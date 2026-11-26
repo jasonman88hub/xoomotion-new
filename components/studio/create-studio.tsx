@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { MusicPicker, type MusicTrackOption } from "@/components/app/music-picker";
+import { LogoFrames } from "@/components/brand/logo-frames";
+import { publishCopy } from "@/lib/publish-flow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,6 +60,8 @@ export function CreateStudio({
   sampleLabel,
   brandOpen,
   logoUrl,
+  logoWidth,
+  logoHeight,
   brandColor,
 }: {
   locale: Locale;
@@ -99,9 +103,12 @@ export function CreateStudio({
   lengthLabel: string;
   brandOpen: boolean;
   logoUrl: string | null;
+  logoWidth: number;
+  logoHeight: number;
   brandColor: string | null;
 }) {
   const copy = createCopy(locale, tier);
+  const flow = publishCopy(locale);
   const brand = brandCopy(locale);
   const fallback = pack1Language(locale) ? locale : "en";
   const initialLanguage = languageAllowed(locale, languageAccess) ? locale : fallback;
@@ -123,10 +130,11 @@ export function CreateStudio({
         <input type="hidden" name="music" value={musicId} />
         <input type="hidden" name="languages" value={language} />
         <input type="hidden" name="aspect" value={tier === "pack1" ? aspect : "both"} />
-        {steps.map((step, index) => (
+        {(() => {
+          const cards = steps.map((step) => (
           <section key={step} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <h2 className="font-display text-xl font-semibold text-slate-900">
-              {index + 1}. {step === "language" ? languageTitle : step === "voice" ? voiceTitle : step === "music" ? music.title : copy.titles[step]}
+              {step === "source" ? flow.start : step === "language" ? languageTitle : step === "voice" ? voiceTitle : step === "music" ? music.title : copy.titles[step]}
             </h2>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
               {copy.notes[step].map((item) => (
@@ -280,15 +288,26 @@ export function CreateStudio({
               />
             ) : null}
           </section>
-        ))}
+          ));
+          return (
+            <>
+              {cards[0]}
+              <details className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+                <summary className="cursor-pointer text-sm font-medium text-slate-800">{flow.customize}</summary>
+                <div className="mt-4 grid gap-4">{cards.slice(1)}</div>
+              </details>
+            </>
+          );
+        })()}
       </form>
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
         <h2 className="font-display text-xl font-semibold text-slate-900">{brand.title}</h2>
+        <p className="mt-1 text-sm text-slate-500">{flow.fixed}</p>
         {brandOpen ? (
           <form action="/api/account/brand" method="post" encType="multipart/form-data" className="mt-3 grid gap-3">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="next" value={`/${locale}/dashboard/new`} />
-            {logoUrl ? <img src={logoUrl} alt="" className="h-16 w-16 rounded-lg border border-[#E2E8F0] object-contain" /> : null}
+            {logoUrl ? <LogoFrames src={logoUrl} wide={flow.wide} tall={flow.tall} logoWidth={logoWidth} logoHeight={logoHeight} /> : null}
             <label className="text-sm text-slate-700">
               {brand.logo}
               <input name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="mt-1 block w-full text-sm" />
@@ -318,6 +337,7 @@ export function CreateStudio({
       </div>
       <aside className="rounded-2xl border border-[#BFDBFE] bg-white p-5 lg:sticky lg:top-6">
         <h2 className="font-display text-xl font-semibold text-slate-900">{copy.summary}</h2>
+        <p className="mt-2 text-sm text-slate-600">{flow.defaults}</p>
         <Image src={frames[style]} alt="" width={1280} height={720} className="mt-3 aspect-video h-auto w-full rounded-xl object-cover" />
         <p className="mt-3 inline-flex rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-medium text-[#1D4ED8]">{lengthLabel}</p>
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
@@ -340,8 +360,8 @@ export function CreateStudio({
             {copy.credits}: {credits}
           </li>
         </ul>
-        <Button type="submit" form="create-video" className="mt-5 w-full">
-          {copy.generate}
+        <Button type="submit" form="create-video" className="mt-5 h-12 w-full text-base">
+          {flow.generate}
         </Button>
       </aside>
     </div>

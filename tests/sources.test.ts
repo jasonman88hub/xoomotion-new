@@ -47,11 +47,11 @@ test("uploads are checked by tab, magic bytes, and size", () => {
   assert.equal(sourceKind({ sourceType: "url", sourceUrl: "https://example.com" }), "website");
 });
 
-test("the stepper walks source, script, style, then render", () => {
+test("the stepper walks upload, script, then generate", () => {
   assert.equal(stepIndex(null), 0);
   assert.equal(stepIndex("script_ready"), 1);
-  assert.equal(stepIndex("choosing"), 2);
-  assert.equal(stepIndex("rendering"), 4);
+  assert.equal(stepIndex("choosing"), 1);
+  assert.equal(stepIndex("rendering"), 2);
   const guide = readFileSync(new URL("../app/[locale]/dashboard/guide/page.tsx", import.meta.url), "utf8");
   assert.match(guide, /AppShell/);
   assert.match(readFileSync(new URL("../components/marketing/landing-page.tsx", import.meta.url), "utf8"), /\/signup\?next=/);

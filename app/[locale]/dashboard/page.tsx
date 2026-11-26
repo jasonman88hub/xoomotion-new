@@ -15,6 +15,7 @@ import { displayName, parseOutput, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { formatMoney, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
+import { publishCopy } from "@/lib/publish-flow";
 import { accountUsage, usageTotal } from "@/lib/usage";
 
 export default function DashboardPage({
@@ -89,6 +90,9 @@ async function Dashboard({
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EFF6FF]">
         <div className="h-full bg-[#2563EB]" style={{ width: `${usedWidth}%` }} />
       </div>
+      <a href={`/${locale}/dashboard/new`} className="mt-6 flex items-center justify-center rounded-2xl bg-[#2563EB] px-6 py-5 text-lg font-semibold text-white">
+        {publishCopy(locale).start}
+      </a>
       <p className="mt-2 text-sm text-slate-500">{dictionary.office.inProgress}: {active}</p>
       <section className="mt-10">
         <div id="packs" className="flex flex-wrap items-end justify-between gap-3">

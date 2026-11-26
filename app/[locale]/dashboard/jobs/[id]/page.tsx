@@ -8,12 +8,16 @@ import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
 import { VerifyBanner } from "@/components/auth/verify-banner";
+import { CopyLink } from "@/components/studio/copy-link";
 import { Stepper } from "@/components/studio/stepper";
+import { publishCopy, renderEtaMinutes, safeJobReturn } from "@/lib/publish-flow";
+import { siteUrl } from "@/lib/site";
+import { requiredTier } from "@/lib/tiers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
 import { musicDisplayTitle, musicTier } from "@/lib/music";
-import { getCreditAccess } from "@/lib/tiers";
+import { getCreditAccess, primaryJobLanguage } from "@/lib/tiers";
 import { displayName, formatJobLanguages, parseOutput, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
@@ -44,6 +48,7 @@ async function Job({
   const query = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dictionary = getDictionary(locale);
+  const flow = publishCopy(locale);
   const gate = await requireCustomer(locale, `/${locale}/dashboard/jobs/${id}`);
   if (!gate.configured || !gate.user) return <NotConfigured locale={locale} />;
   const job = await getPrisma()!.job.findFirst({ where: { id, userId: gate.user.id } });
@@ -65,7 +70,7 @@ async function Job({
             <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
           </div>
         ) : null}
-        <Stepper labels={dictionary.studio.steps} status={job.status} />
+        <Stepper labels={[...publishCopy(locale).steps]} status={job.status} />
         <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
           {dictionary.job.back}
         </a>
@@ -122,7 +127,7 @@ async function Job({
       email={gate.user.email}
       isAdmin={isAdmin(gate.user)}
     >
-      <Stepper labels={dictionary.studio.steps} status={job.status} />
+      <Stepper labels={[...publishCopy(locale).steps]} status={job.status} />
       {refreshing ? <meta httpEquiv="refresh" content="4" /> : null}
       {!gate.user.emailVerified || query.error === "verify" ? (
         <div className="mb-4">
@@ -141,18 +146,35 @@ async function Job({
       </p>
       <p className="mt-1 text-sm text-slate-600">{musicLine(job.musicId, dictionary.office)}</p>
       {rendering ? (
-        <div className="mt-4">
+        <div className="mt-4 rounded-2xl border border-[#BFDBFE] bg-white p-5">
           <p className="text-sm text-slate-600">{dictionary.job.rendering}</p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EFF6FF]">
             <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${Math.max(job.progress, 8)}%` }} />
           </div>
-          <p className="mt-2 text-xs text-[#1D4ED8]">{dictionary.office.progress.replace("{progress}", String(job.progress))}</p>
+          <p className="mt-3 text-lg font-semibold text-slate-900">{flow.eta.replace("{minutes}", String(renderEtaMinutes(job.progress)))}</p>
+          <p className="mt-2 text-sm text-slate-600">{flow.leave}</p>
         </div>
       ) : null}
+      {query.error === "credits" || (script && access.total < 1 && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing")) ? (
+        <form action="/api/checkout" method="post" className="mt-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="planId" value={requiredTier(job.style ?? "professional", job.musicId, primaryJobLanguage(job.languages))} />
+          <input type="hidden" name="returnTo" value={safeJobReturn(locale, `/${locale}/dashboard/jobs/${job.id}`) ?? ""} />
+          <button type="submit" className="rounded-full bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white">
+            {flow.buy}
+          </button>
+        </form>
+      ) : null}
       {job.error ? (
-        <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {dictionary.job.failed} {job.error}
-        </p>
+        <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <p>{dictionary.job.failed}</p>
+          <form action={`/api/jobs/${job.id}/render`} method="post" className="mt-3">
+            <input type="hidden" name="locale" value={locale} />
+            <button type="submit" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1D4ED8]">
+              {flow.make}
+            </button>
+          </form>
+        </div>
       ) : null}
       <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
         <li>{job.aspect === "both" ? (locale === "zh-CN" ? "横版+竖版同时出" : "16:9 and 9:16 together") : job.aspect}</li>
@@ -182,6 +204,17 @@ async function Job({
               </article>
             ))}
           </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {output.files.map((file) => (
+              <a key={file.name} href={file.href} className="rounded-full bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white">
+                {file.format === "16:9" ? flow.landscape : file.format === "9:16" ? flow.portrait : flow.subtitles}
+              </a>
+            ))}
+            <a href={`/${locale}/dashboard/new`} className="rounded-full border border-[#BFDBFE] bg-white px-5 py-3 text-sm font-semibold text-[#1D4ED8]">
+              {flow.another}
+            </a>
+            <CopyLink url={`${siteUrl()}/${locale}/dashboard/jobs/${job.id}`} label={flow.copy} copied={flow.copied} />
+          </div>
           <DownloadLinks dictionary={dictionary} files={output.files} />
           {(job.status === "done" || job.status === "failed") && !job.freeRegenUsed ? (
             <form action={`/api/jobs/${job.id}/render`} method="post" className="mt-4">
@@ -203,14 +236,22 @@ async function Job({
               </li>
             ))}
           </ol>
-          {job.status === "script_ready" || job.status === "draft" ? (
-            <form action={`/api/jobs/${job.id}/advance`} method="post" className="mt-3">
-              <input type="hidden" name="locale" value={locale} />
-              <button type="submit" className="text-sm font-medium text-[#2563EB]">
-                {dictionary.studio.continueStyle}
-              </button>
-            </form>
+          {job.status === "script_ready" || job.status === "draft" || job.status === "choosing" ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {access.total > 0 ? (
+                <form action={`/api/jobs/${job.id}/render`} method="post">
+                  <input type="hidden" name="locale" value={locale} />
+                  <button type="submit" className="rounded-full bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white">
+                    {flow.make}
+                  </button>
+                </form>
+              ) : null}
+              <a href="#script-editor" className="rounded-full border border-[#BFDBFE] bg-white px-5 py-3 text-sm font-semibold text-[#1D4ED8]">
+                {flow.edit}
+              </a>
+            </div>
           ) : null}
+          <div id="script-editor">
           <ScriptEditor
             locale={locale}
             jobId={job.id}
@@ -234,6 +275,7 @@ async function Job({
               languageNames: dictionary.start.videoLanguageNames,
             }}
           />
+          </div>
         </div>
       ) : (
         <p className="mt-8 rounded-2xl border border-dashed border-[#BFDBFE] bg-white p-8 text-sm text-slate-600">

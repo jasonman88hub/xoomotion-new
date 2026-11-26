@@ -3,7 +3,7 @@ import { stepIndex } from "@/lib/sources/stepper";
 export function Stepper({ labels, status }: { labels: string[]; status: string | null }) {
   const current = stepIndex(status);
   return (
-    <ol className="mt-4 grid gap-2 sm:grid-cols-5">
+    <ol className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.max(labels.length, 1)}, minmax(0, 1fr))` }}>
       {labels.map((label, index) => (
         <li
           key={label}
