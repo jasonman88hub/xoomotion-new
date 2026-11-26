@@ -1,5 +1,10 @@
+import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { draftWithOpenAI } from "@/lib/script/openai";
+import { scriptRuleFailure, sourceCoverage } from "@/lib/script/beats";
+import { thinScriptWarning } from "@/lib/script/compose";
+import { classifyCopy } from "@/lib/script/copy-type";
+import { draftWithOpenAI, ScriptUnderFloorError } from "@/lib/script/openai";
+import { ScriptRejectedError, ScriptTooThinError } from "@/lib/script/pipeline";
 import { draftWithTemplate } from "@/lib/script/template";
 import { narrationStyles, type DraftInput, type NarrationStyle, type StoredScript, type VideoLanguage } from "@/lib/script/types";
 
@@ -24,6 +29,10 @@ export async function draftStoredScript(input: {
   const provider = activeProviderId();
   const versions = [];
   let warning: string | undefined;
+  let modelAttempts: number | undefined;
+  let model: string | undefined;
+  let fidelityClaims: StoredScript["fidelityClaims"];
+  let lengthNote: string | undefined;
   for (const language of input.languages) {
     const draftInput: DraftInput = {
       sourceType: input.sourceType,
@@ -35,19 +44,52 @@ export async function draftStoredScript(input: {
     };
     if (provider === "openai") {
       try {
-        versions.push(await draftWithOpenAI(draftInput));
+        const drafted = await draftWithOpenAI(draftInput);
+        modelAttempts = drafted.modelAttempts;
+        model = drafted.model;
+        fidelityClaims = drafted.fidelityClaims;
+        lengthNote = drafted.lengthNote;
+        const failure = scriptRuleFailure(drafted, draftInput.outline);
+        if (failure) {
+          warning = failure;
+          versions.push(draftWithTemplate(draftInput));
+          continue;
+        }
+        versions.push(drafted);
         continue;
       } catch (error) {
+        if (error instanceof ScriptUnderFloorError || error instanceof ScriptRejectedError || error instanceof ScriptTooThinError) throw error;
         warning = error instanceof Error ? error.message : "OpenAI draft failed";
       }
     }
     versions.push(draftWithTemplate(draftInput));
   }
-  return {
+  const copy = classifyCopy(input.outline);
+  const stored: StoredScript = {
     provider: warning ? "template" : provider,
     warning,
+    ...(modelAttempts ? { modelAttempts } : {}),
+    ...(model ? { model } : {}),
+    ...(fidelityClaims ? { fidelityClaims } : {}),
+    ...(lengthNote ? { lengthNote } : {}),
+    copyType: copy.primary,
+    ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
+    coreMessage: copy.coreMessage,
     versions,
   };
+  if (!stored.warning) {
+    const coverage = sourceCoverage({
+      sourceType: input.sourceType,
+      language: input.languages[0] ?? "en",
+      outline: input.outline,
+      slideCount: input.slideCount,
+      style: input.style,
+      maxSeconds: input.maxSeconds,
+    });
+    const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds, coverage.thin);
+    if (thin) stored.warning = thin;
+  }
+  return stored;
 }
 
 export async function draftAllStyles(input: {

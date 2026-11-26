@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { draftAllStyles } from "@/lib/script/provider";
+import { outlineSufficiency } from "@/lib/script/sufficiency";
 import {
   isNarrationStyle,
   isVideoLanguage,
@@ -22,7 +23,7 @@ import { pairForRender } from "@/lib/pair";
 import { scriptInLanguage } from "@/lib/script/translate";
 import { allocateCredits, accessFromBalances, creditBalances, DEFAULT_STYLE, highestTier, languageAllowed, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
-import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
+import type { SlideDraft } from "@/lib/sources/script";
 
 const styleNames: Record<NarrationStyle, string> = {
   professional: "Professional",
@@ -78,20 +79,33 @@ export async function createDraftJob(input: {
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
-  const variants =
-    input.slides && input.slides.length > 0
-      ? variantsFromSlides({
-          slides: input.slides,
-          languages: input.languages,
-          title: input.outline.title || input.slides[0]?.title || "Untitled",
-        })
-      : await draftAllStyles({
-          sourceType: input.scriptSource ?? input.sourceType,
-          languages: input.languages,
-          outline: input.outline,
-          slideCount: input.slideCount,
-          maxSeconds: input.maxSeconds,
-        });
+  const slideCapture = input.slides?.flatMap((slide) =>
+    [slide.title, ...slide.body, slide.notes].map((line) => line.trim()).filter(Boolean),
+  );
+  const outline: PageOutline = {
+    ...input.outline,
+    ...(slideCapture && slideCapture.length > 0 ? { capture: slideCapture, headings: input.outline.headings.length > 0 ? input.outline.headings : slideCapture } : {}),
+  };
+  const variants = await draftAllStyles({
+    sourceType: input.scriptSource ?? input.sourceType,
+    languages: input.languages,
+    outline,
+    slideCount: input.slideCount ?? input.slides?.length,
+    maxSeconds: input.maxSeconds,
+  });
+  if (input.slides && input.slides.length > 0) {
+    const slideCount = input.slides.length;
+    for (const style of narrationStyles) {
+      const stored = variants[style];
+      stored.versions = stored.versions.map((version) => ({
+        ...version,
+        scenes: version.scenes.map((scene, index) => ({
+          ...scene,
+          slideIndex: Math.min(index, slideCount - 1),
+        })),
+      }));
+    }
+  }
   const job = await prisma.job.create({
     data: {
       userId: input.userId,
@@ -162,6 +176,14 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
   const owner = await prisma.user.findUnique({ where: { id: job.userId } });
   const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
   const maxSeconds = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
+  const check = outlineSufficiency(outline, maxSeconds);
+  if (!check.enough) {
+    await prisma.job.updateMany({
+      where: { id: job.id, status: "reading" },
+      data: { status: "failed", error: `thin:${check.seconds}:${check.floor}`, progress: 0 },
+    });
+    return null;
+  }
   const variants = await draftAllStyles({
     sourceType: "url",
     languages,

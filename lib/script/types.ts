@@ -25,6 +25,8 @@ export const sceneSchema = z.object({
   focusText: z.string().optional(),
   highlightSelector: z.string().optional(),
   slideIndex: z.number().int().nonnegative().optional(),
+  /** Beat id from the copy-type plan. The renderer ignores it. */
+  beat: z.string().optional(),
   zoom: z.boolean().default(true),
 });
 
@@ -43,6 +45,22 @@ export const videoScriptSchema = z.object({
 export const storedScriptSchema = z.object({
   provider: z.string(),
   warning: z.string().optional(),
+  /** Primary copy type chosen from the source. Internal metadata, not spoken. */
+  copyType: z.string().optional(),
+  /** Second type when two patterns fit. It lends one beat; it does not replace the order. */
+  copyTypeSecondary: z.string().optional(),
+  /** One-sentence core message. Internal, never spoken. */
+  coreMessage: z.string().optional(),
+  /** Model calls used for this draft, including the first attempt. */
+  modelAttempts: z.number().int().positive().optional(),
+  /** Chat model that wrote the draft, when the model path ran. */
+  model: z.string().optional(),
+  /** Claims the fidelity pass checked, including ones it dropped. */
+  fidelityClaims: z
+    .array(z.object({ claim: z.string(), sourceSentence: z.string(), supported: z.boolean() }))
+    .optional(),
+  /** What the extra length retry did when a draft was still under the minimum. */
+  lengthNote: z.string().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 
@@ -55,6 +73,13 @@ export type PageOutline = {
   title: string;
   description: string;
   headings: string[];
+  /** og:site_name when the page publishes one. */
+  siteName?: string;
+  /**
+   * Whole-source capture in reading order: website hero, nav, sections, meta and footer;
+   * deck slide titles, body and speaker notes; document headings, intro, conclusion and tables.
+   */
+  capture?: string[];
 };
 
 export const narrationStyles = ["professional", "friendly", "storytelling"] as const;

@@ -117,12 +117,35 @@ async function readExtracted(page: Page) {
       document.querySelector('meta[name="description"]')?.getAttribute("content") ??
       document.querySelector('meta[property="og:description"]')?.getAttribute("content") ??
       "";
+    const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+    const seen = new Set<string>();
     const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
-      .map((node) => (node.textContent ?? "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .slice(0, 8);
-    const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 4000);
-    return { title: document.title ?? "", description, headings, text };
+      .map((node) => clean(node.textContent))
+      .filter((line) => {
+        const key = line.toLowerCase();
+        if (!line || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 24);
+    const nav = Array.from(document.querySelectorAll("nav a, header a"))
+      .map((node) => clean(node.textContent))
+      .filter((line) => line.length > 1)
+      .slice(0, 16);
+    const sections = Array.from(document.querySelectorAll("h1, h2, h3"))
+      .map((node) => {
+        const next = node.nextElementSibling;
+        const extra = next && /^(P|UL|OL)$/.test(next.tagName) ? clean(next.textContent) : "";
+        return [clean(node.textContent), extra].filter(Boolean).join(". ");
+      })
+      .filter((line) => line.length > 1)
+      .slice(0, 24);
+    const footer = Array.from(document.querySelectorAll("footer p, footer li, footer a"))
+      .map((node) => clean(node.textContent))
+      .filter((line) => line.length > 1)
+      .slice(0, 12);
+    const text = clean(document.body?.innerText).slice(0, 8000);
+    return { title: document.title ?? "", description, headings, text, nav, sections, footer };
   });
 }
 
