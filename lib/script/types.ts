@@ -55,6 +55,10 @@ export const storedScriptSchema = z.object({
   modelAttempts: z.number().int().positive().optional(),
   /** Chat model that wrote the draft, when the model path ran. */
   model: z.string().optional(),
+  /** Claims the fidelity pass checked, including ones it dropped. */
+  fidelityClaims: z
+    .array(z.object({ claim: z.string(), sourceSentence: z.string(), supported: z.boolean() }))
+    .optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 

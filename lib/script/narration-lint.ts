@@ -20,12 +20,35 @@ const cliches = [
   /答案时代已经来临/,
 ];
 
-export type NarrationLint = { duplicates: string[]; cliches: string[] };
+/** Evaluative wording that is allowed only when the source itself says it. */
+const evaluative: Array<{ pattern: RegExp; label: string }> = [
+  { pattern: /\binstantly\b/i, label: "speed" },
+  { pattern: /\bimmediately\b/i, label: "speed" },
+  { pattern: /\bseamlessly\b/i, label: "superlative" },
+  { pattern: /\beffortlessly\b/i, label: "superlative" },
+  { pattern: /\brevolutionary\b/i, label: "superlative" },
+  { pattern: /\bgame-changing\b/i, label: "superlative" },
+  { pattern: /\bworld-class\b/i, label: "superlative" },
+  { pattern: /\b(huge|massive|enormous)\s+(market|opportunity|demand)\b/i, label: "market size" },
+  { pattern: /\bjust days\b/i, label: "vague speed" },
+  { pattern: /\bin days\b/i, label: "vague speed" },
+  { pattern: /\brapidly\b/i, label: "speed" },
+  { pattern: /市场空间巨大|空间巨大|市场巨大/, label: "market size" },
+  { pattern: /深知实际需求|深知/, label: "unsupported insight" },
+  { pattern: /数字化转型|市场空间/, label: "market claim" },
+  { pattern: /需求迫切|迫切/, label: "urgency" },
+  { pattern: /迅速提升|迅速/, label: "speed" },
+  { pattern: /真正见证|彻底改变|全面提升/, label: "outcome" },
+];
+
+export type NarrationLint = { duplicates: string[]; cliches: string[]; fidelity: string[]; clarity: string[] };
 
 /** Reject copied lines, shared openers, and empty clichés. The last line may echo the core message once. */
-export function lintNarration(lines: string[], coreMessage = ""): NarrationLint {
+export function lintNarration(lines: string[], coreMessage = "", source = ""): NarrationLint {
   const duplicates: string[] = [];
   const clicheNotes: string[] = [];
+  const fidelity: string[] = [];
+  const clarity: string[] = [];
   const openers = new Map<string, number>();
   lines.forEach((line, index) => {
     const prefix = opener(line);
@@ -46,6 +69,8 @@ export function lintNarration(lines: string[], coreMessage = ""): NarrationLint 
         break;
       }
     }
+    fidelity.push(...fidelityLine(line, index, source));
+    clarity.push(...clarityLine(line, index));
   });
   for (let left = 0; left < lines.length; left += 1) {
     for (let right = left + 1; right < lines.length; right += 1) {
@@ -57,7 +82,43 @@ export function lintNarration(lines: string[], coreMessage = ""): NarrationLint 
       duplicates.push(`Lines ${left + 1} and ${right + 1} overlap ${(score * 100).toFixed(0)}%. Rewrite one as a new sentence.`);
     }
   }
-  return { duplicates, cliches: clicheNotes };
+  return { duplicates, cliches: clicheNotes, fidelity, clarity };
+}
+
+function fidelityLine(line: string, index: number, source: string) {
+  const notes: string[] = [];
+  const sourceFold = source.toLowerCase();
+  for (const item of evaluative) {
+    const match = line.match(item.pattern);
+    if (!match) continue;
+    if (sourceFold.includes(match[0].toLowerCase())) continue;
+    notes.push(`Line ${index + 1} adds a ${item.label} claim not in the source ("${match[0]}"). Drop it.`);
+  }
+  const merged = line.match(/\b(\d+)\s*(?:or|to)\s*(\d+)\b/i);
+  if (merged) {
+    const pair = `${merged[1]} or ${merged[2]}`;
+    const sourceHasPair = sourceFold.includes(pair) || source.includes(`${merged[1]}或${merged[2]}`);
+    if (!sourceHasPair) {
+      notes.push(`Line ${index + 1} merges numbers as "${merged[0]}". State only the number the source states.`);
+    }
+  }
+  return notes;
+}
+
+function clarityLine(line: string, index: number) {
+  const notes: string[] = [];
+  const han = [...line].filter((char) => /\p{Script=Han}/u.test(char)).length;
+  const words = line.split(/\s+/).filter(Boolean);
+  if (han >= 8) {
+    if (han > 40) notes.push(`Line ${index + 1} is ${han} Chinese characters. Keep it to one idea, about 40 characters.`);
+  } else if (words.length > 25) {
+    notes.push(`Line ${index + 1} is ${words.length} English words. Keep it to one idea, about 25 words.`);
+  }
+  const verbs = line.match(/\b(is|are|was|were|have|has|had|been|focused|tested|taking|makes|keeps)\b/gi) ?? [];
+  if (han < 8 && words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(line)) {
+    notes.push(`Line ${index + 1} joins two ideas. Split it so each sentence says one thing from the source.`);
+  }
+  return notes;
 }
 
 function opener(line: string) {

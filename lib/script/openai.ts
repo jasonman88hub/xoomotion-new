@@ -22,11 +22,11 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "scenes is an array of {id, narration, caption, focusText, zoom}.",
     "Narration is spoken aloud as one tight sentence per scene. English captions are at most 8 words. Chinese captions are at most 16 characters. Never use a raw heading, a nav label, or a fragment such as a two-word title as the caption.",
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
-    "Match the copy type and the beats array. Each scene id is that beat's id. Elaborate only that beat's facts into new sentences until you reach its word or character budget: what the fact means for the viewer, why it matters, how it works, and one concrete step. Do not copy a fact into a second scene. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
+    "Match the copy type and the beats array. Each scene id is that beat's id. Elaborate only that beat's listed facts into new sentences until you reach its budget: what the fact means for the viewer, why it matters, how it works, and one concrete detail that is already in the fact. Do not copy a fact into a second scene. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
     "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "Every script must reach the tier minimum, even when length.thin is true. Explain each real fact further in new words. Do not invent numbers, names, claims, or features. Every sentence must say something specific from the source. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
+    "Every script must reach the tier minimum, even when length.thin is true. Elaborate only what the source says. No market-size, speed, superlative, or outcome claim unless those words are in the source. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every sentence says one specific thing from the source, in at most 25 English words or 40 Chinese characters. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
     "Do not repeat a sentence, a near-copy, or an opener such as In context, 就背景来说, or Remember. Only the final line may echo the core message, and only once.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
@@ -88,7 +88,7 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
     },
     beats: buildBeatPlan(input).map((beat) => ({
       ...beat,
-      elaborate: `Write new sentences about only these facts until you reach ${beat.budget} ${beat.unit}. Do not repeat a sentence.`,
+      elaborate: `Write new sentences that explain only these facts until you reach ${beat.budget} ${beat.unit}. One idea per sentence. Do not add a claim the fact does not make, and do not repeat a sentence.`,
     })),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
@@ -116,7 +116,13 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
   };
 }
 
-export type ModelDraft = VideoScript & { modelAttempts: number; model: string };
+export type FidelityClaim = { claim: string; sourceSentence: string; supported: boolean };
+
+export type ModelDraft = VideoScript & {
+  modelAttempts: number;
+  model: string;
+  fidelityClaims?: FidelityClaim[];
+};
 
 /** What still has to change before a model draft is long enough and follows the source. */
 export function scriptModel() {
@@ -172,9 +178,12 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
   const lint = lintNarration(
     script.scenes.map((scene) => scene.narration),
     classifyCopy(input.outline).coreMessage,
+    sourceText(input.outline),
   );
   for (const note of lint.duplicates) notes.push(note);
   for (const note of lint.cliches) notes.push(`Replace the cliché with a specific source fact. ${note}`);
+  for (const note of lint.fidelity) notes.push(note);
+  for (const note of lint.clarity) notes.push(note);
   const number = headlineNumber(input.outline);
   const narrationText = script.scenes.map((scene) => scene.narration).join(" ");
   if (number && !narrationText.includes(number)) {
@@ -188,7 +197,7 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   if (!key) throw new Error("OPENAI_API_KEY is not set");
   const primaryName = scriptModel();
   const primary = await draftWithModel(input, key, primaryName);
-  if (primary && draftAcceptable(primary, input)) return trimIfOver(primary, input);
+  if (primary && draftAcceptable(primary, input)) return applyFidelityReview(primary, input, key);
   if (primaryName !== scriptStrongerModel()) {
     let stronger: ModelDraft | null = null;
     try {
@@ -196,9 +205,9 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     } catch {
       stronger = null;
     }
-    if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return trimIfOver(stronger, input);
+    if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return applyFidelityReview(stronger, input, key);
   }
-  if (primary) return trimIfOver(primary, input);
+  if (primary) return applyFidelityReview(primary, input, key);
   throw new Error("OpenAI returned an empty script");
 }
 
@@ -226,8 +235,23 @@ function trimIfOver(script: ModelDraft, input: DraftInput): ModelDraft {
 function draftAcceptable(script: ModelDraft, input: DraftInput) {
   const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
   const band = durationBand(input.maxSeconds ?? 60);
-  const lint = lintNarration(script.scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage);
-  return seconds >= band.targetMin && seconds <= band.allowedMax && lint.duplicates.length === 0 && lint.cliches.length === 0;
+  const lint = reviewOf(script, input);
+  return (
+    seconds >= band.targetMin &&
+    seconds <= band.allowedMax &&
+    lint.duplicates.length === 0 &&
+    lint.cliches.length === 0 &&
+    lint.fidelity.length === 0 &&
+    lint.clarity.length === 0
+  );
+}
+
+function reviewOf(script: ModelDraft, input: DraftInput) {
+  return lintNarration(
+    script.scenes.map((scene) => scene.narration),
+    classifyCopy(input.outline).coreMessage,
+    sourceText(input.outline),
+  );
 }
 
 function rankDraft(script: ModelDraft, input: DraftInput) {
@@ -237,14 +261,86 @@ function rankDraft(script: ModelDraft, input: DraftInput) {
 function scoreDraft(script: ModelDraft, input: DraftInput) {
   const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
   const band = durationBand(input.maxSeconds ?? 60);
-  const lint = lintNarration(script.scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage);
+  const lint = reviewOf(script, input);
   const aim = (band.targetMin + band.targetMax) / 2;
   return (
     Math.max(0, band.targetMin - seconds) * 500 +
     Math.max(0, seconds - band.allowedMax) * 500 +
-    (lint.duplicates.length + lint.cliches.length) * 1000 +
+    (lint.duplicates.length + lint.cliches.length + lint.fidelity.length + lint.clarity.length) * 1000 +
     Math.abs(seconds - aim)
   );
+}
+
+async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: string): Promise<ModelDraft> {
+  const trimmed = trimIfOver(script, input);
+  try {
+    return await requestFidelityReview(input, key, trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+async function requestFidelityReview(input: DraftInput, key: string, script: ModelDraft): Promise<ModelDraft> {
+  const source = sourceCapture(input.outline);
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: script.model,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You check a video script against its source.",
+            "For every narration sentence, name the claim and quote the source sentence that supports it.",
+            "If a market-size, speed, superlative, or outcome claim has no source sentence, supported is false.",
+            "Rewrite unsupported sentences so they say only what the source says, or drop them.",
+            "Keep one idea per sentence and the same language. Do not add claims. Return JSON only.",
+          ].join(" "),
+        },
+        {
+          role: "user",
+          content: JSON.stringify({
+            source,
+            narrations: script.scenes.map((scene) => scene.narration),
+            shape: {
+              claims: [{ narration: "string", claim: "string", sourceSentence: "string", supported: true }],
+              scenes: script.scenes.map((scene) => ({ id: scene.id, narration: scene.narration, caption: scene.caption, focusText: scene.focusText ?? "", zoom: scene.zoom })),
+            },
+          }),
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(40000),
+  });
+  if (!response.ok) return script;
+  const payload = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  const content = payload.choices?.[0]?.message?.content;
+  if (!content) return script;
+  const parsed = JSON.parse(content) as {
+    claims?: Array<{ narration?: string; claim?: string; sourceSentence?: string; supported?: boolean }>;
+    scenes?: Array<{ id?: string; narration?: string; caption?: string; focusText?: string; zoom?: boolean }>;
+  };
+  const claims = (parsed.claims ?? [])
+    .filter((claim) => claim.claim)
+    .map((claim) => ({
+      claim: claim.claim ?? "",
+      sourceSentence: claim.sourceSentence ?? "",
+      supported: claim.supported === true,
+    }));
+  const rewritten = (parsed.scenes ?? []).filter((scene) => scene.narration && scene.narration.trim() && scene.caption);
+  if (rewritten.length < 3) return { ...script, fidelityClaims: claims };
+  const scenes = rewritten.map((scene, index) => ({
+    id: scene.id || script.scenes[index]?.id || `scene-${index + 1}`,
+    narration: scene.narration ?? "",
+    caption: scene.caption ?? "",
+    focusText: scene.focusText,
+    zoom: scene.zoom ?? true,
+  }));
+  const closed = ensureClose({ ...script, scenes }, input.outline);
+  return { ...script, ...closed, fidelityClaims: claims };
 }
 
 async function draftWithModel(input: DraftInput, key: string, model: string): Promise<ModelDraft | null> {

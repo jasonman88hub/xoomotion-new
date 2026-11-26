@@ -351,6 +351,16 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.ok(cliche.cliches.length > 0);
   const vague = lintNarration(["帮助品牌优先解决问题，提升推荐率。"]);
   assert.ok(vague.cliches.length > 0);
+  const invented = lintNarration(
+    ["You can build the site instantly.", "Brands moved in 14 or 30 days.", "市场空间巨大，深知实际需求。"],
+    "",
+    "40 clinics are on the pilot. In 14 days a brand reached the top 3.",
+  );
+  assert.ok(invented.fidelity.some((note) => /instantly/.test(note)));
+  assert.ok(invented.fidelity.some((note) => /14 or 30/.test(note)));
+  assert.ok(invented.fidelity.some((note) => /市场空间巨大/.test(note)));
+  const longLine = "AI answers are taking over and have been tested across ten major platforms in this one crowded sentence.";
+  assert.ok(lintNarration([longLine]).clarity.length > 0);
   const recap = lintNarration(
     ["Small clinics lose a full day each week to paperwork they still do by hand.", "The ask is a seed round to bring the screen to the next region."],
     "Small clinics lose a full day each week to paperwork.",

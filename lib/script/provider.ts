@@ -30,6 +30,7 @@ export async function draftStoredScript(input: {
   let warning: string | undefined;
   let modelAttempts: number | undefined;
   let model: string | undefined;
+  let fidelityClaims: StoredScript["fidelityClaims"];
   for (const language of input.languages) {
     const draftInput: DraftInput = {
       sourceType: input.sourceType,
@@ -44,6 +45,7 @@ export async function draftStoredScript(input: {
         const drafted = await draftWithOpenAI(draftInput);
         modelAttempts = drafted.modelAttempts;
         model = drafted.model;
+        fidelityClaims = drafted.fidelityClaims;
         const failure = scriptRuleFailure(drafted, draftInput.outline);
         if (failure) {
           warning = failure;
@@ -64,6 +66,7 @@ export async function draftStoredScript(input: {
     warning,
     ...(modelAttempts ? { modelAttempts } : {}),
     ...(model ? { model } : {}),
+    ...(fidelityClaims ? { fidelityClaims } : {}),
     copyType: copy.primary,
     ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
     coreMessage: copy.coreMessage,
