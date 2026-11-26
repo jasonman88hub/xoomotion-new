@@ -197,7 +197,7 @@ export async function putCatalogObject(key: string, body: Buffer, contentType: s
 }
 
 function catalogKey(key: string) {
-  if ((!key.startsWith("music/") && !key.startsWith("jobs/") && !key.startsWith("voices/")) || key.includes("..")) {
+  if ((!key.startsWith("music/") && !key.startsWith("jobs/") && !key.startsWith("voices/") && !key.startsWith("brands/")) || key.includes("..")) {
     throw new Error(`Refusing storage key ${key}`);
   }
   return key;

@@ -8,7 +8,8 @@ import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
 import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
-import { accessFromBalances, creditBalances, languageAllowed } from "@/lib/tiers";
+import { accessFromBalances, creditBalances, highestTier, languageAllowed } from "@/lib/tiers";
+import { normalizeAspect } from "@/lib/perks";
 import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
 import { draftAllowed } from "@/lib/draft-limit";
 import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
   if (!access.extendedVoices && !isPack1Voice(voiceChoice)) voiceChoice = defaultVoice();
   const voice = storedVoiceId(languages[0] ?? "en", voiceChoice);
   const musicId = access.music ? requested : DEFAULT_MUSIC;
+  const aspect = normalizeAspect(highestTier(balances), String(form.get("aspect") ?? ""));
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
   try {
     if (tab !== "website") {
@@ -72,6 +74,7 @@ export async function POST(request: Request) {
         slides: outline.slides,
         scriptSource: docx ? "url" : "upload",
         maxSeconds: access.maxSeconds,
+        aspect,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: docx ? "doc" : "ppt" } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
@@ -103,6 +106,7 @@ export async function POST(request: Request) {
         voice,
         musicId,
         uiLocale: locale,
+        aspect,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
@@ -117,6 +121,7 @@ export async function POST(request: Request) {
       uiLocale: locale,
       outline,
       maxSeconds: access.maxSeconds,
+      aspect,
     });
     await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);

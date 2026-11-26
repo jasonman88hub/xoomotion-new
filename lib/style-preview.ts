@@ -44,16 +44,23 @@ export function styleGrade(style: NarrationStyle) {
   return { brightness: 0.9, saturation: 0.8 };
 }
 
-export async function styleFramePng(style: NarrationStyle, png: Buffer, caption: string, width: number, height: number) {
+export async function styleFramePng(
+  style: NarrationStyle,
+  png: Buffer,
+  caption: string,
+  width: number,
+  height: number,
+  captionLift = 0,
+) {
   const plate = await sharp(png).resize(width, height, { fit: "cover", position: "attention" }).modulate(styleGrade(style)).png().toBuffer();
-  const overlay = Buffer.from(frameSvg(style, oneLine(caption), width, height));
+  const overlay = Buffer.from(frameSvg(style, oneLine(caption), width, height, captionLift));
   return sharp(plate).composite([{ input: overlay, top: 0, left: 0 }]).png().toBuffer();
 }
 
-function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height = HEIGHT) {
+function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height = HEIGHT, captionLift = 0) {
   const text = xml(caption);
   const sx = (value: number) => Math.round((value * width) / WIDTH);
-  const sy = (value: number) => Math.round((value * height) / HEIGHT);
+  const sy = (value: number) => Math.max(0, Math.round((value * height) / HEIGHT) - captionLift);
   const font = (value: number) => Math.max(14, sy(value));
   if (style === "friendly") {
     return `<?xml version="1.0" encoding="UTF-8"?>

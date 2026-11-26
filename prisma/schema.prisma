@@ -26,6 +26,8 @@ model User {
   adminNote        String?
   adminTag         String?
   emailVerified    Boolean        @default(true)
+  logoKey          String?
+  brandColor       String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -170,6 +172,9 @@ model Job {
   progress      Int      @default(0)
   outputJson    String?
   creditCharged Boolean  @default(false)
+  aspect        String   @default("both")
+  freeRegenUsed Boolean  @default(false)
+  regenPending  Boolean  @default(false)
   ttsProvider   String?
   uiLocale      String   @default("en")
   createdAt     DateTime @default(now())

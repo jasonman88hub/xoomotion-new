@@ -134,6 +134,9 @@ async function NewVideo({
         upgrade={dictionary.office.upgrade}
         upgradeHref={`/${locale}#pricing`}
         lengthLabel={access.maxSeconds === 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}
+        brandOpen={access.languages === "all"}
+        logoUrl={gate.user.logoKey ? "/api/account/brand" : null}
+        brandColor={gate.user.brandColor}
       />
     </AppShell>
   );

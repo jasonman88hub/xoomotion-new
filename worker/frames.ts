@@ -14,6 +14,7 @@ export async function frameScene(input: {
   language?: string;
   style?: NarrationStyle;
   box?: Box | null;
+  captionLift?: number;
 }) {
   const framed = await styleFramePng(
     input.style ?? "professional",
@@ -21,6 +22,7 @@ export async function frameScene(input: {
     input.caption,
     input.size.width,
     input.size.height,
+    input.captionLift ?? 0,
   );
   if (!input.box) return framed;
   const highlight = Buffer.from(
@@ -37,8 +39,10 @@ export async function endCardPng(input: {
   logoText: string;
   language?: string;
   logoPng?: Buffer | null;
+  accent?: string;
 }) {
   const { width, height } = input.size;
+  const accent = /^#[0-9a-fA-F]{6}$/.test(input.accent ?? "") ? input.accent : "#2563eb";
   const rtl = textDirection(input.language) === "rtl";
   const portrait = height > width;
   const segmented = /[\u0E00-\u0E7F\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(input.headline);
@@ -55,7 +59,7 @@ export async function endCardPng(input: {
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#07111f"/>
-  <rect x="48" y="48" width="${width - 96}" height="${height - 96}" rx="28" fill="none" stroke="#2563eb" stroke-width="4"/>
+  <rect x="48" y="48" width="${width - 96}" height="${height - 96}" rx="28" fill="none" stroke="${accent}" stroke-width="4"/>
   <text x="96" y="${Math.round(height * 0.32)}" fill="#67e8f9" font-family="${captionFontFamily}" font-size="${portrait ? 24 : 28}" letter-spacing="4">${xml(input.logoText)}</text>
   ${headline}
   <text ${ltrAnchor(rtl, anchorX)} y="${Math.round(height * 0.68)}" fill="#f4efe6" font-family="${captionFontFamily}" font-size="${portrait ? 28 : 32}">${xml(input.url)}</text>
@@ -67,6 +71,16 @@ export async function endCardPng(input: {
     image = sharp(await image.toBuffer()).composite([{ input: logo, top: 80, left: width - 280 }]);
   }
   return image.png().toBuffer();
+}
+
+export async function madeWithPng(size: FrameSize) {
+  const { width, height } = size;
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#07111f"/>
+  <text x="${width / 2}" y="${height / 2}" fill="#f8fafc" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="${height > width ? 42 : 48}" text-anchor="middle">Made with XOOMOTION</text>
+</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
 function captionSvg(input: { width: number; height: number; caption: string; language?: string; box?: Box | null }) {

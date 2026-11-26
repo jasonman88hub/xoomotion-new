@@ -154,11 +154,26 @@ async function Job({
           {dictionary.job.failed} {job.error}
         </p>
       ) : null}
+      <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <li>{job.aspect === "both" ? (locale === "zh-CN" ? "横版+竖版同时出" : "16:9 and 9:16 together") : job.aspect}</li>
+        <li>{locale === "zh-CN" ? "自动字幕文件 SRT" : "SRT subtitle file"}</li>
+        <li>{locale === "zh-CN" ? "旁白文稿可修改" : "Narration can be edited before render"}</li>
+        <li>
+          {access.languages === "two"
+            ? locale === "zh-CN"
+              ? "含 XOOMOTION 片尾"
+              : "End card: Made with XOOMOTION"
+            : locale === "zh-CN"
+              ? "无水印片尾"
+              : "No XOOMOTION end card"}
+        </li>
+        {access.languages !== "two" ? <li>{locale === "zh-CN" ? "免费重做一次" : "One free re-generate"}{job.freeRegenUsed ? (locale === "zh-CN" ? "（已使用）" : " (used)") : ""}</li> : null}
+      </ul>
       {output.files.length > 0 ? (
         <section className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-4">
           <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.downloads}</h2>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            {output.files.map((file) => (
+            {output.files.filter((file) => file.format !== "srt").map((file) => (
               <article key={file.name}>
                 <p className="text-sm font-medium text-slate-800">
                   {file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
@@ -168,6 +183,14 @@ async function Job({
             ))}
           </div>
           <DownloadLinks dictionary={dictionary} files={output.files} />
+          {(job.status === "done" || job.status === "failed") && !job.freeRegenUsed ? (
+            <form action={`/api/jobs/${job.id}/render`} method="post" className="mt-4">
+              <input type="hidden" name="locale" value={locale} />
+              <button type="submit" className="rounded-full bg-[#2563EB] px-4 py-2 text-sm font-medium text-white">
+                {locale === "zh-CN" ? "免费重做一次" : "Re-generate once, free"}
+              </button>
+            </form>
+          ) : null}
         </section>
       ) : null}
       {script ? (

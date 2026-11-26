@@ -102,7 +102,7 @@ export function DownloadLinks({
           href={file.href}
           className="rounded-full border border-[#BFDBFE] px-3 py-1.5 text-xs font-medium text-[#1D4ED8]"
         >
-          {file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
+          {file.format === "srt" ? "SRT" : file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
         </a>
       ))}
     </div>

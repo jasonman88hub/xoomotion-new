@@ -36,7 +36,7 @@ test("footer keeps the membership line, XOOMOTION copyright, and no personal con
   assert.match(en.footer.blurb, /product demo videos/);
   assert.match(en.footer.blurb, /startup explainer videos/);
   assert.match(en.footer.blurb, /marketing videos for SMBs and brands/);
-  assert.match(en.footer.blurb, /English, Chinese, Thai, Vietnamese/);
+  assert.match(en.footer.blurb, /English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, Portuguese, Arabic, Russian, Swedish, Thai, and Vietnamese/);
   assert.match(en.footer.blurb, /fast turnaround/);
   assert.doesNotMatch(en.footer.blurb, /\d/);
   assert.match(zhCN.footer.blurb, /多语言 AI 视频平台/);

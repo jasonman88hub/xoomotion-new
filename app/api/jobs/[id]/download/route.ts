@@ -39,7 +39,7 @@ export async function GET(
   const full = path.join(jobDir(job.id), name);
   const info = await stat(full);
   const headers = new Headers({
-    "content-type": "video/mp4",
+    "content-type": name.endsWith(".srt") ? "application/x-subrip" : "video/mp4",
     "accept-ranges": "bytes",
     "content-disposition": `${download ? "attachment" : "inline"}; filename="${name}"`,
   });

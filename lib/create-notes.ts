@@ -11,6 +11,12 @@ export type CreateCopy = {
   music: string;
   credits: string;
   generate: string;
+  perks: string[];
+  aspectTitle: string;
+  aspectBoth: string;
+  aspectOne: string;
+  brandTitle: string;
+  brandLocked: string;
 };
 
 const en: Record<CreateTier, CreateCopy> = {
@@ -30,6 +36,12 @@ const en: Record<CreateTier, CreateCopy> = {
     music: "Music",
     credits: "Videos left",
     generate: "Generate",
+    perks: ["One aspect: 16:9 or 9:16", "SRT subtitle file", "Edit the narration before render", "End card: Made with XOOMOTION"],
+    aspectTitle: "Aspect",
+    aspectBoth: "16:9 and 9:16 are delivered together on the $24.90 and $59.90 packs.",
+    aspectOne: "This pack delivers one shape. Pick landscape or portrait.",
+    brandTitle: "Brand",
+    brandLocked: "A logo and brand colour need the $59.90 pack.",
   },
   pack3: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
@@ -47,6 +59,12 @@ const en: Record<CreateTier, CreateCopy> = {
     music: "Music",
     credits: "Videos left",
     generate: "Generate",
+    perks: ["16:9 and 9:16 together", "SRT subtitle file", "Edit the narration before render", "One free re-generate", "No XOOMOTION end card"],
+    aspectTitle: "Aspect",
+    aspectBoth: "16:9 and 9:16 are delivered together.",
+    aspectOne: "This pack delivers one shape.",
+    brandTitle: "Brand",
+    brandLocked: "A logo and brand colour need the $59.90 pack.",
   },
   pack6: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
@@ -64,6 +82,12 @@ const en: Record<CreateTier, CreateCopy> = {
     music: "Music",
     credits: "Videos left",
     generate: "Generate",
+    perks: ["16:9 and 9:16 together", "SRT subtitle file", "Edit the narration before render", "One free re-generate", "No XOOMOTION end card", "Your logo and brand colour"],
+    aspectTitle: "Aspect",
+    aspectBoth: "16:9 and 9:16 are delivered together.",
+    aspectOne: "This pack delivers one shape.",
+    brandTitle: "Brand",
+    brandLocked: "A logo and brand colour need the $59.90 pack.",
   },
 };
 
@@ -84,6 +108,12 @@ const zh: Record<CreateTier, CreateCopy> = {
     music: "音乐",
     credits: "剩余视频",
     generate: "生成",
+    perks: ["只出一种画幅：16:9 或 9:16", "自动字幕文件 SRT", "旁白文稿可修改", "含 XOOMOTION 片尾"],
+    aspectTitle: "画幅",
+    aspectBoth: "$24.90 和 $59.90 会同时给出横版和竖版。",
+    aspectOne: "这个额度包只出一种画幅。请选择横版或竖版。",
+    brandTitle: "品牌",
+    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
   },
   pack3: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
@@ -101,6 +131,12 @@ const zh: Record<CreateTier, CreateCopy> = {
     music: "音乐",
     credits: "剩余视频",
     generate: "生成",
+    perks: ["横版+竖版同时出", "自动字幕文件 SRT", "旁白文稿可修改", "免费重做一次", "无水印片尾"],
+    aspectTitle: "画幅",
+    aspectBoth: "横版 16:9 和竖版 9:16 会一起交付。",
+    aspectOne: "这个额度包只出一种画幅。",
+    brandTitle: "品牌",
+    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
   },
   pack6: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
@@ -118,6 +154,12 @@ const zh: Record<CreateTier, CreateCopy> = {
     music: "音乐",
     credits: "剩余视频",
     generate: "生成",
+    perks: ["横版+竖版同时出", "自动字幕文件 SRT", "旁白文稿可修改", "免费重做一次", "无水印片尾", "上传自己的 Logo 和品牌色"],
+    aspectTitle: "画幅",
+    aspectBoth: "横版 16:9 和竖版 9:16 会一起交付。",
+    aspectOne: "这个额度包只出一种画幅。",
+    brandTitle: "品牌",
+    brandLocked: "上传 Logo 和品牌色需要 $59.90 额度包。",
   },
 };
 

@@ -16,15 +16,19 @@ import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
 import { concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
-import { endCardPng, frameScene, type FrameSize } from "@/worker/frames";
+import { endCardPng, frameScene, madeWithPng, type FrameSize } from "@/worker/frames";
+import { captionLiftFor, stampLogo } from "@/worker/logo";
 import { synthesize } from "@/worker/tts";
+import { aspectsForJob, brandKitTier, xoomotionEndCard, type Aspect as PerkAspect } from "@/lib/perks";
+import { buildSrt } from "@/lib/srt";
+import { readBrandLogo } from "@/lib/brand-store";
 
 const formats = {
   "16:9": { width: 1920, height: 1080 },
   "9:16": { width: 1080, height: 1920 },
 } as const;
 
-type Aspect = keyof typeof formats;
+type Aspect = PerkAspect;
 
 export async function renderJob(jobId: string) {
   const prisma = getPrisma();
@@ -57,6 +61,11 @@ export async function renderJob(jobId: string) {
       orderBy: { createdAt: "desc" },
     });
     const durationCap = maxVideoSeconds(charge?.tier);
+    const watermark = xoomotionEndCard(charge?.tier);
+    const aspects = aspectsForJob(charge?.tier, job.aspect) ;
+    const owner = await prisma.user.findUnique({ where: { id: job.userId } });
+    const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
+    const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
     if (!scriptFitsLimit(script, durationCap).ok) {
       throw new Error(`The script is too long. This video must be ${durationCap}s or shorter, including the end card.`);
     }
@@ -71,15 +80,16 @@ export async function renderJob(jobId: string) {
     const deckPath =
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
     const slides = deckPath ? await deckFrames(deckPath, dir) : [];
-    const files: { name: string; language: string; format: Aspect }[] = [];
+    const files: { name: string; language: string; format: Aspect | "srt" }[] = [];
     let ttsProvider = "espeak";
     const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
     let done = 0;
 
     for (const version of script.versions) {
       const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
-      const logo = job.logoFile ? await readFile(job.logoFile).catch(() => null) : null;
-      for (const aspect of Object.keys(formats) as Aspect[]) {
+      const cues: { start: number; end: number; text: string }[] = [];
+      let cueCursor = explainerTune.openCardSec;
+      for (const aspect of aspects) {
         const size = formats[aspect];
         const openPng = await endCardPng({
           size,
@@ -88,10 +98,10 @@ export async function renderJob(jobId: string) {
           contact: version.endCard.contact,
           logoText: version.endCard.logoText,
           language: version.language,
-          logoPng: logo,
+          accent,
         });
         const openPath = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.png`);
-        await writeFile(openPath, openPng);
+        await writeFile(openPath, brandLogo ? await stampLogo(openPng, brandLogo, size.width, size.height) : openPng);
         const openClip = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.mp4`);
         await encodeHold({
           imagePath: openPath,
@@ -112,12 +122,16 @@ export async function renderJob(jobId: string) {
         });
         ttsProvider = spoken.provider;
         spokenSeconds += await probeDuration(spoken.path);
-        if (spokenSeconds + explainerTune.openCardSec + explainerTune.endCardSec > durationCap) {
+        const tail = explainerTune.endCardSec + (watermark ? 2 : 0);
+        if (spokenSeconds + explainerTune.openCardSec + tail > durationCap) {
           throw new Error(
-            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + explainerTune.endCardSec)}s. This video must be ${durationCap}s or shorter, including the end card.`,
+            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${durationCap}s or shorter, including the end card.`,
           );
         }
-        for (const aspect of Object.keys(formats) as Aspect[]) {
+        const sceneStart = cueCursor;
+        cueCursor += await probeDuration(spoken.path);
+        cues.push({ start: sceneStart, end: cueCursor, text: scene.caption || scene.narration });
+        for (const aspect of aspects) {
           const size = formats[aspect];
           const raw = await capture(
             job.sourceType,
@@ -130,14 +144,17 @@ export async function renderJob(jobId: string) {
             browser,
             narrationStyle,
           );
-          const framed = await frameScene({
+          const lift = brandLogo ? captionLiftFor(size.width, size.height) : 0;
+          const framedBase = await frameScene({
             png: raw.png,
             caption: scene.caption,
             size,
             language: version.language,
             style: narrationStyle,
             box: raw.box,
+            captionLift: lift,
           });
+          const framed = brandLogo ? await stampLogo(framedBase, brandLogo, size.width, size.height) : framedBase;
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
           await writeFile(imagePath, framed);
           const clip = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.mp4`);
@@ -158,7 +175,10 @@ export async function renderJob(jobId: string) {
         });
       }
 
-      for (const aspect of Object.keys(formats) as Aspect[]) {
+      const srtName = `subtitles-${version.language}.srt`;
+      await writeFile(path.join(dir, srtName), buildSrt(cues));
+      files.push({ name: srtName, language: version.language, format: "srt" });
+      for (const aspect of aspects) {
         const size = formats[aspect];
         const card = await endCardPng({
           size,
@@ -167,10 +187,10 @@ export async function renderJob(jobId: string) {
           contact: version.endCard.contact,
           logoText: version.endCard.logoText,
           language: version.language,
-          logoPng: logo,
+          accent,
         });
         const cardPath = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.png`);
-        await writeFile(cardPath, card);
+        await writeFile(cardPath, brandLogo ? await stampLogo(card, brandLogo, size.width, size.height) : card);
         const cardClip = path.join(dir, `end-${version.language}-${aspect.replace(":", "x")}.mp4`);
         await encodeHold({
           imagePath: cardPath,
@@ -180,6 +200,14 @@ export async function renderJob(jobId: string) {
           seconds: explainerTune.endCardSec,
         });
         clips[aspect].push(cardClip);
+        if (watermark) {
+          const mark = await madeWithPng(size);
+          const markPath = path.join(dir, `mark-${version.language}-${aspect.replace(":", "x")}.png`);
+          await writeFile(markPath, brandLogo ? await stampLogo(mark, brandLogo, size.width, size.height) : mark);
+          const markClip = path.join(dir, `mark-${version.language}-${aspect.replace(":", "x")}.mp4`);
+          await encodeHold({ imagePath: markPath, outputPath: markClip, width: size.width, height: size.height, seconds: 2 });
+          clips[aspect].push(markClip);
+        }
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
         const full = path.join(dir, name);
         await concatCrossfade(clips[aspect], full);
@@ -198,19 +226,19 @@ export async function renderJob(jobId: string) {
     // must not end with the customer holding both the refund and the video.
     const finished = await prisma.job.updateMany({
       where: { id: job.id, status: "rendering" },
-      data: {
+        data: {
         status: "done",
         progress: 100,
         ttsProvider,
         outputJson: JSON.stringify({ files }),
         error: null,
+        regenPending: false,
       },
     });
     if (finished.count !== 1) {
       console.log(`Job ${job.id} changed status during render; output discarded`);
       return { dir, files: [], ttsProvider };
     }
-    const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     if (owner?.email) {
       await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id, locale: job.uiLocale }).catch(() => undefined);
     }

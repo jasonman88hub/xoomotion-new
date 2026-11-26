@@ -56,6 +56,9 @@ export function CreateStudio({
   lengthLabel,
   musicFiles,
   sampleLabel,
+  brandOpen,
+  logoUrl,
+  brandColor,
 }: {
   locale: Locale;
   tab: SourceKind;
@@ -94,6 +97,9 @@ export function CreateStudio({
   upgrade: string;
   upgradeHref: string;
   lengthLabel: string;
+  brandOpen: boolean;
+  logoUrl: string | null;
+  brandColor: string | null;
 }) {
   const copy = createCopy(locale, tier);
   const fallback = pack1Language(locale) ? locale : "en";
@@ -104,15 +110,18 @@ export function CreateStudio({
   const [language, setLanguage] = useState<VideoLanguage>(initialLanguage);
   const [musicId, setMusicId] = useState<MusicId>("tech");
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
   const steps: CreateStep[] = ["source", "style", "voice", "language", "music"];
 
   return (
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-4">
       <form id="create-video" action="/api/jobs" method="post" encType="multipart/form-data" className="grid gap-4">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="sourceType" value={tab} />
         <input type="hidden" name="music" value={musicId} />
         <input type="hidden" name="languages" value={language} />
+        <input type="hidden" name="aspect" value={tier === "pack1" ? aspect : "both"} />
         {steps.map((step, index) => (
           <section key={step} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <h2 className="font-display text-xl font-semibold text-slate-900">
@@ -124,6 +133,7 @@ export function CreateStudio({
               ))}
             </ul>
             {step === "source" ? (
+              <>
               <SourceStep
                 locale={locale}
                 tab={tab}
@@ -137,6 +147,21 @@ export function CreateStudio({
                 urlLabel={urlLabel}
                 fileLabel={fileLabel}
               />
+              {tier === "pack1" ? (
+                <fieldset className="mt-4 grid gap-2 text-sm">
+                  <legend className="font-medium text-slate-800">{copy.aspectTitle}</legend>
+                  <p className="text-slate-600">{copy.aspectOne}</p>
+                  {(["16:9", "9:16"] as const).map((value) => (
+                    <label key={value} className="flex items-center gap-2">
+                      <input type="radio" checked={aspect === value} onChange={() => setAspect(value)} />
+                      {value}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <p className="mt-4 text-sm text-slate-600">{copy.aspectBoth}</p>
+              )}
+              </>
             ) : null}
             {step === "style" ? (
               <div className="mt-4 grid gap-4">
@@ -257,11 +282,48 @@ export function CreateStudio({
           </section>
         ))}
       </form>
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+        <h2 className="font-display text-xl font-semibold text-slate-900">{copy.brandTitle}</h2>
+        {brandOpen ? (
+          <form action="/api/account/brand" method="post" encType="multipart/form-data" className="mt-3 grid gap-3">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="next" value={`/${locale}/dashboard/new`} />
+            {logoUrl ? <img src={logoUrl} alt="" className="h-16 w-16 rounded-lg border border-[#E2E8F0] object-contain" /> : null}
+            <label className="text-sm text-slate-700">
+              Logo
+              <input name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="mt-1 block w-full text-sm" />
+            </label>
+            <label className="text-sm text-slate-700">
+              <input name="brandColor" type="color" defaultValue={brandColor ?? "#2563eb"} className="mr-2 h-9 w-14" />
+              {brandColor ?? "#2563eb"}
+            </label>
+            <div className="flex gap-2">
+              <Button type="submit">{logoUrl ? "Replace" : "Upload"}</Button>
+              {logoUrl ? (
+                <Button type="submit" name="remove" value="1" variant="outline">
+                  Remove
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        ) : (
+          <p className="mt-3 text-sm text-slate-500">
+            {copy.brandLocked}{" "}
+            <a href={upgradeHref} className="font-medium text-[#2563EB] underline">
+              {upgrade}
+            </a>
+          </p>
+        )}
+      </section>
+      </div>
       <aside className="rounded-2xl border border-[#BFDBFE] bg-white p-5 lg:sticky lg:top-6">
         <h2 className="font-display text-xl font-semibold text-slate-900">{copy.summary}</h2>
         <Image src={frames[style]} alt="" width={1280} height={720} className="mt-3 aspect-video h-auto w-full rounded-xl object-cover" />
         <p className="mt-3 inline-flex rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-medium text-[#1D4ED8]">{lengthLabel}</p>
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
+          {copy.perks.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
           <li>
             {copy.style}: {styleNames[style]}
           </li>

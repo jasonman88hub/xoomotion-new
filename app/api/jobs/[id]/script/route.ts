@@ -5,6 +5,8 @@ import { readStoredScript, saveScript } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { storedScriptSchema, type VideoLanguage } from "@/lib/script/types";
+import { scriptFitsLimit } from "@/lib/duration";
+import { getCreditAccess } from "@/lib/tiers";
 
 export async function POST(
   request: Request,
@@ -44,6 +46,10 @@ export async function POST(
   const parsed = storedScriptSchema.safeParse({ ...stored, versions });
   if (!parsed.success) {
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=script`), 303);
+  }
+  const access = await getCreditAccess(user.id, user.credits);
+  if (!scriptFitsLimit(parsed.data, access.maxSeconds).ok) {
+    return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=length`), 303);
   }
   await saveScript(id, user.id, parsed.data);
   await recordEvent({ type: "script_edit", userId: user.id, jobId: id, meta: { scenes: parsed.data.versions.reduce((sum, version) => sum + version.scenes.length, 0) } });

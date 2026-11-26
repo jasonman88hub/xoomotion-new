@@ -71,6 +71,7 @@ export async function createDraftJob(input: {
   /** Word documents use the website script (headings), not slide frames. */
   scriptSource?: "url" | "upload";
   maxSeconds?: number;
+  aspect?: string;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -97,6 +98,7 @@ export async function createDraftJob(input: {
       languages: JSON.stringify(input.languages),
       voice: input.voice,
       musicId: input.musicId ?? "tech",
+      aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
       status: "script_ready",
       scriptJson: JSON.stringify(variants.professional),
@@ -124,8 +126,9 @@ export async function createBrowsingJob(input: {
   sourceUrl: string;
   languages: VideoLanguage[];
   voice?: string;
-  musicId?: string | null;
+      musicId?: string | null;
   uiLocale?: string;
+  aspect?: string;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -138,6 +141,7 @@ export async function createBrowsingJob(input: {
       languages: JSON.stringify(input.languages),
       voice: input.voice,
       musicId: input.musicId ?? "tech",
+      aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
       status: "browsing",
       progress: 0,
@@ -305,6 +309,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
                 languages: job.languages,
                 voice: job.voice,
                 musicId: job.musicId,
+                aspect: job.aspect,
                 uiLocale: job.uiLocale,
                 ...data,
               },
@@ -340,6 +345,23 @@ export async function queueRender(jobId: string, userId: string) {
     if (job.status === "queued" || job.status === "rendering") {
       return { ok: true as const, job };
     }
+    if ((job.status === "done" || job.status === "failed") && !job.freeRegenUsed) {
+      const spent = await tx.creditLedger.findFirst({
+        where: { jobId, reason: "render", delta: { lt: 0 } },
+        orderBy: { createdAt: "desc" },
+      });
+      if (spent?.tier === "pack3" || spent?.tier === "pack6") {
+        const claimed = await tx.job.updateMany({
+          where: { id: jobId, userId, freeRegenUsed: false, status: job.status },
+          data: { status: "queued", freeRegenUsed: true, regenPending: true, error: null, progress: 0 },
+        });
+        if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
+        const updated = await tx.job.findUniqueOrThrow({ where: { id: jobId } });
+        await recordEvent({ type: "render", userId, jobId, meta: { regen: true } });
+        return { ok: true as const, job: updated };
+      }
+      return { ok: false as const, reason: "tier" as const };
+    }
     const balances = await creditBalances(tx, userId, user.credits);
     const allocation = allocateCredits(balances, [durationTier]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
@@ -368,6 +390,10 @@ export async function refundRenderCredit(jobId: string) {
   await prisma.$transaction(async (tx) => {
     const job = await tx.job.findUnique({ where: { id: jobId } });
     if (!job?.creditCharged) return;
+    if (job.regenPending) {
+      await tx.job.updateMany({ where: { id: jobId, regenPending: true }, data: { regenPending: false } });
+      return;
+    }
     // Flip the flag first so a worker failure and an admin cancel cannot both refund.
     const flipped = await tx.job.updateMany({ where: { id: jobId, creditCharged: true }, data: { creditCharged: false } });
     if (flipped.count !== 1) return;
