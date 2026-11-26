@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Browser } from "puppeteer-core";
 import sharp from "sharp";
 import { sendVideoReadyEmail } from "@/lib/email";
+import { notifyJobFailed } from "@/lib/job-mail";
 import { scriptFitsLimit } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
@@ -22,6 +23,7 @@ import { synthesize } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, xoomotionEndCard, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
 import { readBrandLogo } from "@/lib/brand-store";
+import { previewFileName } from "@/lib/style-preview";
 
 const formats = {
   "16:9": { width: 1920, height: 1080 },
@@ -39,10 +41,11 @@ export async function renderJob(jobId: string) {
   // into "queued" (purchaseStyles, queueRender) sets creditCharged in the same
   // transaction as the ledger debit.
   if (!job.creditCharged) {
-    await prisma.job.updateMany({
+    const failed = await prisma.job.updateMany({
       where: { id: job.id, status: { in: ["queued", "rendering"] } },
       data: { status: "failed", error: "This video was not paid for.", progress: 0 },
     });
+    if (failed.count === 1) await notifyJobFailed(job.id, false);
     throw new Error(`Job ${job.id} has no credit charge; refusing to render`);
   }
   const script = storedScriptSchema.parse(JSON.parse(job.scriptJson));
@@ -240,16 +243,25 @@ export async function renderJob(jobId: string) {
       return { dir, files: [], ttsProvider };
     }
     if (owner?.email) {
-      await sendVideoReadyEmail({ to: owner.email, title: job.title, jobId: job.id, locale: job.uiLocale }).catch(() => undefined);
+      const thumbnailPng = await readPreviewPng(job.id, job.previewJson, narrationStyle);
+      await sendVideoReadyEmail({
+        to: owner.email,
+        title: job.title,
+        jobId: job.id,
+        locale: job.uiLocale,
+        files,
+        thumbnailPng,
+      }).catch(() => undefined);
     }
     return { dir, files, ttsProvider };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed";
-    await refundRenderCredit(job.id);
-    await prisma.job.updateMany({
+    const creditRefunded = await refundRenderCredit(job.id);
+    const failed = await prisma.job.updateMany({
       where: { id: job.id, status: "rendering" },
       data: { status: "failed", error: message.slice(0, 2000), progress: 0 },
     });
+    if (failed.count === 1) await notifyJobFailed(job.id, creditRefunded);
     throw error;
   } finally {
     await browser?.close();
@@ -316,6 +328,27 @@ async function sharpBlank(size: FrameSize) {
   })
     .png()
     .toBuffer();
+}
+
+async function readPreviewPng(jobId: string, previewJson: string | null, style: NarrationStyle) {
+  try {
+    const name = previewFileName(style);
+    try {
+      return await readFile(path.join(jobDir(jobId), name));
+    } catch {
+      // The preview may live in object storage instead of the render directory.
+    }
+    let key = `jobs/${jobId}/${name}`;
+    if (previewJson) {
+      const parsed = JSON.parse(previewJson) as Record<string, unknown>;
+      const stored = parsed[style];
+      if (typeof stored === "string" && stored.startsWith("jobs/")) key = stored;
+    }
+    const bytes = await readStoredObject(key).catch(() => null);
+    return bytes?.length ? bytes : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function displayUrl(value: string) {

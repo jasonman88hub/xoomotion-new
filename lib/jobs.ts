@@ -404,7 +404,9 @@ export async function queueRender(
         await recordEvent({ type: "render", userId, jobId, meta: { regen: true } });
         return { ok: true as const, job: updated };
       }
-      return { ok: false as const, reason: "tier" as const };
+      // A finished $9.90 video has no free retry. A failed video already returned its
+      // credit, so the button on the job page spends one credit and queues again.
+      if (job.status === "done") return { ok: false as const, reason: "tier" as const };
     }
     const allocation = allocateCredits(balances, [durationTier]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
@@ -429,17 +431,17 @@ export async function queueRender(
 
 export async function refundRenderCredit(jobId: string) {
   const prisma = getPrisma();
-  if (!prisma) return;
-  await prisma.$transaction(async (tx) => {
+  if (!prisma) return false;
+  return prisma.$transaction(async (tx) => {
     const job = await tx.job.findUnique({ where: { id: jobId } });
-    if (!job?.creditCharged) return;
+    if (!job?.creditCharged) return false;
     if (job.regenPending) {
       await tx.job.updateMany({ where: { id: jobId, regenPending: true }, data: { regenPending: false } });
-      return;
+      return false;
     }
     // Flip the flag first so a worker failure and an admin cancel cannot both refund.
     const flipped = await tx.job.updateMany({ where: { id: jobId, creditCharged: true }, data: { creditCharged: false } });
-    if (flipped.count !== 1) return;
+    if (flipped.count !== 1) return false;
     await tx.user.update({
       where: { id: job.userId },
       data: { credits: { increment: 1 } },
@@ -452,6 +454,7 @@ export async function refundRenderCredit(jobId: string) {
       data: { userId: job.userId, delta: 1, tier: spent?.tier ?? "pack1", reason: "render_failed", jobId },
     });
     await recordEvent({ type: "refund", userId: job.userId, jobId, meta: { reason: "render_failed" } });
+    return true;
   });
 }
 

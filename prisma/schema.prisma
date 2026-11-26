@@ -177,8 +177,9 @@ model Job {
   freeRegenUsed Boolean  @default(false)
   regenPending  Boolean  @default(false)
   ttsProvider   String?
-  uiLocale      String   @default("en")
-  createdAt     DateTime @default(now())
+  uiLocale         String   @default("en")
+  failureEmailSent Boolean  @default(false)
+  createdAt        DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([status, createdAt])

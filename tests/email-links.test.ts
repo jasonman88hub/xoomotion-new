@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { EMAIL_LOGO_LOCKUP, EMAIL_LOGO_LOCKUP_DARK, EMAIL_LOGO_MARK } from "@/lib/email-layout";
 import {
   emailOriginFrom,
-  hrefsIn,
   renderMagicEmail,
   renderPurchaseEmail,
   renderResetEmail,
   renderVerifyEmail,
+  renderVideoFailedEmail,
   renderVideoReadyEmail,
   type RenderedEmail,
 } from "@/lib/email-links";
@@ -25,19 +26,13 @@ test("email origin ignores a stale preview SITE_URL and a missing worker host", 
   assert.equal(emailOriginFrom(production), "https://xoomotion.com");
   assert.equal(emailOriginFrom(preview), "https://xoomotion-pr.vercel.app");
   assert.equal(emailOriginFrom(worker), "https://xoomotion.com");
-  assert.equal(
-    emailOriginFrom({ ...worker, SITE_URL: "https://xoomotion.com/" }),
-    "https://xoomotion.com",
-  );
-  assert.equal(
-    emailOriginFrom({ ...worker, SITE_URL: "https://xoomotion-worker.fly.dev" }),
-    "https://xoomotion.com",
-  );
+  assert.equal(emailOriginFrom({ ...worker, SITE_URL: "https://xoomotion.com/" }), "https://xoomotion.com");
+  assert.equal(emailOriginFrom({ ...worker, SITE_URL: "https://xoomotion-worker.fly.dev" }), "https://xoomotion.com");
   assert.equal(emailOriginFrom({ NODE_ENV: "production", SITE_URL: "http://127.0.0.1:43123" }), "https://xoomotion.com");
   assert.equal(emailOriginFrom({}), "http://127.0.0.1:43123");
 });
 
-test("every transactional email links to a real absolute route", () => {
+test("every transactional email is bilingual and links to a real absolute route", () => {
   const origins = [
     ["https://xoomotion.com", production],
     ["https://xoomotion-pr.vercel.app", preview],
@@ -46,23 +41,65 @@ test("every transactional email links to a real absolute route", () => {
     const origin = emailOriginFrom(env);
     for (const locale of ["en", "zh-CN"] as const) {
       const messages = emails(locale, origin);
-      assert.equal(messages.length, 5);
+      assert.equal(messages.length, 6);
       for (const message of messages) {
         assert.equal(message.locale, locale);
-        assert.ok(message.subject.length > 0);
-        const found = hrefsIn(message.text);
-        assert.deepEqual(found, message.links);
-        assert.ok(found.length > 0, message.kind);
-        for (const href of found) {
+        assert.match(message.subject, / · /);
+        assert.match(message.subject, /XOOMOTION/);
+        assert.match(message.subject, /请确认|登录|重置|额度|做好了|没有做完/);
+        assert.match(message.text, /XOOMOTION/);
+        assert.match(message.text, /确认|登录|密码|额度|下载|没有做完/);
+        assert.match(message.html, /确认|登录|密码|额度|下载|没有做完/);
+        assert.match(message.html, /Confirm|Sign in|password|credit|ready|did not finish/);
+        assert.ok(message.html.includes(EMAIL_LOGO_MARK));
+        assert.ok(message.html.includes(EMAIL_LOGO_LOCKUP));
+        assert.ok(message.html.includes(EMAIL_LOGO_LOCKUP_DARK));
+        assert.ok(message.html.includes('width="96"'));
+        assert.ok(message.html.includes('width="480"'));
+        assert.ok(message.html.includes('width="32"'));
+        assert.ok(message.html.includes('alt="XOOMOTION"'));
+        if (locale === "zh-CN") {
+          assert.ok(message.html.indexOf("中文") === -1 || message.html.indexOf("English") > message.html.indexOf("<h1"));
+          assert.ok(message.subject.startsWith("请") || message.subject.startsWith("你的") || message.subject.startsWith("重置"));
+        } else {
+          assert.ok(message.subject.startsWith("Confirm") || message.subject.startsWith("Your") || message.subject.startsWith("Reset"));
+        }
+        const anchors = [...message.html.matchAll(/<a href="([^"]+)"/g)].map((match) => unescape(match[1]));
+        assert.ok(anchors.includes(message.links[0]), message.kind);
+        for (const href of anchors) {
+          if (href.startsWith("mailto:")) {
+            assert.equal(href, "mailto:hello@xoomotion.com");
+            continue;
+          }
           const url = new URL(href);
           assert.equal(url.protocol, "https:");
           assert.equal(url.origin, host);
           assert.equal(routeExists(url), true, href);
+          assert.ok(message.links.includes(href), href);
+        }
+        for (const href of message.links) {
+          assert.ok(message.text.includes(href), href);
+          assert.ok(message.html.includes(href.replaceAll("&", "&amp;")), href);
         }
       }
     }
   }
 });
+
+test("a failed video mentions a refund only when the credit was returned", () => {
+  const refunded = renderVideoFailedEmail("en", "Northline", "job_1", true, "https://xoomotion.com");
+  const kept = renderVideoFailedEmail("zh-CN", "Northline", "job_1", false, "https://xoomotion.com");
+  assert.match(refunded.text, /credit for this video is back/);
+  assert.match(refunded.text, /额度已退回/);
+  assert.equal(refunded.creditRefunded, true);
+  assert.doesNotMatch(kept.text, /credit for this video is back/);
+  assert.doesNotMatch(kept.text, /额度已退回/);
+  assert.equal(kept.creditRefunded, false);
+});
+
+function unescape(value: string) {
+  return value.replaceAll("&amp;", "&").replaceAll("&quot;", '"');
+}
 
 function emails(locale: string, origin: string): RenderedEmail[] {
   return [
@@ -70,19 +107,27 @@ function emails(locale: string, origin: string): RenderedEmail[] {
     renderResetEmail(locale, "reset-token", origin),
     renderMagicEmail(locale, "magic-token", `/${locale}/dashboard/jobs/job_1`, origin),
     renderPurchaseEmail(locale, 3, origin),
-    renderVideoReadyEmail(locale, "Northline", "job_1", origin),
+    renderVideoReadyEmail(locale, "Northline", "job_1", origin, {
+      files: [
+        { name: "landscape-en.mp4", format: "16:9" },
+        { name: "portrait-en.mp4", format: "9:16" },
+        { name: "captions-en.srt", format: "srt" },
+      ],
+      thumbnailUrl: "https://xoomotion.com/brand/og.png",
+    }),
+    renderVideoFailedEmail(locale, "Northline", "job_1", true, origin),
   ];
 }
 
 function routeExists(url: URL) {
   const path = url.pathname;
   if (path === "/api/auth/verify") return existsSync("app/api/auth/verify/route.ts");
-  const locale = path.split("/")[1];
+  if (/^\/api\/jobs\/[^/]+\/download$/.test(path)) return existsSync("app/api/jobs/[id]/download/route.ts");
   const rest = path.split("/").slice(2);
   if (rest[0] === "reset") return existsSync("app/[locale]/reset/page.tsx");
   if (rest[0] === "magic") return existsSync("app/[locale]/magic/page.tsx");
   if (rest[0] === "login") return existsSync("app/[locale]/login/page.tsx");
   if (rest[0] === "dashboard" && rest.length === 1) return existsSync("app/[locale]/dashboard/page.tsx");
   if (rest[0] === "dashboard" && rest[1] === "jobs" && rest[2]) return existsSync("app/[locale]/dashboard/jobs/[id]/page.tsx");
-  return Boolean(locale);
+  return false;
 }

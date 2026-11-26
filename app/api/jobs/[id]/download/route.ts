@@ -4,6 +4,8 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { connection, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { emailLocale } from "@/lib/email-links";
+import { absolute } from "@/lib/redirects";
 import { recordEvent } from "@/lib/events";
 import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
@@ -16,9 +18,14 @@ export async function GET(
   await connection();
   const { id } = await context.params;
   const user = await currentUser();
-  if (!user) return new Response("Sign in required", { status: 401 });
   const prisma = getPrisma();
   if (!prisma) return new Response("Database is not configured", { status: 503 });
+  if (!user) {
+    const job = await prisma.job.findUnique({ where: { id }, select: { uiLocale: true } });
+    const locale = emailLocale(job?.uiLocale);
+    const next = `/${locale}/dashboard/jobs/${id}`;
+    return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);
+  }
   const userId = user.id;
   const job = await prisma.job.findFirst({ where: isAdmin(user) ? { id } : { id, userId } });
   if (!job?.outputJson) return new Response("Not ready", { status: 404 });

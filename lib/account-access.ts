@@ -140,13 +140,13 @@ export function prismaResetStore(userId: string): ResetStore | null {
  * and the caller still shows a generic message. Outside production the link
  * is printed to the server log and never returned to the page.
  */
-export async function deliverAccountLink(input: { to: string; subject: string; text: string; link: string }) {
+export async function deliverAccountLink(input: { to: string; subject: string; text: string; html?: string; link: string }) {
   const key = readEnv("RESEND_API_KEY");
   if (!key || process.env.NODE_ENV !== "production") {
     console.info(`[auth-email] ${input.to} ${input.link}`);
   }
   if (!key) return { sent: false as const };
-  return sendEmail({ to: input.to, subject: input.subject, text: input.text });
+  return sendEmail({ to: input.to, subject: input.subject, text: input.text, html: input.html });
 }
 
 export async function sendVerifyLink(input: { to: string; token: string; locale: string }) {
@@ -155,6 +155,7 @@ export async function sendVerifyLink(input: { to: string; token: string; locale:
     to: input.to,
     subject: message.subject,
     text: message.text,
+    html: message.html,
     link: message.links[0] ?? "",
   });
 }
@@ -165,6 +166,7 @@ export async function sendResetLink(input: { to: string; token: string; locale: 
     to: input.to,
     subject: message.subject,
     text: message.text,
+    html: message.html,
     link: message.links[0] ?? "",
   });
 }

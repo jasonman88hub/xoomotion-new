@@ -1,3 +1,4 @@
+import { notifyJobFailed } from "@/lib/job-mail";
 import { completeBrowsingJob } from "@/lib/jobs";
 import { getPrisma } from "@/lib/prisma";
 import { BlockedUrlError } from "@/lib/url-guard";
@@ -18,10 +19,11 @@ export async function browseJob(jobId: string) {
         : error instanceof Error
           ? error.message
           : "Could not read that page";
-    await prisma.job.updateMany({
+    const failed = await prisma.job.updateMany({
       where: { id: job.id, status: "reading" },
       data: { status: "failed", error: message.slice(0, 500), progress: 0 },
     });
+    if (failed.count === 1) await notifyJobFailed(job.id, false);
     console.error(`Browse ${job.id} failed`, message);
   }
 }
