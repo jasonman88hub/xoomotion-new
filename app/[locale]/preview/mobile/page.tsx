@@ -67,7 +67,7 @@ async function Preview({
           initialTab="website"
           url="https://northline.example"
           tier="pack3"
-          credits={2}
+          costLine={dictionary.office.styleCostOne.replace("{count}", "1").replace("{credits}", "2")}
           stylesLocked={false}
           fourVoices
           languageAccess="five"

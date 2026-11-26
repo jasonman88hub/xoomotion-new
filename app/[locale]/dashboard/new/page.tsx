@@ -115,7 +115,7 @@ async function NewVideo({
           initialTab={tab}
           url={query.url ?? ""}
           tier={tierFor(access.languages)}
-          credits={access.total}
+          costLine={dictionary.office.styleCostOne.replace("{count}", "1").replace("{credits}", String(access.total))}
           stylesLocked={!access.styles}
           fourVoices={access.extendedVoices}
           languageAccess={access.languages}

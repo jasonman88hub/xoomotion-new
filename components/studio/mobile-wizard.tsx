@@ -28,7 +28,7 @@ export function MobileWizard({
   initialTab,
   url,
   tier,
-  credits,
+  costLine,
   stylesLocked,
   fourVoices,
   languageAccess,
@@ -54,7 +54,7 @@ export function MobileWizard({
   initialTab: SourceKind;
   url: string;
   tier: "pack1" | "pack3" | "pack6";
-  credits: number;
+  costLine: string;
   stylesLocked: boolean;
   fourVoices: boolean;
   languageAccess: LanguageAccess;
@@ -231,33 +231,6 @@ export function MobileWizard({
       </section>
 
       <section className={step === 2 ? "grid gap-3" : "hidden"}>
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
-          {videoLanguages.map((value) => {
-            const locked = !languageAllowed(value, languageAccess);
-            if (locked) {
-              return (
-                <p key={value} className="flex min-h-12 items-center justify-between border-t border-[#F1F5F9] px-3 text-sm text-slate-400">
-                  <span>{languageNames[value]}</span>
-                  <a href={upgradeHref} className="text-xs font-semibold text-[#2563EB]">
-                    {upgrade}
-                  </a>
-                </p>
-              );
-            }
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setLanguage(value)}
-                className="flex min-h-12 w-full items-center justify-between border-t border-[#F1F5F9] px-3 text-left text-base font-medium first:border-t-0"
-              >
-                {languageNames[value]}
-                {language === value ? <span className="text-[#2563EB]">✓</span> : null}
-              </button>
-            );
-          })}
-        </div>
-        <p className="text-sm leading-6 text-slate-600">{languageHint}</p>
         <div className="grid grid-cols-2 gap-2">
           {voices.map((value) => (
             <button
@@ -274,6 +247,31 @@ export function MobileWizard({
             </button>
           ))}
         </div>
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+          {videoLanguages.filter((value) => languageAllowed(value, languageAccess)).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setLanguage(value)}
+              className="flex min-h-12 w-full items-center justify-between border-t border-[#F1F5F9] px-3 text-left text-base font-medium first:border-t-0"
+            >
+              {languageNames[value]}
+              {language === value ? <span className="text-[#2563EB]">✓</span> : null}
+            </button>
+          ))}
+          {videoLanguages.some((value) => !languageAllowed(value, languageAccess)) ? (
+            <a href={upgradeHref} className="flex min-h-12 items-center justify-between gap-3 border-t border-[#F1F5F9] px-3 text-sm text-slate-500">
+              <span>
+                {videoLanguages
+                  .filter((value) => !languageAllowed(value, languageAccess))
+                  .map((value) => languageNames[value])
+                  .join(", ")}
+              </span>
+              <span className="shrink-0 font-semibold text-[#2563EB]">{upgrade}</span>
+            </a>
+          ) : null}
+        </div>
+        <p className="text-sm leading-6 text-slate-600">{languageHint}</p>
       </section>
 
       <section className={step === 3 ? "grid gap-3" : "hidden"}>
@@ -293,9 +291,7 @@ export function MobileWizard({
             </p>
           ))}
         </article>
-        <p className="text-sm leading-6 text-slate-600">
-          {ui.style}: {styleNames[style]}. {credits}
-        </p>
+        <p className="text-sm leading-6 text-slate-600">{costLine}</p>
         <p className="text-sm leading-6 text-slate-600">{flow.defaults}</p>
       </section>
 
