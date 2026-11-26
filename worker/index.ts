@@ -1,10 +1,17 @@
 import { processOutreachTick } from "@/lib/outreach/process";
-import { loadEnv } from "@/scripts/load-env";
 import { getPrisma } from "@/lib/prisma";
+import { assertEspeakFallbackDisabledInProduction } from "@/lib/voice-policy";
+import { loadEnv } from "@/scripts/load-env";
 import { browseJob } from "@/worker/browse-job";
 import { renderJob } from "@/worker/render-job";
 
 loadEnv();
+try {
+  assertEspeakFallbackDisabledInProduction();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+}
 
 const once = process.argv.includes("--once");
 const pollMs = Number(process.env.WORKER_POLL_MS ?? 4000);

@@ -1,4 +1,5 @@
-import { sendVideoFailedEmail } from "@/lib/email";
+import { sendAdminFailureEmail, sendVideoFailedEmail } from "@/lib/email";
+import { readEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
 
 /** Sends the failure email once per job. A worker retry finds the flag already set. */
@@ -15,15 +16,49 @@ export async function notifyJobFailed(jobId: string, creditRefunded: boolean) {
       where: { id: jobId },
       include: { user: { select: { email: true } } },
     });
-    if (!job?.user.email) return;
-    await sendVideoFailedEmail({
-      to: job.user.email,
-      title: job.title,
-      jobId: job.id,
-      locale: job.uiLocale,
-      creditRefunded,
-    });
+    if (job?.user.email) {
+      await sendVideoFailedEmail({
+        to: job.user.email,
+        title: job.title,
+        jobId: job.id,
+        locale: job.uiLocale,
+        creditRefunded,
+      }).catch(() => undefined);
+    }
+    if (job) {
+      const reason = job.error ?? "";
+      for (const to of await adminAlertRecipients()) {
+        await sendAdminFailureEmail({
+          to,
+          title: job.title,
+          jobId: job.id,
+          reason,
+          creditRefunded,
+        }).catch(() => undefined);
+      }
+    }
   } catch {
     // A missing column or a mail outage must not replace the render error.
   }
+}
+
+async function adminAlertRecipients() {
+  const recipients = new Set<string>();
+  const extra = readEnv("ADMIN_ALERT_EMAIL");
+  if (extra) {
+    for (const part of extra.split(",")) {
+      const email = part.trim();
+      if (email.includes("@")) recipients.add(email);
+    }
+  }
+  const prisma = getPrisma();
+  if (!prisma) return [...recipients];
+  const admins = await prisma.user.findMany({
+    where: { role: { in: ["admin", "superadmin"] }, disabled: false },
+    select: { email: true },
+  });
+  for (const admin of admins) {
+    if (admin.email.includes("@")) recipients.add(admin.email);
+  }
+  return [...recipients];
 }

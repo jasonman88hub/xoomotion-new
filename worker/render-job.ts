@@ -1,13 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "puppeteer-core";
-import sharp from "sharp";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
+import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
 import { scriptFitsLimit } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
+import { musicForRender } from "@/lib/music";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
-import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
@@ -16,8 +16,9 @@ import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
 import { concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
+import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
-import { endCardPng, frameScene, madeWithPng, type FrameSize } from "@/worker/frames";
+import { endCardPng, frameScene, madeWithPng } from "@/worker/frames";
 import { stampLogo } from "@/worker/logo";
 import { synthesize } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, xoomotionEndCard, type Aspect as PerkAspect } from "@/lib/perks";
@@ -63,17 +64,20 @@ export async function renderJob(jobId: string) {
       where: { jobId: job.id, reason: "render", delta: { lt: 0 } },
       orderBy: { createdAt: "desc" },
     });
-    const durationCap = maxVideoSeconds(charge?.tier);
+    const bounds = durationWindow(charge?.tier);
     const watermark = xoomotionEndCard(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
-    if (!scriptFitsLimit(script, durationCap).ok) {
-      throw new Error(`The script is too long. This video must be ${durationCap}s or shorter, including the end card.`);
+    if (!scriptFitsLimit(script, bounds.capSec).ok) {
+      throw new Error(
+        `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
+      );
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
     const bedPath = await materializeMusicBed(job.musicId, dir, job.id);
+    const musicRequired = musicForRender(job.musicId, job.id) !== "none";
     const narrationStyle = job.style && isNarrationStyle(job.style) ? job.style : "professional";
     if (job.sourceType === "url" && storedShots.length === 0) {
       if (!job.sourceUrl) throw new Error("URL jobs need a page address");
@@ -84,7 +88,7 @@ export async function renderJob(jobId: string) {
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
     const slides = deckPath ? await deckFrames(deckPath, dir) : [];
     const files: { name: string; language: string; format: Aspect | "srt" }[] = [];
-    let ttsProvider = "espeak";
+    let ttsProvider: string | null = null;
     const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
     let done = 0;
 
@@ -117,18 +121,26 @@ export async function renderJob(jobId: string) {
       }
       let spokenSeconds = 0;
       for (const [index, scene] of version.scenes.entries()) {
+        const captured = new Map<Aspect, Awaited<ReturnType<typeof capture>>>();
+        for (const aspect of aspects) {
+          const size = formats[aspect];
+          captured.set(
+            aspect,
+            await capture(job.sourceType, job.sourceUrl, slides, storedShots, scene, index, browser, size.width, size.height),
+          );
+        }
         const spoken = await synthesize({
           text: scene.narration,
           language: version.language,
           outputBase: path.join(dir, `${version.language}-${index}`),
           voice: job.voice,
         });
-        ttsProvider = spoken.provider;
+        if (spoken.provider !== PREMIUM_TTS_PROVIDER || ttsProvider == null) ttsProvider = spoken.provider;
         spokenSeconds += await probeDuration(spoken.path);
         const tail = explainerTune.endCardSec + (watermark ? 2 : 0);
-        if (spokenSeconds + explainerTune.openCardSec + tail > durationCap) {
+        if (spokenSeconds + explainerTune.openCardSec + tail > bounds.capSec) {
           throw new Error(
-            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${durationCap}s or shorter, including the end card.`,
+            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
           );
         }
         const sceneStart = cueCursor;
@@ -136,18 +148,8 @@ export async function renderJob(jobId: string) {
         cues.push({ start: sceneStart, end: cueCursor, text: scene.caption || scene.narration });
         for (const aspect of aspects) {
           const size = formats[aspect];
-          const raw = await capture(
-            job.sourceType,
-            job.sourceUrl,
-            slides,
-            storedShots,
-            scene,
-            index,
-            size,
-            browser,
-            narrationStyle,
-            job.burnCaptions,
-          );
+          const raw = captured.get(aspect);
+          if (!raw) throw new Error(MISSING_FRAME_MESSAGE);
           const framedBase = await frameScene({
             png: raw.png,
             caption: scene.caption,
@@ -219,6 +221,25 @@ export async function renderJob(jobId: string) {
       }
     }
 
+    const outputs = [];
+    for (const file of files) {
+      if (file.format === "srt") continue;
+      const full = path.join(dir, file.name);
+      outputs.push({
+        durationSec: await probeDuration(full),
+        loudnessLufs: await measureIntegratedLufs(full),
+      });
+    }
+    const qa = assessDelivery({
+      ttsProvider,
+      tier: charge?.tier ?? null,
+      outputs,
+      blockedFrames: 0,
+      musicRequired,
+      musicPresent: Boolean(bedPath),
+    });
+    if (!qa.ok) throw new Error(qa.failures.map((failure) => failure.message).join(" "));
+
     if (isR2Configured()) {
       for (const file of files) {
         await uploadRenderedObject(job.id, file.name, path.join(dir, file.name));
@@ -275,10 +296,9 @@ async function capture(
   storedShots: Buffer[],
   scene: Scene,
   index: number,
-  size: FrameSize,
   browser: Browser | null,
-  style: NarrationStyle,
-  burnCaptions: boolean,
+  width: number,
+  height: number,
 ) {
   if (sourceType === "upload") {
     const slide = slides[scene.slideIndex ?? index] ?? slides[slides.length - 1];
@@ -289,15 +309,15 @@ async function capture(
   if (stored) return { png: stored, box: null };
   if (browser && sourceUrl) {
     const shot = await screenshotPage(browser, sourceUrl, {
-      width: size.width,
-      height: size.height,
+      width,
+      height,
       focusText: scene.focusText,
       selector: scene.highlightSelector,
     });
-    if (!shot.blocked && shot.png.length > 0) return { png: shot.png, box: shot.box };
+    if (shot.blocked) throw new Error(BLOCKED_FRAME_MESSAGE);
+    if (shot.png.length > 0) return { png: shot.png, box: shot.box };
   }
-  const blank = await sharpBlank(size);
-  return { png: await frameScene({ png: blank, caption: scene.caption, size, style, burnCaptions }), box: null };
+  throw new Error(MISSING_FRAME_MESSAGE);
 }
 
 async function loadStoredShots(previewJson: string | null, directory: string) {
@@ -320,14 +340,6 @@ async function loadStoredShots(previewJson: string | null, directory: string) {
     }
   }
   return shots;
-}
-
-async function sharpBlank(size: FrameSize) {
-  return sharp({
-    create: { width: size.width, height: size.height, channels: 3, background: "#0f172a" },
-  })
-    .png()
-    .toBuffer();
 }
 
 async function readPreviewPng(jobId: string, previewJson: string | null, style: NarrationStyle) {

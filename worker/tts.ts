@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { MISSING_NARRATION_MESSAGE } from "@/lib/delivery-qa";
 import { readEnv } from "@/lib/env";
 import { speakForTts } from "@/lib/pronunciation";
 import type { VideoLanguage } from "@/lib/script/types";
@@ -11,6 +12,11 @@ import {
   voiceFromEnv,
   type HeygenListedVoice,
 } from "@/lib/video-language";
+import {
+  assertEspeakFallbackDisabledInProduction,
+  currentVoicePolicyEnv,
+  espeakFallbackAllowed,
+} from "@/lib/voice-policy";
 import type { VoiceChoice } from "@/lib/voices";
 import { run } from "@/worker/exec";
 
@@ -22,20 +28,34 @@ export async function synthesize(input: {
   outputBase: string;
   voice?: string | null;
 }) {
+  assertEspeakFallbackDisabledInProduction();
   const spoken = { ...input, text: speakForTts(input.text) };
+  if (!spoken.text.trim()) throw new Error(MISSING_NARRATION_MESSAGE);
   const choice = resolveVoiceChoice(input.voice);
   const directVoiceId = input.voice && !choice ? input.voice : null;
+  const allowMachineVoice = espeakFallbackAllowed(currentVoicePolicyEnv());
   if (readEnv("HEYGEN_API_KEY")) {
     const voiceId = directVoiceId ?? (await resolveHeygenVoiceId(spoken.language, listHeygenVoices, choice ?? "female"));
-    if (voiceId) {
-      const outputPath = `${spoken.outputBase}.mp3`;
-      await heygenSpeak({ ...spoken, outputPath, voiceId });
-      return { provider: "heygen" as const, path: outputPath };
+    if (!voiceId) {
+      if (allowMachineVoice) return speakWithEspeak(spoken);
+      throw new Error("Premium voice is unavailable: HeyGen has no voice for this language. This video was not delivered.");
     }
+    const outputPath = `${spoken.outputBase}.mp3`;
+    try {
+      await heygenSpeak({ ...spoken, outputPath, voiceId });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "HeyGen failed";
+      throw new Error(`Premium voice failed (${detail}). This video was not delivered.`);
+    }
+    return { provider: "heygen" as const, path: outputPath };
   }
+  if (allowMachineVoice) return speakWithEspeak(spoken);
+  throw new Error("Premium voice is unavailable: HeyGen credentials are missing. This video was not delivered.");
+}
+
+function speakWithEspeak(spoken: { text: string; language: VideoLanguage; outputBase: string }) {
   const outputPath = `${spoken.outputBase}.wav`;
-  await espeak({ ...spoken, outputPath });
-  return { provider: "espeak" as const, path: outputPath };
+  return espeak({ ...spoken, outputPath }).then(() => ({ provider: "espeak" as const, path: outputPath }));
 }
 
 export async function resolveHeygenVoiceId(

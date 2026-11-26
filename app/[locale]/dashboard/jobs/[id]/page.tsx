@@ -185,6 +185,7 @@ async function Job({
       {job.error ? (
         <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <p>{dictionary.job.failed}</p>
+          <p className="mt-2">{job.error}</p>
           <form action={`/api/jobs/${job.id}/render`} method="post" className="mt-3">
             <input type="hidden" name="locale" value={locale} />
             <button type="submit" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1D4ED8]">

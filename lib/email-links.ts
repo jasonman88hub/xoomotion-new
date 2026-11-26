@@ -82,6 +82,7 @@ const subjects = {
   purchase: { en: "Your XOOMOTION credits are ready", zh: "你的 XOOMOTION 额度已到账" },
   ready: { en: "Your XOOMOTION video is ready", zh: "你的 XOOMOTION 视频做好了" },
   failed: { en: "Your XOOMOTION video did not finish", zh: "你的 XOOMOTION 视频没有做完" },
+  alert: { en: "A XOOMOTION video was not delivered", zh: "一条 XOOMOTION 视频没有交付" },
 } as const;
 
 const why = {
@@ -213,6 +214,34 @@ export function renderVideoFailedEmail(
       heading: subjects.failed.zh,
       body: `${plain(title)} 没有做完。${zhRefund}打开视频页可以再试一次。`,
       button: "打开视频",
+      linkLabel: "或复制这个链接：",
+    },
+  });
+  return { ...built, creditRefunded };
+}
+
+export function renderAdminFailureEmail(
+  title: string,
+  jobId: string,
+  reason: string,
+  creditRefunded: boolean,
+  origin = emailOrigin(),
+): RenderedEmail {
+  const link = `${origin}/en/admin/jobs/${encodeURIComponent(jobId)}`;
+  const detail = reason.replace(/\s+/g, " ").trim().slice(0, 500) || "The render failed.";
+  const enRefund = creditRefunded ? " The credit was returned to the customer." : " The credit was not returned.";
+  const zhRefund = creditRefunded ? "额度已退回客户。" : "额度没有退回。";
+  const built = message("alert", "en", link, {
+    en: {
+      heading: subjects.alert.en,
+      body: `${plain(title)} (${jobId}) was not delivered. ${detail}${enRefund}`,
+      button: "Open job",
+      linkLabel: "Or copy this link:",
+    },
+    zh: {
+      heading: subjects.alert.zh,
+      body: `${plain(title)}（${jobId}）没有交付。${detail}${zhRefund}`,
+      button: "打开任务",
       linkLabel: "或复制这个链接：",
     },
   });

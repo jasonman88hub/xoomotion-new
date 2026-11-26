@@ -38,25 +38,26 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `STRIPE_SECRET_KEY` | Checkout and webhooks | `sk_test_...` until you go live. |
 | `STRIPE_WEBHOOK_SECRET` | `POST /api/stripe/webhook` | From the Stripe CLI or the Dashboard endpoint. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Checkout client | Stored for the live switch. The server creates the Checkout Session. |
-| `HEYGEN_API_KEY` | spoken voice | Absent: the worker uses `espeak-ng` with a voice for the job language. |
+| `HEYGEN_API_KEY` | spoken voice | Required for a video that can be delivered. Absent: the render fails, the credit is returned, and the customer is emailed. |
 | `HEYGEN_TTS_MODEL` | voice model | Default `heygen-voice-1-turbo-free`. |
 | `HEYGEN_VOICE_EN` | English voice id | Unset: first public HeyGen voice for `en` / `en-US`. |
 | `HEYGEN_VOICE_ZH` | Chinese voice id | Fallback for both `zh-CN` and `zh-TW` when the locale-specific variable is unset. |
 | `HEYGEN_VOICE_ZH_CN` | Simplified Chinese voice id | Unset: public list filtered by `zh` and `zh-CN`. |
 | `HEYGEN_VOICE_ZH_TW` | Traditional Chinese voice id | Unset: `HEYGEN_VOICE_ZH`, then the public Mandarin list. |
 | `HEYGEN_VOICE_JA` | Japanese voice id | Unset: public list filtered by `ja` / `ja-JP`. |
-| `HEYGEN_VOICE_KO` | Korean voice id | Unset: public list filtered by `ko`. Empty list uses espeak `ko`. |
+| `HEYGEN_VOICE_KO` | Korean voice id | Unset: public list filtered by `ko`. An empty list fails the render. |
 | `HEYGEN_VOICE_TH` | Thai voice id | Unset: public list filtered by `th` / `th-TH`. |
-| `HEYGEN_VOICE_VI` | Vietnamese voice id | Unset: public list filtered by `vi`. Empty list uses espeak `vi`. |
+| `HEYGEN_VOICE_VI` | Vietnamese voice id | Unset: public list filtered by `vi`. An empty list fails the render. |
 | `HEYGEN_VOICE_ES` | Spanish voice id | Unset: public list filtered by `es` / `es-ES`. |
 | `HEYGEN_VOICE_PT` | Portuguese voice id | Unset: public list filtered by `pt`. |
 | `HEYGEN_VOICE_AR` | Arabic voice id | Unset: public list filtered by `ar` / `ar-001`. |
 | `HEYGEN_VOICE_RU` | Russian voice id | Unset: public list filtered by `ru` / `ru-RU`. |
-| `HEYGEN_VOICE_SV` | Swedish voice id | Unset: public list filtered by `sv`. Empty list uses espeak `sv`. |
+| `HEYGEN_VOICE_SV` | Swedish voice id | Unset: public list filtered by `sv`. An empty list fails the render. |
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
-| `RESEND_API_KEY` | email | Confirm-email, sign-in, password reset, credit receipt, video-ready, video-failed, and outreach mail. Absent: magic-link sign-in fails closed. The link is shown on screen only when `MAGIC_LINK_ON_SCREEN=1` and the process is not production and not running on Vercel. Other product mail is skipped, and a campaign cannot be started. |
+| `RESEND_API_KEY` | email | Confirm-email, sign-in, password reset, credit receipt, video-ready, video-failed, admin render alerts, and outreach mail. Absent: magic-link sign-in fails closed. The link is shown on screen only when `MAGIC_LINK_ON_SCREEN=1` and the process is not production and not running on Vercel. Other product mail is skipped, and a campaign cannot be started. |
+| `ADMIN_ALERT_EMAIL` | render failures | Optional comma-separated addresses. Admin and superadmin accounts are emailed as well. |
 | `RESEND_FROM` | email from address | Optional. Default `XOOMOTION <hello@xoomotion.com>`. |
 | `OUTREACH_FROM` | outreach from address | Optional. Recommended so cold email is not the same address as receipts. Falls back to `RESEND_FROM`. |
 | `RESEND_WEBHOOK_SECRET` | outreach bounces | Svix signing secret for `POST /api/outreach/resend`. Required before bounce and complaint events can suppress an address. |
@@ -129,7 +130,7 @@ Packs are one-time payments, so the app does not open the Stripe customer billin
 5. Queue the render. One credit is spent here. A failed render puts the credit back. The worker sends one failure email for that job, with a link to the job page, and says the credit was returned only when it actually was.
 6. Download the 1920×1080 and 1080×1920 MP4s from the job page. When the video is ready, the worker emails the same job link.
 
-Each video uses one language, includes both formats, and must finish within 60 seconds including the end card.
+Each video uses one language and includes both formats. A delivered $9.90 or $24.90 video is 60–70 seconds. A delivered $59.90 video is 90–120 seconds.
 
 ## Worker
 
@@ -143,7 +144,11 @@ npm run sample:render
 
 `sample:render` drafts a job against `{SITE_URL}/sample/lumen` and renders it in this process. The dev server has to be up so Chrome can open that page.
 
-HeyGen speech is `POST https://api.heygen.com/v3/models/audio/tts`. The voice id comes from `HEYGEN_VOICE_<LANG>` (`HEYGEN_VOICE_EN`, `HEYGEN_VOICE_ZH_CN`, `HEYGEN_VOICE_ZH_TW`, `HEYGEN_VOICE_JA`, `HEYGEN_VOICE_KO`, `HEYGEN_VOICE_TH`, `HEYGEN_VOICE_VI`, `HEYGEN_VOICE_ES`, `HEYGEN_VOICE_PT`, `HEYGEN_VOICE_AR`, `HEYGEN_VOICE_RU`, `HEYGEN_VOICE_SV`). `HEYGEN_VOICE_ZH` still covers both Chinese locales when the specific variable is unset. With a key and no id, the worker calls `GET https://api.heygen.com/v3/models/audio/voices?type=public&language=<code>` and uses the first active voice, preferring the locale when HeyGen publishes one. If that list is empty, narration uses `espeak-ng` (`en-us`, `cmn`, `ja`, `ko`, `th`, `vi`, `es`, `pt`, `ar`, `ru`, `sv`). Without `HEYGEN_API_KEY`, every language uses espeak.
+HeyGen speech is `POST https://api.heygen.com/v3/models/audio/tts`. The voice id comes from `HEYGEN_VOICE_<LANG>` (`HEYGEN_VOICE_EN`, `HEYGEN_VOICE_ZH_CN`, `HEYGEN_VOICE_ZH_TW`, `HEYGEN_VOICE_JA`, `HEYGEN_VOICE_KO`, `HEYGEN_VOICE_TH`, `HEYGEN_VOICE_VI`, `HEYGEN_VOICE_ES`, `HEYGEN_VOICE_PT`, `HEYGEN_VOICE_AR`, `HEYGEN_VOICE_RU`, `HEYGEN_VOICE_SV`). `HEYGEN_VOICE_ZH` still covers both Chinese locales when the specific variable is unset. With a key and no id, the worker calls `GET https://api.heygen.com/v3/models/audio/voices?type=public&language=<code>` and uses the first active voice, preferring the locale when HeyGen publishes one. If the key is missing, the voice list is empty, or HeyGen returns an error, the job fails. The credit is returned, the customer gets the failure email, and admins are alerted. No video is uploaded.
+
+`ALLOW_ESPEAK_FALLBACK=1` is the only way to speak with `espeak-ng`. It works for local tests when `NODE_ENV` is not `production`, `VERCEL_ENV` is not `production`, and `FLY_APP_NAME` is unset. The worker and the Next.js server exit on startup if that flag is set in any of those deployed environments. A file spoken with espeak still fails the delivery check, because the voice engine must be HeyGen.
+
+Before a job is marked done, the worker measures every MP4. Delivery is refused when the voice is not HeyGen, the duration is outside 60–70 seconds ($9.90 and $24.90) or 90–120 seconds ($59.90), loudness is more than 1 LU from -14 LUFS, a frame is a block or captcha page, or a chosen music bed is missing. A customer who picked no music (`none`) is not failed for a missing bed. The draft still aims at the older 60s and 90s ceilings and does not pad a short script up to the floor, so a short render fails here and returns the credit.
 
 ### Deploy the worker
 
@@ -160,7 +165,7 @@ On Fly.io, Render, or Railway:
 
 - Use `worker/Dockerfile` as the Docker build file and the repo root as the context.
 - Set `DATABASE_URL` to the same Neon database as the web app.
-- Set `HEYGEN_API_KEY` and any `HEYGEN_VOICE_<LANG>` ids you want to pin. Unset languages use the public HeyGen voice list, then espeak-ng.
+- Set `HEYGEN_API_KEY` and any `HEYGEN_VOICE_<LANG>` ids you want to pin. Unset languages use the public HeyGen voice list. Do not set `ALLOW_ESPEAK_FALLBACK` on Fly or Vercel. The process exits if it is set.
 - Set `CHROME_PATH=/usr/bin/chromium`.
 - Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET` on both the web app and the worker. The web app stores style previews and uploaded decks there. The worker downloads the deck, renders, and uploads the MP4s. Downloads use a signed URL, or `R2_PUBLIC_BASE_URL` when that is set.
 - Without R2, local dev uses `STORAGE_DIR` (default `./storage`). Vercel’s disk is read-only aside from `/tmp`, so a deployed web app needs R2. See `DEPLOY.md`.
@@ -195,7 +200,7 @@ Vercel:
 - `app/api/checkout` and `app/api/stripe/webhook`
 - `lib/pricing.ts` the only price list
 - `lib/script` template drafts, with an OpenAI provider behind `LLM_PROVIDER`
-- `worker/` Chromium, HeyGen or espeak, ffmpeg
+- `worker/` Chromium, HeyGen, ffmpeg
 - `prisma/schema.prisma` users, sessions, orders, jobs, outreach
 - `app/[locale]/admin/outreach` leads, crawl jobs, campaigns, and stats
 

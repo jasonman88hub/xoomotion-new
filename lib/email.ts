@@ -2,6 +2,7 @@ import {
   emailLocale,
   renderMagicEmail,
   renderPurchaseEmail,
+  renderAdminFailureEmail,
   renderVideoFailedEmail,
   renderVideoReadyEmail,
   type ReadyFile,
@@ -85,5 +86,16 @@ export async function sendVideoFailedEmail(input: {
   creditRefunded: boolean;
 }) {
   const message = renderVideoFailedEmail(emailLocale(input.locale), input.title, input.jobId, input.creditRefunded);
+  return sendEmail({ to: input.to, subject: message.subject, text: message.text, html: message.html });
+}
+
+export async function sendAdminFailureEmail(input: {
+  to: string;
+  title: string;
+  jobId: string;
+  reason: string;
+  creditRefunded: boolean;
+}) {
+  const message = renderAdminFailureEmail(input.title, input.jobId, input.reason, input.creditRefunded);
   return sendEmail({ to: input.to, subject: message.subject, text: message.text, html: message.html });
 }

@@ -1,8 +1,8 @@
 import type { HTTPRequest, Page } from "puppeteer-core";
-import { isBlockPage } from "@/lib/block-page";
+import { isBlockedCapture } from "@/lib/block-page";
 import { readEnv } from "@/lib/env";
 import { explainerTune } from "@/lib/explainer-tune";
-import { isBrowserChallenge, outlineFromExtracted } from "@/lib/script/outline";
+import { outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
 import { launchBrowser } from "@/worker/browser";
@@ -50,7 +50,7 @@ export async function readPageWithChromium(
       pass = await walkPage(page, url, pause);
     }
     await page.close();
-    if (pass.blocked || isBlockPage(pass.text) || isBrowserChallenge(pass.text)) {
+    if (pass.blocked || isBlockedCapture(pass.text)) {
       throw new Error(`Could not read ${url} (blocked)`);
     }
     const outline = outlineFromExtracted({ ...pass.extracted, url: pass.finalUrl });
@@ -92,7 +92,7 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
   await assertPublicHttpUrl(finalUrl);
   const extracted = await readExtracted(page);
   const text = `${extracted.title}\n${extracted.text}`;
-  if (isBlockPage(text) || isBrowserChallenge(text)) {
+  if (isBlockedCapture(text)) {
     return { blocked: true, text, extracted, finalUrl, screenshots: [] as Buffer[] };
   }
   const screenshots: Buffer[] = [];
@@ -103,7 +103,7 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
     }, stop);
     await pause(browserActionDelayMs());
     const slice = await page.evaluate(() => document.body?.innerText ?? "");
-    if (isBlockPage(slice)) {
+    if (isBlockedCapture(slice)) {
       return { blocked: true, text: slice, extracted, finalUrl, screenshots };
     }
     screenshots.push(Buffer.from(await page.screenshot({ type: "png" })));

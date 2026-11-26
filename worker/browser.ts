@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import puppeteer, { type Browser } from "puppeteer-core";
+import { isBlockedCapture } from "@/lib/block-page";
 import { readEnv } from "@/lib/env";
 
 export function chromePath() {
@@ -37,7 +38,7 @@ export async function screenshotPage(
   await page.setExtraHTTPHeaders({ "accept-language": "en-US,en;q=0.9" });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 35000 });
   const text = await page.evaluate(() => document.body?.innerText ?? "");
-  if (/sorry,\s*you have been blocked|you are unable to access|cloudflare ray id|attention required/i.test(text)) {
+  if (isBlockedCapture(text)) {
     await page.close();
     return { png: Buffer.alloc(0), box: null, blocked: true as const };
   }

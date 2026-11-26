@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import { DOC_MAX_PAGES, PPT_MAX_SLIDES } from "@/lib/sources/limits";
 import type { SlideDraft } from "@/lib/sources/script";
 import type { PageOutline } from "@/lib/script/types";
+import { isBlockedCapture, isBrowserChallengeText } from "@/lib/block-page";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 
 export class OutlineLimitError extends Error {
@@ -62,14 +63,12 @@ export class BrowserOutlineNeeded extends Error {
 }
 
 export function isBrowserChallenge(html: string) {
-  return /cf-browser-verification|challenge-platform|cf-mitigated|cdn-cgi\/challenge|Just a moment|Checking your browser|Enable JavaScript and cookies|Attention Required/i.test(
-    html,
-  );
+  return isBrowserChallengeText(html);
 }
 
 export function pageNeedsBrowser(status: number, html: string) {
   if (status === 401 || status === 403 || status === 429 || status === 503) return true;
-  if (isBrowserChallenge(html)) return true;
+  if (isBlockedCapture(html)) return true;
   return status >= 200 && status < 300 && pageIsEmpty(html);
 }
 
