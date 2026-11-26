@@ -1,7 +1,7 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { beatShortfalls, buildBeatPlan, ensureClose, spokenDomain } from "@/lib/script/beats";
-import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
+import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, sourceCoverage, spokenDomain } from "@/lib/script/beats";
+import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
 import { videoLanguageProfiles } from "@/lib/video-language";
 
@@ -23,7 +23,8 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
-    "Then the type's middle beats, then one clear turn, then a close that echoes the hook and says the brand. When the source has a real https domain, the last line speaks it with the word dot between each label, such as xooer dot com. The end card url stays the real https address.",
+    "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
+    "When the beats cover the target length, the source is not thin. Speak every fact those beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain. A short copy of one sentence per slide is too short while listed facts are still unused.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
@@ -67,7 +68,8 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
     copyType: copy.primary,
     copyTypeSecondary: copy.secondary ?? null,
     coreMessage: copy.coreMessage,
-    brand: brandName(input.outline),
+    brand: brandName(input.outline) || null,
+    close: closePlan(input.outline),
     beats: buildBeatPlan(input),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
@@ -104,6 +106,12 @@ export function scriptModel() {
 
 export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
   const notes = beatShortfalls(input, script);
+  const coverage = sourceCoverage(input);
+  if (!coverage.thin && seconds < coverage.target) {
+    notes.unshift(
+      `The source is not thin (${coverage.reason}). The draft is ${Math.round(seconds)} seconds. Place every unused fact into the short beats. Do not stop short and do not invent.`,
+    );
+  }
   const maxSeconds = input.maxSeconds ?? 60;
   if (seconds > maxSeconds) {
     notes.push(`The draft is over ${maxSeconds} seconds. Shorten it without dropping headline numbers or the closing domain.`);
@@ -119,10 +127,14 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
   const last = script.scenes.at(-1)?.narration ?? "";
   const brand = brandName(input.outline);
   const lastWithoutDomain = spoken ? last.replace(new RegExp(spoken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ") : last;
-  if (spoken && (!last.toLowerCase().includes(spoken.toLowerCase()) || !lastWithoutDomain.toLowerCase().includes(brand.toLowerCase()))) {
+  if (spoken && brand && (!last.toLowerCase().includes(spoken.toLowerCase()) || !lastWithoutDomain.toLowerCase().includes(brand.toLowerCase()))) {
     notes.push(`The last line must echo the hook, say ${brand}, and speak the domain as "${spoken}" rather than ${host}.`);
   } else if (!host && brand && !last.toLowerCase().includes(brand.toLowerCase())) {
-    notes.push(`The last line must echo the hook and say ${brand}. Do not speak a file name.`);
+    notes.push(`The last line must echo the hook and say ${brand}. Do not speak a file name or a generic title.`);
+  } else if (!host && !brand && isFileTitle(input.outline, last.replace(/[.!?。]+$/g, "").trim())) {
+    notes.push(
+      `The last line must be a call to action from the content, not a file title. Use: ${contentCallToAction(input.outline)}`,
+    );
   }
   const number = headlineNumber(input.outline);
   const narrationText = script.scenes.map((scene) => scene.narration).join(" ");
@@ -135,21 +147,25 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
 export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
+  const coverage = sourceCoverage(input);
+  const maxAttempts = coverage.thin ? 3 : 4;
   let revision = "";
   let best: ModelDraft | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const script = await requestScript(input, key, revision);
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     const notes = scriptRevisionNotes(input, script, seconds);
     const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
-    const score = notes.length * 1000 + Math.abs(seconds - aim);
+    const shortPenalty = !coverage.thin && seconds < coverage.target ? (coverage.target - seconds) * 250 : 0;
+    const score = shortPenalty + notes.length * 300 + Math.abs(seconds - aim);
     if (!best || score < bestScore) {
       best = { ...script, modelAttempts: attempt, model: scriptModel() };
       bestScore = score;
     }
-    if (notes.length === 0 || attempt === 3) {
-      const chosen = best ?? { ...script, modelAttempts: attempt };
+    const ready = coverage.thin ? notes.length === 0 || attempt >= 3 : seconds >= coverage.target && notes.length === 0;
+    if (ready || attempt === maxAttempts) {
+      const chosen = best ?? { ...script, modelAttempts: attempt, model: scriptModel() };
       return { ...ensureClose(chosen, input.outline), modelAttempts: attempt, model: scriptModel() };
     }
     revision = notes.join(" ");

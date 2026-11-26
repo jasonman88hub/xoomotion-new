@@ -100,50 +100,109 @@ export function classifyCopy(outline: PageOutline): CopyClassification {
 const sectionLabel =
   /^(problem|solution|why now|market|traction|team|the ask|ask|findings|agenda|thank you|introduction|overview|summary|step\s*\d+|warning|before you start)$/i;
 
-/** Site name, og:site_name, document title, or file name. Never a slide label such as Problem. */
+/**
+ * A company or product named on the page or in the content.
+ * A file name, or a generic document title such as Seed deck or Setup guide, is not a brand.
+ */
 export function brandName(outline: PageOutline) {
   const site = outline.siteName?.trim();
-  if (site && !sectionLabel.test(site)) return clipName(site);
+  if (site && !sectionLabel.test(site) && !isFileTitle(outline, site)) return clipName(site);
+  const claimed = claimedBrand(outline);
+  if (claimed) return claimed;
   const titled = outline.title.split(/[|–—]/)[0]?.trim() ?? "";
-  if (titled && !sectionLabel.test(titled) && !isUploadName(titled)) return clipName(titled);
+  const web = /^https?:\/\//i.test(outline.url);
+  if (web && titled && !sectionLabel.test(titled) && !isUploadName(titled) && !isFileTitle(outline, titled)) return clipName(titled);
+  return "";
+}
+
+/** True when the text is a file stem or a generic document title, not a brand. */
+export function isFileTitle(outline: PageOutline, value: string) {
+  const text = value.replace(/[.!?。]+$/g, "").trim();
+  if (!text) return false;
   const stem = fileStem(outline.url);
-  if (stem && !sectionLabel.test(stem)) return stem;
-  return clipName(titled || stem || "This");
+  if (stem && stem.toLowerCase() === text.toLowerCase()) return true;
+  if (/^(seed deck|setup guide|launch deck|work report|getting started|how to get started)$/i.test(text)) return true;
+  return /^(overview|introduction|summary|document|presentation|notes|guide|deck|report)$/i.test(text);
+}
+
+/** A closing line taken from the content when the source has no https domain and no brand. */
+export function contentCallToAction(outline: PageOutline) {
+  const lines = sourceLines(outline).filter((line) => !isFileTitle(outline, line) && !sectionLabel.test(line));
+  const preferred = lines.find((line) =>
+    /\b(the ask is|seed round|by the end|you can|publish|next step|ships in|book a|sign up|get started|register)\b/i.test(line),
+  );
+  const picked = preferred ?? [...lines].reverse().find((line) => line.length > 20) ?? lines[0] ?? "";
+  const text = stripEnd(picked);
+  return text ? `${text}.` : "";
 }
 
 function coreMessage(type: CopyTypeId, outline: PageOutline) {
   const name = brandName(outline);
   const lines = sourceLines(outline);
-  const identity = lines.find((line) => {
-    const sentence = firstClause(line);
-    return sentence.length >= 12 && sentence.length <= 90 && new RegExp(`^${escapeRegExp(name)}\\b`, "i").test(sentence) && (/\bis\b/i.test(sentence) || sentence.includes("是"));
-  });
+  const identity = name
+    ? lines.find((line) => {
+        const sentence = firstClause(line);
+        return (
+          sentence.length >= 12 &&
+          sentence.length <= 90 &&
+          new RegExp(`^${escapeRegExp(name)}\\b`, "i").test(sentence) &&
+          (/\bis\b/i.test(sentence) || sentence.includes("是"))
+        );
+      })
+    : undefined;
   const task = lines.find((line) => /by the end|you can|you'll be able/i.test(line));
   const finding = lines.find((line) => /\d|%|percent/i.test(line));
   const promise = lines.find((line) => /\b(price|prices|shipping|returns|shop)\b/i.test(line));
   const pain = lines.find((line) => /\b(problem is|lose|losing|paperwork|struggle)\b/i.test(line) && !sectionLabel.test(line));
-  if (type === "marketplace") return `${name} is where you find ${nounPhrase(promise ?? lines[0], name)}.`;
+  if (type === "marketplace") {
+    const offer = nounPhrase(promise ?? lines[0], name || "this");
+    return name ? `${name} is where you find ${offer}.` : finish(offer);
+  }
   if (type === "pitch") return pitchSentence(name, pain);
   if ((type === "tutorial" || type === "process") && task) return `By the end you can ${actionPhrase(task)}.`;
-  if (type === "tutorial" || type === "process") return `By the end you can follow the steps in ${name}.`;
-  if (type === "report" && finding && !identity) return `${name} shows that ${lowerFirst(stripEnd(finding))}.`;
+  if (type === "tutorial" || type === "process") {
+    return name ? `By the end you can follow the steps in ${name}.` : "By the end you can follow these steps.";
+  }
+  if (type === "report" && finding && !identity) {
+    return name ? `${name} shows that ${lowerFirst(stripEnd(finding))}.` : finish(finding);
+  }
   if (identity) return finish(firstClause(identity));
   if (type === "product") return productSentence(name, lines);
-  const about = nounPhrase(lines[0], name);
+  const about = nounPhrase(lines[0], name || "this");
   if (/\bis\b|是/.test(about)) return finish(firstClause(about));
+  if (!name) return finish(about);
   return `${name} is about ${about}.`;
 }
 
+function claimedBrand(outline: PageOutline) {
+  for (const line of sourceLines(outline)) {
+    const match = line.match(
+      /^([\p{Lu}][\p{L}\p{N}&'.’-]{1,30}(?:\s+[\p{L}\p{N}&'.’-]{1,30}){0,3})\s+(is|are|keeps|lets|helps|builds|makes|shows)\b/u,
+    );
+    const name = match?.[1];
+    if (!name || /^(the|our|a|an|this|these|that|small|teams|one|used)\b/i.test(name)) continue;
+    if (sectionLabel.test(name) || isFileTitle(outline, name)) continue;
+    return clipName(name);
+  }
+  return "";
+}
+
 function pitchSentence(name: string, pain: string | undefined) {
-  if (!pain) return `${name} is the proposal for the problem in this deck.`;
+  if (!pain) {
+    return name ? `${name} is the proposal for the problem in this deck.` : "The proposal answers the problem in this deck.";
+  }
   const text = stripEnd(pain).replace(/^the problem is\s+/i, "");
   if (/^[A-Z]/.test(text) && /\b(lose|need|cannot|struggle)\b/i.test(text)) {
-    return `${text}, and ${name} is the proposed answer.`;
+    return name ? `${text}, and ${name} is the proposed answer.` : finish(text);
   }
-  return `${name} solves ${lowerFirst(text)}.`;
+  return name ? `${name} solves ${lowerFirst(text)}.` : finish(text);
 }
 
 function productSentence(name: string, lines: string[]) {
+  if (!name) {
+    const about = nounPhrase(lines[0], "this");
+    return finish(about);
+  }
   const verb = /^(get|keep|build|publish|find|measure|improve|track|see|make|turn|create|invite|export|become)\b/i;
   const outcome = lines.map((line) => nounPhrase(line, name)).find((phrase) => verb.test(phrase));
   if (outcome) return `${name} lets you ${lowerFirst(outcome)}.`;

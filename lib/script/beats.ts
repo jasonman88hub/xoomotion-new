@@ -1,4 +1,4 @@
-import { brandName, classifyCopy, sourceText, type CopyTypeId } from "@/lib/script/copy-type";
+import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText, type CopyTypeId } from "@/lib/script/copy-type";
 import type { DraftInput, PageOutline, VideoLanguage, VideoScript } from "@/lib/script/types";
 
 export type BeatPlan = {
@@ -205,7 +205,13 @@ export function buildBeatPlan(input: DraftInput): BeatPlan[] {
   const close = buckets.find((bucket) => bucket.def.id === "close");
   if (close && close.facts.length === 0) {
     const domain = spokenDomain(input.outline.url);
-    close.facts.push(domain ? `${brandName(input.outline)} at ${domain}` : brandName(input.outline));
+    const brand = brandName(input.outline);
+    if (domain && brand) close.facts.push(`${brand} at ${domain}`);
+    else if (brand) close.facts.push(brand);
+    else {
+      const cta = contentCallToAction(input.outline);
+      if (cta) close.facts.push(cta);
+    }
   }
   return buckets
     .filter((bucket) => bucket.facts.length > 0)
@@ -223,9 +229,22 @@ export function buildBeatPlan(input: DraftInput): BeatPlan[] {
     });
 }
 
+export function sourceCoverage(input: DraftInput) {
+  const target = (input.maxSeconds ?? 60) >= 90 ? 70 : 45;
+  const plan = buildBeatPlan(input).filter((beat) => beat.id !== "close");
+  const beatSeconds = plan.reduce((sum, beat) => sum + beat.seconds, 0);
+  const facts = new Set(plan.flatMap((beat) => beat.facts));
+  const thin = beatSeconds < target || facts.size < 3;
+  const reason = thin
+    ? `${facts.size} usable facts cover ${beatSeconds}s of beats, under ${target}s.`
+    : `${facts.size} usable facts cover ${beatSeconds}s of beats, enough for ${target}s.`;
+  return { thin, factCount: facts.size, beatSeconds, target, reason };
+}
+
 export function beatShortfalls(input: DraftInput, script: VideoScript) {
   const plan = buildBeatPlan(input);
   const groups = groupScenes(plan, script);
+  const spoken = script.scenes.map((scene) => scene.narration).join(" ");
   const notes: string[] = [];
   for (const beat of plan) {
     const text = (groups.get(beat.id) ?? []).join(" ");
@@ -233,12 +252,22 @@ export function beatShortfalls(input: DraftInput, script: VideoScript) {
     const gap = beat.budget - measured;
     const tolerance = beat.unit === "words" ? 4 : 6;
     if (gap >= tolerance) {
+      const unused = beat.facts.filter((fact) => !factSpoken(fact, spoken, input.language));
+      const place = (unused.length > 0 ? unused : beat.facts).join(" | ");
       notes.push(
-        `Beat "${beat.name}" is ${measured} ${beat.unit}, budget ${beat.budget} ${beat.unit} (short by ${gap}). Use: ${beat.facts.join(" | ")}`,
+        `Beat "${beat.name}" is ${measured} ${beat.unit}, budget ${beat.budget} ${beat.unit} (short by ${gap}). Place these unused source facts in this beat and do not invent: ${place}`,
       );
     }
   }
   return notes;
+}
+
+export function closePlan(outline: PageOutline) {
+  const brand = brandName(outline);
+  const domain = spokenDomain(outline.url);
+  if (domain && brand) return { source: "brand-domain" as const, text: `${brand} at ${domain}` };
+  if (brand) return { source: "content-brand" as const, text: brand };
+  return { source: "content-cta" as const, text: contentCallToAction(outline) };
 }
 
 export function ensureClose(script: VideoScript, outline: PageOutline): VideoScript {
@@ -247,14 +276,15 @@ export function ensureClose(script: VideoScript, outline: PageOutline): VideoScr
   const scenes = script.scenes.map((scene) => ({ ...scene }));
   const last = scenes.at(-1);
   if (!last) return script;
+  if (!domain) return ensureDocumentClose(script, outline, scenes, last, brand);
   let narration = last.narration;
   const raw = domain.replace(/ dot /g, ".");
-  if (domain && raw && !narration.toLowerCase().includes(domain.toLowerCase())) {
+  if (raw && !narration.toLowerCase().includes(domain.toLowerCase())) {
     const pattern = new RegExp(raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
     narration = narration.replace(pattern, domain);
   }
-  const hasBrand = mentionsBrand(narration, brand, domain);
-  const hasDomain = !domain || narration.toLowerCase().includes(domain.toLowerCase());
+  const hasBrand = brand ? mentionsBrand(narration, brand, domain) : true;
+  const hasDomain = narration.toLowerCase().includes(domain.toLowerCase());
   if (hasBrand && hasDomain) {
     if (narration === last.narration) return script;
     scenes[scenes.length - 1] = { ...last, narration, beat: last.beat ?? "close" };
@@ -262,13 +292,46 @@ export function ensureClose(script: VideoScript, outline: PageOutline): VideoScr
   }
   scenes.push({
     id: "close",
-    narration: closeNarration(script.language, brand, domain),
-    caption: brand,
-    focusText: brand,
+    narration: closeNarration(script.language, brand || outline.title, domain),
+    caption: brand || domain,
+    focusText: brand || domain,
     zoom: false,
     beat: "close",
   });
   return { ...script, scenes };
+}
+
+function ensureDocumentClose(
+  script: VideoScript,
+  outline: PageOutline,
+  scenes: VideoScript["scenes"],
+  last: VideoScript["scenes"][number],
+  brand: string,
+) {
+  if (!isBareFileTitle(last.narration, outline) && (!brand || mentionsBrand(last.narration, brand, ""))) return script;
+  const narration = brand ? closeNarration(script.language, brand, "") : documentCloseLine(script, outline);
+  if (!narration) {
+    if (scenes.length > 1 && isBareFileTitle(last.narration, outline)) {
+      return { ...script, scenes: scenes.slice(0, -1) };
+    }
+    return script;
+  }
+  const next = scenes.map((scene, index) => (index === scenes.length - 1 ? { ...scene, narration, beat: scene.beat ?? "close" } : scene));
+  return { ...script, scenes: next };
+}
+
+function documentCloseLine(script: VideoScript, outline: PageOutline) {
+  if (script.language === "en") return contentCallToAction(outline);
+  const previous = script.scenes.at(-2)?.narration ?? "";
+  if (previous && !isBareFileTitle(previous, outline)) return "";
+  return contentCallToAction(outline);
+}
+
+function isBareFileTitle(narration: string, outline: PageOutline) {
+  const text = narration.replace(/[.!?。]+$/g, "").trim();
+  if (isFileTitle(outline, text)) return true;
+  const stem = text.toLowerCase();
+  return narration.split(/\s+/).filter(Boolean).length <= 4 && isFileTitle(outline, stem);
 }
 
 function mentionsBrand(narration: string, brand: string, domain: string) {
@@ -296,6 +359,15 @@ export function scriptRuleFailure(script: VideoScript, outline: PageOutline) {
   const invented = numbers.filter((number) => !source.includes(number));
   if (invented.length > 0) return `The narration uses a number that is not in the source (${invented[0]}).`;
   return null;
+}
+
+function factSpoken(fact: string, spoken: string, language: VideoLanguage) {
+  if (language === "zh-CN" || language === "zh-TW" || language === "ja" || language === "ko" || language === "th") return false;
+  const words = fact.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  if (words.length === 0) return spoken.toLowerCase().includes(fact.toLowerCase().slice(0, 24));
+  const hay = spoken.toLowerCase();
+  const hit = words.filter((word) => hay.includes(word)).length;
+  return hit / words.length >= 0.7;
 }
 
 function sourceSentences(outline: PageOutline) {

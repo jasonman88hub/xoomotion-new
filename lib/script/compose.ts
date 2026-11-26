@@ -1,5 +1,5 @@
 import { estimateNarrationSeconds } from "@/lib/duration";
-import { classifyCopy, isSeriousSource, type CopyTypeId } from "@/lib/script/copy-type";
+import { brandName, classifyCopy, contentCallToAction, isSeriousSource, type CopyTypeId } from "@/lib/script/copy-type";
 import { speakForTts } from "@/lib/pronunciation";
 import type { DraftInput, NarrationStyle, VideoLanguage, VideoScript } from "@/lib/script/types";
 
@@ -18,7 +18,8 @@ const SCENE_GAP_SECONDS = 0.35;
 /** One explainer written from the source, arranged by copy type, not a list of lifted lines. */
 export function composeExplainer(input: DraftInput): VideoScript {
   const style = input.style ?? "professional";
-  const name = productName(input.outline.title);
+  const named = brandName(input.outline);
+  const name = named || (/^https?:\/\//i.test(input.outline.url) ? productName(input.outline.title) : "");
   const host = spokenPlace(input.outline.url);
   const maxSeconds = input.maxSeconds ?? 60;
   const serious = isSeriousSource(input.outline);
@@ -117,7 +118,13 @@ function renderLines(input: {
   push(hook);
   for (const fact of middle) push(fact);
   if (turn) push(turn);
-  push(closeLine(input.name, input.host || null, echoPhrase(hook, input.name).toLowerCase()), true);
+  const echo = echoPhrase(hook, input.name || input.outline.title).toLowerCase();
+  const close = input.host
+    ? closeLine(input.name || productName(input.outline.title), input.host, echo)
+    : input.name
+      ? closeLine(input.name, null, echo)
+      : contentCallToAction(input.outline);
+  push(close, true);
   return lines;
 }
 
@@ -233,7 +240,8 @@ function isPain(value: string) {
   return /\b(problem|hard|slow|struggle|waste|lose|losing|lost|pain|difficult|cannot|without|paperwork)\b/i.test(value);
 }
 
-export function thinScriptWarning(seconds: number, maxSeconds = 60) {
+export function thinScriptWarning(seconds: number, maxSeconds = 60, sourceThin = false) {
+  if (!sourceThin) return undefined;
   const target = maxSeconds >= 90 ? 70 : 45;
   if (seconds >= target) return undefined;
   return "The source is thin, so this script is shorter than the target. Nothing was added to fill the time.";

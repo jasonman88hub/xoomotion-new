@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
+import { buildBeatPlan, ensureClose, sourceCoverage } from "@/lib/script/beats";
 import { brandName, classifyCopy } from "@/lib/script/copy-type";
 import { scriptRevisionNotes } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
@@ -150,8 +151,24 @@ test("fallback scripts hook, turn, and close without file names, meta, or duplic
     assert.ok(estimateNarrationSeconds(first) <= 5, first);
     const headings = [outline.title, ...outline.headings].map((heading) => heading.replace(/[.!?。]+$/g, "").trim().toLowerCase());
     assert.equal(headings.includes(first.replace(/[.!?。]+$/g, "").trim().toLowerCase()), false, first);
-    assert.match(lines.at(-1) ?? "", new RegExp(outline.title.split("|")[0]?.trim() ?? outline.title, "i"));
-    if (estimateScriptSeconds(stored) < 45) assert.match(stored.warning ?? "", /thin/);
+    const brand = brandName(outline);
+    const last = lines.at(-1) ?? "";
+    if (outline.url.startsWith("http")) {
+      assert.match(last, new RegExp(outline.title.split("|")[0]?.trim() ?? outline.title, "i"));
+    } else if (brand) {
+      assert.match(last, new RegExp(brand, "i"));
+    } else {
+      assert.doesNotMatch(last, /seed deck|setup guide|seed-deck|setup\.docx/i);
+    }
+    const coverage = sourceCoverage({
+      sourceType: outline.url.startsWith("http") ? "url" : "upload",
+      language: "en",
+      outline,
+      style: "professional",
+      maxSeconds: 60,
+    });
+    if (coverage.thin && estimateScriptSeconds(stored) < 45) assert.match(stored.warning ?? "", /thin/);
+    if (!coverage.thin) assert.doesNotMatch(stored.warning ?? "", /source is thin/);
     for (const scene of script.scenes.slice(0, -1)) {
       assert.equal((scene.narration.match(/[.!?]/g) ?? []).length, 1, scene.narration);
     }
@@ -193,9 +210,10 @@ test("the core message uses the brand and stays grammatical", () => {
     description: "Small clinics lose a full day each week to paperwork.",
     headings: ["Problem", "The problem is the pile of forms that never reach the patient record.", "42 percent of visits still start on paper."],
   };
-  assert.equal(brandName(deck), "Seed deck");
+  assert.equal(brandName(deck), "");
   const pitchCopy = classifyCopy(deck);
-  assert.match(pitchCopy.coreMessage, /Seed deck/);
+  assert.doesNotMatch(pitchCopy.coreMessage, /Seed deck/);
+  assert.match(pitchCopy.coreMessage, /paperwork/);
   assert.doesNotMatch(pitchCopy.coreMessage, /^Problem\b/);
   assert.doesNotMatch(pitchCopy.coreMessage, /lets you a\b/i);
 });
@@ -226,8 +244,7 @@ test("a short or generic model draft asks for another pass", () => {
   assert.match(notes.join(" "), /42/);
 });
 
-test("a free-report call to action is not a research report, and the close names the domain", async () => {
-  const { ensureClose, buildBeatPlan } = await import("@/lib/script/beats");
+test("a free-report call to action is not a research report, and the close names the domain", () => {
   const offer = classifyCopy({
     url: "https://www.xooer.com/",
     title: "XOOER | GEO",
@@ -273,6 +290,33 @@ test("a free-report call to action is not a research report, and the close names
   );
   assert.match(closed.scenes.at(-1)?.narration ?? "", /XOOER/);
   assert.match(closed.scenes.at(-1)?.narration ?? "", /xooer dot com/);
+  const pitchCoverage = sourceCoverage({
+    sourceType: "upload",
+    language: "zh-CN",
+    maxSeconds: 60,
+    style: "professional",
+    outline: pitch,
+  });
+  assert.equal(pitchCoverage.thin, false);
+  const howtoCoverage = sourceCoverage({
+    sourceType: "upload",
+    language: "en",
+    maxSeconds: 60,
+    style: "professional",
+    outline: howto,
+  });
+  assert.equal(howtoCoverage.thin, false);
+  const bare = ensureClose(
+    {
+      title: "Seed deck",
+      language: "en",
+      scenes: [{ id: "ask", narration: "Seed deck.", caption: "Seed deck", zoom: false }],
+      endCard: { headline: "Seed deck", url: "seed-deck.pptx", contact: "hello@xoomotion.com", logoText: "XOOMOTION" },
+    },
+    pitch,
+  );
+  assert.doesNotMatch(bare.scenes.at(-1)?.narration ?? "", /seed deck/i);
+  assert.match(bare.scenes.at(-1)?.narration ?? "", /seed round|screen|paperwork/i);
   const plan = buildBeatPlan({
     sourceType: "upload",
     language: "en",

@@ -1,6 +1,6 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { scriptRuleFailure } from "@/lib/script/beats";
+import { scriptRuleFailure, sourceCoverage } from "@/lib/script/beats";
 import { thinScriptWarning } from "@/lib/script/compose";
 import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI } from "@/lib/script/openai";
@@ -70,7 +70,15 @@ export async function draftStoredScript(input: {
     versions,
   };
   if (!stored.warning) {
-    const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds);
+    const coverage = sourceCoverage({
+      sourceType: input.sourceType,
+      language: input.languages[0] ?? "en",
+      outline: input.outline,
+      slideCount: input.slideCount,
+      style: input.style,
+      maxSeconds: input.maxSeconds,
+    });
+    const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds, coverage.thin);
     if (thin) stored.warning = thin;
   }
   return stored;
