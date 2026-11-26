@@ -3,6 +3,8 @@ const STOP = new Set([
   "also", "just", "here", "there", "about", "have", "has", "been", "will", "can", "not", "but", "our", "their",
 ]);
 
+const genericOpener = new Set(["you will", "you can", "you ll", "this is", "there is", "there are", "we are", "it is"]);
+
 const bannedPrefix =
   /^(in context\b|就背景来说|the problem this solves|in practice\b|for the people involved|the benefit is that|as a concrete step|to recap\b|再记一次|remember\b)/i;
 
@@ -24,7 +26,7 @@ const cliches = [
 const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /\binstantly\b/i, label: "speed" },
   { pattern: /\bimmediately\b/i, label: "speed" },
-  { pattern: /\bseamlessly\b/i, label: "superlative" },
+  { pattern: /\bseamless(?:ly)?\b/i, label: "superlative" },
   { pattern: /\beffortlessly\b/i, label: "superlative" },
   { pattern: /\brevolutionary\b/i, label: "superlative" },
   { pattern: /\bgame-changing\b/i, label: "superlative" },
@@ -59,7 +61,7 @@ export function lintNarration(lines: string[], coreMessage = "", source = ""): N
   const openers = new Map<string, number>();
   lines.forEach((line, index) => {
     const prefix = opener(line);
-    if (prefix) {
+    if (prefix && !genericOpener.has(prefix)) {
       const earlier = openers.get(prefix);
       if (earlier !== undefined) {
         duplicates.push(`Lines ${earlier + 1} and ${index + 1} share the opener "${prefix}".`);
@@ -361,8 +363,22 @@ export function cleanUnsupported(lines: string[], source: string) {
       }
     }
   }
-  const asked = keepAskInClose(next, dropped);
+  const asked = keepAskInClose(next.map((line) => repairFragment(line)), dropped);
   return dropRestatements(asked, dropped);
+}
+
+function repairFragment(line: string) {
+  const bare = line.replace(/[.!?。]+$/g, "").trim();
+  if (!bare || /\p{Script=Han}/u.test(bare)) return line;
+  if (/\b(is|are|was|were|be|been|have|has|had|can|will|do|does|creates|create|measures|measure|choose|see|invites|invite|turn|turns|exports|export|shows|keeps|makes|make|lets|need|needs|supports|support|covers|cover|gets|get|gives|give|checks|check|uses|use|helps|help|puts|put|dominate|dominates|tested|focus|focused|ranks|rank|skip|skips|connects|connect|built|build|keeps|keep)\b/i.test(bare)) {
+    return line;
+  }
+  if (bare.split(/\s+/).length > 8) return line;
+  if (/^no credit card/i.test(bare)) return "No credit card is required.";
+  if (/^a free audit$/i.test(bare)) return "You can get a free audit.";
+  const participle = bare.match(/^(\w+?)ing\b\s*(.*)$/i);
+  if (participle?.[2]) return `It ${participle[1].toLowerCase()}s ${participle[2]}.`;
+  return `This includes ${bare.charAt(0).toLowerCase()}${bare.slice(1)}.`;
 }
 
 function splitQualifierDrift(text: string, source: string) {
@@ -416,6 +432,11 @@ function askClause(line: string) {
 function clauseWithoutAsk(line: string) {
   const pieces = line.split(/(?<=[，,；;])/).map((piece) => piece.trim()).filter((piece) => piece && !askMark.test(piece));
   return pieces.join("").replace(/[，,]\s*$/g, "").trim();
+}
+
+/** Drop a later line that restates an earlier fact, including a close that repeats the opener. */
+export function omitRestatements(lines: string[]) {
+  return dropRestatements(lines, []);
 }
 
 function dropRestatements(lines: string[], dropped: string[]) {

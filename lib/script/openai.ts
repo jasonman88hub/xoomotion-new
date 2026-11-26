@@ -1,6 +1,6 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { claimGrounded, cleanUnsupported, lintNarration, normalizeNarration } from "@/lib/script/narration-lint";
+import { claimGrounded, cleanUnsupported, lintNarration, normalizeNarration, omitRestatements } from "@/lib/script/narration-lint";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
@@ -328,13 +328,23 @@ function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {
     scenes = scenes.filter((scene) => lintNarration([scene.narration], "", source).fidelity.length === 0);
   }
   const closed = ensureClose({ ...script, scenes }, input.outline);
-  const normalized = {
-    ...closed,
-    scenes: closed.scenes.map((scene) => ({ ...scene, narration: normalizeNarration(scene.narration) })),
-  };
+  const deduped = omitRestatements(closed.scenes.map((scene) => scene.narration));
+  const spoken = deduped.lines.map((narration, index) => {
+    const existing = closed.scenes.find((scene) => scene.narration === narration) ?? closed.scenes[index] ?? closed.scenes.at(-1);
+    return {
+      id: existing?.id ?? `scene-${index + 1}`,
+      narration: normalizeNarration(narration),
+      caption: existing?.caption ?? narration.slice(0, 24),
+      focusText: existing?.focusText,
+      zoom: existing?.zoom ?? true,
+      beat: existing?.beat,
+    };
+  });
+  const normalized = { ...closed, scenes: spoken };
   const dropped = [
     ...(script.fidelityClaims ?? []).filter((claim) => !claim.supported),
     ...cleaned.dropped.map((claim) => ({ claim, sourceSentence: "", supported: false as const })),
+    ...deduped.dropped.map((claim) => ({ claim, sourceSentence: "", supported: false as const })),
   ];
   return { ...script, ...normalized, fidelityClaims: dropped };
 }
