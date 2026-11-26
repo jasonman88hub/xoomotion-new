@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { AddToHome } from "@/components/app/add-to-home";
 import { AppShell } from "@/components/app/shell";
@@ -17,13 +19,28 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * Production returns 404. Showcase keeps signup closed, so this is how a phone
  * can open the mobile dashboard without production data.
  */
-export default async function MobilePreviewPage({
+export default function MobilePreviewPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ screen?: string; step?: string }>;
 }) {
+  return (
+    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
+      <Preview params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Preview({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ screen?: string; step?: string }>;
+}) {
+  await connection();
   if (process.env.VERCEL_ENV === "production") notFound();
   if (!process.env.VERCEL_ENV && process.env.NODE_ENV === "production") notFound();
   const { locale: raw } = await params;
