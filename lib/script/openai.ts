@@ -1,4 +1,4 @@
-import { estimateScriptSeconds } from "@/lib/duration";
+import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
@@ -14,6 +14,7 @@ const genericHook =
 export function scriptSystemPrompt(input: DraftInput): string {
   const name = videoLanguageProfiles[input.language].englishName;
   const style = input.style ?? "professional";
+  const band = durationBand(input.maxSeconds ?? 60);
   return [
     `You write short explainer-video scripts natively in ${name} (${input.language}).`,
     "Return JSON only with title, language, scenes, and endCard.",
@@ -21,7 +22,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "Narration is spoken aloud as one tight sentence per scene. English captions are at most 8 words. Chinese captions are at most 16 characters. Never use a raw heading, a nav label, or a fragment such as a two-word title as the caption.",
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
     "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
-    "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
+    "For a 60 second tier, target 45 to 60 seconds and do not exceed 66. For a 90 second tier, target 70 to 90 seconds and do not exceed 120. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the allowed maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
     "When length.thin is false, the narration must reach length.minimum in length.unit. Speak every fact the beats list, including steps, prerequisites, outcomes, numbers, and slide notes. Using a listed fact is not padding. Padding is adding a fact the source does not contain.",
@@ -37,7 +38,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "focusText must be copied from the outline headings so the on-screen highlight still matches the page.",
     `Style: ${style}. Professional is crisp and businesslike. Friendly is casual and upbeat. Storytelling opens with a narrative hook.`,
     "Do not invent customer claims that are not in the outline.",
-    `The finished video, including the end card, must be at most ${input.maxSeconds ?? 60} seconds. Write to that length and do not go over.`,
+    `The finished video, including the end card, targets ${band.targetMin} to ${band.targetMax} seconds and must not exceed ${band.allowedMax} seconds.`,
   ].join(" ");
 }
 
@@ -62,6 +63,7 @@ export function sourceCapture(outline: PageOutline) {
 export function scriptUserMessage(input: DraftInput, revision?: string) {
   const copy = classifyCopy(input.outline);
   const coverage = sourceCoverage(input);
+  const band = durationBand(input.maxSeconds ?? 60);
   const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
   const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));
   return {
@@ -73,9 +75,15 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
     coreMessage: copy.coreMessage,
     brand: brandName(input.outline) || null,
     close: closePlan(input.outline),
-    length: coverage.thin
-      ? { thin: true, unit, reason: coverage.reason }
-      : { thin: false, minimum: floor, unit, reason: coverage.reason },
+    length: {
+      thin: coverage.thin,
+      ...(coverage.thin ? {} : { minimum: floor }),
+      unit,
+      targetMin: band.targetMin,
+      targetMax: band.targetMax,
+      allowedMax: band.allowedMax,
+      reason: coverage.reason,
+    },
     beats: buildBeatPlan(input),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
@@ -123,9 +131,11 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
       `The source is not thin (${coverage.reason}). Narration is ${measured} ${unit}; reach at least ${floor} ${unit} by placing every unused fact. Do not invent facts.`,
     );
   }
-  const maxSeconds = input.maxSeconds ?? 60;
-  if (seconds > maxSeconds) {
-    notes.push(`The draft is over ${maxSeconds} seconds. Shorten it without dropping headline numbers or the closing domain.`);
+  const band = durationBand(input.maxSeconds ?? 60);
+  if (seconds > band.allowedMax) {
+    notes.push(
+      `The draft is ${Math.round(seconds)} seconds, over the allowed maximum of ${band.allowedMax}. Shorten it without dropping headline numbers or the closing domain. The target is ${band.targetMin} to ${band.targetMax} seconds.`,
+    );
   }
   const first = script.scenes[0]?.narration ?? "";
   if (genericHook.test(first)) {
@@ -174,7 +184,7 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
     const notes = scriptRevisionNotes(input, script, seconds);
-    const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
+    const aim = durationBand(input.maxSeconds ?? 60).tierSeconds >= 90 ? 80 : 52;
     const measured = measureNarration(input.language, script.scenes.map((scene) => scene.narration).join(" "));
     const unit = input.language === "zh-CN" || input.language === "zh-TW" || input.language === "ja" || input.language === "ko" || input.language === "th" ? "chars" : "words";
     const floor = Math.round(coverage.target * (unit === "chars" ? 4 : 2.4));

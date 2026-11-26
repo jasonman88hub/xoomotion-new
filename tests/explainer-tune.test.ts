@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { isBlockPage } from "@/lib/block-page";
-import { estimateNarrationSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
+import { durationBand, estimateNarrationSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
 import { explainerTune } from "@/lib/explainer-tune";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { musicCatalog } from "@/lib/music";
@@ -93,9 +93,29 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
   };
   assert.equal(scriptFitsLimit(long, 60).ok, false);
   assert.equal(scriptFitsLimit(long, 90).ok, true);
+  assert.equal(durationBand(60).targetMin, 45);
+  assert.equal(durationBand(60).targetMax, 60);
+  assert.equal(durationBand(60).allowedMax, 66);
+  assert.equal(durationBand(90).targetMin, 70);
+  assert.equal(durationBand(90).targetMax, 90);
+  assert.equal(durationBand(90).allowedMax, 120);
+  const headroom = {
+    provider: "template",
+    versions: [
+      {
+        title: "Headroom",
+        language: "en" as const,
+        scenes: [{ id: "s", narration: "word ".repeat(156), caption: "c", zoom: true }],
+        endCard: { headline: "h", url: "https://example.com", contact: "a@example.com", logoText: "X" },
+      },
+    ],
+  };
+  assert.equal(scriptFitsLimit(headroom, 60).ok, true);
+  assert.equal(tierForDuration(63, "pack1"), "pack1");
   assert.equal(tierForDuration(70, "pack1"), "pack6");
   assert.equal(tierForDuration(40, "pack1"), "pack1");
-  assert.equal(tierForDuration(100, "pack6"), null);
+  assert.equal(tierForDuration(100, "pack6"), "pack6");
+  assert.equal(tierForDuration(121, "pack6"), null);
   assert.equal(explainerTune.truePeakDb, -1);
   for (const track of musicCatalog) {
     assert.equal(existsSync(fileURLToPath(new URL(`../public${track.previewPath}`, import.meta.url))), true);

@@ -1,3 +1,4 @@
+import { durationBand } from "@/lib/duration";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText, type CopyTypeId } from "@/lib/script/copy-type";
 import type { DraftInput, PageOutline, VideoLanguage, VideoScript } from "@/lib/script/types";
 
@@ -177,7 +178,7 @@ export function spokenDomain(url: string) {
 
 export function buildBeatPlan(input: DraftInput): BeatPlan[] {
   const primary = classifyCopy(input.outline).primary;
-  const scale = (input.maxSeconds ?? 60) / 60;
+  const scale = durationBand(input.maxSeconds ?? 60).targetMax / 60;
   const lines = sourceSentences(input.outline);
   const used = new Set<string>();
   const buckets = (beatsFor[primary] ?? beatsFor.overview).map((def) => {
@@ -230,7 +231,7 @@ export function buildBeatPlan(input: DraftInput): BeatPlan[] {
 }
 
 export function sourceCoverage(input: DraftInput) {
-  const target = (input.maxSeconds ?? 60) >= 90 ? 70 : 45;
+  const target = durationBand(input.maxSeconds ?? 60).targetMin;
   const plan = buildBeatPlan(input).filter((beat) => beat.id !== "close");
   const beatSeconds = plan.reduce((sum, beat) => sum + beat.seconds, 0);
   const facts = new Set(plan.flatMap((beat) => beat.facts));

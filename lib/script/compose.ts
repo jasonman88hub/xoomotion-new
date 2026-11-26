@@ -1,4 +1,4 @@
-import { estimateNarrationSeconds } from "@/lib/duration";
+import { durationBand, estimateNarrationSeconds } from "@/lib/duration";
 import { brandName, classifyCopy, contentCallToAction, isSeriousSource, type CopyTypeId } from "@/lib/script/copy-type";
 import { speakForTts } from "@/lib/pronunciation";
 import type { DraftInput, NarrationStyle, VideoLanguage, VideoScript } from "@/lib/script/types";
@@ -242,7 +242,7 @@ function isPain(value: string) {
 
 export function thinScriptWarning(seconds: number, maxSeconds = 60, sourceThin = false) {
   if (!sourceThin) return undefined;
-  const target = maxSeconds >= 90 ? 70 : 45;
+  const target = durationBand(maxSeconds).targetMin;
   if (seconds >= target) return undefined;
   return "The source is thin, so this script is shorter than the target. Nothing was added to fill the time.";
 }
@@ -273,9 +273,10 @@ export function collectFacts(outline: DraftInput["outline"], expand: boolean) {
 
 function fitLength(lines: string[], maxSeconds: number) {
   const unique = [...lines];
-  const floor = maxSeconds >= 90 ? 70 : 45;
-  const aim = maxSeconds >= 90 ? 80 : 52;
-  while (scriptSeconds(unique) > maxSeconds && unique.length > 2) {
+  const band = durationBand(maxSeconds);
+  const floor = band.targetMin;
+  const aim = band.tierSeconds >= 90 ? 80 : 52;
+  while (scriptSeconds(unique) > band.allowedMax && unique.length > 2) {
     let drop = 1;
     let best = Number.POSITIVE_INFINITY;
     let fallback = 1;
@@ -287,7 +288,7 @@ function fitLength(lines: string[], maxSeconds: number) {
         fallbackSize = size;
         fallback = index;
       }
-      if (remain <= maxSeconds && remain >= floor && Math.abs(remain - aim) < best) {
+      if (remain <= band.allowedMax && remain >= floor && Math.abs(remain - aim) < best) {
         best = Math.abs(remain - aim);
         drop = index;
       }

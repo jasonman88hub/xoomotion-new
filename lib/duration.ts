@@ -1,4 +1,4 @@
-import { MAX_VIDEO_SECONDS, maxVideoSeconds } from "@/lib/pricing";
+import { MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS_PACK6 } from "@/lib/pricing";
 import type { StoredScript } from "@/lib/script/types";
 
 const END_CARD_SECONDS = 2.5;
@@ -48,15 +48,26 @@ export function estimateScriptSeconds(script: StoredScript) {
   return Math.max(0, ...perVersion);
 }
 
-export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
-  const seconds = estimateScriptSeconds(script);
-  const chars = Math.round((MAX_NARRATION_CHARS * maxSeconds) / MAX_VIDEO_SECONDS);
-  return { seconds, ok: seconds <= maxSeconds && narrationChars(script) <= chars };
+/** 60s tiers aim for 45–60s and may run to 66s. The $59.90 tier aims for 70–90s and may run to 120s. */
+export function durationBand(maxSeconds = MAX_VIDEO_SECONDS) {
+  if (maxSeconds >= MAX_VIDEO_SECONDS_PACK6) {
+    return { tierSeconds: 90, targetMin: 70, targetMax: 90, allowedMax: 120 };
+  }
+  return { tierSeconds: 60, targetMin: 45, targetMax: 60, allowedMax: 66 };
 }
 
-/** A cut longer than 60 seconds can only be paid with a $59.90 credit, and nothing may pass 90. */
+export function scriptFitsLimit(script: StoredScript, maxSeconds = MAX_VIDEO_SECONDS) {
+  const band = durationBand(maxSeconds);
+  const seconds = estimateScriptSeconds(script);
+  const chars = Math.round((MAX_NARRATION_CHARS * band.allowedMax) / MAX_VIDEO_SECONDS);
+  return { seconds, ok: seconds <= band.allowedMax && narrationChars(script) <= chars };
+}
+
+/** A cut past the 60s headroom needs a $59.90 credit. Nothing may pass 120 seconds. */
 export function tierForDuration(seconds: number, featureTier: "pack1" | "pack3" | "pack6") {
-  if (seconds > maxVideoSeconds("pack6")) return null;
-  if (seconds > MAX_VIDEO_SECONDS) return "pack6" as const;
+  const standard = durationBand(MAX_VIDEO_SECONDS);
+  const long = durationBand(MAX_VIDEO_SECONDS_PACK6);
+  if (seconds > long.allowedMax) return null;
+  if (seconds > standard.allowedMax) return "pack6" as const;
   return featureTier;
 }
