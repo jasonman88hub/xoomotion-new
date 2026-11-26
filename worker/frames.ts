@@ -15,6 +15,7 @@ export async function frameScene(input: {
   style?: NarrationStyle;
   box?: Box | null;
   captionLift?: number;
+  burnCaptions?: boolean;
 }) {
   const framed = await styleFramePng(
     input.style ?? "professional",
@@ -23,6 +24,7 @@ export async function frameScene(input: {
     input.size.width,
     input.size.height,
     input.captionLift ?? 0,
+    input.burnCaptions !== false,
   );
   if (!input.box) return framed;
   const highlight = Buffer.from(

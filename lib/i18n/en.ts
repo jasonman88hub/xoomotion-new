@@ -33,7 +33,7 @@ export const en: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
     uploadCta: "Upload a PPT, PDF, or Word file",
-    note: "From {pack1} · edit the script first · SRT included",
+    note: "From {pack1} · SRT included",
   },
   how: {
     eyebrow: "How it works",
@@ -44,8 +44,8 @@ export const en: Dictionary = {
         body: "Paste a public URL or upload a PPT, PPTX, or PDF. The generator reads the title, headings, and slides. The picture stays your product.",
       },
       {
-        title: "Edit the script",
-        body: "A scene-by-scene script lands with narration, an on-screen caption, and what to highlight. Change any line before you spend a credit.",
+        title: "Confirm music and voice",
+        body: "Preview a music track and a voice, tick the pair you want, and leave on-screen text on unless you turn it off. An SRT file is always included.",
       },
       {
         title: "Render the AI voiceover video",
@@ -57,13 +57,13 @@ export const en: Dictionary = {
     { value: "16:9 + 9:16", label: "Together on the $24.90 and $59.90 packs" },
     { value: "12", label: "voice languages" },
     { value: "{pack1}", label: "for the first cut" },
-    { value: "You", label: "approve the script first" },
+    { value: "You", label: "pick the music and voice" },
   ],
   flow: {
     url: "URL",
     script: "Script",
     video: "Film",
-    caption: "Paste a link. Edit the script. Render what your pack includes.",
+    caption: "Paste a link. Confirm music and voice. Render what your pack includes.",
   },
   demo: {
     eyebrow: "Demo",
@@ -111,10 +111,10 @@ export const en: Dictionary = {
   },
   studio: {
     sectionTitle: "Three ways to start a video",
-    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
+    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Short answers for each source. One credit makes one video. Length and aspect follow the pack. You edit the script first.",
+    guideIntro: "Short answers for each source. One credit makes one video. Length and aspect follow the pack.",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -131,7 +131,7 @@ export const en: Dictionary = {
     errorMusic: "That music track needs a higher pack.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
-    tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
+    tourBody: "Pick a source, confirm the music and voice, then render. You can draft before you buy.",
     tourDismiss: "Got it",
     steps: ["Source", "Script", "Style, voice, language & music", "Preview & buy", "Render"],
     tabs: { website: "Website", ppt: "PowerPoint/PDF", doc: "Word" },
@@ -149,7 +149,7 @@ export const en: Dictionary = {
       website: {
         title: "Website to video",
         value: "Turn a live page into a narrated explainer.",
-        steps: ["Paste the URL", "Edit the scenes", "Render the aspect your pack includes"],
+        steps: ["Paste the URL", "Confirm music and voice", "Render the aspect your pack includes"],
         example: "Example: a 50-second tour of a product page.",
         cta: "Start from a website",
       },
@@ -163,7 +163,7 @@ export const en: Dictionary = {
       doc: {
         title: "Word or PDF to video",
         value: "Headings in a document become the scenes of the film.",
-        steps: ["Upload DOCX or PDF", "Edit the narration", "Render when it sounds right"],
+        steps: ["Upload DOCX or PDF", "Confirm music and voice", "Render when it sounds right"],
         example: "Example: a one-page brief turned into a short film.",
         cta: "Start from a document",
       },
@@ -200,7 +200,6 @@ export const en: Dictionary = {
         "Languages: English, Simplified Chinese",
         "One aspect: you pick 16:9 or 9:16",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "End card: Made with XOOMOTION",
       ],
       pack3: [
@@ -211,7 +210,6 @@ export const en: Dictionary = {
         "5 languages: English, Simplified Chinese, Japanese, Korean, Spanish",
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
       ],
@@ -223,7 +221,6 @@ export const en: Dictionary = {
         "All 12 languages",
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
         "Your logo, bottom-right on a white plate, plus your brand colour",
@@ -255,7 +252,7 @@ export const en: Dictionary = {
     items: [
       {
         q: "What does XOOMOTION actually deliver?",
-        a: "An MP4 explainer from a website, a PPT or PDF, or a Word file: narration, captions, an SRT file, and a script you can edit first. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include 16:9 and 9:16. $59.90 runs to 90 seconds.",
+        a: "An MP4 explainer from a website, a PPT or PDF, or a Word file: narration, captions, and an SRT file. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include 16:9 and 9:16. $59.90 runs to 90 seconds.",
       },
       {
         q: "Which voice-over languages are included?",
@@ -266,8 +263,8 @@ export const en: Dictionary = {
         a: "Yes. We open the URL, scroll to the heading for each scene, and capture the page. Decks are shown page by page. The picture is your product, not stock footage.",
       },
       {
-        q: "Can I edit the script?",
-        a: "Yes. The draft is scene by scene. Change the narration or the caption, then start the video. A credit is used when you start it, not when the draft is created. $9.90 and $24.90 must finish within 60 seconds, including the end card. $59.90 may run to 90 seconds.",
+        q: "Can I preview the music and voice?",
+        a: "Yes. On the confirm step you play a short clip of each allowed track and voice, tick the pair, and choose whether on-screen text is burned in. The SRT file is still included. A credit is used when you generate, not when the draft is created. $9.90 and $24.90 must finish within 60 seconds, including the end card. $59.90 may run to 90 seconds.",
       },
       {
         q: "What is on the end card?",
@@ -318,9 +315,9 @@ export const en: Dictionary = {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
     terms: [
-      "XOOMOTION turns a public website, a PPT, PPTX, or PDF deck, or a Word file into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16. Every video includes an SRT file, and you can edit the script first.",
+      "XOOMOTION turns a public website, a PPT, PPTX, or PDF deck, or a Word file into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16. Every video includes an SRT file.",
       "Credits are a one-time purchase in USD. There is no subscription. A credit is used when you start a render. Drafting a script does not use a credit.",
-      "You can review and edit the script before rendering. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
+      "Before rendering you confirm the music, the voice, and whether on-screen text is burned in. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
       "The prices on the pricing section are the prices charged. Card payments are processed by Stripe.",
     ],
     privacy: [
@@ -334,10 +331,10 @@ export const en: Dictionary = {
     homeCrumb: "Home",
     how: {
       title: "How to create an AI explainer video",
-      description: "Create an explainer in three steps: bring a website, deck, or Word file, edit the script, then render. Aspect and length follow the pack.",
+      description: "Create an explainer in three steps: bring a website, deck, or Word file, confirm music and voice, then render. Aspect and length follow the pack.",
       ogTitle: "Create an AI explainer video from a URL or a deck",
       crumb: "How it works",
-      intro: "This is the website to video flow. You edit the script first. One credit renders one video. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds.",
+      intro: "This is the website to video flow. One credit renders one video. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds.",
     },
     pricing: {
       title: "AI video generator pricing",
@@ -567,7 +564,7 @@ export const en: Dictionary = {
     saved: "Saved.",
     memberSince: "Customer since {date}",
     newTitle: "New video",
-    newIntro: "Paste a URL, or upload a PowerPoint, PDF, or Word file. Edit the script, then render. One credit makes one video. Styles, music, languages, and aspect follow your pack.",
+    newIntro: "Paste a URL, or upload a PowerPoint, PDF, or Word file. Confirm the music and voice, then render. One credit makes one video. Styles, music, languages, and aspect follow your pack.",
     urlTitle: "From a website",
     uploadTitle: "From a PPT or PDF",
     draftCta: "See the three styles",

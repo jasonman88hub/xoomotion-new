@@ -77,7 +77,7 @@ export const es: Dictionary = {
   },
   studio: {
     sectionTitle: "Three ways to start a video",
-    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
+    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
     guideIntro: "Respuestas cortas para cada fuente. Un crédito es un vídeo. La duración y el formato siguen el pack. Editas el guion antes.",
@@ -129,7 +129,7 @@ export const es: Dictionary = {
       doc: {
         title: "Word or PDF to video",
         value: "Headings in a document become the scenes of the film.",
-        steps: ["Upload DOCX or PDF", "Edit the narration", "Render when it sounds right"],
+        steps: ["Upload DOCX or PDF", "Confirm music and voice", "Render when it sounds right"],
         example: "Example: a one-page brief turned into a short film.",
         cta: "Start from a document",
       },
@@ -167,7 +167,6 @@ export const es: Dictionary = {
       
         "One aspect: you pick 16:9 or 9:16",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "End card: Made with XOOMOTION",],
       pack3: [
         "3 vídeos, máximo 60 segundos cada uno (~$8.30/vídeo)",
@@ -178,7 +177,6 @@ export const es: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
@@ -190,7 +188,6 @@ export const es: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
         "Tu logo, abajo a la derecha sobre una placa blanca, y tu color",],

@@ -119,10 +119,17 @@ function htmlDescription(html: string) {
 }
 
 function htmlHeadings(html: string) {
-  return Array.from(html.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
+  const withoutChrome = html
+    .replace(/<(nav|footer|header)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+(?:cookie|consent|privacy)[^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
+  return Array.from(withoutChrome.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
     .map((match) => decode(match[1] ?? ""))
-    .filter((heading) => heading.length > 0)
+    .filter((heading) => heading.length > 0 && !isChromeHeading(heading))
     .slice(0, 8);
+}
+
+function isChromeHeading(value: string) {
+  return /^(home|menu|about|contact|log ?in|sign ?in|sign ?up|privacy|terms|cookies?|subscribe|首页|登录|注册|隐私|条款)$/i.test(value.trim());
 }
 
 export async function extractOutline(url: string): Promise<PageOutline> {

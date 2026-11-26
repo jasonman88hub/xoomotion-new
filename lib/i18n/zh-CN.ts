@@ -33,7 +33,7 @@ export const zhCN: Dictionary = {
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用这个网址起草",
     uploadCta: "上传 PPT、PDF 或 Word",
-    note: "{pack1} 起 · 渲染前可改脚本 · 附 SRT 字幕",
+    note: "{pack1} 起 · 附 SRT 字幕",
   },
   how: {
     eyebrow: "如何运作",
@@ -44,8 +44,8 @@ export const zhCN: Dictionary = {
         body: "贴一个公开网址，或上传 PPT、PPTX、PDF。我们读取标题、小标题和幻灯片，画面仍是你的产品。",
       },
       {
-        title: "改脚本",
-        body: "AI 按场景起草旁白、字幕，以及要突出的位置。花掉额度之前，每一句都能改。",
+        title: "确认音乐和人声",
+        body: "试听音乐和人声，勾选要搭配的一组。字幕文字默认打开，可以关掉。SRT 字幕文件仍会附上。",
       },
       {
         title: "渲染 AI 配音成片",
@@ -57,13 +57,13 @@ export const zhCN: Dictionary = {
     { value: "16:9 + 9:16", label: "$24.90 和 $59.90 同时交付" },
     { value: "12", label: "种配音语言" },
     { value: "{pack1}", label: "做出第一条" },
-    { value: "你", label: "先改完脚本再渲染" },
+    { value: "你", label: "勾选音乐和人声" },
   ],
   flow: {
     url: "网址",
     script: "脚本",
     video: "成片",
-    caption: "贴上链接。改完旁白。按额度包出片。",
+    caption: "贴上链接。确认音乐和人声。按额度包出片。",
   },
   demo: {
     eyebrow: "演示",
@@ -111,10 +111,10 @@ export const zhCN: Dictionary = {
   },
   studio: {
     sectionTitle: "三种方式开始一条视频",
-    sectionIntro: "可以是网站、PowerPoint，或 Word / PDF。购买之前你可以改脚本。",
+    sectionIntro: "可以是网站、PowerPoint，或 Word / PDF。",
     guideLink: "帮助 / 指南",
     guideTitle: "怎样做出一条好视频",
-    guideIntro: "每种来源的简短说明。一条额度是一条视频。时长和画幅跟额度包走。渲染前可以改脚本。",
+    guideIntro: "每种来源的简短说明。一条额度是一条视频。时长和画幅跟额度包走。生成前确认音乐和人声。",
     sample: "下载示例文件",
     estimate: "大约 {seconds} 秒 · 购买前 {credits} 条额度",
     continueStyle: "继续选择风格",
@@ -200,7 +200,6 @@ export const zhCN: Dictionary = {
         "语言：英语、简体中文",
         "只出一种画幅：16:9 或 9:16",
         "自动字幕文件 SRT",
-        "旁白文稿可修改",
         "含 XOOMOTION 片尾",
       ],
       pack3: [
@@ -211,7 +210,6 @@ export const zhCN: Dictionary = {
         "5 种语言：英语、简体中文、日语、韩语、西班牙语",
         "横版+竖版同时出",
         "自动字幕文件 SRT",
-        "旁白文稿可修改",
         "免费重做一次",
         "无水印片尾",
       ],
@@ -223,7 +221,6 @@ export const zhCN: Dictionary = {
         "全部 12 种语言",
         "横版+竖版同时出",
         "自动字幕文件 SRT",
-        "旁白文稿可修改",
         "免费重做一次",
         "无水印片尾",
         "自己的 Logo：右下角白色底托，加上品牌色",
@@ -255,7 +252,7 @@ export const zhCN: Dictionary = {
     items: [
       {
         q: "XOOMOTION 交付的是什么？",
-        a: "一条由网站、PPT/PDF 或 Word 做成的 MP4 讲解：旁白、字幕、SRT，渲染前可以改脚本。$9.90 一种画幅、最长 60 秒。$24.90 和 $59.90 含 16:9 和 9:16。$59.90 最长 90 秒。",
+        a: "一条由网站、PPT/PDF 或 Word 做成的 MP4 讲解：旁白、字幕、SRT。$9.90 一种画幅、最长 60 秒。$24.90 和 $59.90 含 16:9 和 9:16。$59.90 最长 90 秒。",
       },
       {
         q: "配音有哪些语言？",
@@ -266,8 +263,8 @@ export const zhCN: Dictionary = {
         a: "会。我们打开网址，滚到每个场景对应的标题再截取画面。文稿则按页呈现。画面是你的产品，不是素材库。",
       },
       {
-        q: "脚本可以改吗？",
-        a: "可以。草稿按场景分开。改旁白或字幕，再开始制作。额度在你开始时扣除，起草时不扣。$9.90 和 $24.90 含片尾不超过 60 秒。$59.90 最长 90 秒。",
+        q: "可以试听音乐和人声吗？",
+        a: "可以。确认这一步会列出额度包含的音乐和人声，每条都能试听。勾选要搭配的一组，字幕文字默认打开。SRT 仍会附上。额度在生成时扣除，起草时不扣。$9.90 和 $24.90 含片尾不超过 60 秒。$59.90 最长 90 秒。",
       },
       {
         q: "片尾上有什么？",
@@ -318,9 +315,9 @@ export const zhCN: Dictionary = {
     termsTitle: "服务条款",
     privacyTitle: "隐私政策",
     terms: [
-      "XOOMOTION 把公开网站、PPT、PPTX、PDF 或 Word 做成带旁白的讲解视频。$9.90 和 $24.90 最长 60 秒，$59.90 最长 90 秒。$9.90 一种画幅，$24.90 和 $59.90 含 16:9 和 9:16。每条都有 SRT，渲染前可以改脚本。",
+      "XOOMOTION 把公开网站、PPT、PPTX、PDF 或 Word 做成带旁白的讲解视频。$9.90 和 $24.90 最长 60 秒，$59.90 最长 90 秒。$9.90 一种画幅，$24.90 和 $59.90 含 16:9 和 9:16。每条都有 SRT。",
       "额度是一次性购买，以美元计价，没有订阅。开始渲染时才会使用一条额度。起草脚本不使用额度。",
-      "渲染前你可以查看并修改脚本。你要对提交的网页或文件负责，并确保你有权把这些内容做成视频。",
+      "生成前你确认音乐、人声，以及是否把字幕烧进画面。你要对提交的网页或文件负责，并确保你有权把这些内容做成视频。",
       "价格以定价区显示的金额为准。付款由 Stripe 处理。",
     ],
     privacy: [
@@ -332,7 +329,7 @@ export const zhCN: Dictionary = {
   },
   pages: {
     homeCrumb: "首页",
-    how: { title: "如何制作 AI解说视频", description: "三步做成讲解：提供网站、演示文稿或 Word，修改脚本，再渲染。画幅和时长跟额度包走。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。先改脚本。一条额度出一条视频。$9.90 一种画幅、最长 60 秒。$24.90 和 $59.90 含两种画幅。$59.90 最长 90 秒。" },
+    how: { title: "如何制作 AI解说视频", description: "三步做成讲解：提供网站、演示文稿或 Word，确认音乐和人声，再渲染。画幅和时长跟额度包走。", ogTitle: "用网址或演示文稿制作 AI解说视频", crumb: "如何运作", intro: "这是网站转视频的流程。先确认音乐和人声。一条额度出一条视频。$9.90 一种画幅、最长 60 秒。$24.90 和 $59.90 含两种画幅。$59.90 最长 90 秒。" },
     pricing: { title: "AI视频生成价格", description: "XOOMOTION 一次性额度包：1 条 $9.90，3 条 $24.90，8 条 $59.90。$9.90 一种画幅。$24.90 和 $59.90 含 16:9 和 9:16。", ogTitle: "额度包 $9.90 起，没有订阅", crumb: "价格", intro: "$9.90 起 · 一次付清 · 附 SRT 字幕" },
     faq: { title: "常见问题：多语言AI视频", description: "关于 XOOMOTION 的语言、脚本修改、网站截取、上传、渲染时间和额度包价格。", ogTitle: "多语言 AI 视频工具的常见问题", crumb: "常见问题", intro: "购买额度包之前，先看这几件实事。" },
   },
@@ -549,7 +546,7 @@ export const zhCN: Dictionary = {
     saved: "已保存。",
     memberSince: "成为客户于 {date}",
     newTitle: "新建视频",
-    newIntro: "贴一个网址，或上传 PowerPoint、PDF 或 Word。先改脚本再渲染。一条额度一条视频。风格、音乐、语言和画幅跟额度包走。",
+    newIntro: "贴一个网址，或上传 PowerPoint、PDF 或 Word。确认音乐和人声后再生成。一条额度一条视频。风格、音乐、语言和画幅跟额度包走。",
     urlTitle: "来自网站",
     uploadTitle: "来自 PPT 或 PDF",
     draftCta: "看三种风格",

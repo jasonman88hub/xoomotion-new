@@ -77,7 +77,7 @@ export const ko: Dictionary = {
   },
   studio: {
     sectionTitle: "Three ways to start a video",
-    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
+    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
     guideIntro: "각 소스의 짧은 설명입니다. 크레딧 하나는 영상 하나. 길이와 화면비는 팩을 따릅니다. 대본은 먼저 고칩니다.",
@@ -129,7 +129,7 @@ export const ko: Dictionary = {
       doc: {
         title: "Word or PDF to video",
         value: "Headings in a document become the scenes of the film.",
-        steps: ["Upload DOCX or PDF", "Edit the narration", "Render when it sounds right"],
+        steps: ["Upload DOCX or PDF", "Confirm music and voice", "Render when it sounds right"],
         example: "Example: a one-page brief turned into a short film.",
         cta: "Start from a document",
       },
@@ -167,7 +167,6 @@ export const ko: Dictionary = {
       
         "One aspect: you pick 16:9 or 9:16",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "End card: Made with XOOMOTION",],
       pack3: [
         "3편, 편당 최대 60초 (편당 약 $8.30)",
@@ -178,7 +177,6 @@ export const ko: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
@@ -190,7 +188,6 @@ export const ko: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
         "로고는 오른쪽 아래 흰 받침대, 그리고 브랜드 색",],

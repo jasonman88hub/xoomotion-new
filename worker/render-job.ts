@@ -143,6 +143,7 @@ export async function renderJob(jobId: string) {
             size,
             browser,
             narrationStyle,
+            job.burnCaptions,
           );
           const framedBase = await frameScene({
             png: raw.png,
@@ -151,6 +152,7 @@ export async function renderJob(jobId: string) {
             language: version.language,
             style: narrationStyle,
             box: raw.box,
+            burnCaptions: job.burnCaptions,
           });
           const framed = brandLogo ? await stampLogo(framedBase, brandLogo, size.width, size.height) : framedBase;
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
@@ -264,6 +266,7 @@ async function capture(
   size: FrameSize,
   browser: Browser | null,
   style: NarrationStyle,
+  burnCaptions: boolean,
 ) {
   if (sourceType === "upload") {
     const slide = slides[scene.slideIndex ?? index] ?? slides[slides.length - 1];
@@ -282,7 +285,7 @@ async function capture(
     if (!shot.blocked && shot.png.length > 0) return { png: shot.png, box: shot.box };
   }
   const blank = await sharpBlank(size);
-  return { png: await frameScene({ png: blank, caption: scene.caption, size, style }), box: null };
+  return { png: await frameScene({ png: blank, caption: scene.caption, size, style, burnCaptions }), box: null };
 }
 
 async function loadStoredShots(previewJson: string | null, directory: string) {

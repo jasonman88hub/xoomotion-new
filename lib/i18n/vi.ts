@@ -94,7 +94,7 @@ export const vi: Dictionary = {
   },
   studio: {
     sectionTitle: "Three ways to start a video",
-    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document. You edit the script before anything is purchased.",
+    sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
     guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn sửa kịch bản trước.",
@@ -146,7 +146,7 @@ export const vi: Dictionary = {
       doc: {
         title: "Word or PDF to video",
         value: "Headings in a document become the scenes of the film.",
-        steps: ["Upload DOCX or PDF", "Edit the narration", "Render when it sounds right"],
+        steps: ["Upload DOCX or PDF", "Confirm music and voice", "Render when it sounds right"],
         example: "Example: a one-page brief turned into a short film.",
         cta: "Start from a document",
       },
@@ -184,7 +184,6 @@ export const vi: Dictionary = {
       
         "One aspect: you pick 16:9 or 9:16",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "End card: Made with XOOMOTION",],
       pack3: [
         "3 video, tối đa 60 giây mỗi video (~$8.30/video)",
@@ -195,7 +194,6 @@ export const vi: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
@@ -207,7 +205,6 @@ export const vi: Dictionary = {
       
         "16:9 and 9:16 delivered together",
         "SRT subtitle file with every video",
-        "Edit the narration before render",
         "One free re-generate, no credit",
         "No XOOMOTION end card",
         "Logo của bạn, góc dưới bên phải trên tấm nền trắng, và màu thương hiệu",],

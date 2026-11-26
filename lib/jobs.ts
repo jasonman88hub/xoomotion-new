@@ -18,6 +18,7 @@ import {
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { musicTier } from "@/lib/music";
+import { pairForRender } from "@/lib/pair";
 import { allocateCredits, creditBalances, DEFAULT_STYLE, highestTier, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
@@ -327,7 +328,11 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
   });
 }
 
-export async function queueRender(jobId: string, userId: string) {
+export async function queueRender(
+  jobId: string,
+  userId: string,
+  options?: { music?: string | null; voice?: string | null; burnCaptions?: boolean },
+) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
   return spendTransaction(prisma, async (tx) => {
@@ -338,9 +343,26 @@ export async function queueRender(jobId: string, userId: string) {
     if (user.disabled) return { ok: false as const, reason: "disabled" as const };
     if (!user.emailVerified) return { ok: false as const, reason: "verify" as const };
     if (!job.scriptJson) return { ok: false as const, reason: "script" as const };
+    const balances = await creditBalances(tx, userId, user.credits);
+    let musicId = job.musicId;
+    let voice = job.voice;
+    let burnCaptions = job.burnCaptions;
+    if (options) {
+      const paired = pairForRender({
+        music: options.music,
+        voice: options.voice,
+        captions: options.burnCaptions !== false,
+        tier: highestTier(balances) ?? "pack1",
+        seed: job.id,
+      });
+      if (!paired.ok) return { ok: false as const, reason: paired.reason };
+      musicId = paired.musicId;
+      voice = paired.voice;
+      burnCaptions = paired.burnCaptions;
+    }
     const stored = readStoredScript(job.scriptJson);
     const seconds = stored ? estimateScriptSeconds(stored) : 0;
-    const feature = requiredTier(job.style ?? DEFAULT_STYLE, job.musicId, primaryJobLanguage(job.languages));
+    const feature = requiredTier(job.style ?? DEFAULT_STYLE, musicId, primaryJobLanguage(job.languages));
     const durationTier = stored ? tierForDuration(seconds, feature) : null;
     if (!stored || !durationTier || !scriptFitsLimit(stored, maxVideoSeconds(durationTier)).ok) {
       return { ok: false as const, reason: "length" as const };
@@ -356,7 +378,7 @@ export async function queueRender(jobId: string, userId: string) {
       if (spent?.tier === "pack3" || spent?.tier === "pack6") {
         const claimed = await tx.job.updateMany({
           where: { id: jobId, userId, freeRegenUsed: false, status: job.status },
-          data: { status: "queued", freeRegenUsed: true, regenPending: true, error: null, progress: 0 },
+          data: { status: "queued", freeRegenUsed: true, regenPending: true, error: null, progress: 0, musicId, voice, burnCaptions },
         });
         if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
         const updated = await tx.job.findUniqueOrThrow({ where: { id: jobId } });
@@ -365,12 +387,11 @@ export async function queueRender(jobId: string, userId: string) {
       }
       return { ok: false as const, reason: "tier" as const };
     }
-    const balances = await creditBalances(tx, userId, user.credits);
     const allocation = allocateCredits(balances, [durationTier]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     const claimed = await tx.job.updateMany({
       where: { id: jobId, userId, status: job.status },
-      data: { status: "queued", creditCharged: true, error: null, progress: 0 },
+      data: { status: "queued", creditCharged: true, error: null, progress: 0, musicId, voice, burnCaptions },
     });
     if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
     const spent = await tx.user.updateMany({

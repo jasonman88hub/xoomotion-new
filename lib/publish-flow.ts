@@ -21,7 +21,7 @@ export type PublishCopy = {
 };
 
 const en: PublishCopy = {
-  steps: ["Upload", "Check the script", "Generate"],
+  steps: ["Upload", "Confirm", "Generate"],
   start: "Paste a link or upload a file",
   generate: "Generate",
   customize: "Customize",
@@ -43,7 +43,7 @@ const en: PublishCopy = {
 };
 
 const zh: PublishCopy = {
-  steps: ["上传", "确认脚本", "生成"],
+  steps: ["上传", "确认", "生成"],
   start: "贴网址或上传文件",
   generate: "一键生成",
   customize: "自定义",
@@ -69,7 +69,7 @@ const locales: Record<string, PublishCopy> = {
   "zh-CN": zh,
   "zh-TW": {
     ...zh,
-    steps: ["上傳", "確認腳本", "生成"],
+    steps: ["上傳", "確認", "生成"],
     start: "貼網址或上傳檔案",
     generate: "一鍵生成",
     customize: "自訂",
@@ -91,7 +91,7 @@ const locales: Record<string, PublishCopy> = {
   },
   ja: {
     ...en,
-    steps: ["アップロード", "台本を確認", "書き出す"],
+    steps: ["アップロード", "確認", "書き出す"],
     start: "リンクを貼るかファイルをアップロード",
     generate: "ワンクリックで作成",
     customize: "詳細設定",
@@ -113,7 +113,7 @@ const locales: Record<string, PublishCopy> = {
   },
   ko: {
     ...en,
-    steps: ["업로드", "대본 확인", "만들기"],
+    steps: ["업로드", "확인", "만들기"],
     start: "링크를 붙이거나 파일을 올리세요",
     generate: "한 번에 만들기",
     customize: "직접 설정",
@@ -133,7 +133,7 @@ const locales: Record<string, PublishCopy> = {
   },
   es: {
     ...en,
-    steps: ["Subir", "Revisar el guion", "Generar"],
+    steps: ["Subir", "Confirmar", "Generar"],
     start: "Pega un enlace o sube un archivo",
     generate: "Generar",
     customize: "Personalizar",
@@ -152,7 +152,7 @@ const locales: Record<string, PublishCopy> = {
   },
   pt: {
     ...en,
-    steps: ["Enviar", "Ver o guião", "Gerar"],
+    steps: ["Enviar", "Confirmar", "Gerar"],
     start: "Cole uma ligação ou envie um ficheiro",
     generate: "Gerar",
     customize: "Personalizar",
@@ -171,7 +171,7 @@ const locales: Record<string, PublishCopy> = {
   },
   ru: {
     ...en,
-    steps: ["Загрузка", "Проверка текста", "Сборка"],
+    steps: ["Загрузка", "Подтвердить", "Сборка"],
     start: "Вставьте ссылку или загрузите файл",
     generate: "Собрать",
     customize: "Настроить",
@@ -190,7 +190,7 @@ const locales: Record<string, PublishCopy> = {
   },
   sv: {
     ...en,
-    steps: ["Ladda upp", "Kontrollera manus", "Skapa"],
+    steps: ["Ladda upp", "Bekräfta", "Skapa"],
     start: "Klistra in en länk eller ladda upp en fil",
     generate: "Skapa",
     customize: "Anpassa",
@@ -209,7 +209,7 @@ const locales: Record<string, PublishCopy> = {
   },
   th: {
     ...en,
-    steps: ["อัปโหลด", "ตรวจสคริปต์", "สร้าง"],
+    steps: ["อัปโหลด", "ยืนยัน", "สร้าง"],
     start: "วางลิงก์หรืออัปโหลดไฟล์",
     generate: "สร้างเลย",
     customize: "กำหนดเอง",
@@ -228,7 +228,7 @@ const locales: Record<string, PublishCopy> = {
   },
   vi: {
     ...en,
-    steps: ["Tải lên", "Xem kịch bản", "Tạo"],
+    steps: ["Tải lên", "Xác nhận", "Tạo"],
     start: "Dán liên kết hoặc tải tệp",
     generate: "Tạo ngay",
     customize: "Tùy chỉnh",
@@ -247,7 +247,7 @@ const locales: Record<string, PublishCopy> = {
   },
   ar: {
     ...en,
-    steps: ["رفع", "مراجعة النص", "إنشاء"],
+    steps: ["رفع", "تأكيد", "إنشاء"],
     start: "ألصق رابطًا أو ارفع ملفًا",
     generate: "إنشاء",
     customize: "تخصيص",
@@ -273,6 +273,144 @@ export function publishCopy(locale: string) {
 export function renderEtaMinutes(progress: number) {
   const remaining = (3 * (100 - Math.min(Math.max(progress, 0), 95))) / 100;
   return Math.max(1, Math.ceil(remaining));
+}
+
+export type ConfirmCopy = {
+  music: string;
+  voice: string;
+  captions: string;
+  preview: string;
+  stop: string;
+  generate: string;
+  narration: string;
+  seconds: string;
+};
+
+const confirmLocales: Record<string, ConfirmCopy> = {
+  en: {
+    music: "Background music",
+    voice: "Voice",
+    captions: "On-screen text",
+    preview: "Preview",
+    stop: "Stop",
+    generate: "Generate the video",
+    narration: "Narration",
+    seconds: "About {seconds}s",
+  },
+  "zh-CN": {
+    music: "背景音乐",
+    voice: "人声",
+    captions: "字幕文字",
+    preview: "试听",
+    stop: "停止",
+    generate: "生成视频",
+    narration: "旁白",
+    seconds: "大约 {seconds} 秒",
+  },
+  "zh-TW": {
+    music: "背景音樂",
+    voice: "人聲",
+    captions: "字幕文字",
+    preview: "試聽",
+    stop: "停止",
+    generate: "生成影片",
+    narration: "旁白",
+    seconds: "大約 {seconds} 秒",
+  },
+  ja: {
+    music: "BGM",
+    voice: "声",
+    captions: "画面の文字",
+    preview: "試聴",
+    stop: "停止",
+    generate: "動画を作る",
+    narration: "ナレーション",
+    seconds: "約 {seconds} 秒",
+  },
+  ko: {
+    music: "배경 음악",
+    voice: "목소리",
+    captions: "화면 글자",
+    preview: "미리 듣기",
+    stop: "정지",
+    generate: "영상 만들기",
+    narration: "내레이션",
+    seconds: "약 {seconds}초",
+  },
+  es: {
+    music: "Música",
+    voice: "Voz",
+    captions: "Texto en pantalla",
+    preview: "Escuchar",
+    stop: "Parar",
+    generate: "Generar el vídeo",
+    narration: "Narración",
+    seconds: "Unos {seconds} s",
+  },
+  pt: {
+    music: "Música",
+    voice: "Voz",
+    captions: "Texto no ecrã",
+    preview: "Ouvir",
+    stop: "Parar",
+    generate: "Gerar o vídeo",
+    narration: "Narração",
+    seconds: "Cerca de {seconds} s",
+  },
+  ru: {
+    music: "Музыка",
+    voice: "Голос",
+    captions: "Текст на экране",
+    preview: "Прослушать",
+    stop: "Стоп",
+    generate: "Собрать видео",
+    narration: "Закадр",
+    seconds: "Около {seconds} с",
+  },
+  sv: {
+    music: "Musik",
+    voice: "Röst",
+    captions: "Text i bild",
+    preview: "Lyssna",
+    stop: "Stopp",
+    generate: "Skapa filmen",
+    narration: "Berättelse",
+    seconds: "Ungefär {seconds} s",
+  },
+  th: {
+    music: "เพลง",
+    voice: "เสียง",
+    captions: "ตัวอักษรบนจอ",
+    preview: "ฟัง",
+    stop: "หยุด",
+    generate: "สร้างวิดีโอ",
+    narration: "คำบรรยาย",
+    seconds: "ประมาณ {seconds} วินาที",
+  },
+  vi: {
+    music: "Nhạc",
+    voice: "Giọng",
+    captions: "Chữ trên hình",
+    preview: "Nghe",
+    stop: "Dừng",
+    generate: "Tạo video",
+    narration: "Lời dẫn",
+    seconds: "Khoảng {seconds} giây",
+  },
+  ar: {
+    music: "موسيقى",
+    voice: "صوت",
+    captions: "نص على الشاشة",
+    preview: "استماع",
+    stop: "إيقاف",
+    generate: "إنشاء الفيديو",
+    narration: "التعليق",
+    seconds: "حوالي {seconds} ث",
+  },
+};
+
+export function confirmCopy(locale: string) {
+  return confirmLocales[locale] ?? confirmLocales.en;
 }
 
 export function safeJobReturn(locale: string, value: string | null | undefined) {

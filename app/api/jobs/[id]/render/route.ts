@@ -12,7 +12,18 @@ export async function POST(
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login`), 303);
-  const result = await queueRender(id, user.id);
+  const confirm = String(form.get("confirm") ?? "") === "1";
+  const result = await queueRender(
+    id,
+    user.id,
+    confirm
+      ? {
+          music: String(form.get("music") ?? "random"),
+          voice: String(form.get("voice") ?? ""),
+          burnCaptions: String(form.get("captions") ?? "") === "1",
+        }
+      : undefined,
+  );
   const suffix = result.ok ? "" : `?error=${result.reason}`;
   return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}${suffix}`), 303);
 }

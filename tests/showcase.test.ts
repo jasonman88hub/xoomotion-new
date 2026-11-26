@@ -18,6 +18,8 @@ const ALLOWED = [
   "/api/admin",
   "/api/admin/users/status",
   "/api/admin/outreach/export",
+  "/api/voices/sample",
+  "/api/music/preview",
 ];
 
 const BLOCKED = [

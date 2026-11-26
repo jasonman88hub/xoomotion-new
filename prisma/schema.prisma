@@ -163,6 +163,7 @@ model Job {
   voice         String?
   style         String?
   musicId       String?
+  burnCaptions  Boolean  @default(true)
   status        String
   scriptJson    String?
   variantsJson  String?

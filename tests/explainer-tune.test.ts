@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { isBlockPage } from "@/lib/block-page";
-import { scriptFitsLimit, tierForDuration } from "@/lib/duration";
+import { estimateNarrationSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
 import { explainerTune } from "@/lib/explainer-tune";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { musicCatalog } from "@/lib/music";
@@ -49,10 +49,16 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       headings: ["XOOBAY", "Find products", "Open a shop", "Ship worldwide"],
     },
   });
-  assert.match(script.scenes[0]?.narration ?? "", /^XOOBAY\.$/);
-  assert.match(script.scenes[1]?.narration ?? "", /Factory prices/);
+  assert.match(script.scenes[0]?.narration ?? "", /XOOBAY/);
+  assert.ok(estimateNarrationSeconds(script.scenes[0]?.narration ?? "") <= 5);
   assert.ok(script.scenes.length >= 5);
   assert.match(script.scenes.at(-1)?.narration ?? "", /xoobay\.com/);
+  assert.equal(new Set(script.scenes.map((scene) => scene.narration.toLowerCase())).size, script.scenes.length);
+  for (const scene of script.scenes) {
+    assert.ok((scene.caption ?? "").split(/\s+/).filter(Boolean).length <= 8);
+    assert.equal(scene.caption?.includes("Zoo"), false);
+  }
+  assert.match(speakForTts(script.scenes.map((scene) => scene.narration).join(" ")), /Zoo Bay/);
   for (const scene of script.scenes.slice(0, -1)) {
     assert.equal((scene.narration.match(/[.!?]/g) ?? []).length, 1);
   }

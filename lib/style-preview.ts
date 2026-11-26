@@ -51,8 +51,10 @@ export async function styleFramePng(
   width: number,
   height: number,
   captionLift = 0,
+  burnCaptions = true,
 ) {
   const plate = await sharp(png).resize(width, height, { fit: "cover", position: "attention" }).modulate(styleGrade(style)).png().toBuffer();
+  if (!burnCaptions) return plate;
   const overlay = Buffer.from(frameSvg(style, oneLine(caption), width, height, captionLift));
   return sharp(plate).composite([{ input: overlay, top: 0, left: 0 }]).png().toBuffer();
 }
