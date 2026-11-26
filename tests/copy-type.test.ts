@@ -251,6 +251,17 @@ test("a free-report call to action is not a research report, and the close names
   );
   assert.equal(rewritten.scenes.length, 1);
   assert.match(rewritten.scenes[0]?.narration ?? "", /xooer dot com/);
+  const domainOnly = ensureClose(
+    {
+      title: "XOOER",
+      language: "en",
+      scenes: [{ id: "close", narration: "Discover more at xooer.com.", caption: "XOOER", zoom: false }],
+      endCard: { headline: "XOOER", url: "https://www.xooer.com/", contact: "hello@xoomotion.com", logoText: "XOOMOTION" },
+    },
+    { url: "https://www.xooer.com/", title: "XOOER", siteName: "XOOER", description: "XOOER is a cross-border GEO platform.", headings: [] },
+  );
+  assert.match(domainOnly.scenes.at(-1)?.narration ?? "", /\bXOOER\b/);
+  assert.match(domainOnly.scenes.at(-1)?.narration ?? "", /xooer dot com/);
   const closed = ensureClose(
     {
       title: "XOOER",

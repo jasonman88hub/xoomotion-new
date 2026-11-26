@@ -253,7 +253,7 @@ export function ensureClose(script: VideoScript, outline: PageOutline): VideoScr
     const pattern = new RegExp(raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
     narration = narration.replace(pattern, domain);
   }
-  const hasBrand = narration.toLowerCase().includes(brand.toLowerCase());
+  const hasBrand = mentionsBrand(narration, brand, domain);
   const hasDomain = !domain || narration.toLowerCase().includes(domain.toLowerCase());
   if (hasBrand && hasDomain) {
     if (narration === last.narration) return script;
@@ -269,6 +269,15 @@ export function ensureClose(script: VideoScript, outline: PageOutline): VideoScr
     beat: "close",
   });
   return { ...script, scenes };
+}
+
+function mentionsBrand(narration: string, brand: string, domain: string) {
+  const stripped = domain ? narration.replace(new RegExp(escapeRegExp(domain), "ig"), " ") : narration;
+  return stripped.toLowerCase().includes(brand.toLowerCase());
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function closeNarration(language: VideoLanguage, brand: string, domain: string) {

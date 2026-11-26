@@ -118,7 +118,8 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
   const spoken = spokenDomain(input.outline.url);
   const last = script.scenes.at(-1)?.narration ?? "";
   const brand = brandName(input.outline);
-  if (spoken && !last.toLowerCase().includes(spoken.toLowerCase())) {
+  const lastWithoutDomain = spoken ? last.replace(new RegExp(spoken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ") : last;
+  if (spoken && (!last.toLowerCase().includes(spoken.toLowerCase()) || !lastWithoutDomain.toLowerCase().includes(brand.toLowerCase()))) {
     notes.push(`The last line must echo the hook, say ${brand}, and speak the domain as "${spoken}" rather than ${host}.`);
   } else if (!host && brand && !last.toLowerCase().includes(brand.toLowerCase())) {
     notes.push(`The last line must echo the hook and say ${brand}. Do not speak a file name.`);
