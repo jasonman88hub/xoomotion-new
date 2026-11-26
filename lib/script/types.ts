@@ -19,6 +19,8 @@ export type VideoLanguage = (typeof videoLanguages)[number];
 export const sceneSchema = z.object({
   id: z.string(),
   narration: z.string().min(1),
+  /** Source-language line. Translations replace narration and leave this in place. */
+  sourceLine: z.string().optional(),
   caption: z.string().min(1),
   focusText: z.string().optional(),
   highlightSelector: z.string().optional(),

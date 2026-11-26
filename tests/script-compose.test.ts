@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, scriptFitsLimit } from "@/lib/duration";
-import { narrationSpoken, sourceSentences } from "@/lib/script/compose";
+import { sharesSourceWords, sourceSentences } from "@/lib/script/compose";
 import { outlineFromHtml } from "@/lib/script/outline";
 import { draftWithTemplate } from "@/lib/script/template";
 import type { DraftInput } from "@/lib/script/types";
@@ -49,7 +49,10 @@ test("a website script hooks fast, skips junk headings, and ends on the real URL
     assert.ok(scene.caption.split(/\s+/).filter(Boolean).length <= 8);
   }
   assert.match(script.scenes.map((scene) => scene.narration).join(" "), /120 studios/);
-  assert.match(narrationSpoken(script.scenes[0]?.narration ?? ""), /Northline|Zoo/);
+  assert.equal(script.scenes.some((scene) => /usual way|too long|the idea/i.test(scene.narration)), false);
+  for (const scene of script.scenes) {
+    assert.equal(sharesSourceWords(scene.narration, outline), true, scene.narration);
+  }
 });
 
 test("a deck and a document stay inside 60 seconds without duplicate scenes", () => {
@@ -59,7 +62,8 @@ test("a deck and a document stay inside 60 seconds without duplicate scenes", ()
     assert.equal(scriptFitsLimit({ provider: "template", versions: [script] }, 60).ok, true);
     assert.equal(scriptFitsLimit({ provider: "template", versions: [zh] }, 60).ok, true);
     assert.equal(new Set(script.scenes.map((scene) => scene.narration)).size, script.scenes.length);
-    assert.match(script.scenes.at(-1)?.narration ?? "", /launch-deck|brief|Field notes|Launch deck|the page/i);
+    assert.match(script.scenes.at(-1)?.narration ?? "", /launch-deck|brief\.docx|Field notes|Launch deck/i);
+    for (const scene of script.scenes) assert.equal(sharesSourceWords(scene.narration, outline), true, scene.narration);
     for (const scene of zh.scenes) assert.ok([...scene.caption].length <= 16);
     assert.equal(sourceSentences(outline).some((line) => /cookie policy/i.test(line)), false);
   }

@@ -19,7 +19,8 @@ import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/styl
 import { maxVideoSeconds } from "@/lib/pricing";
 import { musicTier } from "@/lib/music";
 import { pairForRender } from "@/lib/pair";
-import { allocateCredits, creditBalances, DEFAULT_STYLE, highestTier, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
+import { scriptInLanguage } from "@/lib/script/translate";
+import { allocateCredits, accessFromBalances, creditBalances, DEFAULT_STYLE, highestTier, languageAllowed, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
 
@@ -326,6 +327,24 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     await recordEvent({ type: "render", userId, jobId: ids[0], meta: { count: styles.length } });
     return { ok: true as const, ids, count: styles.length };
   });
+}
+
+export async function applyJobLanguage(jobId: string, userId: string, language: VideoLanguage) {
+  const prisma = getPrisma();
+  if (!prisma) return { ok: false as const, reason: "missing" as const };
+  const job = await prisma.job.findFirst({ where: { id: jobId, userId } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!job?.scriptJson || !user) return { ok: false as const, reason: "missing" as const };
+  const access = accessFromBalances(await creditBalances(prisma, userId, user.credits));
+  if (!languageAllowed(language, access.languages)) return { ok: false as const, reason: "language" as const };
+  const stored = readStoredScript(job.scriptJson);
+  if (!stored) return { ok: false as const, reason: "script" as const };
+  const next = await scriptInLanguage(stored, language);
+  await prisma.job.update({
+    where: { id: job.id },
+    data: { languages: JSON.stringify([language]), scriptJson: JSON.stringify(next) },
+  });
+  return { ok: true as const, narration: next.versions[0]?.scenes.map((scene) => scene.narration).join(" ") ?? "" };
 }
 
 export async function queueRender(

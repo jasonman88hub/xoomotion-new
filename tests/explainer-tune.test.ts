@@ -49,9 +49,10 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       headings: ["XOOBAY", "Find products", "Open a shop", "Ship worldwide"],
     },
   });
-  assert.match(script.scenes[0]?.narration ?? "", /XOOBAY/);
+  assert.match(script.scenes.map((scene) => scene.narration).join(" "), /XOOBAY/);
   assert.ok(estimateNarrationSeconds(script.scenes[0]?.narration ?? "") <= 5);
-  assert.ok(script.scenes.length >= 5);
+  assert.equal(script.scenes.some((scene) => scene.narration.includes("The usual way")), false);
+  assert.ok(script.scenes.length >= 3);
   assert.match(script.scenes.at(-1)?.narration ?? "", /xoobay\.com/);
   assert.equal(new Set(script.scenes.map((scene) => scene.narration.toLowerCase())).size, script.scenes.length);
   for (const scene of script.scenes) {
@@ -73,7 +74,7 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       headings: ["XOOTOUR", "Trending cities", "AI itineraries"],
     },
   });
-  assert.match(friendly.scenes[0]?.narration ?? "", /^Meet XOOTOUR\.$/);
+  assert.match(friendly.scenes[0]?.narration ?? "", /^XOOTOUR\.$/);
   assert.equal(musicDuck.underSpeechDb, -18);
   assert.equal(explainerTune.loudnessLufs, -14);
   assert.equal(maxVideoSeconds("pack1"), 60);

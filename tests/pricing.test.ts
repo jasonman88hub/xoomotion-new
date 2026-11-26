@@ -58,8 +58,8 @@ test("template script has scenes in the requested language", () => {
     },
   });
   assert.equal(script.language, "zh-CN");
-  assert.ok(script.scenes.length >= 3);
-  assert.match(script.scenes[0]?.narration ?? "", /Lumen/);
+  assert.ok(script.scenes.length >= 2);
+  assert.match(script.scenes.map((scene) => scene.narration).join(" "), /Lumen/);
 });
 
 function shape(value: unknown): unknown {

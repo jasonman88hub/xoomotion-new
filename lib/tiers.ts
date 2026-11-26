@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { musicTier } from "@/lib/music";
+import { videoLanguages, type VideoLanguage } from "@/lib/script/types";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -31,6 +32,12 @@ export function languageTier(language: string | null | undefined): CreditTier {
   if (!language || (pack1Languages as readonly string[]).includes(language)) return "pack1";
   if ((pack3Languages as readonly string[]).includes(language)) return "pack3";
   return "pack6";
+}
+
+export function languagesForTier(tier: CreditTier): VideoLanguage[] {
+  if (tier === "pack6") return [...videoLanguages];
+  if (tier === "pack3") return [...pack3Languages];
+  return [...pack1Languages];
 }
 
 export function languageAllowed(language: string, access: LanguageAccess) {

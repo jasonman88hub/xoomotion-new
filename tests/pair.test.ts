@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { pairForRender, voicesForTier } from "@/lib/pair";
+import { pairForRender, voiceForTier, voicesForTier } from "@/lib/pair";
+import { languagesForTier } from "@/lib/tiers";
 import { styleFramePng } from "@/lib/style-preview";
 
 test("confirm pairing accepts random music and a pack voice, and can turn captions off", () => {
@@ -22,6 +23,14 @@ test("confirm pairing accepts random music and a pack voice, and can turn captio
 
 test("a lower pack cannot pick a locked voice or a locked track", () => {
   assert.deepEqual(voicesForTier("pack1"), ["female", "male"]);
+  assert.deepEqual(voicesForTier("pack3"), ["young-woman", "young-man", "deep-male", "mature-female"]);
+  assert.equal(voicesForTier("pack6").includes("female"), false);
+  assert.deepEqual(languagesForTier("pack1"), ["en", "zh-CN"]);
+  assert.deepEqual(languagesForTier("pack3"), ["en", "zh-CN", "ja", "ko", "es"]);
+  assert.equal(languagesForTier("pack6").length, 12);
+  assert.equal(voiceForTier("female", "pack6"), "young-woman");
+  assert.equal(voiceForTier("male", "pack3"), "young-man");
+  assert.equal(voiceForTier("female", "pack1"), "female");
   const voice = pairForRender({ music: "random", voice: "deep-male", captions: true, tier: "pack1", seed: "job-1" });
   assert.deepEqual(voice, { ok: false, reason: "voice" });
   const music = pairForRender({

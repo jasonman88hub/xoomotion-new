@@ -15,10 +15,12 @@ import { siteUrl } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
-import { musicCatalog, musicDisplayTitle, tracksForTier, type MusicChoice } from "@/lib/music";
-import { voicesForTier } from "@/lib/pair";
-import { getCreditAccess, highestTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
-import { isVoiceChoice, type VoiceChoice } from "@/lib/voices";
+import { musicCatalog, musicDisplayTitle, tracksForTier, type MusicChoice, type MusicStyle } from "@/lib/music";
+import { voiceForTier, voicesForTier } from "@/lib/pair";
+import { detectSourceLanguage } from "@/lib/script/translate";
+import type { VideoLanguage } from "@/lib/script/types";
+import { getCreditAccess, highestTier, languagesForTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
+import type { VoiceChoice } from "@/lib/voices";
 import { displayName, formatJobLanguages, parseOutput, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
@@ -62,7 +64,6 @@ async function Job({
   const refreshing = readingPage || rendering;
   const confirming = Boolean(script) && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing");
   const tier = highestTier(access.balances) ?? "pack1";
-  const language = primaryJobLanguage(job.languages);
   const voiceKey = {
     female: "female",
     male: "male",
@@ -72,13 +73,35 @@ async function Job({
     "mature-female": "matureFemale",
   } as const;
   const voices = voicesForTier(tier).map((id) => ({ id, label: dictionary.office.voices[voiceKey[id]] }));
-  const tracks = tracksForTier(tier).map((id) => ({
-    id,
-    title: musicCatalog.find((track) => track.id === id)?.title ?? id,
-  }));
-  const initialVoice: VoiceChoice = job.voice && isVoiceChoice(job.voice) && voices.some((voice) => voice.id === job.voice) ? job.voice : voices[0].id;
-  const initialMusic: MusicChoice = tracks.some((track) => track.id === job.musicId) ? (job.musicId as MusicChoice) : "random";
+  const tracks = tracksForTier(tier).flatMap((id) => {
+    const track = musicCatalog.find((item) => item.id === id);
+    return track ? [{ id, title: track.title, mood: track.mood }] : [];
+  });
+  const nativeLanguage: Record<VideoLanguage, string> = {
+    en: "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    ja: "日本語",
+    ko: "한국어",
+    th: "ไทย",
+    vi: "Tiếng Việt",
+    es: "Español",
+    pt: "Português",
+    ar: "العربية",
+    ru: "Русский",
+    sv: "Svenska",
+  };
   const narration = script?.versions[0]?.scenes.map((scene) => scene.narration).join(" ") ?? "";
+  const allowedLanguages = languagesForTier(tier);
+  const detected = detectSourceLanguage(narration);
+  const storedLanguage = primaryJobLanguage(job.languages);
+  const initialLanguage: VideoLanguage = allowedLanguages.includes(storedLanguage as VideoLanguage)
+    ? (storedLanguage as VideoLanguage)
+    : allowedLanguages.includes(detected)
+      ? detected
+      : "en";
+  const initialVoice: VoiceChoice = voiceForTier(job.voice, tier);
+  const initialMusic: MusicChoice = tracks.some((track) => track.id === job.musicId) ? (job.musicId as MusicChoice) : "random";
   const seconds = script ? Math.max(1, Math.ceil(estimateScriptSeconds(script))) : 0;
   const pair = confirmCopy(locale);
   return (
@@ -97,27 +120,36 @@ async function Job({
           <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
         </div>
       ) : null}
-      <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
-        {dictionary.job.back}
-      </a>
+      {confirming ? null : (
+        <a href={`/${locale}/dashboard/videos`} className="text-sm font-medium text-[#2563EB]">
+          {dictionary.job.back}
+        </a>
+      )}
       {confirming && script ? (
         <div className="mt-3">
           <ConfirmPair
             locale={locale}
             jobId={job.id}
             title={job.title}
-            languageLabel={formatJobLanguages(job.languages, dictionary.start.videoLanguageNames)}
-            language={language}
+            languageLabel={nativeLanguage[initialLanguage]}
             secondsLabel={pair.seconds.replace("{seconds}", String(seconds))}
             narration={narration}
+            languages={allowedLanguages.map((id) => ({ id, label: nativeLanguage[id] }))}
+            initialLanguage={initialLanguage}
             tracks={tracks}
+            groups={(["tech", "warm", "corporate"] as MusicStyle[]).map((id) => ({
+              id,
+              label: id === "tech" ? dictionary.office.musicTech : id === "warm" ? dictionary.office.musicWarm : dictionary.office.musicCorporate,
+            }))}
             initialMusic={initialMusic}
             musicOn={job.musicId !== "none"}
             voices={voices}
             initialVoice={initialVoice}
             captionsOn={job.burnCaptions}
             canGenerate={access.total > 0}
+            credits={access.total}
             randomLabel={dictionary.office.musicRandom}
+            thumbnail={`/api/jobs/${job.id}/preview?style=${job.style ?? "professional"}`}
             copy={pair}
           />
         </div>
