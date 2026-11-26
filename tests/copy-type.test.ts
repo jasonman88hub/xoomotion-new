@@ -388,6 +388,25 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   );
   assert.equal(crowded.lines.some((line) => /^but /i.test(line) || /^have been/i.test(line)), false);
   assert.ok(crowded.lines[0]?.includes("Traditional SEO"));
+  const restated = lintNarration([
+    "By the end of this guide, you will publish your first workspace on your own.",
+    "Step two invites editors using the email already on the account, so only registered emails can be added.",
+    "You will see a prompt to enter editor emails, and only those linked to accounts will receive invitations.",
+    "Now you can publish your first workspace yourself.",
+  ]);
+  assert.ok(restated.duplicates.some((note) => /close restates|same fact/.test(note)));
+  const asked = cleanUnsupported(
+    ["三个地区更新了规定，我们正寻求种子轮融资。", "表单仍未进入档案。", "我们希望通过种子轮融资进入下一个区域。"],
+    "三个地区更新了规定。我们正寻求种子轮融资。",
+  );
+  assert.equal(asked.lines.filter((line) => line.includes("种子轮")).length, 1);
+  assert.match(asked.lines.at(-1) ?? "", /种子轮/);
+  const offer = "Get a free audit. No credit card required. The AI Site Builder creates GEO-native websites.";
+  const bundled = lintNarration(["With a free audit, no credit card, the AI Site Builder creates GEO-native websites."], "", offer);
+  assert.ok(bundled.fidelity.some((note) => /free/i.test(note)));
+  const splitOffer = cleanUnsupported(["With a free audit, no credit card, the AI Site Builder creates GEO-native websites."], offer);
+  assert.equal(splitOffer.lines.some((line) => /free/i.test(line) && /builder/i.test(line)), false);
+  assert.ok(splitOffer.lines.some((line) => /builder/i.test(line)));
   const spelled = cleanUnsupported(["Brands moved in fourteen days."], "In 14 days a brand reached the top 3.");
   assert.ok(spelled.lines.some((line) => /\b14\b/.test(line)));
   assert.equal(spelled.lines.some((line) => /fourteen/.test(line)), false);

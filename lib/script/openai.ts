@@ -27,7 +27,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
     "Every script must reach the tier minimum, even when length.thin is true. Elaborate only what the source says. No market-size, speed, superlative, or outcome claim unless those words are in the source. Never write 关键时机, 丰富的行业经验, or 市场空间巨大 unless the source states that phrase. Never blend two case studies: a number and its result must appear together in one source sentence, so do not write 15天拿下本地口碑第一 unless the source states that exact result. State each number as the source states it. Never merge two figures into a phrase such as 14 or 30 days. Every sentence says one specific thing from the source, in at most 25 English words or 40 Chinese characters. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
-    "Do not repeat a sentence, a near-copy, or an opener such as In context, 就背景来说, or Remember. Only the final line may echo the core message, and only once.",
+    "Do not repeat a sentence, a near-copy, or the same fact in different words. Two beats must not carry the same claim. The last line must not restate the opening claim. The ask, such as a seed round, is spoken only once, in the last line. A qualifier such as free, no credit card, or a number of days stays on the noun the source attaches it to. Split it into its own sentence when it belongs to a different fact.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
@@ -423,9 +423,9 @@ async function requestElaboration(input: DraftInput, key: string, script: ModelD
   const band = durationBand(input.maxSeconds ?? 60);
   const revision = [
     `The draft is ${seconds} seconds. It must reach ${band.targetMin} to ${band.targetMax} seconds.`,
-    "Add new sentences that elaborate facts already in the source and already used above.",
+    "Add new sentences that expand a different source detail from the ones already spoken.",
     "For each real step, add what the user sees and why that step matters, using only the source.",
-    "Do not invent a number, a ranking, a market claim, or an outcome. Do not repeat a sentence.",
+    "Do not restate a fact, the opening line, or the ask. Do not invent a number, a ranking, a market claim, or an outcome.",
     "One idea per sentence. Stay at or under the maximum.",
   ].join(" ");
   const elaborated = await requestScript(input, key, revision, script.model);

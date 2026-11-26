@@ -79,6 +79,8 @@ export function lintNarration(lines: string[], coreMessage = "", source = ""): N
     fidelity.push(...fidelityLine(line, index, source));
     clarity.push(...clarityLine(line, index));
   });
+  duplicates.push(...semanticDuplicateNotes(lines));
+  duplicates.push(...repeatedAskNotes(lines));
   for (let left = 0; left < lines.length; left += 1) {
     for (let right = left + 1; right < lines.length; right += 1) {
       const score = tokenOverlap(lines[left] ?? "", lines[right] ?? "");
@@ -111,7 +113,139 @@ function fidelityLine(line: string, index: number, source: string) {
   }
   const blended = blendedOutcome(line, source);
   if (blended) notes.push(`Line ${index + 1} blends a result the source does not state as one claim ("${blended}"). Drop it.`);
+  const drifted = qualifierDrift(line, source);
+  if (drifted) notes.push(`Line ${index + 1} attaches "${drifted.qualifier}" to "${drifted.anchor}", which the source does not. Split them into separate sentences.`);
   return notes;
+}
+
+const askMark = /种子轮|融资|\bseed round\b|\bthe ask\b/i;
+
+function repeatedAskNotes(lines: string[]) {
+  const hits = lines.map((line, index) => (askMark.test(line) ? index : -1)).filter((index) => index >= 0);
+  if (hits.length === 0) return [];
+  const notes: string[] = [];
+  for (const index of hits) {
+    if (index === lines.length - 1 && hits.length === 1) continue;
+    if (index !== lines.length - 1) notes.push(`Line ${index + 1} states the ask. Say it only once, in the close.`);
+  }
+  if (hits.length > 1 && hits.at(-1) !== lines.length - 1) {
+    notes.push("The ask is spoken more than once. Keep it only in the last line.");
+  }
+  return notes;
+}
+
+function semanticDuplicateNotes(lines: string[]) {
+  const sets = lines.map((line) => claimTokens(line));
+  const seen = new Map<string, number>();
+  for (const set of sets) for (const token of set) seen.set(token, (seen.get(token) ?? 0) + 1);
+  const notes: string[] = [];
+  for (let left = 0; left < lines.length; left += 1) {
+    for (let right = left + 1; right < lines.length; right += 1) {
+      const shared = [...(sets[left] ?? [])].filter((token) => sets[right]?.has(token) && (seen.get(token) ?? 0) <= 2);
+      const openerClose = left === 0 && right === lines.length - 1;
+      const allShared = [...(sets[left] ?? [])].filter((token) => sets[right]?.has(token));
+      const minSize = Math.min(sets[left]?.size ?? 0, sets[right]?.size ?? 0);
+      const restatesOpener = openerClose && minSize >= 4 && allShared.length >= 3 && allShared.length / minSize >= 0.35;
+      if (shared.length >= 3) {
+        notes.push(`Lines ${left + 1} and ${right + 1} restate the same fact. Keep it in one beat and expand a different source detail in the other.`);
+      } else if (restatesOpener) {
+        notes.push("The close restates the opening claim. Rewrite the last line so it does not repeat line 1.");
+      }
+    }
+  }
+  return notes;
+}
+
+function claimTokens(line: string) {
+  const found = new Set<string>();
+  const words = line.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  for (const word of words) {
+    const stemmed = stem(word);
+    if (STOP.has(stemmed) || STOP.has(word)) continue;
+    found.add(stemmed);
+  }
+  const han = [...line].filter((char) => /\p{Script=Han}/u.test(char)).join("");
+  for (let index = 0; index < han.length - 1; index += 1) found.add(han.slice(index, index + 2));
+  return found;
+}
+
+function stem(word: string) {
+  if (word.endsWith("ies") && word.length > 5) return `${word.slice(0, -3)}y`;
+  if (word.endsWith("ing") && word.length > 6) return word.slice(0, -3);
+  if (word.endsWith("ed") && word.length > 5) return word.slice(0, -2);
+  if (word.endsWith("es") && word.length > 5) return word.slice(0, -2);
+  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 4) return word.slice(0, -1);
+  return word;
+}
+
+type QualifierHit = { qualifier: string; anchor: string };
+
+function qualifierDrift(line: string, source: string): QualifierHit | null {
+  if (!source.trim()) return null;
+  const sentences = source
+    .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 6);
+  for (const qualifier of qualifiersIn(line)) {
+    const home = sentences.filter((sentence) => sentenceIncludesQualifier(sentence, qualifier));
+    if (home.length === 0) continue;
+    for (const anchor of anchors(line, source)) {
+      const mentions = sentences.filter((sentence) => sentence.toLowerCase().includes(anchor.toLowerCase())).length;
+      if (mentions > 2) continue;
+      if (home.some((sentence) => sentence.toLowerCase().includes(anchor.toLowerCase()))) continue;
+      return { qualifier, anchor };
+    }
+  }
+  return null;
+}
+
+function qualifiersIn(line: string) {
+  const found: string[] = [];
+  if (/无需信用卡/.test(line)) found.push("无需信用卡");
+  if (/免费/.test(line)) found.push("免费");
+  if (/\bfree\b/i.test(line)) found.push("free");
+  if (/no credit card/i.test(line)) found.push("no credit card");
+  const days = line.match(/\b(\d+)\s+days?\b/i);
+  if (days) found.push(days[0].toLowerCase());
+  const zhDays = line.match(/(\d+)\s*天/);
+  if (zhDays?.[0]) found.push(zhDays[0].replace(/\s+/g, ""));
+  return found;
+}
+
+function sentenceIncludesQualifier(sentence: string, qualifier: string) {
+  if (qualifier === "free") return /\bfree\b/i.test(sentence);
+  if (qualifier === "no credit card") return /no credit card/i.test(sentence);
+  const day = qualifier.match(/^(\d+)/);
+  if (day && /day|天/.test(qualifier)) return sentence.includes(day[1] ?? "");
+  return sentence.includes(qualifier);
+}
+
+function anchors(line: string, source: string) {
+  const sourceFold = source.toLowerCase();
+  const found: string[] = [];
+  const words = line.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? [];
+  for (let size = 3; size >= 2; size -= 1) {
+    for (let index = 0; index + size <= words.length; index += 1) {
+      const phrase = words.slice(index, index + size).join(" ");
+      if (found.some((item) => item.includes(phrase))) continue;
+      if (!sourceFold.includes(phrase)) continue;
+      if (/\bfree\b|credit card|no credit/.test(phrase)) continue;
+      found.push(phrase);
+    }
+  }
+  const compactLine = line.replace(/\s+/g, "");
+  const compactSource = source.replace(/\s+/g, "");
+  for (let size = 8; size >= 3; size -= 1) {
+    for (let index = 0; index + size <= compactLine.length; index += 1) {
+      const phrase = compactLine.slice(index, index + size);
+      if (!/^\p{Script=Han}+$/u.test(phrase)) continue;
+      if (found.some((item) => item.includes(phrase))) continue;
+      if (!compactSource.includes(phrase)) continue;
+      if (/免费|无需|信用/.test(phrase)) continue;
+      found.push(phrase);
+    }
+  }
+  return [...new Set(found)];
 }
 
 /** A claim is grounded only when its source quote is verbatim and contains the same result. */
@@ -221,8 +355,83 @@ export function cleanUnsupported(lines: string[], source: string) {
       }
     }
     const parts = splitForClarity(text);
-    for (const part of parts) next.push(finishSentence(part));
+    for (const part of parts) {
+      for (const piece of splitQualifierDrift(part, source)) {
+        if (piece) next.push(finishSentence(piece));
+      }
+    }
   }
+  const asked = keepAskInClose(next, dropped);
+  return dropRestatements(asked, dropped);
+}
+
+function splitQualifierDrift(text: string, source: string) {
+  if (!qualifierDrift(text, source)) return [text];
+  const pieces = text
+    .split(/[，,；;]|\s+\band\b\s+/i)
+    .map((piece) => piece.replace(/^(?:and|with|so)\s+/i, "").trim())
+    .filter(Boolean);
+  if (pieces.length < 2) return [text];
+  const kept: string[] = [];
+  for (const piece of pieces) {
+    if (!qualifierDrift(piece, source)) {
+      const previous = kept.at(-1);
+      if (previous && qualifiersIn(piece).length > 0 && anchors(piece, source).length === 0) {
+        kept[kept.length - 1] = `${previous}, ${piece}`;
+      } else {
+        kept.push(piece);
+      }
+      continue;
+    }
+    for (const qualifier of qualifiersIn(piece)) kept.push(qualifier);
+    const stripped = piece.replace(/免费|无需信用卡|\bfree\b|no credit card|\b\d+\s+days?\b|\d+\s*天/gi, "").replace(/\s+/g, " ").trim();
+    if (stripped) kept.push(stripped);
+  }
+  return kept.length > 0 ? kept : [text];
+}
+
+function keepAskInClose(lines: string[], dropped: string[]) {
+  const askLines = lines.map((line, index) => ({ line, index })).filter((item) => askMark.test(item.line));
+  if (askLines.length <= 1 && askMark.test(lines.at(-1) ?? "")) return lines;
+  const rewritten = lines
+    .map((line, index) => {
+      if (index === lines.length - 1 || !askMark.test(line)) return line;
+      dropped.push(askClause(line));
+      const rest = clauseWithoutAsk(line);
+      return rest ? finishSentence(rest) : "";
+    })
+    .filter(Boolean);
+  if (!askMark.test(rewritten.at(-1) ?? "")) {
+    const ask = askLines.map((item) => askClause(item.line)).find(Boolean);
+    if (ask) rewritten.push(finishSentence(ask));
+  }
+  return rewritten;
+}
+
+function askClause(line: string) {
+  const pieces = line.split(/(?<=[，,；;])/).map((piece) => piece.trim()).filter((piece) => askMark.test(piece));
+  return pieces.join("").replace(/[，,]\s*$/g, "").trim();
+}
+
+function clauseWithoutAsk(line: string) {
+  const pieces = line.split(/(?<=[，,；;])/).map((piece) => piece.trim()).filter((piece) => piece && !askMark.test(piece));
+  return pieces.join("").replace(/[，,]\s*$/g, "").trim();
+}
+
+function dropRestatements(lines: string[], dropped: string[]) {
+  const notes = semanticDuplicateNotes(lines);
+  if (notes.length === 0) return { lines, dropped };
+  const drop = new Set<number>();
+  for (const note of notes) {
+    const pair = note.match(/Lines (\d+) and (\d+)/);
+    if (pair) drop.add(Number(pair[2]) - 1);
+    if (note.startsWith("The close restates")) drop.add(lines.length - 1);
+  }
+  const next = lines.filter((line, index) => {
+    if (!drop.has(index)) return true;
+    dropped.push(line);
+    return false;
+  });
   return { lines: next, dropped };
 }
 
@@ -259,8 +468,9 @@ function unsupportedClause(piece: string, source: string) {
 function finishSentence(value: string) {
   const normalized = normalizeNarration(value);
   const ending = normalized.match(/[？?！!。.!?]+$/u)?.[0] ?? "";
-  const text = normalized.replace(/[？?！!。.!?]+$/u, "").trim();
+  let text = normalized.replace(/[？?！!。.!?]+$/u, "").trim();
   if (!text) return "";
+  if (/^[a-z]/.test(text)) text = text.charAt(0).toUpperCase() + text.slice(1);
   const han = /\p{Script=Han}/u.test(text);
   if (/[？?]/.test(ending)) return han ? `${text}？` : `${text}?`;
   if (/[！!]/.test(ending)) return han ? `${text}！` : `${text}!`;
