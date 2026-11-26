@@ -229,7 +229,8 @@ function shorten(value: string) {
 }
 
 function lowerFirst(value: string) {
-  return value ? `${value.charAt(0).toLowerCase()}${value.slice(1)}` : value;
+  if (!value || /^[A-Z0-9]{2,}/.test(value)) return value;
+  return `${value.charAt(0).toLowerCase()}${value.slice(1)}`;
 }
 
 function wordCount(value: string) {
