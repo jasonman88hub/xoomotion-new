@@ -215,7 +215,7 @@ export const en: Dictionary = {
         "No XOOMOTION end card",
       ],
       pack6: [
-        "6 videos, max 90s each (~$9.98/video)",
+        "8 videos, max 90s each (~$7.49/video)",
         "3 styles: Professional, Friendly, Storytelling",
         "4 music options: Tech upbeat, Warm storytelling, Calm corporate, No music",
         "4 voices: young man, young woman, deep male, mature female, with samples before making",
@@ -239,13 +239,13 @@ export const en: Dictionary = {
     includes: {
       pack1: "1 video, 60 seconds, Professional, Tech upbeat, male or female voice, English or Simplified Chinese",
       pack3: "3 videos, 60 seconds, 3 styles, 4 music beds, 4 voices, English, Chinese, Japanese, Korean, Spanish, voice samples",
-      pack6: "6 videos, 90 seconds, 3 styles, 4 music beds, 4 voices with samples, all 12 languages",
+      pack6: "8 videos, 90 seconds, 3 styles, 4 music beds, 4 voices with samples, all 12 languages",
     },
-    names: { pack1: "1 video", pack3: "3 videos", pack6: "6 videos" },
+    names: { pack1: "1 video", pack3: "3 videos", pack6: "8 videos" },
     blurbs: {
       pack1: "One explainer, when you need it.",
       pack3: "Enough for a launch and two follow-ups.",
-      pack6: "Six videos, up to 90 seconds, in every language.",
+      pack6: "Eight videos, up to 90 seconds, in every language.",
     },
   },
   faq: {
@@ -286,7 +286,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 6 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 8 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. Every video includes 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
@@ -340,7 +340,7 @@ export const en: Dictionary = {
     },
     pricing: {
       title: "AI video generator pricing",
-      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 6 videos for $59.90. Each video includes 16:9 and 9:16.",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. Each video includes 16:9 and 9:16.",
       ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
       intro: "Pay once in USD. There is no subscription. Each credit is one explainer, one language, and both formats.",

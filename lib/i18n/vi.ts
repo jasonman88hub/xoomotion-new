@@ -198,7 +198,7 @@ export const vi: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "6 video, tối đa 90 giây mỗi video (~$9.98/video)",
+        "8 video, tối đa 90 giây mỗi video (~$7.49/video)",
         "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
         "4 nhạc: Tech upbeat, Ấm, Doanh nghiệp, Không nhạc",
         "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
@@ -220,11 +220,11 @@ export const vi: Dictionary = {
     bothFormats: "16:9 và 9:16 trên mọi video",
     endCard: "Thẻ kết có URL và liên hệ",
     includes: { pack1: "Chuyên nghiệp, Anh hoặc Trung giản thể, giọng nam nữ, Tech", pack3: "3 cách kể", pack6: "3 cách kể + 3 nhạc nền" },
-    names: { pack1: "1 video", pack3: "3 video", pack6: "6 video" },
+    names: { pack1: "1 video", pack3: "3 video", pack6: "8 video" },
     blurbs: {
       pack1: "Một video thuyết minh, khi bạn cần.",
       pack3: "Đủ cho buổi ra mắt và hai video theo sau.",
-      pack6: "6 video, tối đa 90 giây, đủ 12 ngôn ngữ.",
+      pack6: "8 video, tối đa 90 giây, đủ 12 ngôn ngữ.",
     },
   },
   faq: {
@@ -259,7 +259,7 @@ export const vi: Dictionary = {
       },
       {
         q: "Thanh toán ra sao?",
-        a: "Trả một lần, bằng USD. Không có thuê bao. 1 video là {pack1}. 3 video là {pack3}, khoảng {each3} mỗi video. 6 video là {pack6}, khoảng {each6} mỗi video. Mỗi video tối đa 60 giây và có cả 16:9 lẫn 9:16.",
+        a: "Trả một lần, bằng USD. Không có thuê bao. 1 video là {pack1}. 3 video là {pack3}, khoảng {each3} mỗi video. 8 video là {pack6}, khoảng {each6} mỗi video. Mỗi video tối đa 60 giây và có cả 16:9 lẫn 9:16.",
       },
       {
         q: "Các kiểu lời dẫn tính thế nào?",
@@ -304,7 +304,7 @@ export const vi: Dictionary = {
   pages: {
     homeCrumb: "Trang chủ",
     how: { title: "Cách tạo video thuyết minh AI", description: "Đưa website hoặc slide, sửa kịch bản, rồi xuất video lồng tiếng AI ở cả 16:9 và 9:16.", ogTitle: "Tạo video thuyết minh AI từ URL hoặc slide", crumb: "Cách làm", intro: "Đây là quy trình website thành video. Bạn sửa kịch bản trước, rồi dùng một credit để có cả hai khung. Tối đa 60 giây." },
-    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 6 video $59.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Trả một lần bằng USD. Không thuê bao. Một credit là một video, một ngôn ngữ, cả hai khung." },
+    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 8 video $59.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Trả một lần bằng USD. Không thuê bao. Một credit là một video, một ngôn ngữ, cả hai khung." },
     faq: { title: "Câu hỏi thường gặp: video AI đa ngôn ngữ", description: "Câu trả lời về ngôn ngữ, sửa kịch bản, chụp website, tải file, thời gian render và giá credit.", ogTitle: "Câu hỏi về công cụ video AI đa ngôn ngữ", crumb: "Câu hỏi thường gặp", intro: "Những câu trả lời thực tế trước khi mua credit." },
   },
   auth: {

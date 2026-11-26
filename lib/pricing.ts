@@ -41,8 +41,8 @@ export const pricing = {
       id: "pack6",
       mode: "payment",
       unitAmount: 5990,
-      videos: 6,
-      perVideoAmount: 998,
+      videos: 8,
+      perVideoAmount: 749,
       languages: 1,
       formats: ["16:9", "9:16"],
       customLogo: false,
@@ -78,7 +78,7 @@ export function withUsdPrices(text: string, locale = "en") {
     pack3: formatMoney(2490, pricing.currency, locale),
     each3: formatMoney(830, pricing.currency, locale),
     pack6: formatMoney(5990, pricing.currency, locale),
-    each6: formatMoney(998, pricing.currency, locale),
+    each6: formatMoney(749, pricing.currency, locale),
   };
   return text.replace(/\{(pack1|pack3|each3|pack6|each6)\}/g, (match, key: string) => values[key] ?? match);
 }

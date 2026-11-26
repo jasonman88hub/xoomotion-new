@@ -56,7 +56,7 @@ The admin page **Music** lists these rows with the library, license, proof link,
 
 ## Plan tiers
 
-Prices stay one-time USD packs: 1 video $9.90, 3 videos $24.90, 6 videos $59.90.
+Prices stay one-time USD packs: 1 video $9.90, 3 videos $24.90, 8 videos $59.90. The $59.90 product id in code stays `pack6`.
 
 Each credit remembers the pack it came from. `CreditLedger.tier` is `pack1`, `pack3`, or `pack6`. The workspace looks at the highest tier still unused:
 

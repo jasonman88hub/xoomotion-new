@@ -60,7 +60,8 @@ export async function styleFramePng(
 function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height = HEIGHT, captionLift = 0) {
   const text = xml(caption);
   const sx = (value: number) => Math.round((value * width) / WIDTH);
-  const sy = (value: number) => Math.max(0, Math.round((value * height) / HEIGHT) - captionLift);
+  const sy = (value: number) => Math.round((value * height) / HEIGHT);
+  void captionLift;
   const font = (value: number) => Math.max(14, sy(value));
   if (style === "friendly") {
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -68,8 +69,7 @@ function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height 
   <rect x="0" y="${sy(520)}" width="${width}" height="${sy(200)}" fill="#F8FAFC"/>
   <rect x="${sx(48)}" y="${sy(556)}" width="${sx(820)}" height="${sy(120)}" rx="${sy(28)}" fill="#ffffff" stroke="#BFDBFE" stroke-width="2"/>
   <rect x="${sx(48)}" y="${sy(556)}" width="${sx(12)}" height="${sy(120)}" rx="${sy(6)}" fill="#06B6D4"/>
-  <text x="${sx(88)}" y="${sy(606)}" fill="#0891B2" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(18)}" letter-spacing="3">FRIENDLY</text>
-  <text x="${sx(88)}" y="${sy(648)}" fill="#0F172A" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(32)}">${text}</text>
+  <text x="${sx(88)}" y="${sy(630)}" fill="#0F172A" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(32)}">${text}</text>
 </svg>`;
   }
   if (style === "storytelling") {
@@ -79,15 +79,13 @@ function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height 
   <rect x="0" y="${sy(560)}" width="${width}" height="${sy(160)}" fill="#020617"/>
   <text x="${sx(72)}" y="${sy(618)}" fill="#67E8F9" font-family="Noto Serif CJK SC, DejaVu Serif, serif" font-size="${font(42)}">“</text>
   <text x="${sx(110)}" y="${sy(640)}" fill="#F8FAFC" font-family="Noto Serif CJK SC, DejaVu Serif, serif" font-size="${font(32)}">${text}</text>
-  <text x="${sx(110)}" y="${sy(684)}" fill="#94A3B8" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(16)}" letter-spacing="4">STORYTELLING</text>
 </svg>`;
   }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect x="0" y="0" width="${width}" height="${Math.max(4, sy(8))}" fill="#2563EB"/>
   <rect x="0" y="${sy(580)}" width="${width}" height="${sy(140)}" fill="#1E3A8A"/>
-  <text x="${sx(56)}" y="${sy(628)}" fill="#93C5FD" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(16)}" letter-spacing="4">PROFESSIONAL</text>
-  <text x="${sx(56)}" y="${sy(674)}" fill="#FFFFFF" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(34)}">${text}</text>
+  <text x="${sx(56)}" y="${sy(660)}" fill="#FFFFFF" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(34)}">${text}</text>
 </svg>`;
 }
 

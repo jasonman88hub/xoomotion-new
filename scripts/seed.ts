@@ -215,7 +215,7 @@ async function main() {
         amount: pack.amount,
         currency: "usd",
         status: "paid",
-        videosGranted: pack.planId === "pack6" ? 6 : pack.planId === "pack3" ? 3 : 1,
+        videosGranted: pack.planId === "pack6" ? 8 : pack.planId === "pack3" ? 3 : 1,
         stripeCheckoutSessionId: pack.id,
         stripePaymentIntentId: `pi_${pack.id}`,
         paidAt: when,
@@ -329,7 +329,7 @@ async function main() {
   const tierUsers = [
     { email: "starter@xoomotion.test", name: "Starter Lane", tier: "pack1", credits: 2 },
     { email: "plus@xoomotion.test", name: "Plus Lane", tier: "pack3", credits: 3 },
-    { email: "studio@xoomotion.test", name: "Studio Lane", tier: "pack6", credits: 6 },
+    { email: "studio@xoomotion.test", name: "Studio Lane", tier: "pack6", credits: 8 },
   ] as const;
   for (const persona of tierUsers) {
     const person = await prisma.user.upsert({

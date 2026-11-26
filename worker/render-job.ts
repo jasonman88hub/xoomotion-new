@@ -17,7 +17,7 @@ import { deckFrames } from "@/worker/deck";
 import { concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
 import { endCardPng, frameScene, madeWithPng, type FrameSize } from "@/worker/frames";
-import { captionLiftFor, stampLogo } from "@/worker/logo";
+import { stampLogo } from "@/worker/logo";
 import { synthesize } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, xoomotionEndCard, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
@@ -144,7 +144,6 @@ export async function renderJob(jobId: string) {
             browser,
             narrationStyle,
           );
-          const lift = brandLogo ? captionLiftFor(size.width, size.height) : 0;
           const framedBase = await frameScene({
             png: raw.png,
             caption: scene.caption,
@@ -152,7 +151,6 @@ export async function renderJob(jobId: string) {
             language: version.language,
             style: narrationStyle,
             box: raw.box,
-            captionLift: lift,
           });
           const framed = brandLogo ? await stampLogo(framedBase, brandLogo, size.width, size.height) : framedBase;
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);

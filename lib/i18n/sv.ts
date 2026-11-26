@@ -181,7 +181,7 @@ export const sv: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "6 filmer, högst 90 sekunder vardera (~$9.98/film)",
+        "8 filmer, högst 90 sekunder vardera (~$7.49/film)",
         "3 stilar: Professionell, Vänlig, Berättande",
         "4 musikval: Tech upbeat, Varm, Företag, Ingen musik",
         "4 röster: ung man, ung kvinna, djup man, mogen kvinna, med prov innan filmen görs",
@@ -203,7 +203,7 @@ export const sv: Dictionary = {
     bothFormats: "16:9 och 9:16 i varje film",
     endCard: "Slutkort med URL och kontakt",
     includes: { pack1: "Saklig, engelska eller förenklad kinesiska, röst, Tech", pack3: "3 berättarsätt", pack6: "3 sätt + 3 bakgrundsspår" },
-    names: { pack1: "1 film", pack3: "3 filmer", pack6: "6 filmer" },
+    names: { pack1: "1 film", pack3: "3 filmer", pack6: "8 filmer" },
     blurbs: {
       pack1: "En förklarande film, när du behöver den.",
       pack3: "Räcker till en lansering och två uppföljningar.",
@@ -222,7 +222,7 @@ export const sv: Dictionary = {
       { q: "Hur fungerar de två formaten?", a: "Varje scen komponeras två gånger: en gång för 16:9 och en gång för 9:16. Båda filerna ligger på nedladdningssidan när filmen är klar." },
       { q: "Vilka filer kan jag ladda upp?", a: "PPT, PPTX och PDF. Mycket stora filer kanske inte går upp. Om filen tas emot är det den presentationen vi använder." },
       { q: "Hur lång tid tar renderingen?", a: "En kort film tar oftast några minuter. Den fortsätter i bakgrunden, så du kan gå och komma tillbaka när filerna är klara." },
-      { q: "Hur fungerar betalningen?", a: "Du betalar en gång, i USD. Ingen prenumeration. 1 film kostar {pack1}. 3 filmer kostar {pack3}, ungefär {each3} styck. 6 filmer kostar {pack6}, ungefär {each6} styck. Varje film är högst 60 sekunder och innehåller 16:9 och 9:16." },
+      { q: "Hur fungerar betalningen?", a: "Du betalar en gång, i USD. Ingen prenumeration. 1 film kostar {pack1}. 3 filmer kostar {pack3}, ungefär {each3} styck. 8 filmer kostar {pack6}, ungefär {each6} styck. Varje film är högst 60 sekunder och innehåller 16:9 och 9:16." },
       { q: "Hur räknas berättarsätten?", a: "Varje källa skriver tre: Sakligt, vänligt och som en historia. Du ser en förhandsruta, inte manuset. Rendera ett eller alla tre, en kredit vardera. Varje sätt är en egen film i 16:9 och 9:16." },
       { q: "Vem driver XOOMOTION?", a: "XOOMOTION är en XOOCITY-medlem, en produkt från XOOCITY Meta Technology Ltd. i Hongkong." },
     ],
@@ -260,7 +260,7 @@ export const sv: Dictionary = {
   pages: {
     homeCrumb: "Hem",
     how: { title: "Så skapar du en AI-förklaringsfilm", description: "Ta med en webbplats eller en presentation, redigera manuset och rendera en video med AI-röst i 16:9 och 9:16.", ogTitle: "Skapa en AI-förklaringsfilm från en URL eller en presentation", crumb: "Så fungerar det", intro: "Det här är flödet från webbplats till video. Du godkänner manuset, sedan ger en kredit båda formaten, högst 60 sekunder." },
-    pricing: { title: "Priser för AI-videogeneratorn", description: "Engångspaket med krediter: 1 film för $9.90, 3 för $24.90 eller 6 för $59.90. Varje film har 16:9 och 9:16.", ogTitle: "Krediter från $9.90, ingen prenumeration", crumb: "Priser", intro: "Du betalar en gång, i USD. Ingen prenumeration. En kredit är en film, ett språk och båda formaten." },
+    pricing: { title: "Priser för AI-videogeneratorn", description: "Engångspaket med krediter: 1 film för $9.90, 3 för $24.90 eller 8 för $59.90. Varje film har 16:9 och 9:16.", ogTitle: "Krediter från $9.90, ingen prenumeration", crumb: "Priser", intro: "Du betalar en gång, i USD. Ingen prenumeration. En kredit är en film, ett språk och båda formaten." },
     faq: { title: "Frågor: flerspråkig AI-video", description: "Svar om språk, manusredigering, webbfångst, uppladdning, rendertid och kreditpriser.", ogTitle: "Frågor om det flerspråkiga AI-videoverktyget", crumb: "Frågor", intro: "Praktiska svar innan du köper ett kreditpaket." },
   },
   auth: {

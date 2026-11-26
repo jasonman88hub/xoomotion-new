@@ -215,7 +215,7 @@ export const zhTW: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "6 支影片，每支最長 90 秒，每支約 $9.98",
+        "8 支影片，每支最長 90 秒，每支約 $7.49",
         "3 種風格：專業、親和、講故事",
         "4 種背景音樂：科技動感、溫暖敘事、沉穩商務、無音樂",
         "4 種聲音：青年男聲、青年女聲、低沉男聲、成熟女聲，製作前可試聽",
@@ -239,9 +239,9 @@ export const zhTW: Dictionary = {
     includes: {
       pack1: "專業風格，英語或簡體中文，男女聲，科技輕快",
       pack3: "3 種旁白風格",
-      pack6: "6 支影片，90 秒，3 種風格，4 種音樂，4 種聲音可試聽，全部 12 種語言",
+      pack6: "8 支影片，90 秒，3 種風格，4 種音樂，4 種聲音可試聽，全部 12 種語言",
     },
-    names: { pack1: "1 支影片", pack3: "3 支影片", pack6: "6 支影片" },
+    names: { pack1: "1 支影片", pack3: "3 支影片", pack6: "8 支影片" },
     blurbs: {
       pack1: "需要的時候，做一支解說。",
       pack3: "夠一次發布，再加兩支後續。",
@@ -286,7 +286,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "怎麼付款？",
-        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。6 支 {pack6}，大約每支 {each6}。每支最長 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。8 支 {pack6}，大約每支 {each6}。每支最長 60 秒，含 16:9 和 9:16。",
       },
       {
         q: "旁白風格怎麼算？",
@@ -332,7 +332,7 @@ export const zhTW: Dictionary = {
   pages: {
     homeCrumb: "首頁",
     how: { title: "如何製作 AI解說影片", description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。", ogTitle: "用網址或簡報製作 AI解說影片", crumb: "如何運作", intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。" },
-    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，6 支 $59.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。" },
+    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，8 支 $59.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "美元一次性付款，沒有訂閱。一支額度對應一支影片、一種語言、兩種畫幅。" },
     faq: { title: "常見問題：多語言AI影片", description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。", ogTitle: "多語言 AI 影片工具的常見問題", crumb: "常見問題", intro: "購買額度包之前，先看這幾件實事。" },
   },
   auth: {

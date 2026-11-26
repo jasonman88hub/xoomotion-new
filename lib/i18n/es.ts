@@ -181,7 +181,7 @@ export const es: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "6 vídeos, máximo 90 segundos cada uno (~$9.98/vídeo)",
+        "8 vídeos, máximo 90 segundos cada uno (~$7.49/vídeo)",
         "3 estilos: Profesional, Cercano, Narrativo",
         "4 músicas: Tech upbeat, Cálida, Corporativa, Sin música",
         "4 voces: hombre joven, mujer joven, hombre grave, mujer madura, con muestras antes de crear",
@@ -203,7 +203,7 @@ export const es: Dictionary = {
     bothFormats: "16:9 y 9:16 en cada vídeo",
     endCard: "Tarjeta final con URL y contacto",
     includes: { pack1: "Profesional, inglés o chino simplificado, voz, Tech", pack3: "3 formas de narrar", pack6: "3 formas + 3 músicas de fondo" },
-    names: { pack1: "1 vídeo", pack3: "3 vídeos", pack6: "6 vídeos" },
+    names: { pack1: "1 vídeo", pack3: "3 vídeos", pack6: "8 vídeos" },
     blurbs: {
       pack1: "Un explicativo, cuando lo necesitas.",
       pack3: "Suficiente para un lanzamiento y dos seguimientos.",
@@ -222,7 +222,7 @@ export const es: Dictionary = {
       { q: "¿Cómo funcionan los dos formatos?", a: "Cada escena se encuadra dos veces: una para 16:9 y otra para 9:16. Los dos archivos están en la página de descarga cuando el vídeo está listo." },
       { q: "¿Qué archivos puedo subir?", a: "PPT, PPTX y PDF. Los archivos muy grandes pueden no subirse. Si el archivo se acepta, esa es la presentación que usamos." },
       { q: "¿Cuánto tarda el render?", a: "Un explicativo corto suele tardar unos minutos. Sigue en segundo plano: puedes irte y volver cuando los archivos estén listos." },
-      { q: "¿Cómo es el pago?", a: "Pagas una vez, en USD. No hay suscripción. 1 vídeo cuesta {pack1}. 3 vídeos cuestan {pack3}, unos {each3} cada uno. 6 vídeos cuestan {pack6}, unos {each6} cada uno. Cada vídeo dura como máximo 60 segundos e incluye 16:9 y 9:16." },
+      { q: "¿Cómo es el pago?", a: "Pagas una vez, en USD. No hay suscripción. 1 vídeo cuesta {pack1}. 3 vídeos cuestan {pack3}, unos {each3} cada uno. 8 vídeos cuestan {pack6}, unos {each6} cada uno. Cada vídeo dura como máximo 60 segundos e incluye 16:9 y 9:16." },
       { q: "¿Cómo cuentan las formas de narrar?", a: "Cada fuente redacta tres: Profesional, Cercana y Narrativa. Ves un fotograma de prueba, no el guion. Renderiza una o las tres, un crédito cada una. Cada forma es su propio vídeo, en 16:9 y 9:16." },
       { q: "¿Quién opera XOOMOTION?", a: "XOOMOTION es miembro de XOOCITY, un producto de XOOCITY Meta Technology Ltd. en Hong Kong." },
     ],
@@ -260,7 +260,7 @@ export const es: Dictionary = {
   pages: {
     homeCrumb: "Inicio",
     how: { title: "Cómo crear un vídeo explicativo con IA", description: "Trae una web o una presentación, edita el guion y renderiza un vídeo con voz de IA en 16:9 y 9:16.", ogTitle: "Crea un vídeo explicativo con IA desde una URL o una presentación", crumb: "Cómo funciona", intro: "Este es el flujo de web a vídeo. Apruebas el guion y un crédito entrega ambos encuadres, hasta 60 segundos." },
-    pricing: { title: "Precios del generador de vídeo con IA", description: "Packs de créditos de un solo pago: 1 vídeo por $9.90, 3 por $24.90 o 6 por $59.90. Cada vídeo incluye 16:9 y 9:16.", ogTitle: "Créditos desde $9.90, sin suscripción", crumb: "Precios", intro: "Se paga una vez, en USD. No hay suscripción. Cada crédito es un vídeo, un idioma y ambos encuadres." },
+    pricing: { title: "Precios del generador de vídeo con IA", description: "Packs de créditos de un solo pago: 1 vídeo por $9.90, 3 por $24.90 o 8 por $59.90. Cada vídeo incluye 16:9 y 9:16.", ogTitle: "Créditos desde $9.90, sin suscripción", crumb: "Precios", intro: "Se paga una vez, en USD. No hay suscripción. Cada crédito es un vídeo, un idioma y ambos encuadres." },
     faq: { title: "Preguntas: vídeo de IA multilingüe", description: "Respuestas sobre idiomas, edición del guion, captura de la web, cargas, tiempo de render y precios de los créditos.", ogTitle: "Preguntas sobre la herramienta de vídeo de IA multilingüe", crumb: "Preguntas", intro: "Respuestas prácticas antes de comprar un pack de créditos." },
   },
   auth: {
