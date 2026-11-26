@@ -8,7 +8,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { describeJob, sourceDomain } from "@/lib/insights";
 import { sourceKind } from "@/lib/sources/kind";
 import { isLocale, type Locale } from "@/lib/locales";
-import { isMusicId, type MusicId } from "@/lib/music";
+import { musicDisplayTitle } from "@/lib/music";
 import { formatJobLanguages, formatWhen, parseOutput, requireAdmin } from "@/lib/office";
 import { formatMoney } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -163,11 +163,5 @@ function Action({
 }
 
 function musicName(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {
-  const names: Record<MusicId, string> = {
-    tech: office.musicTech,
-    warm: office.musicWarm,
-    corporate: office.musicCorporate,
-    none: office.musicNone,
-  };
-  return id && isMusicId(id) ? names[id] : office.musicUnset;
+  return musicDisplayTitle(id, { none: office.musicNone, random: office.musicRandom, unset: office.musicUnset });
 }

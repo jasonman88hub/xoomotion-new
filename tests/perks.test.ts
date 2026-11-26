@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { logoBadgeBox, logoIssue, brandColorOrNull } from "@/lib/brand-kit";
+import { logoBadgeBox, logoIssue, logoPlateSize, brandColorOrNull } from "@/lib/brand-kit";
 import { aspectsForJob, normalizeAspect, xoomotionEndCard, freeRegenTier, brandKitTier } from "@/lib/perks";
 import { buildSrt, formatSrtStamp } from "@/lib/srt";
 
@@ -29,6 +29,10 @@ test("a logo badge sits in the bottom-right with a margin", () => {
   assert.equal(logoIssue(Buffer.alloc(2 * 1024 * 1024 + 1), "a.png"), "size");
   assert.equal(brandColorOrNull("#2563EB"), "#2563eb");
   assert.equal(brandColorOrNull("blue"), null);
+  const plate = logoPlateSize(box.width, box.width);
+  assert.ok(plate.width > box.width);
+  assert.ok(plate.opacity > 0.5 && plate.opacity < 1);
+  assert.ok(plate.radius >= 4);
 });
 
 test("srt stamps and cues stay in order", () => {

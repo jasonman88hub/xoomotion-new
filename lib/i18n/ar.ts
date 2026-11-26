@@ -94,6 +94,7 @@ export const ar: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "بلغت الحد اليومي للمسودات. حاول مرة أخرى غدًا.",
+    errorMusic: "هذا المقطع يحتاج إلى باقة أعلى.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -160,7 +161,7 @@ export const ar: Dictionary = {
       pack1: [
         "فيديو واحد، 60 ثانية كحد أقصى",
         "أسلوب واحد: احترافي",
-        "موسيقى واحدة: Tech upbeat",
+        "مقطوعتان موسيقيتان",
         "صوتان: ذكر أو أنثى",
         "اللغات: الإنجليزية والصينية المبسطة",
       
@@ -171,7 +172,7 @@ export const ar: Dictionary = {
       pack3: [
         "3 فيديوهات، 60 ثانية كحد أقصى لكل فيديو (نحو $8.30 للفيديو)",
         "3 أساليب: احترافي، ودي، قصصي",
-        "4 موسيقى: Tech upbeat، دافئة، مؤسسية، بلا موسيقى",
+        "4 مقطوعات موسيقية",
         "4 أصوات: شاب، شابة، صوت ذكوري عميق، صوت أنثوي ناضج، مع عينات قبل الإنشاء",
         "5 لغات: الإنجليزية، الصينية المبسطة، اليابانية، الكورية، الإسبانية",
       
@@ -183,7 +184,7 @@ export const ar: Dictionary = {
       pack6: [
         "8 فيديوهات، 90 ثانية كحد أقصى لكل فيديو (نحو $7.49 للفيديو)",
         "3 أساليب: احترافي، ودي، قصصي",
-        "4 موسيقى: Tech upbeat، دافئة، مؤسسية، بلا موسيقى",
+        "6 مقطوعات موسيقية",
         "4 أصوات: شاب، شابة، صوت ذكوري عميق، صوت أنثوي ناضج، مع عينات قبل الإنشاء",
         "كل اللغات الاثنتي عشرة",
       
@@ -483,15 +484,17 @@ export const ar: Dictionary = {
     styleShort: "تحتاج إلى {count} أرصدة. لديك {credits}.",
     styleBuy: "اشترِ أرصدة",
     musicTitle: "موسيقى خلفية",
-    musicIntro: "مشمولة. بلا رصيد إضافي. المقطوعة نفسها تُعزف مع كل أسلوب تخرجه من هذه الصفحة. Tech upbeat مختارة حتى تغيّرها.",
-    musicTech: "Tech upbeat",
+    musicIntro: "مشمولة. بلا رصيد إضافي. المقطوعة نفسها تُعزف مع كل أسلوب تخرجه من هذه الصفحة. Random مختارة حتى تغيّرها.",
+    musicTech: "تقني",
     musicTechBody: "لعروض المنتج وSaaS.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "دافئ",
     musicWarmBody: "لقصص العلامة ومنتجات أسلوب الحياة.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "مؤسسي",
     musicCorporateBody: "للأعمال وتعريف الشركات.",
     musicNone: "بلا موسيقى",
     musicNoneBody: "التعليق فقط.",
+    musicRandom: "عشوائي (تلقائي)",
+    musicRandomBody: "يختار مقطعًا واحدًا من هذه الباقة ويحفظه على الفيديو.",
     musicPlay: "استماع",
     musicStop: "إيقاف",
     musicMissing: "ملف المعاينة هذا ليس على الخادم بعد.",

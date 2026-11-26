@@ -39,6 +39,8 @@ export function draftError(code: string | undefined, start: Dictionary["start"],
       return studio?.errorRate ?? start.errorGeneric;
     case "quota":
       return studio?.errorQuota ?? start.errorGeneric;
+    case "music":
+      return studio?.errorMusic ?? start.errorGeneric;
     case "empty":
       return studio?.errorEmpty ?? start.errorGeneric;
     default:

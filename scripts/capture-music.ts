@@ -30,13 +30,13 @@ async function main() {
   await login(page, "demo@xoomotion.test", "Xoomotion-demo-1");
   await page.goto("http://127.0.0.1:43123/en/dashboard/new", { waitUntil: "networkidle0", timeout: 60000 });
   const en = String(await page.evaluate("document.body.innerText"));
-  if (!en.includes("Background music") || !en.includes("Tech upbeat")) {
+  if (!en.includes("Background music") || !en.includes("Random (auto)") || !en.includes("Arpent")) {
     throw new Error("English music picker missing");
   }
   await shot(page, "xoomotion-music-en-desktop");
   await page.goto("http://127.0.0.1:43123/zh-CN/dashboard/new", { waitUntil: "networkidle0", timeout: 60000 });
   const zh = String(await page.evaluate("document.body.innerText"));
-  if (!zh.includes("背景音乐") || !zh.includes("科技轻快")) throw new Error("Chinese music picker missing");
+  if (!zh.includes("背景音乐") || !zh.includes("随机（自动）") || !zh.includes("Arpent")) throw new Error("Chinese music picker missing");
   await shot(page, "xoomotion-music-zh-CN-desktop");
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   await page.goto("http://127.0.0.1:43123/en/dashboard/new", { waitUntil: "networkidle0", timeout: 60000 });
@@ -48,7 +48,7 @@ async function main() {
   await page.goto("http://127.0.0.1:43123/en/admin/music", { waitUntil: "networkidle0", timeout: 60000 });
   await page.waitForFunction("document.body.innerText.includes('Music tracks')", { timeout: 60000 });
   const admin = String(await page.evaluate("document.body.innerText"));
-  if (!admin.includes("Pixabay") || !admin.includes("music/tech/tech-upbeat.mp3")) {
+  if (!admin.includes("music/tech/tech-arpent.mp3")) {
     throw new Error(`Admin music list missing. ${admin.slice(0, 400)}`);
   }
   await shot(page, "xoomotion-admin-music-en-desktop");

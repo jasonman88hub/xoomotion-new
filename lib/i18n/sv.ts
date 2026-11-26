@@ -94,6 +94,7 @@ export const sv: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "Dagsgränsen för utkast är nådd. Försök igen i morgon.",
+    errorMusic: "Det spåret kräver ett högre paket.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -160,7 +161,7 @@ export const sv: Dictionary = {
       pack1: [
         "1 film, högst 60 sekunder",
         "1 stil: Professionell",
-        "1 musik: Tech upbeat",
+        "2 musikspår",
         "2 röster: man eller kvinna",
         "Språk: engelska och förenklad kinesiska",
       
@@ -171,7 +172,7 @@ export const sv: Dictionary = {
       pack3: [
         "3 filmer, högst 60 sekunder vardera (~$8.30/film)",
         "3 stilar: Professionell, Vänlig, Berättande",
-        "4 musikval: Tech upbeat, Varm, Företag, Ingen musik",
+        "4 musikspår",
         "4 röster: ung man, ung kvinna, djup man, mogen kvinna, med prov innan filmen görs",
         "5 språk: engelska, förenklad kinesiska, japanska, koreanska, spanska",
       
@@ -183,7 +184,7 @@ export const sv: Dictionary = {
       pack6: [
         "8 filmer, högst 90 sekunder vardera (~$7.49/film)",
         "3 stilar: Professionell, Vänlig, Berättande",
-        "4 musikval: Tech upbeat, Varm, Företag, Ingen musik",
+        "6 musikspår",
         "4 röster: ung man, ung kvinna, djup man, mogen kvinna, med prov innan filmen görs",
         "Alla 12 språk",
       
@@ -483,15 +484,17 @@ export const sv: Dictionary = {
     styleShort: "Du behöver {count} krediter. Du har {credits}.",
     styleBuy: "Köp krediter",
     musicTitle: "Bakgrundsmusik",
-    musicIntro: "Ingår. Ingen extra kredit. Samma spår spelas på varje sätt du renderar från den här sidan. Tech upbeat är valt tills du byter.",
-    musicTech: "Tech upbeat",
+    musicIntro: "Ingår. Ingen extra kredit. Samma spår spelas på varje sätt du renderar från den här sidan. Random är valt tills du byter.",
+    musicTech: "Tech",
     musicTechBody: "För produktdemonstrationer och SaaS.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "Varm",
     musicWarmBody: "För varumärkesberättelser och livsstilsprodukter.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "Företag",
     musicCorporateBody: "För B2B och företagspresentationer.",
     musicNone: "Ingen musik",
     musicNoneBody: "Bara speakerröst.",
+    musicRandom: "Slump (auto)",
+    musicRandomBody: "Väljer ett spår som paketet innehåller och sparar det på videon.",
     musicPlay: "Lyssna",
     musicStop: "Stopp",
     musicMissing: "Den här förhandsfilen finns inte på servern ännu.",

@@ -70,7 +70,7 @@ export async function renderJob(jobId: string) {
       throw new Error(`The script is too long. This video must be ${durationCap}s or shorter, including the end card.`);
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
-    const bedPath = await materializeMusicBed(job.musicId, dir);
+    const bedPath = await materializeMusicBed(job.musicId, dir, job.id);
     const narrationStyle = job.style && isNarrationStyle(job.style) ? job.style : "professional";
     if (job.sourceType === "url" && storedShots.length === 0) {
       if (!job.sourceUrl) throw new Error("URL jobs need a page address");

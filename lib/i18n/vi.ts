@@ -111,6 +111,7 @@ export const vi: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "Đã đạt giới hạn bản nháp trong ngày. Hãy thử lại vào ngày mai.",
+    errorMusic: "Bản nhạc này cần gói cao hơn.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -177,7 +178,7 @@ export const vi: Dictionary = {
       pack1: [
         "1 video, tối đa 60 giây",
         "1 phong cách: Chuyên nghiệp",
-        "1 nhạc: Tech upbeat",
+        "2 bản nhạc nền",
         "2 giọng: nam hoặc nữ",
         "Ngôn ngữ: tiếng Anh và tiếng Trung giản thể",
       
@@ -188,7 +189,7 @@ export const vi: Dictionary = {
       pack3: [
         "3 video, tối đa 60 giây mỗi video (~$8.30/video)",
         "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
-        "4 nhạc: Tech upbeat, Ấm, Doanh nghiệp, Không nhạc",
+        "4 bản nhạc nền",
         "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
         "5 ngôn ngữ: Anh, Trung giản thể, Nhật, Hàn, Tây Ban Nha",
       
@@ -200,7 +201,7 @@ export const vi: Dictionary = {
       pack6: [
         "8 video, tối đa 90 giây mỗi video (~$7.49/video)",
         "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
-        "4 nhạc: Tech upbeat, Ấm, Doanh nghiệp, Không nhạc",
+        "6 bản nhạc nền",
         "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
         "Đủ 12 ngôn ngữ",
       
@@ -553,15 +554,17 @@ export const vi: Dictionary = {
     styleShort: "Cần {count} credit. Bạn có {credits}.",
     styleBuy: "Mua credit",
     musicTitle: "Nhạc nền",
-    musicIntro: "Đã gồm. Không tốn thêm credit. Cùng một bản nhạc cho mọi kiểu xuất từ trang này. Tech upbeat được chọn cho đến khi bạn đổi.",
-    musicTech: "Tech upbeat",
+    musicIntro: "Đã gồm. Không tốn thêm credit. Cùng một bản nhạc cho mọi kiểu xuất từ trang này. Random được chọn cho đến khi bạn đổi.",
+    musicTech: "Tech",
     musicTechBody: "Cho demo sản phẩm và SaaS.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "Ấm",
     musicWarmBody: "Cho câu chuyện thương hiệu và sản phẩm đời sống.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "Doanh nghiệp",
     musicCorporateBody: "Cho B2B và giới thiệu công ty.",
     musicNone: "Không nhạc",
     musicNoneBody: "Chỉ lời dẫn.",
+    musicRandom: "Ngẫu nhiên (tự động)",
+    musicRandomBody: "Chọn một bản trong gói và lưu vào video.",
     musicPlay: "Nghe thử",
     musicStop: "Dừng",
     musicMissing: "File nghe thử này chưa có trên máy chủ.",

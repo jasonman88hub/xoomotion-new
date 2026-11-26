@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { DEFAULT_MUSIC, type MusicId } from "@/lib/music";
+import { musicTier } from "@/lib/music";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -45,7 +45,7 @@ function higherTier(left: CreditTier, right: CreditTier): CreditTier {
 
 export function requiredTier(style: string, music: string | null | undefined, language?: string | null): CreditTier {
   let tier: CreditTier = "pack1";
-  if ((music ?? DEFAULT_MUSIC) !== DEFAULT_MUSIC) tier = higherTier(tier, "pack3");
+  tier = higherTier(tier, musicTier(music));
   if (style !== DEFAULT_STYLE) tier = higherTier(tier, "pack3");
   if (language) tier = higherTier(tier, languageTier(language));
   return tier;
@@ -66,7 +66,7 @@ export function accessFromBalances(balances: CreditBalances) {
     styles: top === "pack3" || top === "pack6",
     /** two = $9.90, five = $24.90, all = $59.90. */
     languages: (top === "pack6" ? "all" : top === "pack3" ? "five" : "two") as LanguageAccess,
-    /** Tech, Warm, Calm, and No music. $24.90 and $59.90. */
+    /** 2 tracks on $9.90, 4 on $24.90, 6 on $59.90. */
     music: top === "pack3" || top === "pack6",
     /** Young man, young woman, deep male, mature female. $9.90 keeps female and male. */
     extendedVoices: top === "pack3" || top === "pack6",
@@ -116,8 +116,8 @@ export function primaryJobLanguage(raw: string | null | undefined) {
   return "en";
 }
 
-export function musicIsCustom(music: string | null | undefined): music is Exclude<MusicId, "tech"> {
-  return Boolean(music) && music !== DEFAULT_MUSIC;
+export function musicIsCustom(music: string | null | undefined) {
+  return musicTier(music) !== "pack1";
 }
 
 export async function getCreditAccess(userId: string, credits: number) {

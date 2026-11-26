@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { logoBadgeBox } from "@/lib/brand-kit";
+import { logoBadgeBox, logoPlateSize } from "@/lib/brand-kit";
 
 export async function stampLogo(frame: Buffer, logo: Buffer, width: number, height: number) {
   const box = logoBadgeBox(width, height);
@@ -11,19 +11,25 @@ export async function stampLogo(frame: Buffer, logo: Buffer, width: number, heig
   const meta = await sharp(resized).metadata();
   const logoWidth = meta.width ?? box.width;
   const logoHeight = meta.height ?? box.width;
-  const mask = await sharp({
-    create: { width: logoWidth, height: logoHeight, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0.9 } },
-  })
+  const plate = logoPlateSize(logoWidth, logoHeight);
+  const backing = await sharp(
+    Buffer.from(
+      `<svg width="${plate.width}" height="${plate.height}" xmlns="http://www.w3.org/2000/svg"><rect width="${plate.width}" height="${plate.height}" rx="${plate.radius}" ry="${plate.radius}" fill="white" fill-opacity="${plate.opacity}"/></svg>`,
+    ),
+  )
     .png()
     .toBuffer();
-  const faded = await sharp(resized).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
-  const left = Math.max(0, width - box.marginX - logoWidth);
-  const top = Math.max(0, height - box.marginY - logoHeight);
-  const png = await sharp(frame).composite([{ input: faded, left, top }]).png().toBuffer();
-  return png;
+  const badge = await sharp(backing)
+    .composite([{ input: resized, left: plate.pad, top: Math.max(0, Math.round((plate.height - logoHeight) / 2)) }])
+    .png()
+    .toBuffer();
+  const left = Math.max(0, width - box.marginX - plate.width);
+  const top = Math.max(0, height - box.marginY - plate.height);
+  return sharp(frame).composite([{ input: badge, left, top }]).png().toBuffer();
 }
 
 export function captionLiftFor(width: number, height: number) {
   const box = logoBadgeBox(width, height);
-  return box.width + box.marginY;
+  const plate = logoPlateSize(box.width, box.width);
+  return plate.height + box.marginY;
 }

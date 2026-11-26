@@ -29,3 +29,18 @@ export function logoBadgeBox(width: number, height: number) {
   const marginY = Math.round(height * 0.035);
   return { width: logoWidth, marginX, marginY, left: width - marginX - logoWidth, top: height - marginY - logoWidth };
 }
+
+/** White plate behind the mark so a dark logo stays readable on any frame. */
+export const logoPlate = {
+  padRatio: 0.18,
+  opacity: 0.82,
+  radiusRatio: 0.22,
+} as const;
+
+export function logoPlateSize(logoWidth: number, logoHeight: number) {
+  const pad = Math.max(6, Math.round(Math.max(logoWidth, logoHeight) * logoPlate.padRatio));
+  const width = logoWidth + pad * 2;
+  const height = logoHeight + pad * 2;
+  const radius = Math.max(4, Math.round(Math.min(width, height) * logoPlate.radiusRatio));
+  return { pad, width, height, radius, opacity: logoPlate.opacity };
+}

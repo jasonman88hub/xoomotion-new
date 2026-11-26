@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { MusicPicker } from "@/components/app/music-picker";
+import { MusicPicker, type MusicTrackOption } from "@/components/app/music-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCopy, type CreateStep, type CreateTier } from "@/lib/create-notes";
-import type { MusicId } from "@/lib/music";
+import type { MusicChoice, MusicStyle } from "@/lib/music";
 import type { Locale } from "@/lib/locales";
 import type { NarrationStyle, VideoLanguage } from "@/lib/script/types";
 import { videoLanguages } from "@/lib/script/types";
@@ -33,7 +33,6 @@ export function CreateStudio({
   tier,
   credits,
   stylesLocked,
-  musicLocked,
   extendedVoices: fourVoices,
   languageAccess,
   frames,
@@ -54,7 +53,7 @@ export function CreateStudio({
   upgrade,
   upgradeHref,
   lengthLabel,
-  musicFiles,
+  musicTracks,
   sampleLabel,
   brandOpen,
   logoUrl,
@@ -66,7 +65,6 @@ export function CreateStudio({
   tier: CreateTier;
   credits: number;
   stylesLocked: boolean;
-  musicLocked: boolean;
   extendedVoices: boolean;
   languageAccess: LanguageAccess;
   frames: Record<NarrationStyle, string>;
@@ -85,14 +83,15 @@ export function CreateStudio({
   styleBodies: Record<NarrationStyle, string>;
   music: {
     title: string;
-    intro: string;
-    names: Record<MusicId, string>;
-    bodies: Record<MusicId, string>;
+    random: string;
+    randomBody: string;
+    names: Record<MusicChoice, string>;
     play: string;
     stop: string;
     missing: string;
+    groups: { id: MusicStyle; label: string }[];
   };
-  musicFiles: Record<"tech" | "warm" | "corporate", string>;
+  musicTracks: MusicTrackOption[];
   sampleLabel: string | null;
   upgrade: string;
   upgradeHref: string;
@@ -108,7 +107,7 @@ export function CreateStudio({
   const [style, setStyle] = useState<NarrationStyle>("professional");
   const [voice, setVoice] = useState<VoiceChoice>(voices[0]);
   const [language, setLanguage] = useState<VideoLanguage>(initialLanguage);
-  const [musicId, setMusicId] = useState<MusicId>("tech");
+  const [musicId, setMusicId] = useState<MusicChoice>("random");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
   const steps: CreateStep[] = ["source", "style", "voice", "language", "music"];
@@ -271,12 +270,11 @@ export function CreateStudio({
             ) : null}
             {step === "music" ? (
               <MusicPicker
-                labels={{ ...music, upgrade }}
-                locked={musicLocked}
+                tracks={musicTracks}
+                groups={music.groups}
+                labels={music}
                 upgradeHref={upgradeHref}
                 onChange={setMusicId}
-                bare
-                previews={musicFiles}
               />
             ) : null}
           </section>

@@ -1,21 +1,21 @@
 import { rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { explainerTune } from "@/lib/explainer-tune";
-import { isMusicId, musicCatalog, type MusicId } from "@/lib/music";
+import { musicCatalog, musicForRender } from "@/lib/music";
 import { readCatalogObject } from "@/lib/storage";
 import { readEnv } from "@/lib/env";
 import { probeDuration } from "@/worker/encode";
 import { runCaptured } from "@/worker/exec";
 import { bedCopiesNeeded, fittedBedFilter, loudnormFilter, musicSpansVideo, narrationMusicFilter } from "@/worker/music";
 
-export async function materializeMusicBed(musicId: string | null | undefined, directory: string) {
-  if (!musicId || musicId === "none") return null;
-  if (!isMusicId(musicId)) throw new Error(`Unknown music choice: ${musicId}`);
-  const track = musicCatalog.find((item) => item.choice === musicId);
-  if (!track) throw new Error(`Music catalog has no ${musicId} track`);
+export async function materializeMusicBed(musicId: string | null | undefined, directory: string, seed = directory) {
+  const resolved = musicForRender(musicId, seed);
+  if (resolved === "none") return null;
+  const track = musicCatalog.find((item) => item.id === resolved);
+  if (!track) throw new Error(`Music catalog has no ${resolved} track`);
   console.log(`Loading music bed ${track.fileKey}`);
   const bytes = await readCatalogObject(track.fileKey);
-  const dest = path.join(directory, `${musicId}-bed.mp3`);
+  const dest = path.join(directory, `${resolved}-bed.mp3`);
   await writeFile(dest, bytes);
   return dest;
 }
@@ -103,8 +103,6 @@ function ffmpeg() {
   return readEnv("FFMPEG_PATH") ?? "ffmpeg";
 }
 
-export function musicChoice(value: string | null | undefined): MusicId | "none" {
-  if (value === "none") return "none";
-  if (value && isMusicId(value)) return value;
-  return "tech";
+export function musicChoice(value: string | null | undefined) {
+  return musicForRender(value, "render");
 }

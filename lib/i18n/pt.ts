@@ -94,6 +94,7 @@ export const pt: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "Limite diário de rascunhos atingido. Tente novamente amanhã.",
+    errorMusic: "Essa faixa precisa de um pacote maior.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -160,7 +161,7 @@ export const pt: Dictionary = {
       pack1: [
         "1 vídeo, máximo 60 segundos",
         "1 estilo: Profissional",
-        "1 música: Tech upbeat",
+        "2 faixas de música",
         "2 vozes: homem ou mulher",
         "Línguas: inglês e chinês simplificado",
       
@@ -171,7 +172,7 @@ export const pt: Dictionary = {
       pack3: [
         "3 vídeos, máximo 60 segundos cada (~$8.30/vídeo)",
         "3 estilos: Profissional, Próximo, Narrativo",
-        "4 músicas: Tech upbeat, Quente, Corporativa, Sem música",
+        "4 faixas de música",
         "4 vozes: homem jovem, mulher jovem, homem grave, mulher madura, com amostras antes de criar",
         "5 línguas: inglês, chinês simplificado, japonês, coreano e espanhol",
       
@@ -183,7 +184,7 @@ export const pt: Dictionary = {
       pack6: [
         "8 vídeos, máximo 90 segundos cada (~$7.49/vídeo)",
         "3 estilos: Profissional, Próximo, Narrativo",
-        "4 músicas: Tech upbeat, Quente, Corporativa, Sem música",
+        "6 faixas de música",
         "4 vozes: homem jovem, mulher jovem, homem grave, mulher madura, com amostras antes de criar",
         "As 12 línguas",
       
@@ -483,15 +484,17 @@ export const pt: Dictionary = {
     styleShort: "Precisa de {count} créditos. Tem {credits}.",
     styleBuy: "Comprar créditos",
     musicTitle: "Música de fundo",
-    musicIntro: "Incluída. Sem crédito extra. A mesma faixa toca em cada estilo que renderizar nesta página. Tech upbeat fica selecionado até o mudar.",
-    musicTech: "Tech upbeat",
+    musicIntro: "Incluída. Sem crédito extra. A mesma faixa toca em cada estilo que renderizar nesta página. Random fica selecionado até o mudar.",
+    musicTech: "Tech",
     musicTechBody: "Para demonstrações de produto e SaaS.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "Quente",
     musicWarmBody: "Para histórias de marca e produtos de estilo de vida.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "Corporativa",
     musicCorporateBody: "Para B2B e apresentações de empresa.",
     musicNone: "Sem música",
     musicNoneBody: "Só narração.",
+    musicRandom: "Aleatório (auto)",
+    musicRandomBody: "Escolhe uma faixa deste pacote e guarda no vídeo.",
     musicPlay: "Ouvir",
     musicStop: "Parar",
     musicMissing: "Este ficheiro de antevisão ainda não está no servidor.",

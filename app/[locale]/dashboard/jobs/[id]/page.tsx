@@ -12,7 +12,7 @@ import { Stepper } from "@/components/studio/stepper";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { readStoredScript } from "@/lib/jobs";
 import { isLocale, type Locale } from "@/lib/locales";
-import { DEFAULT_MUSIC, isMusicId, type MusicId } from "@/lib/music";
+import { musicDisplayTitle, musicTier } from "@/lib/music";
 import { getCreditAccess } from "@/lib/tiers";
 import { displayName, formatJobLanguages, parseOutput, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
@@ -79,7 +79,7 @@ async function Job({
             jobId={job.id}
             credits={access.total}
             balances={access.balances}
-            music={job.musicId ?? DEFAULT_MUSIC}
+            musicTier={musicTier(job.musicId)}
             stylesLocked={!access.styles}
             labels={{
               title: office.styleTitle,
@@ -245,12 +245,6 @@ async function Job({
 }
 
 function musicLine(id: string | null, office: ReturnType<typeof getDictionary>["office"]) {
-  const names: Record<MusicId, string> = {
-    tech: office.musicTech,
-    warm: office.musicWarm,
-    corporate: office.musicCorporate,
-    none: office.musicNone,
-  };
-  const label = id && isMusicId(id) ? names[id] : office.musicUnset;
+  const label = musicDisplayTitle(id, { none: office.musicNone, random: office.musicRandom, unset: office.musicUnset });
   return office.musicOnVideo.replace("{music}", label);
 }

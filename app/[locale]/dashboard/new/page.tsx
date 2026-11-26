@@ -9,7 +9,7 @@ import { estimateCut } from "@/lib/sources/limits";
 import { isSourceKind, type SourceKind } from "@/lib/sources/kind";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
-import { musicCatalog } from "@/lib/music";
+import { musicCatalog, trackAllowed, type MusicChoice } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import type { NarrationStyle } from "@/lib/script/types";
@@ -59,7 +59,20 @@ async function NewVideo({
   const frames = Object.fromEntries(
     (["professional", "friendly", "storytelling"] as const).map((style) => [style, `/style-frames/${frameLocale}-${style}.png`]),
   ) as Record<NarrationStyle, string>;
-  const track = (choice: "tech" | "warm" | "corporate") => musicCatalog.find((item) => item.choice === choice)!.previewPath;
+  const tierPrices = { pack1: "$9.90", pack3: "$24.90", pack6: "$59.90" } as const;
+  const musicTracks = musicCatalog.map((track) => ({
+    id: track.id,
+    style: track.mood,
+    title: track.title,
+    artist: track.artist,
+    previewPath: track.previewPath,
+    locked: !trackAllowed(track.id, tierFor(access.languages)),
+    lockLabel: tierPrices[track.minimumTier],
+  }));
+  const musicNames = {
+    random: dictionary.office.musicRandom,
+    ...Object.fromEntries(musicCatalog.map((track) => [track.id, track.title])),
+  } as Record<MusicChoice, string>;
   return (
     <AppShell
       locale={locale}
@@ -85,7 +98,6 @@ async function NewVideo({
         tier={tierFor(access.languages)}
         credits={access.total}
         stylesLocked={!access.styles}
-        musicLocked={!access.music}
         extendedVoices={access.extendedVoices}
         languageAccess={access.languages}
         frames={frames}
@@ -113,24 +125,19 @@ async function NewVideo({
         }}
         music={{
           title: dictionary.office.musicTitle,
-          intro: dictionary.office.musicIntro,
-          names: {
-            tech: dictionary.office.musicTech,
-            warm: dictionary.office.musicWarm,
-            corporate: dictionary.office.musicCorporate,
-            none: dictionary.office.musicNone,
-          },
-          bodies: {
-            tech: dictionary.office.musicTechBody,
-            warm: dictionary.office.musicWarmBody,
-            corporate: dictionary.office.musicCorporateBody,
-            none: dictionary.office.musicNoneBody,
-          },
+          random: dictionary.office.musicRandom,
+          randomBody: dictionary.office.musicRandomBody,
+          names: musicNames,
           play: dictionary.office.musicPlay,
           stop: dictionary.office.musicStop,
           missing: dictionary.office.musicMissing,
+          groups: [
+            { id: "tech", label: dictionary.office.musicTech },
+            { id: "warm", label: dictionary.office.musicWarm },
+            { id: "corporate", label: dictionary.office.musicCorporate },
+          ],
         }}
-        musicFiles={{ tech: track("tech"), warm: track("warm"), corporate: track("corporate") }}
+        musicTracks={musicTracks}
         upgrade={dictionary.office.upgrade}
         upgradeHref={`/${locale}#pricing`}
         lengthLabel={access.maxSeconds === 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}

@@ -111,6 +111,7 @@ export const ja: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "1日の下書き上限に達しました。明日もう一度お試しください。",
+    errorMusic: "この曲は上のパックが必要です。",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -177,7 +178,7 @@ export const ja: Dictionary = {
       pack1: [
         "1本、最長60秒",
         "スタイル1つ：プロフェッショナル",
-        "音楽1つ：テック・アップビート",
+        "背景音楽2曲",
         "声2つ：男性または女性",
         "言語：英語、簡体字中国語",
       
@@ -188,7 +189,7 @@ export const ja: Dictionary = {
       pack3: [
         "3本、各最長60秒（1本あたり約$8.30）",
         "スタイル3つ：プロフェッショナル、フレンドリー、ストーリーテリング",
-        "音楽4つ：テック、ウォーム、コーポレート、音楽なし",
+        "背景音楽4曲",
         "声4つ：若い男性、若い女性、低い男性、落ち着いた女性。制作前に試聴",
         "言語5つ：英語、簡体字、日本語、韓国語、スペイン語",
       
@@ -200,7 +201,7 @@ export const ja: Dictionary = {
       pack6: [
         "8本、各最長90秒（1本あたり約$7.49）",
         "スタイル3つ：プロフェッショナル、フレンドリー、ストーリーテリング",
-        "音楽4つ：テック、ウォーム、コーポレート、音楽なし",
+        "背景音楽6曲",
         "声4つ：若い男性、若い女性、低い男性、落ち着いた女性。制作前に試聴",
         "全12言語",
       
@@ -553,15 +554,17 @@ export const ja: Dictionary = {
     styleShort: "{count}クレジット必要です。残高は{credits}。",
     styleBuy: "クレジットを買う",
     musicTitle: "BGM",
-    musicIntro: "追加クレジットはありません。このページから書き出す語り口には、同じ曲が付きます。変えるまではTech upbeatが選ばれています。",
-    musicTech: "Tech upbeat",
+    musicIntro: "追加クレジットはありません。このページから書き出す語り口には、同じ曲が付きます。変えるまではRandomが選ばれています。",
+    musicTech: "テック",
     musicTechBody: "製品デモやSaaSに。",
-    musicWarm: "Warm storytelling",
+    musicWarm: "ウォーム",
     musicWarmBody: "ブランドの話やライフスタイル製品に。",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "コーポレート",
     musicCorporateBody: "B2Bや会社紹介に。",
     musicNone: "音楽なし",
     musicNoneBody: "ナレーションだけ。",
+    musicRandom: "ランダム（自動）",
+    musicRandomBody: "このパックに含まれる曲から1つ選び、動画に保存します。",
     musicPlay: "試聴",
     musicStop: "停止",
     musicMissing: "この試聴ファイルは、まだサーバーにありません。",

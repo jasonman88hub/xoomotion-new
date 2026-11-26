@@ -10,7 +10,8 @@ import { isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
 import { accessFromBalances, creditBalances, highestTier, languageAllowed } from "@/lib/tiers";
 import { normalizeAspect } from "@/lib/perks";
-import { DEFAULT_MUSIC, isMusicId } from "@/lib/music";
+import { randomUUID } from "node:crypto";
+import { resolveMusicRequest } from "@/lib/music";
 import { draftAllowed } from "@/lib/draft-limit";
 import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
 import { defaultVoice, isPack1Voice, isVoiceChoice, storedVoiceId } from "@/lib/voices";
@@ -26,8 +27,6 @@ export async function POST(request: Request) {
   const tab = tabFrom(String(form.get("sourceType") ?? "url"));
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
   const requestedVoice = String(form.get("voice") ?? "");
-  const requestedMusic = String(form.get("music") ?? "");
-  const requested = isMusicId(requestedMusic) ? requestedMusic : DEFAULT_MUSIC;
   const quota = await draftAllowed(getPrisma()!, user);
   if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`), 303);
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
@@ -38,9 +37,15 @@ export async function POST(request: Request) {
   let voiceChoice = isVoiceChoice(requestedVoice) ? requestedVoice : defaultVoice();
   if (!access.extendedVoices && !isPack1Voice(voiceChoice)) voiceChoice = defaultVoice();
   const voice = storedVoiceId(languages[0] ?? "en", voiceChoice);
-  const musicId = access.music ? requested : DEFAULT_MUSIC;
   const aspect = normalizeAspect(highestTier(balances), String(form.get("aspect") ?? ""));
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
+  const music = resolveMusicRequest({
+    requested: String(form.get("music") ?? ""),
+    tier: highestTier(balances) ?? "pack1",
+    seed: `${user.id}:${randomUUID()}`,
+  });
+  if (!music.ok) return back("music");
+  const musicId = music.musicId;
   try {
     if (tab !== "website") {
       const allowed = await consumeRate(`upload:user:${user.id}`, 20);

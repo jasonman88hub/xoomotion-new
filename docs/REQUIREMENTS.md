@@ -4,20 +4,24 @@ XOOMOTION turns a website or a PPT/PDF deck into a narrated explainer. Each rend
 
 ## Background music
 
-The new-video page includes a background-music picker. It uses the same card pattern as the narration-style picker: a name, one line of description, and a single selection. Copy exists in English, Simplified Chinese, and Traditional Chinese.
+The new-video page lists six beds, grouped by style, plus Random (auto). Random is the default. The server picks one track the account's tier allows and stores that track id on the job, so a re-render keeps the same bed. Locked tracks stay on screen with a lock and the pack price, the same pattern as locked languages. Each card has a preview button. The files are in `public/audio/music/` and the attribution is `public/audio/music/CREDITS.md`.
 
-### Choices
+### Tracks
 
-1. Tech upbeat (科技轻快 / 科技輕快), for product demos and SaaS.
-2. Warm storytelling (温暖叙事 / 溫暖敘事), for brand stories and lifestyle products.
-3. Calm corporate (沉稳商务 / 沉穩商務), for B2B and company intros.
-4. No music (不要音乐 / 不要音樂). Narration only.
+| Id | Title | Style | Pack |
+| --- | --- | --- | --- |
+| tech-arpent | Arpent, Kevin MacLeod | Tech | $9.90 and up |
+| tech-chronos | Chronos, Alexander Nakarada | Tech | $9.90 and up |
+| warm-city-sunshine | City Sunshine, Kevin MacLeod | Warm | $24.90 and up |
+| warm-advertime | Advertime, Rafael Krux | Warm | $24.90 and up |
+| corporate-inspiration | Inspiration, Rafael Krux | Corporate | $59.90 |
+| corporate-tech-talk | Tech Talk, Kevin MacLeod | Corporate | $59.90 |
 
-**Default:** Tech upbeat is already selected when the page opens. The customer can switch to another bed, or to no music, before drafting. The hidden form value is `tech` even if the picker script does not run.
+So the packs include 2, 4, and 6 tracks. R2 keys are `music/<style>/<id>.mp3`. `scripts/upload-music-r2.ts` uploads the previews. Do not run it against production until this change is approved.
 
-Music does not cost an extra credit. The choice is stored on the draft and copied onto every style rendered from that submission, so one order of three styles shares one bed.
+Jobs saved as `tech` or `tech-upbeat` render Arpent. `warm` and `warm-story` render City Sunshine. `corporate` and `calm-corporate` render Inspiration. `none` stays narration only.
 
-Each licensed card has a Preview button. The button points at a placeholder path (`/audio/placeholders/...`). No audio file is committed in the repo. If the file is missing, the button reports that the preview is not on the server yet.
+The bed starts at 0, is trimmed or crossfade-looped to the picture, and fades out over the last 1.8 seconds. The render fails if the fitted bed is more than 0.1 seconds off the video.
 
 ### Auto-ducking
 
@@ -46,13 +50,13 @@ Only royalty-free tracks with a commercial-use license. Nothing copyrighted is d
 | licenseType | The license name |
 | licenseUrl | Public proof of that license |
 | durationSec | Length in seconds |
-| fileKey | Future R2 object key, not a file in git |
+| fileKey | R2 object key. The same audio is also committed for preview. |
 
 The admin page **Music** lists these rows with the library, license, proof link, duration, and file key. "No music" is a customer choice, not a track, so it has no license row.
 
 ### Where the choice is saved
 
-`Job.musicId` is `tech`, `warm`, `corporate`, or `none`. The customer video page shows it. The admin render queue shows it on each job. Sibling videos created from one style selection keep the same `musicId`.
+`Job.musicId` is a track id, or `none`. The customer video page shows the title. The admin render queue shows it on each job. Sibling videos created from one style selection keep the same `musicId`.
 
 ## Plan tiers
 
@@ -62,13 +66,13 @@ Each credit remembers the pack it came from. `CreditLedger.tier` is `pack1`, `pa
 
 | Available credit | Narration styles | Video language | Voice | Background music |
 | --- | --- | --- | --- | --- |
-| $9.90 only | Locked. Professional is used. | English or Simplified Chinese (`en`, `zh-CN`). Traditional Chinese is not included. | Female or male. | Locked. Tech upbeat is used. Up to 60 seconds. |
-| $24.90 | The three styles can be chosen. | English, Simplified Chinese, Japanese, Korean, and Spanish. | Young woman, young man, deep male, mature female, with a sample before render. | Tech upbeat, Warm storytelling, Calm corporate, or No music. Up to 60 seconds. |
-| $59.90 | Same as $24.90. | All 12 languages. | Same as $24.90. | Same as $24.90. Up to 90 seconds. |
+| $9.90 only | Locked. Professional is used. | English or Simplified Chinese (`en`, `zh-CN`). Traditional Chinese is not included. | Female or male. | 2 tech tracks, or Random among those two. Up to 60 seconds. |
+| $24.90 | The three styles can be chosen. | English, Simplified Chinese, Japanese, Korean, and Spanish. | Young woman, young man, deep male, mature female, with a sample before render. | 4 tracks: the tech pair and the warm pair. Up to 60 seconds. |
+| $59.90 | Same as $24.90. | All 12 languages. | Same as $24.90. | All 6 tracks. Up to 90 seconds. |
 
-Japanese, Korean, and Spanish require a $24.90 or $59.90 credit. The other languages require a $59.90 credit. English and Simplified Chinese stay on $9.90 when the style is Professional and the music is Tech upbeat. The check is `requiredTier(style, music, language)` and the same rule is what `allocateCredits` spends. The new-video form greys the locked languages and links them to pricing. The draft API rejects a locked language before a job is created.
+Japanese, Korean, and Spanish require a $24.90 or $59.90 credit. The other languages require a $59.90 credit. English and Simplified Chinese stay on $9.90 when the style is Professional and the music is a tech track. The check is `requiredTier(style, music, language)` and the same rule is what `allocateCredits` spends. The new-video form locks languages and music the pack does not include. The draft API rejects a locked language or a locked track before a job is created.
 
-Music other than Tech upbeat, including No music, requires a $24.90 or $59.90 credit. The $59.90 pack includes everything in the $24.90 pack.
+A warm track needs a $24.90 or $59.90 credit. A corporate track needs a $59.90 credit. The $59.90 pack includes the $24.90 tracks as well.
 
 ### Length
 
@@ -85,4 +89,4 @@ Sample clips live at `voices/<voiceId>/<language>.mp3` in R2. The new-video form
 
 Locked cards stay on screen, greyed, with a lock and an Upgrade to unlock link to pricing.
 
-Rendering spends a credit that is allowed to pay for that video. A default style with default music can spend a $9.90 credit. A different narration style spends a $24.90 credit, or a $59.90 credit if that is all that qualifies. Any music choice other than Tech upbeat, including No music, spends a $59.90 credit. The cheaper qualifying credit is used first. One order can mix credits: Professional on a $9.90 credit and Friendly on a $24.90 credit, while both keep the same default music.
+Rendering spends a credit that is allowed to pay for that video. A Professional video with a tech track can spend a $9.90 credit. A different narration style, a warm track, or a longer language list spends a higher credit. A corporate track spends a $59.90 credit. The cheaper qualifying credit is used first.

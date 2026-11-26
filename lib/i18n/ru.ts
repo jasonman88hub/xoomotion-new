@@ -94,6 +94,7 @@ export const ru: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "Дневной лимит черновиков исчерпан. Попробуйте завтра.",
+    errorMusic: "Для этого трека нужен пакет выше.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -160,7 +161,7 @@ export const ru: Dictionary = {
       pack1: [
         "1 ролик, максимум 60 секунд",
         "1 стиль: Деловой",
-        "1 музыка: Tech upbeat",
+        "2 музыкальных трека",
         "2 голоса: мужской или женский",
         "Языки: английский и упрощённый китайский",
       
@@ -171,7 +172,7 @@ export const ru: Dictionary = {
       pack3: [
         "3 ролика, максимум 60 секунд каждый (~$8.30 за ролик)",
         "3 стиля: Деловой, Дружелюбный, История",
-        "4 музыки: Tech upbeat, Тёплая, Корпоративная, Без музыки",
+        "4 музыкальных трека",
         "4 голоса: молодой мужчина, молодая женщина, низкий мужской, зрелый женский, с образцами до создания",
         "5 языков: английский, упрощённый китайский, японский, корейский, испанский",
       
@@ -183,7 +184,7 @@ export const ru: Dictionary = {
       pack6: [
         "8 роликов, максимум 90 секунд каждый (~$7.49 за ролик)",
         "3 стиля: Деловой, Дружелюбный, История",
-        "4 музыки: Tech upbeat, Тёплая, Корпоративная, Без музыки",
+        "6 музыкальных треков",
         "4 голоса: молодой мужчина, молодая женщина, низкий мужской, зрелый женский, с образцами до создания",
         "Все 12 языков",
       
@@ -483,15 +484,17 @@ export const ru: Dictionary = {
     styleShort: "Нужно {count} кредитов. У вас {credits}.",
     styleBuy: "Купить кредиты",
     musicTitle: "Фоновая музыка",
-    musicIntro: "Уже включена. Дополнительный кредит не нужен. Один и тот же трек звучит во всех манерах, которые вы соберёте с этой страницы. Пока вы не смените, выбрано Tech upbeat.",
-    musicTech: "Tech upbeat",
+    musicIntro: "Уже включена. Дополнительный кредит не нужен. Один и тот же трек звучит во всех манерах, которые вы соберёте с этой страницы. Пока вы не смените, выбрано Random.",
+    musicTech: "Тех",
     musicTechBody: "Для демо продукта и SaaS.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "Тёплая",
     musicWarmBody: "Для историй бренда и lifestyle.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "Корпоративная",
     musicCorporateBody: "Для B2B и представления компании.",
     musicNone: "Без музыки",
     musicNoneBody: "Только закадр.",
+    musicRandom: "Случайно (авто)",
+    musicRandomBody: "Выбирает один трек из пакета и сохраняет его в видео.",
     musicPlay: "Прослушать",
     musicStop: "Стоп",
     musicMissing: "Этого файла предпрослушивания ещё нет на сервере.",

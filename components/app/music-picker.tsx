@@ -1,9 +1,19 @@
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
-import type { MusicId } from "@/lib/music";
+import type { MusicChoice, MusicStyle, TrackId } from "@/lib/music";
 
-const order: MusicId[] = ["tech", "warm", "corporate", "none"];
+export type { MusicChoice };
+
+export type MusicTrackOption = {
+  id: TrackId;
+  style: MusicStyle;
+  title: string;
+  artist: string;
+  previewPath: string;
+  locked: boolean;
+  lockLabel: string;
+};
 
 function LockMark() {
   return (
@@ -17,126 +27,151 @@ function LockMark() {
 }
 
 export function MusicPicker({
+  tracks,
+  groups,
   labels,
-  previews,
-  locked = false,
   upgradeHref,
   onChange,
-  bare = false,
 }: {
-  locked?: boolean;
+  tracks: MusicTrackOption[];
+  groups: { id: MusicStyle; label: string }[];
   upgradeHref: string;
-  onChange?: (id: MusicId) => void;
-  bare?: boolean;
+  onChange?: (id: MusicChoice) => void;
   labels: {
-    title: string;
-    intro: string;
-    names: Record<MusicId, string>;
-    bodies: Record<MusicId, string>;
+    random: string;
+    randomBody: string;
     play: string;
     stop: string;
     missing: string;
-    upgrade: string;
   };
-  previews: Record<Exclude<MusicId, "none">, string>;
 }) {
-  const [selected, setSelected] = useState<MusicId>("tech");
+  const [selected, setSelected] = useState<MusicChoice>("random");
   const [playing, setPlaying] = useState<string | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
 
-  function select(id: MusicId) {
-    if (locked) return;
+  function select(id: MusicChoice) {
     setSelected(id);
     onChange?.(id);
-    document.querySelectorAll<HTMLInputElement>('input[name="music"]').forEach((input) => {
-      input.value = id;
-    });
   }
 
-  function togglePreview(event: MouseEvent, id: Exclude<MusicId, "none">) {
+  function togglePreview(event: MouseEvent, track: MusicTrackOption) {
     event.preventDefault();
     event.stopPropagation();
-    const src = previews[id];
     if (!audio.current) audio.current = new Audio();
     const player = audio.current;
-    if (playing === id) {
+    if (playing === track.id) {
       player.pause();
       setPlaying(null);
       return;
     }
-    player.src = src;
+    player.src = track.previewPath;
     setMissing(null);
     player.onerror = () => {
       setPlaying(null);
-      setMissing(id);
+      setMissing(track.id);
     };
     player.onended = () => setPlaying(null);
-    player.play().then(() => setPlaying(id)).catch(() => {
+    player.play().then(() => setPlaying(track.id)).catch(() => {
       setPlaying(null);
-      setMissing(id);
+      setMissing(track.id);
     });
   }
 
   return (
-    <section className={bare ? "mt-4" : "mt-8"}>
-      {bare ? null : <h2 className="font-display text-2xl font-semibold text-slate-900">{labels.title}</h2>}
-      {bare ? null : <p className="mt-2 max-w-3xl text-sm text-slate-600">{labels.intro}</p>}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {order.map((id) => {
-          const on = selected === id;
-          return (
-            <div
-              key={id}
-              className={
-                locked && !on
-                  ? "rounded-2xl border border-[#E2E8F0] bg-white p-4 opacity-60"
-                  : on
-                    ? "rounded-2xl border-2 border-[#2563EB] bg-white p-4"
-                    : "rounded-2xl border border-[#E2E8F0] bg-white p-4"
-              }
-            >
-              <button type="button" disabled={locked} onClick={() => select(id)} className="block w-full text-left disabled:cursor-not-allowed">
-                <span className="flex items-start justify-between gap-3">
-                  <span>
-                    <span className="block font-display text-xl font-semibold text-slate-900">{labels.names[id]}</span>
-                    <span className="mt-1 block text-sm text-slate-600">{labels.bodies[id]}</span>
-                  </span>
-                  <span
+    <div className="mt-4 grid gap-4">
+      <button
+        type="button"
+        onClick={() => select("random")}
+        className={
+          selected === "random"
+            ? "rounded-2xl border-2 border-[#2563EB] bg-white p-4 text-left"
+            : "rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left"
+        }
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span>
+            <span className="block font-display text-xl font-semibold text-slate-900">{labels.random}</span>
+            <span className="mt-1 block text-sm text-slate-600">{labels.randomBody}</span>
+          </span>
+          <span
+            className={
+              selected === "random"
+                ? "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#2563EB] text-[11px] text-white"
+                : "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#BFDBFE]"
+            }
+            aria-hidden
+          >
+            {selected === "random" ? "✓" : ""}
+          </span>
+        </span>
+      </button>
+      {groups.map((group) => (
+        <section key={group.id}>
+          <h3 className="text-sm font-medium text-slate-800">{group.label}</h3>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {tracks
+              .filter((track) => track.style === group.id)
+              .map((track) => {
+                const on = selected === track.id;
+                return (
+                  <div
+                    key={track.id}
                     className={
-                      locked && !on
-                        ? "mt-1 text-[#1D4ED8]"
+                      track.locked
+                        ? "rounded-2xl border border-[#E2E8F0] bg-white p-4"
                         : on
-                          ? "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#2563EB] text-[11px] text-white"
-                          : "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#BFDBFE]"
+                          ? "rounded-2xl border-2 border-[#2563EB] bg-white p-4"
+                          : "rounded-2xl border border-[#E2E8F0] bg-white p-4"
                     }
-                    aria-hidden
-                    title={locked && !on ? labels.upgrade : undefined}
                   >
-                    {locked && !on ? <LockMark /> : on ? "✓" : ""}
-                  </span>
-                </span>
-              </button>
-              {id === "none" ? null : (
-                <button
-                  type="button"
-                  onClick={(event) => togglePreview(event, id)}
-                  className="mt-4 rounded-full border border-[#BFDBFE] px-3 py-1.5 text-xs font-medium text-[#1D4ED8]"
-                >
-                  {playing === id ? labels.stop : labels.play}
-                </button>
-              )}
-              {locked && !on ? (
-                <a href={upgradeHref} title={labels.upgrade} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] underline">
-                  <LockMark />
-                  {labels.upgrade}
-                </a>
-              ) : null}
-              {missing === id ? <p className="mt-2 text-xs text-slate-500">{labels.missing}</p> : null}
-            </div>
-          );
-        })}
-      </div>
-    </section>
+                    {track.locked ? (
+                      <div className="flex items-center justify-between gap-3 text-sm text-slate-400">
+                        <span className="flex items-center gap-2">
+                          <LockMark />
+                          <span>
+                            <span className="block font-display text-lg font-semibold">{track.title}</span>
+                            <span className="mt-1 block text-xs">{track.artist}</span>
+                          </span>
+                        </span>
+                        <a href={upgradeHref} className="text-xs font-medium text-[#2563EB] underline">
+                          {track.lockLabel}
+                        </a>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => select(track.id)} className="block w-full text-left">
+                        <span className="flex items-start justify-between gap-3">
+                          <span>
+                            <span className="block font-display text-lg font-semibold text-slate-900">{track.title}</span>
+                            <span className="mt-1 block text-sm text-slate-600">{track.artist}</span>
+                          </span>
+                          <span
+                            className={
+                              on
+                                ? "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#2563EB] text-[11px] text-white"
+                                : "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#BFDBFE]"
+                            }
+                            aria-hidden
+                          >
+                            {on ? "✓" : ""}
+                          </span>
+                        </span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(event) => togglePreview(event, track)}
+                      className="mt-4 rounded-full border border-[#BFDBFE] px-3 py-1.5 text-xs font-medium text-[#1D4ED8]"
+                    >
+                      {playing === track.id ? labels.stop : labels.play}
+                    </button>
+                    {missing === track.id ? <p className="mt-2 text-xs text-slate-500">{labels.missing}</p> : null}
+                  </div>
+                );
+              })}
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }

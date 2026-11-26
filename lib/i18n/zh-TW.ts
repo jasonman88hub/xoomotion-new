@@ -128,6 +128,7 @@ export const zhTW: Dictionary = {
     errorPages: "文件超過 20 頁。只保留要配音的部分。",
     errorRate: "上傳太頻繁。請稍後再試。",
     errorQuota: "已達到今日草稿上限。請明天再試。",
+    errorMusic: "這首背景音樂需要更高的額度包。",
     errorEmpty: "檔案裡沒有可讀文字。加上標題後再試。",
     tourTitle: "第一支影片",
     tourBody: "選來源，改場景，選風格，再渲染。購買之前可以先起草。",
@@ -194,7 +195,7 @@ export const zhTW: Dictionary = {
       pack1: [
         "1 支影片，每支最長 60 秒",
         "1 種風格：專業",
-        "1 種背景音樂：科技動感",
+        "2 首背景音樂",
         "2 種聲音：男聲或女聲",
         "語言：英語、簡體中文",
       
@@ -205,7 +206,7 @@ export const zhTW: Dictionary = {
       pack3: [
         "3 支影片，每支最長 60 秒，每支約 $8.30",
         "3 種風格：專業、親和、講故事",
-        "4 種背景音樂：科技動感、溫暖敘事、沉穩商務、無音樂",
+        "4 首背景音樂",
         "4 種聲音：青年男聲、青年女聲、低沉男聲、成熟女聲，製作前可試聽",
         "5 種語言：英語、簡體中文、日語、韓語、西班牙語",
       
@@ -217,7 +218,7 @@ export const zhTW: Dictionary = {
       pack6: [
         "8 支影片，每支最長 90 秒，每支約 $7.49",
         "3 種風格：專業、親和、講故事",
-        "4 種背景音樂：科技動感、溫暖敘事、沉穩商務、無音樂",
+        "6 首背景音樂",
         "4 種聲音：青年男聲、青年女聲、低沉男聲、成熟女聲，製作前可試聽",
         "全部 12 種語言",
       
@@ -237,9 +238,9 @@ export const zhTW: Dictionary = {
     bothFormats: "每支影片都含 16:9 和 9:16",
     endCard: "片尾含網址和聯絡方式",
     includes: {
-      pack1: "專業風格，英語或簡體中文，男女聲，科技輕快",
+      pack1: "專業風格，英語或簡體中文，男女聲，2 首背景音樂",
       pack3: "3 種旁白風格",
-      pack6: "8 支影片，90 秒，3 種風格，4 種音樂，4 種聲音可試聽，全部 12 種語言",
+      pack6: "8 支影片，90 秒，3 種風格，6 首背景音樂，4 種聲音可試聽，全部 12 種語言",
     },
     names: { pack1: "1 支影片", pack3: "3 支影片", pack6: "8 支影片" },
     blurbs: {
@@ -580,15 +581,17 @@ export const zhTW: Dictionary = {
     styleShort: "需要 {count} 支額度。你還有 {credits} 支。",
     styleBuy: "購買額度",
     musicTitle: "背景音樂",
-    musicIntro: "包含在片內，不另收費。這一單裡每種風格都用同一段音樂。預設是科技輕快，可以改。",
-    musicTech: "科技輕快",
+    musicIntro: "包含在片內，不另收費。預設隨機，從目前額度包含的曲目裡選一首，並記在這條影片上。",
+    musicTech: "科技",
     musicTechBody: "適合產品示範和 SaaS。",
-    musicWarm: "溫暖敘事",
+    musicWarm: "溫暖",
     musicWarmBody: "適合品牌故事和生活風格產品。",
-    musicCorporate: "沉穩商務",
+    musicCorporate: "商務",
     musicCorporateBody: "適合企業介紹和 B2B。",
     musicNone: "不要音樂",
     musicNoneBody: "只有旁白。",
+    musicRandom: "隨機（自動）",
+    musicRandomBody: "從這個額度包含的曲目裡選一首，並記在這條影片上。",
     musicPlay: "試聽",
     musicStop: "停止",
     musicMissing: "這段試聽還沒有音訊檔。",

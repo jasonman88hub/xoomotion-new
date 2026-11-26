@@ -17,6 +17,7 @@ import {
 } from "@/lib/script/types";
 import { loadPreviewBase, previewFileName, renderStylePreview } from "@/lib/style-preview";
 import { maxVideoSeconds } from "@/lib/pricing";
+import { musicTier } from "@/lib/music";
 import { allocateCredits, creditBalances, DEFAULT_STYLE, highestTier, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 import { variantsFromSlides, type SlideDraft } from "@/lib/sources/script";
@@ -258,7 +259,9 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     if (minimumLanguage === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
       return { ok: false as const, reason: "tier" as const };
     }
-    if (music !== "tech" && balances.pack6 < 1 && balances.pack3 < 1) {
+    const neededMusic = musicTier(music);
+    if (neededMusic === "pack6" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
+    if (neededMusic === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
       return { ok: false as const, reason: "tier" as const };
     }
     const requirements: Array<"pack1" | "pack3" | "pack6"> = [];

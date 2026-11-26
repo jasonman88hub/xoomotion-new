@@ -76,6 +76,7 @@ export type Dictionary = {
     errorPages: string;
     errorRate: string;
     errorQuota: string;
+    errorMusic: string;
     errorEmpty: string;
     tourTitle: string;
     tourBody: string;
@@ -301,6 +302,8 @@ export type Dictionary = {
     musicCorporateBody: string;
     musicNone: string;
     musicNoneBody: string;
+    musicRandom: string;
+    musicRandomBody: string;
     musicPlay: string;
     musicStop: string;
     musicMissing: string;

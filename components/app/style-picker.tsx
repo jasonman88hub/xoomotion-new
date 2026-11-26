@@ -20,13 +20,15 @@ if (form && cost && button) {
     let p1 = Number(cost.dataset.pack1 || "0");
     let p3 = Number(cost.dataset.pack3 || "0");
     let p6 = Number(cost.dataset.pack6 || "0");
-    const customMusic = cost.dataset.music !== "tech";
+    const rank = { pack1: 1, pack3: 3, pack6: 6 };
+    const musicRank = rank[cost.dataset.musicTier] || 1;
     let affordable = true;
     for (const style of selected) {
-      if (customMusic) {
+      const need = Math.max(musicRank, style === "professional" ? 1 : 3);
+      if (need >= 6) {
         if (p6 < 1) affordable = false;
         else p6 -= 1;
-      } else if (style !== "professional") {
+      } else if (need >= 3) {
         if (p3 > 0) p3 -= 1;
         else if (p6 > 0) p6 -= 1;
         else affordable = false;
@@ -62,7 +64,7 @@ export function StylePicker({
   jobId,
   credits,
   balances,
-  music,
+  musicTier,
   stylesLocked,
   labels,
 }: {
@@ -70,7 +72,7 @@ export function StylePicker({
   jobId: string;
   credits: number;
   balances: { pack1: number; pack3: number; pack6: number };
-  music: string;
+  musicTier: "pack1" | "pack3" | "pack6";
   stylesLocked: boolean;
   labels: {
     title: string;
@@ -162,7 +164,7 @@ export function StylePicker({
           data-pack1={String(balances.pack1)}
           data-pack3={String(balances.pack3)}
           data-pack6={String(balances.pack6)}
-          data-music={music}
+          data-music-tier={musicTier}
           data-locked={stylesLocked ? "1" : "0"}
           data-none={labels.none}
           data-one={labels.costOne}

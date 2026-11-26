@@ -111,6 +111,7 @@ export const th: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "ถึงขีดจำกัดฉบับร่างของวันนี้แล้ว ลองอีกครั้งพรุ่งนี้",
+    errorMusic: "เพลงนี้ต้องใช้แพ็กที่สูงกว่า",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -177,7 +178,7 @@ export const th: Dictionary = {
       pack1: [
         "1 คลิป สูงสุด 60 วินาที",
         "1 สไตล์: มืออาชีพ",
-        "1 เพลง: Tech upbeat",
+        "เพลงประกอบ 2 เพลง",
         "2 เสียง: ชายหรือหญิง",
         "ภาษา: อังกฤษและจีนตัวย่อ",
       
@@ -188,7 +189,7 @@ export const th: Dictionary = {
       pack3: [
         "3 คลิป สูงสุด 60 วินาทีต่อคลิป (ประมาณ $8.30/คลิป)",
         "3 สไตล์: มืออาชีพ, เป็นกันเอง, เล่าเรื่อง",
-        "4 เพลง: Tech upbeat, อบอุ่น, องค์กร, ไม่มีเพลง",
+        "เพลงประกอบ 4 เพลง",
         "4 เสียง: ชายหนุ่ม, หญิงสาว, ชายเสียงทุ้ม, หญิงสุขุม พร้อมตัวอย่างก่อนทำ",
         "5 ภาษา: อังกฤษ, จีนตัวย่อ, ญี่ปุ่น, เกาหลี, สเปน",
       
@@ -200,7 +201,7 @@ export const th: Dictionary = {
       pack6: [
         "8 คลิป สูงสุด 90 วินาทีต่อคลิป (ประมาณ $7.49/คลิป)",
         "3 สไตล์: มืออาชีพ, เป็นกันเอง, เล่าเรื่อง",
-        "4 เพลง: Tech upbeat, อบอุ่น, องค์กร, ไม่มีเพลง",
+        "เพลงประกอบ 6 เพลง",
         "4 เสียง: ชายหนุ่ม, หญิงสาว, ชายเสียงทุ้ม, หญิงสุขุม พร้อมตัวอย่างก่อนทำ",
         "ครบ 12 ภาษา",
       
@@ -553,15 +554,17 @@ export const th: Dictionary = {
     styleShort: "ต้องใช้ {count} เครดิต คุณมี {credits}",
     styleBuy: "ซื้อเครดิต",
     musicTitle: "เพลงประกอบ",
-    musicIntro: "รวมอยู่แล้ว ไม่ใช้เครดิตเพิ่ม เพลงเดียวกันเล่นกับทุกสไตล์ที่เรนเดอร์จากหน้านี้ จนกว่าจะเปลี่ยน ระบบเลือก Tech upbeat ไว้",
-    musicTech: "Tech upbeat",
+    musicIntro: "รวมอยู่แล้ว ไม่ใช้เครดิตเพิ่ม เพลงเดียวกันเล่นกับทุกสไตล์ที่เรนเดอร์จากหน้านี้ จนกว่าจะเปลี่ยน ระบบเลือก Random ไว้",
+    musicTech: "เทค",
     musicTechBody: "สำหรับเดโมผลิตภัณฑ์และ SaaS",
-    musicWarm: "Warm storytelling",
+    musicWarm: "อบอุ่น",
     musicWarmBody: "สำหรับเรื่องแบรนด์และสินค้าไลฟ์สไตล์",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "องค์กร",
     musicCorporateBody: "สำหรับ B2B และแนะนำบริษัท",
     musicNone: "ไม่มีเพลง",
     musicNoneBody: "มีแต่เสียงบรรยาย",
+    musicRandom: "สุ่ม (อัตโนมัติ)",
+    musicRandomBody: "เลือกหนึ่งเพลงที่แพ็กนี้มี และบันทึกไว้กับวิดีโอ",
     musicPlay: "ฟังตัวอย่าง",
     musicStop: "หยุด",
     musicMissing: "ไฟล์ตัวอย่างนี้ยังไม่อยู่บนเซิร์ฟเวอร์",

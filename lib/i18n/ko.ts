@@ -94,6 +94,7 @@ export const ko: Dictionary = {
     errorPages: "That document is longer than 20 pages. Keep the pages you want narrated.",
     errorRate: "Too many uploads just now. Wait a little and try again.",
     errorQuota: "하루 초안 한도에 도달했습니다. 내일 다시 시도하세요.",
+    errorMusic: "이 곡은 더 높은 팩이 필요합니다.",
     errorEmpty: "That file has no readable text. Add slide titles or headings, then try again.",
     tourTitle: "First video",
     tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
@@ -160,7 +161,7 @@ export const ko: Dictionary = {
       pack1: [
         "1편, 최대 60초",
         "스타일 1가지: 프로페셔널",
-        "음악 1가지: 테크 업비트",
+        "배경 음악 2곡",
         "목소리 2가지: 남성 또는 여성",
         "언어: 영어, 간체 중국어",
       
@@ -171,7 +172,7 @@ export const ko: Dictionary = {
       pack3: [
         "3편, 편당 최대 60초 (편당 약 $8.30)",
         "스타일 3가지: 프로페셔널, 프렌들리, 스토리텔링",
-        "음악 4가지: 테크, 웜, 코퍼레이트, 음악 없음",
+        "배경 음악 4곡",
         "목소리 4가지: 젊은 남성, 젊은 여성, 낮은 남성, 성숙한 여성. 만들기 전에 미리 듣기",
         "언어 5가지: 영어, 간체, 일본어, 한국어, 스페인어",
       
@@ -183,7 +184,7 @@ export const ko: Dictionary = {
       pack6: [
         "8편, 편당 최대 90초 (편당 약 $7.49)",
         "스타일 3가지: 프로페셔널, 프렌들리, 스토리텔링",
-        "음악 4가지: 테크, 웜, 코퍼레이트, 음악 없음",
+        "배경 음악 6곡",
         "목소리 4가지: 젊은 남성, 젊은 여성, 낮은 남성, 성숙한 여성. 만들기 전에 미리 듣기",
         "12개 언어 전부",
       
@@ -479,15 +480,17 @@ export const ko: Dictionary = {
     styleShort: "크레딧 {count}개가 필요합니다. 남은 수 {credits}.",
     styleBuy: "크레딧 구매",
     musicTitle: "배경 음악",
-    musicIntro: "포함되어 있습니다. 추가 크레딧은 없습니다. 이 페이지에서 만드는 말투에는 같은 곡이 깔립니다. 바꾸기 전에는 Tech upbeat가 선택되어 있습니다.",
-    musicTech: "Tech upbeat",
+    musicIntro: "포함되어 있습니다. 추가 크레딧은 없습니다. 이 페이지에서 만드는 말투에는 같은 곡이 깔립니다. 바꾸기 전에는 Random가 선택되어 있습니다.",
+    musicTech: "테크",
     musicTechBody: "제품 데모와 SaaS에.",
-    musicWarm: "Warm storytelling",
+    musicWarm: "웜",
     musicWarmBody: "브랜드 이야기와 라이프스타일 제품에.",
-    musicCorporate: "Calm corporate",
+    musicCorporate: "코퍼레이트",
     musicCorporateBody: "B2B와 회사 소개에.",
     musicNone: "음악 없음",
     musicNoneBody: "내레이션만.",
+    musicRandom: "무작위 (자동)",
+    musicRandomBody: "이 팩에 포함된 곡 중 하나를 골라 영상에 저장합니다.",
     musicPlay: "미리 듣기",
     musicStop: "정지",
     musicMissing: "이 미리 듣기 파일은 아직 서버에 없습니다.",
