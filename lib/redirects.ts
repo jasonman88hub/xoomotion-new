@@ -1,5 +1,5 @@
+import { emailOrigin } from "@/lib/email-links";
 import { isLocale, type Locale } from "@/lib/locales";
-import { siteUrl } from "@/lib/site";
 
 export function localeFromForm(value: FormDataEntryValue | null): Locale {
   const raw = String(value ?? "en");
@@ -14,5 +14,5 @@ export function safePath(locale: Locale, next: string | null | undefined) {
 }
 
 export function absolute(pathname: string) {
-  return new URL(pathname, siteUrl());
+  return new URL(pathname, emailOrigin());
 }
