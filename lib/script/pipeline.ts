@@ -1,7 +1,7 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
-import { isFragment, lintNarration } from "@/lib/script/narration-lint";
+import { isFragment, lintNarration, omitRestatements } from "@/lib/script/narration-lint";
 import type { DraftInput, VideoScript } from "@/lib/script/types";
 import type { ModelDraft } from "@/lib/script/openai";
 
@@ -155,6 +155,20 @@ function groupFacts(facts: Fact[]) {
   return groups;
 }
 
+function shortestUntried(lines: string[], tried: Set<number>) {
+  let index = -1;
+  let best = Number.POSITIVE_INFINITY;
+  lines.forEach((line, lineIndex) => {
+    if (tried.has(lineIndex)) return;
+    if (lineIndex === lines.length - 1 && /dot com/i.test(line)) return;
+    if (line.length < best) {
+      best = line.length;
+      index = lineIndex;
+    }
+  });
+  return index;
+}
+
 function shortestBeat(lines: string[]) {
   let index = 0;
   let best = Number.POSITIVE_INFINITY;
@@ -229,21 +243,23 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   let groups = groupFacts(ordered);
   let lines = await writeBeats(input, key, model, groups, usage);
   lines = applyClose(lines, input);
-  for (let stretch = 0; stretch < 4 && scriptSeconds(lines) < band.targetMin; stretch += 1) {
-    const index = shortestBeat(lines);
-    const group = groups[index];
-    if (!group) break;
+  const tried = new Set<number>();
+  while (scriptSeconds(lines) < band.targetMin && tried.size < lines.length) {
+    const target = shortestUntried(lines, tried);
+    if (target < 0) break;
+    tried.add(target);
+    const group = groups[target];
+    if (!group) continue;
     const longer = await repairBeat(
       input,
       key,
       model,
       group,
-      lines[index] ?? "",
-      "Lengthen this one sentence toward 20 English words or 32 Chinese characters, using only the quotes. Do not add a new claim.",
+      lines[target] ?? "",
+      "Use the quote's concrete nouns and any number in one full sentence of about 20 English words or 32 Chinese characters. Do not add a new claim.",
       usage,
     );
-    if (!longer || longer === lines[index]) break;
-    lines[index] = longer;
+    if (longer && longer !== lines[target]) lines[target] = longer;
     lines = applyClose(lines, input);
   }
   while (scriptSeconds(lines) > band.allowedMax && lines.length > 6) {
@@ -293,6 +309,8 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
     }
     lines = applyClose(lines, input);
   }
+  lines = omitRestatements(lines).lines;
+  lines = applyClose(lines, input);
   const finalProblems = scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60);
   if (finalProblems.some((problem) => /under the/.test(problem))) {
     throw new ScriptTooThinError(Math.round(scriptSeconds(lines)), ordered.map((fact) => fact.quote), lines);
