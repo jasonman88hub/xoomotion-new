@@ -2,11 +2,13 @@ import type { Browser, HTTPRequest, Page } from "puppeteer-core";
 import { isBlockedCapture } from "@/lib/block-page";
 import { readEnv } from "@/lib/env";
 import { explainerTune } from "@/lib/explainer-tune";
+import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
 import { installEvaluateNameShim, launchBrowser } from "@/worker/browser";
 import { isNavigationTimeout } from "@/worker/pace";
+import { collectSitePages, type NavLink } from "@/worker/site-links";
 
 const browserUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -33,32 +35,53 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * One Chromium session reads the page and captures the frames the video will use.
- * The render step does not open the site again.
+ * One Chromium session reads the landing page, then up to three same-site nav
+ * pages, and stops when the fact sheet can fill the tier. The render step does
+ * not open the site again.
  */
 export async function readPageWithChromium(
   url: string,
   pause: (ms: number) => Promise<void> = sleep,
-): Promise<{ outline: PageOutline; screenshots: Buffer[] }> {
+  options?: { maxSeconds?: number },
+): Promise<{ outline: PageOutline; screenshots: Buffer[]; visited: string[] }> {
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
+  const screenshots: Buffer[] = [];
   try {
-    let pass = await readWithNavigationRetry((timeoutMs) => readPass(browser, url, pause, timeoutMs), pause);
-    if (pass.blocked) {
-      await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
-      pass = await readPass(browser, url, pause, 30_000);
-    }
-    if (pass.blocked || isBlockedCapture(pass.text)) {
-      throw new Error(`Could not read ${url} (blocked)`);
-    }
-    const outline = outlineFromExtracted({ ...pass.extracted, url: pass.finalUrl });
-    if (outline.headings.length === 0 && outline.title === pass.finalUrl) {
-      throw new Error(`Could not read ${url}`);
-    }
-    return { outline, screenshots: pass.screenshots };
+    const site = await collectSitePages({
+      startUrl: url,
+      maxSeconds: options?.maxSeconds ?? MAX_VIDEO_SECONDS,
+      pause: () => pause(browserActionDelayMs()),
+      allow: (target) => assertPublicHttpUrl(target).then(() => undefined),
+      read: (target) => readSitePage(browser, url, target, pause, screenshots),
+    });
+    return { outline: site.outline, screenshots, visited: site.visited };
   } finally {
     await browser.close();
   }
+}
+
+async function readSitePage(
+  browser: Browser,
+  startUrl: string,
+  target: string,
+  pause: (ms: number) => Promise<void>,
+  screenshots: Buffer[],
+) {
+  let pass = await readWithNavigationRetry((timeoutMs) => readPass(browser, target, pause, timeoutMs), pause);
+  if (pass.blocked && target === startUrl) {
+    await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
+    pass = await readPass(browser, target, pause, 30_000);
+  }
+  if (pass.blocked || isBlockedCapture(pass.text)) {
+    return { blocked: true, outline: null, links: [] as NavLink[] };
+  }
+  const outline = outlineFromExtracted({ ...pass.extracted, url: pass.finalUrl });
+  if (target === startUrl && outline.headings.length === 0 && outline.title === pass.finalUrl) {
+    throw new Error(`Could not read ${target}`);
+  }
+  screenshots.push(...pass.screenshots);
+  return { blocked: false, outline, links: pass.extracted.links };
 }
 
 export async function readWithNavigationRetry<T>(
@@ -177,7 +200,14 @@ export async function extractLoadedPage(page: Page) {
       .filter((line) => line.length > 1)
       .slice(0, 12);
     const text = clean(document.body?.innerText).slice(0, 8000);
-    return { title: document.title ?? "", description, headings, text, nav, sections, footer };
+    const links = Array.from(document.querySelectorAll("nav a[href], header a[href]"))
+      .map((node) => ({
+        text: clean(node.textContent),
+        href: node instanceof HTMLAnchorElement ? node.href : (node.getAttribute("href") ?? ""),
+      }))
+      .filter((link) => link.href.length > 1)
+      .slice(0, 32);
+    return { title: document.title ?? "", description, headings, text, nav, sections, footer, links };
   });
 }
 
