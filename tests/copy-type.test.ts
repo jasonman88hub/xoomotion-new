@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { buildBeatPlan, ensureClose, sourceCoverage } from "@/lib/script/beats";
-import { lintNarration } from "@/lib/script/narration-lint";
+import { cleanUnsupported, lintNarration } from "@/lib/script/narration-lint";
 import { brandName, classifyCopy } from "@/lib/script/copy-type";
 import { scriptRevisionNotes } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
@@ -361,6 +361,13 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.ok(invented.fidelity.some((note) => /市场空间巨大/.test(note)));
   const longLine = "AI answers are taking over and have been tested across ten major platforms in this one crowded sentence.";
   assert.ok(lintNarration([longLine]).clarity.length > 0);
+  const cleaned = cleanUnsupported(
+    ["团队打造了病历系统，深知一线需求。", "Brands moved in 14 or 30 days."],
+    "The team built the record system. In 14 days a brand reached the top 3.",
+  );
+  assert.ok(cleaned.dropped.some((item) => item.includes("深知")));
+  assert.equal(cleaned.lines.some((line) => /14 or 30/.test(line)), false);
+  assert.ok(cleaned.lines.some((line) => /\b14\b/.test(line)));
   const recap = lintNarration(
     ["Small clinics lose a full day each week to paperwork they still do by hand.", "The ask is a seed round to bring the screen to the next region."],
     "Small clinics lose a full day each week to paperwork.",

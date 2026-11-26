@@ -1,6 +1,6 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
-import { lintNarration } from "@/lib/script/narration-lint";
+import { cleanUnsupported, lintNarration } from "@/lib/script/narration-lint";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
@@ -273,11 +273,29 @@ function scoreDraft(script: ModelDraft, input: DraftInput) {
 
 async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: string): Promise<ModelDraft> {
   const trimmed = trimIfOver(script, input);
+  let reviewed = trimmed;
   try {
-    return await requestFidelityReview(input, key, trimmed);
+    reviewed = await requestFidelityReview(input, key, trimmed);
   } catch {
-    return trimmed;
+    reviewed = trimmed;
   }
+  const cleaned = cleanUnsupported(reviewed.scenes.map((scene) => scene.narration), sourceText(input.outline));
+  const scenes = cleaned.lines.filter(Boolean).map((narration, index) => {
+    const existing = reviewed.scenes.find((scene) => scene.narration === narration) ?? reviewed.scenes[index];
+    return {
+      id: existing?.id ?? `scene-${index + 1}`,
+      narration,
+      caption: existing?.caption ?? narration.slice(0, 24),
+      focusText: existing?.focusText,
+      zoom: existing?.zoom ?? true,
+    };
+  });
+  const closed = ensureClose({ ...reviewed, scenes }, input.outline);
+  const dropped = [
+    ...(reviewed.fidelityClaims ?? []).filter((claim) => !claim.supported),
+    ...cleaned.dropped.map((claim) => ({ claim, sourceSentence: "", supported: false })),
+  ];
+  return trimIfOver({ ...reviewed, ...closed, fidelityClaims: dropped }, input);
 }
 
 async function requestFidelityReview(input: DraftInput, key: string, script: ModelDraft): Promise<ModelDraft> {
@@ -340,6 +358,13 @@ async function requestFidelityReview(input: DraftInput, key: string, script: Mod
     zoom: scene.zoom ?? true,
   }));
   const closed = ensureClose({ ...script, scenes }, input.outline);
+  const before = reviewOf(script, input);
+  const after = reviewOf({ ...script, ...closed }, input);
+  const beforeIssues = before.fidelity.length + before.clarity.length + before.duplicates.length;
+  const afterIssues = after.fidelity.length + after.clarity.length + after.duplicates.length;
+  const afterSeconds = estimateScriptSeconds({ provider: "openai", versions: [closed] });
+  const band = durationBand(input.maxSeconds ?? 60);
+  if (afterIssues > beforeIssues || afterSeconds < band.targetMin) return { ...script, fidelityClaims: claims };
   return { ...script, ...closed, fidelityClaims: claims };
 }
 

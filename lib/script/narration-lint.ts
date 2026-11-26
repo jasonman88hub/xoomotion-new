@@ -35,7 +35,8 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /\brapidly\b/i, label: "speed" },
   { pattern: /市场空间巨大|空间巨大|市场巨大/, label: "market size" },
   { pattern: /深知实际需求|深知/, label: "unsupported insight" },
-  { pattern: /数字化转型|市场空间/, label: "market claim" },
+  { pattern: /数字化转型|市场空间|契机/, label: "market claim" },
+  { pattern: /巨大/, label: "market size" },
   { pattern: /需求迫切|迫切/, label: "urgency" },
   { pattern: /迅速提升|迅速/, label: "speed" },
   { pattern: /真正见证|彻底改变|全面提升/, label: "outcome" },
@@ -144,6 +145,48 @@ function tokens(line: string) {
   const han = [...line].filter((char) => /\p{Script=Han}/u.test(char)).join("");
   for (let index = 0; index < han.length - 1; index += 1) found.add(han.slice(index, index + 2));
   return found;
+}
+
+/** Remove evaluative claims and merged numbers the source does not state. Split a run-on into two sentences. */
+export function cleanUnsupported(lines: string[], source: string) {
+  const dropped: string[] = [];
+  const next: string[] = [];
+  for (const line of lines) {
+    let text = line;
+    const merged = text.match(/\b(\d+)\s+or\s+(\d+)\b/i);
+    if (merged && !source.toLowerCase().includes(`${merged[1]} or ${merged[2]}`.toLowerCase())) {
+      dropped.push(merged[0]);
+      text = text.replace(merged[0], merged[1] ?? "");
+    }
+    const pieces = text.split(/(?<=[，,；;])/);
+    const kept = pieces.filter((piece) => {
+      const hit = evaluative.find((item) => item.pattern.test(piece) && !source.toLowerCase().includes((piece.match(item.pattern)?.[0] ?? "").toLowerCase()));
+      if (!hit) return true;
+      dropped.push(piece.trim());
+      return false;
+    });
+    text = kept.join("").replace(/[，,]\s*$/g, "").trim();
+    if (!text) continue;
+    const han = [...text].filter((char) => /\p{Script=Han}/u.test(char)).length;
+    const words = text.split(/\s+/).filter(Boolean);
+    const verbs = text.match(/\b(is|are|was|were|have|has|had|been)\b/gi) ?? [];
+    if (han < 8 && words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(text)) {
+      const split = text.split(/\s+\b(?:and|but)\b\s+/i);
+      if (split.length === 2 && split[0] && split[1] && split[0].split(/\s+/).length >= 4 && split[1].split(/\s+/).length >= 4) {
+        next.push(finishSentence(split[0]));
+        next.push(finishSentence(split[1]));
+        continue;
+      }
+    }
+    next.push(finishSentence(text));
+  }
+  return { lines: next, dropped };
+}
+
+function finishSentence(value: string) {
+  const text = value.replace(/\s+/g, " ").trim().replace(/[.!?。]+$/g, "");
+  if (!text) return "";
+  return /\p{Script=Han}/u.test(text) ? `${text}。` : `${text}.`;
 }
 
 function clip(line: string) {
