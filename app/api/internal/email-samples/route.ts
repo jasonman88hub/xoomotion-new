@@ -16,6 +16,7 @@ const SAMPLE_TO = "xoonation-jason@mail.grokbot.com";
 export async function POST(request: Request) {
   if (readEnv("VERCEL_ENV") !== "preview") return NextResponse.json({ error: "not_found" }, { status: 404 });
   if (request.headers.get("x-email-sample") !== "preview") return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const body = (await request.json().catch(() => ({}))) as { locales?: string[]; kinds?: string[] };
   const origin = `https://${readEnv("VERCEL_URL")}`;
   const files = [
     { name: "landscape-en.mp4", format: "16:9" },
@@ -34,6 +35,8 @@ export async function POST(request: Request) {
       renderVideoFailedEmail(locale, "Northline", "sample-job", true, origin),
     ];
     for (const message of messages) {
+      if (body.locales && !body.locales.includes(locale)) continue;
+      if (body.kinds && !body.kinds.includes(message.kind)) continue;
       const result = await sendEmail({ to: SAMPLE_TO, subject: message.subject, text: message.text, html: message.html });
       sent.push({ kind: message.kind, locale, ok: result.sent });
     }
