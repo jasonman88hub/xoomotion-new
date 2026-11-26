@@ -25,6 +25,8 @@ export const sceneSchema = z.object({
   focusText: z.string().optional(),
   highlightSelector: z.string().optional(),
   slideIndex: z.number().int().nonnegative().optional(),
+  /** Beat id from the copy-type plan. The renderer ignores it. */
+  beat: z.string().optional(),
   zoom: z.boolean().default(true),
 });
 
@@ -51,6 +53,8 @@ export const storedScriptSchema = z.object({
   coreMessage: z.string().optional(),
   /** Model calls used for this draft, including the first attempt. */
   modelAttempts: z.number().int().positive().optional(),
+  /** Chat model that wrote the draft, when the model path ran. */
+  model: z.string().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 

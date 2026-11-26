@@ -220,10 +220,49 @@ test("a short or generic model draft asks for another pass", () => {
     },
     20,
   );
-  assert.match(notes.join(" "), /45 seconds/);
+  assert.match(notes.join(" "), /short by/);
   assert.match(notes.join(" "), /generic/i);
   assert.match(notes.join(" "), /xooer\.com/);
   assert.match(notes.join(" "), /42/);
+});
+
+test("a free-report call to action is not a research report, and the close names the domain", async () => {
+  const { ensureClose, buildBeatPlan } = await import("@/lib/script/beats");
+  const offer = classifyCopy({
+    url: "https://www.xooer.com/",
+    title: "XOOER | GEO",
+    description: "Get my free report. XOOER is a cross-border GEO platform.",
+    headings: ["Be the brand AI recommends"],
+  });
+  assert.notEqual(offer.primary, "report");
+  assert.notEqual(offer.secondary, "report");
+  const closed = ensureClose(
+    {
+      title: "XOOER",
+      language: "en",
+      scenes: [{ id: "reveal", narration: "XOOER is a cross-border GEO platform.", caption: "XOOER", zoom: true }],
+      endCard: { headline: "XOOER", url: "https://www.xooer.com/", contact: "hello@xoomotion.com", logoText: "XOOMOTION" },
+    },
+    { url: "https://www.xooer.com/", title: "XOOER", description: "XOOER is a cross-border GEO platform.", headings: [] },
+  );
+  assert.match(closed.scenes.at(-1)?.narration ?? "", /XOOER/);
+  assert.match(closed.scenes.at(-1)?.narration ?? "", /xooer dot com/);
+  const plan = buildBeatPlan({
+    sourceType: "upload",
+    language: "en",
+    maxSeconds: 60,
+    style: "professional",
+    outline: {
+      url: "seed-deck.pptx",
+      title: "Problem",
+      description: "Small clinics lose a full day each week to paperwork. 42 percent of visits still start on paper.",
+      headings: ["The ask is a seed round."],
+    },
+  });
+  const traction = plan.find((beat) => beat.id === "traction" || beat.id === "problem");
+  assert.ok(traction);
+  assert.equal(traction?.unit, "words");
+  assert.ok((traction?.budget ?? 0) >= 8);
 });
 
 test("a website capture keeps the section copy and drops cookie chrome", () => {

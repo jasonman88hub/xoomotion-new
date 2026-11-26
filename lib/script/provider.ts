@@ -1,5 +1,6 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
+import { scriptRuleFailure } from "@/lib/script/beats";
 import { thinScriptWarning } from "@/lib/script/compose";
 import { classifyCopy } from "@/lib/script/copy-type";
 import { draftWithOpenAI } from "@/lib/script/openai";
@@ -28,6 +29,7 @@ export async function draftStoredScript(input: {
   const versions = [];
   let warning: string | undefined;
   let modelAttempts: number | undefined;
+  let model: string | undefined;
   for (const language of input.languages) {
     const draftInput: DraftInput = {
       sourceType: input.sourceType,
@@ -40,10 +42,11 @@ export async function draftStoredScript(input: {
     if (provider === "openai") {
       try {
         const drafted = await draftWithOpenAI(draftInput);
-        const seconds = estimateScriptSeconds({ provider: "openai", versions: [drafted] });
         modelAttempts = drafted.modelAttempts;
-        if (seconds < 40) {
-          warning = "Model script stayed under 40 seconds";
+        model = drafted.model;
+        const failure = scriptRuleFailure(drafted, draftInput.outline);
+        if (failure) {
+          warning = failure;
           versions.push(draftWithTemplate(draftInput));
           continue;
         }
@@ -60,12 +63,13 @@ export async function draftStoredScript(input: {
     provider: warning ? "template" : provider,
     warning,
     ...(modelAttempts ? { modelAttempts } : {}),
+    ...(model ? { model } : {}),
     copyType: copy.primary,
     ...(copy.secondary ? { copyTypeSecondary: copy.secondary } : {}),
     coreMessage: copy.coreMessage,
     versions,
   };
-  if (!stored.warning && (stored.provider === "template" || stored.provider === "slides")) {
+  if (!stored.warning) {
     const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds);
     if (thin) stored.warning = thin;
   }

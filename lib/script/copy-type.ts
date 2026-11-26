@@ -36,7 +36,7 @@ const signalPatterns: Record<Exclude<CopyTypeId, "overview">, RegExp> = {
   process: /\b(how it works|step\s*[1-9]|our method|our process|flow diagram|architecture)\b/gi,
   tutorial: /\b(how to|getting started|step\s*[1-9]|sop|warning|onboarding|compliance)\b/gi,
   education: /\b(course|lesson|module|learning objectives?|syllabus|chapter)\b/gi,
-  report: /\b(report|findings|key insights|executive summary|survey|white paper|percent)\b|%|year[- ]over[- ]year/gi,
+  report: /\b(findings|key insights|executive summary|survey|white paper)\b|\d+\s*(?:%|percent)|year[- ]over[- ]year/gi,
   "case-study": /\b(case study|customer story|testimonial|before and after|the challenge|the results)\b/gi,
   launch: /\b(introducing|now available|coming soon|release notes|press release|what'?s new)\b/gi,
   place: /\b(itinerary|itineraries|destination|book now|schedule a viewing|floor plan|amenities|hotel)\b/gi,
@@ -60,8 +60,9 @@ export function classifyCopy(outline: PageOutline): CopyClassification {
   const text = sourceText(outline);
   const scores = new Map<CopyTypeId, number>();
   for (const id of copyTypeIds) scores.set(id, 0);
+  const reportText = text.replace(/\b(?:free|my|your)\s+reports?\b/gi, " ").replace(/免费报告/g, " ");
   for (const id of Object.keys(signalPatterns) as Array<Exclude<CopyTypeId, "overview">>) {
-    const hits = text.match(signalPatterns[id]);
+    const hits = (id === "report" ? reportText : text).match(signalPatterns[id]);
     scores.set(id, hits?.length ?? 0);
   }
   const ranked = copyTypeIds

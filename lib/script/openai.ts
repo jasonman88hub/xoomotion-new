@@ -1,5 +1,6 @@
 import { estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
+import { beatShortfalls, buildBeatPlan, ensureClose } from "@/lib/script/beats";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
 import { videoLanguageProfiles } from "@/lib/video-language";
@@ -19,7 +20,7 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "scenes is an array of {id, narration, caption, focusText, zoom}.",
     "Narration is spoken aloud as one tight sentence per scene. English captions are at most 8 words. Chinese captions are at most 16 characters. Never use a raw heading, a nav label, or a fragment such as a two-word title as the caption.",
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
-    "Match the copy type in the user payload. Use that type's beat order. Drop any beat the source cannot support. Serious topics stay sober in every style.",
+    "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
     "Target 45 to 60 seconds when the limit is 60, and 70 to 90 seconds when the limit is 90. That is about 110 to 150 English words, or 180 to 240 Chinese characters, for 45 to 60 seconds. Scale other languages by speaking rate. A script under 40 seconds on a 60 second limit is too short. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook, says the brand, and speaks the https domain when the source has one.",
@@ -67,6 +68,7 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
     copyTypeSecondary: copy.secondary ?? null,
     coreMessage: copy.coreMessage,
     brand: brandName(input.outline),
+    beats: buildBeatPlan(input),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
     slideCount: input.slideCount ?? null,
@@ -93,18 +95,17 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
   };
 }
 
-export type ModelDraft = VideoScript & { modelAttempts: number };
+export type ModelDraft = VideoScript & { modelAttempts: number; model: string };
 
 /** What still has to change before a model draft is long enough and follows the source. */
+export function scriptModel() {
+  return readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
+}
+
 export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
-  const notes: string[] = [];
+  const notes = beatShortfalls(input, script);
   const maxSeconds = input.maxSeconds ?? 60;
-  const target = maxSeconds >= 90 ? 70 : 45;
-  if (seconds < target) {
-    notes.push(
-      `The draft is about ${Math.round(seconds)} seconds. Expand it to at least ${target} seconds using more facts from sourceCapture. Do not invent facts and do not pad.`,
-    );
-  } else if (seconds > maxSeconds) {
+  if (seconds > maxSeconds) {
     notes.push(`The draft is over ${maxSeconds} seconds. Shorten it without dropping headline numbers or the closing domain.`);
   }
   const first = script.scenes[0]?.narration ?? "";
@@ -142,20 +143,21 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     const aim = (input.maxSeconds ?? 60) >= 90 ? 80 : 52;
     const score = notes.length * 1000 + Math.abs(seconds - aim);
     if (!best || score < bestScore) {
-      best = { ...script, modelAttempts: attempt };
+      best = { ...script, modelAttempts: attempt, model: scriptModel() };
       bestScore = score;
     }
     if (notes.length === 0 || attempt === 3) {
-      return { ...(best ?? { ...script, modelAttempts: attempt }), modelAttempts: attempt };
+      const chosen = best ?? { ...script, modelAttempts: attempt };
+      return { ...ensureClose(chosen, input.outline), modelAttempts: attempt, model: scriptModel() };
     }
     revision = notes.join(" ");
   }
   if (!best) throw new Error("OpenAI returned an empty script");
-  return best;
+  return { ...ensureClose(best, input.outline), modelAttempts: best.modelAttempts, model: scriptModel() };
 }
 
 async function requestScript(input: DraftInput, key: string, revision: string) {
-  const model = readEnv("OPENAI_MODEL") ?? "gpt-4o-mini";
+  const model = scriptModel();
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
