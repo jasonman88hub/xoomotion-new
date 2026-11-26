@@ -16,6 +16,7 @@ export async function browseJob(jobId: string): Promise<{ failed: boolean; messa
     const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
     const maxSeconds = maxVideoSeconds(highestTier(balances ?? { pack1: 0, pack3: 0, pack6: 0 }) ?? "pack1");
     const page = await readPageWithChromium(job.sourceUrl, undefined, { maxSeconds });
+    console.log(`Read ${page.visited.join(" -> ")}`);
     await completeBrowsingJob(job.id, page.outline, page.screenshots);
     return { failed: false, message: "" };
   } catch (error) {
