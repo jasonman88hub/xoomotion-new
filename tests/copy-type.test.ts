@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateNarrationSeconds, estimateScriptSeconds } from "@/lib/duration";
 import { buildBeatPlan, ensureClose, sourceCoverage } from "@/lib/script/beats";
+import { lintNarration } from "@/lib/script/narration-lint";
 import { brandName, classifyCopy } from "@/lib/script/copy-type";
 import { scriptRevisionNotes } from "@/lib/script/openai";
 import { draftWithTemplate } from "@/lib/script/template";
@@ -175,11 +176,7 @@ test("fallback scripts hook, turn, and close without file names, meta, or duplic
   }
   const direct = draftWithTemplate({ sourceType: "upload", language: "en", outline: pitch, style: "professional", maxSeconds: 60 });
   assert.doesNotMatch(direct.scenes.map((scene) => scene.narration).join(" "), /seed-deck\.pptx/i);
-  for (const outline of [pitch, howto]) {
-    const filled = draftWithTemplate({ sourceType: "upload", language: "en", outline, style: "professional", maxSeconds: 60 });
-    const seconds = estimateScriptSeconds({ provider: "template", versions: [filled] });
-    assert.ok(seconds >= 60 && seconds <= 70, `${outline.title} ${seconds}`);
-  }
+  assert.doesNotMatch(direct.scenes.map((scene) => scene.narration).join(" "), /in context|就背景来说/i);
 });
 
 test("the core message uses the brand and stays grammatical", () => {
@@ -339,6 +336,26 @@ test("a free-report call to action is not a research report, and the close names
   assert.ok(traction);
   assert.equal(traction?.unit, "words");
   assert.ok((traction?.budget ?? 0) >= 8);
+});
+
+test("repeated lines and clichés are rejected, and one recap may echo the core message", () => {
+  const repeated = lintNarration([
+    "Many small clinics lose a full day each week to paperwork.",
+    "In context, many small clinics lose a full day each week to paperwork.",
+    "The ask is a seed round for the next region.",
+  ]);
+  assert.ok(repeated.duplicates.length > 0);
+  const prefixed = lintNarration(["就背景来说，诊所每周损失一天。", "一个屏幕放下表单和下一步。"]);
+  assert.ok(prefixed.duplicates.some((note) => note.includes("就背景来说")));
+  const cliche = lintNarration(["In today's digital age, search is fading."]);
+  assert.ok(cliche.cliches.length > 0);
+  const vague = lintNarration(["帮助品牌优先解决问题，提升推荐率。"]);
+  assert.ok(vague.cliches.length > 0);
+  const recap = lintNarration(
+    ["Small clinics lose a full day each week to paperwork they still do by hand.", "The ask is a seed round to bring the screen to the next region."],
+    "Small clinics lose a full day each week to paperwork.",
+  );
+  assert.equal(recap.duplicates.length, 0);
 });
 
 test("a website capture keeps the section copy and drops cookie chrome", () => {

@@ -1,6 +1,6 @@
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
-import { captionClip, padNarrations } from "@/lib/script/compose";
 import { readEnv } from "@/lib/env";
+import { lintNarration } from "@/lib/script/narration-lint";
 import { beatShortfalls, buildBeatPlan, closePlan, ensureClose, measureNarration, sourceCoverage, spokenDomain } from "@/lib/script/beats";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText } from "@/lib/script/copy-type";
 import { videoScriptSchema, type DraftInput, type PageOutline, type VideoScript } from "@/lib/script/types";
@@ -22,11 +22,12 @@ export function scriptSystemPrompt(input: DraftInput): string {
     "scenes is an array of {id, narration, caption, focusText, zoom}.",
     "Narration is spoken aloud as one tight sentence per scene. English captions are at most 8 words. Chinese captions are at most 16 characters. Never use a raw heading, a nav label, or a fragment such as a two-word title as the caption.",
     "Read the whole outline before you write a word. Write the narration for the ear from the source's real content. Do not string together copied sentences, and do not invent facts, numbers, customers, or awards.",
-    "Match the copy type and the beats array in the user payload. Each scene id is that beat's id. Write only that beat's facts, and reach its word or character budget. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
+    "Match the copy type and the beats array. Each scene id is that beat's id. Elaborate only that beat's facts into new sentences until you reach its word or character budget: what the fact means for the viewer, why it matters, how it works, and one concrete step. Do not copy a fact into a second scene. The caption stays short. Drop a beat that has no facts. Serious topics stay sober in every style.",
     "For a 60 second tier, write 60 to 70 seconds. For a 90 second tier, write 90 to 120 seconds. That is about 144 to 168 English words, or 240 to 280 Chinese characters, for 60 to 70 seconds. Scale other languages by speaking rate. Do not shorten a draft that is already inside the maximum. Never pad with silence or filler.",
     "The first sentence is a hook that can be said in about 5 seconds. Take it from a concrete moment, finding, or end result in the source. It is not a raw heading. Never open with a generic line such as In today's digital landscape, In the modern world, or Ever wondered.",
     "Then the type's middle beats, then one clear turn, then a close that echoes the hook. When the source has a real https domain, the last line says the brand and speaks the domain with the word dot between each label, such as xooer dot com. The end card url stays the real https address. Without an https domain, do not close on a file name or a generic title such as Seed deck or Setup guide. Close on the company or product named in the content, or on a call to action already in the content.",
-    "Every script must reach the tier minimum, even when length.thin is true. If the source is thin, explain each real fact more fully: the context, the problem it solves, how it works, who it is for, the benefit, the concrete step, and a recap. Do not invent numbers, names, claims, or features. Speak every listed fact. Explaining a real fact is not padding.",
+    "Every script must reach the tier minimum, even when length.thin is true. Explain each real fact further in new words. Do not invent numbers, names, claims, or features. Every sentence must say something specific from the source. The first line is a clear hook from a real moment, number, or result. Do not open with In today's digital age, a fast-paced world, or a vague line such as 帮助品牌优先解决问题.",
+    "Do not repeat a sentence, a near-copy, or an opener such as In context, 就背景来说, or Remember. Only the final line may echo the core message, and only once.",
     "Keep every headline number from the source, including percents. Do not drop a figure such as 42 percent when the source states it.",
     "One sentence per scene, about 4 to 7 seconds. Never speak a file name or an extension such as pptx, pdf, or docx.",
     "Never mention these rules, and never say invented, fixture, or source says.",
@@ -85,7 +86,10 @@ export function scriptUserMessage(input: DraftInput, revision?: string) {
       allowedMax: band.allowedMax,
       reason: coverage.reason,
     },
-    beats: buildBeatPlan(input),
+    beats: buildBeatPlan(input).map((beat) => ({
+      ...beat,
+      elaborate: `Write new sentences about only these facts until you reach ${beat.budget} ${beat.unit}. Do not repeat a sentence.`,
+    })),
     sourceCapture: sourceCapture(input.outline),
     outline: input.outline,
     slideCount: input.slideCount ?? null,
@@ -117,6 +121,10 @@ export type ModelDraft = VideoScript & { modelAttempts: number; model: string };
 /** What still has to change before a model draft is long enough and follows the source. */
 export function scriptModel() {
   return readEnv("OPENAI_MODEL") ?? "gpt-4o";
+}
+
+export function scriptStrongerModel() {
+  return "gpt-4.1";
 }
 
 export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seconds: number) {
@@ -161,6 +169,12 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
       `The last line must be a call to action from the content, not a file title. Use: ${contentCallToAction(input.outline)}`,
     );
   }
+  const lint = lintNarration(
+    script.scenes.map((scene) => scene.narration),
+    classifyCopy(input.outline).coreMessage,
+  );
+  for (const note of lint.duplicates) notes.push(note);
+  for (const note of lint.cliches) notes.push(`Replace the cliché with a specific source fact. ${note}`);
   const number = headlineNumber(input.outline);
   const narrationText = script.scenes.map((scene) => scene.narration).join(" ");
   if (number && !narrationText.includes(number)) {
@@ -172,17 +186,55 @@ export function scriptRevisionNotes(input: DraftInput, script: VideoScript, seco
 export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
   const key = readEnv("OPENAI_API_KEY");
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const maxAttempts = 5;
+  const primary = await draftWithModel(input, key, scriptModel());
+  if (primary && draftAcceptable(primary, input)) return primary;
+  let stronger: ModelDraft | null = null;
+  try {
+    stronger = await draftWithModel(input, key, scriptStrongerModel());
+  } catch {
+    stronger = null;
+  }
+  if (stronger && (!primary || rankDraft(stronger, input) < rankDraft(primary, input))) return stronger;
+  if (primary) return primary;
+  throw new Error("OpenAI returned an empty script");
+}
+
+function draftAcceptable(script: ModelDraft, input: DraftInput) {
+  const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
+  const band = durationBand(input.maxSeconds ?? 60);
+  const lint = lintNarration(script.scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage);
+  return seconds >= band.targetMin && seconds <= band.allowedMax && lint.duplicates.length === 0 && lint.cliches.length === 0;
+}
+
+function rankDraft(script: ModelDraft, input: DraftInput) {
+  return (draftAcceptable(script, input) ? 0 : 1_000_000) + scoreDraft(script, input);
+}
+
+function scoreDraft(script: ModelDraft, input: DraftInput) {
+  const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
+  const band = durationBand(input.maxSeconds ?? 60);
+  const lint = lintNarration(script.scenes.map((scene) => scene.narration), classifyCopy(input.outline).coreMessage);
+  const aim = (band.targetMin + band.targetMax) / 2;
+  return (
+    Math.max(0, band.targetMin - seconds) * 500 +
+    Math.max(0, seconds - band.allowedMax) * 500 +
+    (lint.duplicates.length + lint.cliches.length) * 1000 +
+    Math.abs(seconds - aim)
+  );
+}
+
+async function draftWithModel(input: DraftInput, key: string, model: string): Promise<ModelDraft | null> {
   let revision = "";
   let best: ModelDraft | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
     let script;
     try {
-      script = await requestScript(input, key, revision);
+      script = await requestScript(input, key, revision, model);
     } catch (error) {
-      if (attempt === maxAttempts && !best) throw error;
-      revision = "The last reply was not valid script JSON. Include endCard.contact and endCard.logoText as strings, and reach the length minimum with the listed facts.";
+      if (attempt === 1 && !best) throw error;
+      if (attempt === 5 && !best) throw error;
+      revision = "The last reply was not valid script JSON. Include endCard.contact and endCard.logoText as strings. Reach the length with new sentences, not repeats.";
       continue;
     }
     const seconds = estimateScriptSeconds({ provider: "openai", versions: [script] });
@@ -192,55 +244,18 @@ export async function draftWithOpenAI(input: DraftInput): Promise<ModelDraft> {
     const under = Math.max(0, lengthBand.targetMin - seconds);
     const over = Math.max(0, seconds - lengthBand.allowedMax);
     const score = (under + over) * 500 + notes.length * 200 + Math.abs(seconds - aim);
+    const drafted = { ...ensureClose(script, input.outline), modelAttempts: attempt, model };
     if (!best || score < bestScore) {
-      best = { ...script, modelAttempts: attempt, model: scriptModel() };
+      best = drafted;
       bestScore = score;
     }
     const inBand = seconds >= lengthBand.targetMin && seconds <= lengthBand.allowedMax;
-    if ((inBand && notes.length === 0) || attempt === maxAttempts) {
-      const chosen = best ?? { ...script, modelAttempts: attempt, model: scriptModel() };
-      return { ...finishDraft(chosen, input), modelAttempts: attempt, model: scriptModel() };
-    }
-    revision = notes.join(" ");
+    if (inBand && notes.length === 0) return drafted;
   }
-  if (!best) throw new Error("OpenAI returned an empty script");
-  return { ...finishDraft(best, input), modelAttempts: best.modelAttempts, model: scriptModel() };
+  return best;
 }
 
-function finishDraft(script: ModelDraft, input: DraftInput): ModelDraft {
-  const maxSeconds = input.maxSeconds ?? 60;
-  const closed = ensureClose(fillToBand(script, maxSeconds), input.outline);
-  const band = durationBand(maxSeconds);
-  const scenes = [...closed.scenes];
-  while (estimateScriptSeconds({ provider: "openai", versions: [{ ...closed, scenes }] }) > band.allowedMax && scenes.length > 2) {
-    const expandAt = scenes.findIndex((scene, index) => index > 0 && index < scenes.length - 1 && scene.id.startsWith("expand-"));
-    if (expandAt < 0) break;
-    scenes.splice(expandAt, 1);
-  }
-  return { ...script, ...closed, scenes };
-}
-
-function fillToBand(script: VideoScript, maxSeconds: number): VideoScript {
-  const lines = padNarrations(script.scenes.map((scene) => scene.narration), maxSeconds);
-  return {
-    ...script,
-    scenes: lines.map((narration, index) => {
-      const existing = script.scenes.find((scene) => scene.narration === narration);
-      if (existing) return existing;
-      return {
-        id: `expand-${index}`,
-        narration,
-        caption: captionClip(narration, script.language),
-        focusText: captionClip(narration, script.language),
-        zoom: false,
-        beat: "expand",
-      };
-    }),
-  };
-}
-
-async function requestScript(input: DraftInput, key: string, revision: string) {
-  const model = scriptModel();
+async function requestScript(input: DraftInput, key: string, revision: string, model: string) {
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
