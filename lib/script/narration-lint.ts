@@ -48,7 +48,7 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /streamlin/i, label: "editorial spin" },
   { pattern: /making [\s\S]{0,40}(clear|organized|simple|easy)/i, label: "editorial spin" },
   { pattern: /ensuring only/i, label: "editorial spin" },
-  { pattern: /取决于|优先解决|决策时|就等于/, label: "editorial spin" },
+  { pattern: /取决于|优先解决|决策|就等于/, label: "editorial spin" },
 ];
 
 /** Ranking phrases that count only when the source states that exact phrase. */
@@ -301,6 +301,11 @@ function mapsToSource(clause: string, source: string) {
 
 function unmappedClause(line: string, index: number, source: string) {
   if (!source.trim()) return [];
+  const hanShare = (value: string) => {
+    const han = [...value].filter((char) => /\p{Script=Han}/u.test(char)).length;
+    return han / Math.max(1, value.replace(/\s+/g, "").length);
+  };
+  if (hanShare(line) > 0.4 !== hanShare(source) > 0.4) return [];
   const clauses = line.split(/[，,；;]/).map((clause) => clause.trim()).filter((clause) => clause.length > 8);
   const notes: string[] = [];
   for (const clause of clauses) {
