@@ -302,7 +302,12 @@ async function applyFidelityReview(script: ModelDraft, input: DraftInput, key: s
       lengthNote = `Length retry failed. The fidelity-safe draft stayed at ${started}s.`;
     }
   }
-  return trimIfOver({ ...grounded, lengthNote }, input);
+  const capped = trimIfOver({ ...grounded, lengthNote }, input);
+  const cappedSeconds = Math.round(estimateScriptSeconds({ provider: "openai", versions: [capped] }));
+  if (cappedSeconds !== Math.round(seconds)) {
+    return { ...capped, lengthNote: `${lengthNote} Capping at ${band.allowedMax} seconds left ${cappedSeconds}.` };
+  }
+  return capped;
 }
 
 function groundDraft(script: ModelDraft, input: DraftInput): ModelDraft {

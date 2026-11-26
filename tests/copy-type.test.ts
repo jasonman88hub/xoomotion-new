@@ -380,6 +380,11 @@ test("repeated lines and clichés are rejected, and one recap may echo the core 
   assert.equal(normalizeNarration("了解XOOER"), "了解 XOOER");
   assert.equal(claimGrounded("15天拿下本地口碑第一", "15天拿下本地AI搜索推荐首位", source), false);
   assert.equal(claimGrounded("14天到全国前三", "14天，从AI世界查无此人到全国前三", source), true);
+  const insight = cleanUnsupported(["团队维护病历系统，深谙行业需求。"], "The team maintains the record system.");
+  assert.equal(insight.lines.some((line) => line.includes("深谙")), false);
+  const spelled = cleanUnsupported(["Brands moved in fourteen days."], "In 14 days a brand reached the top 3.");
+  assert.ok(spelled.lines.some((line) => /\b14\b/.test(line)));
+  assert.equal(spelled.lines.some((line) => /fourteen/.test(line)), false);
   const recap = lintNarration(
     ["Small clinics lose a full day each week to paperwork they still do by hand.", "The ask is a seed round to bring the screen to the next region."],
     "Small clinics lose a full day each week to paperwork.",

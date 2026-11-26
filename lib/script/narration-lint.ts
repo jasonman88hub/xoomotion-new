@@ -34,7 +34,7 @@ const evaluative: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /\bin days\b/i, label: "vague speed" },
   { pattern: /\brapidly\b/i, label: "speed" },
   { pattern: /市场空间巨大|空间巨大|市场巨大/, label: "market size" },
-  { pattern: /深知实际需求|深知/, label: "unsupported insight" },
+  { pattern: /深知实际需求|深谙|深知/, label: "unsupported insight" },
   { pattern: /数字化转型|市场空间|契机/, label: "market claim" },
   { pattern: /巨大/, label: "market size" },
   { pattern: /需求迫切|迫切/, label: "urgency" },
@@ -212,20 +212,29 @@ export function cleanUnsupported(lines: string[], source: string) {
     });
     text = kept.join("").replace(/[，,]\s*$/g, "").trim();
     if (!text) continue;
-    const han = [...text].filter((char) => /\p{Script=Han}/u.test(char)).length;
-    const words = text.split(/\s+/).filter(Boolean);
-    const verbs = text.match(/\b(is|are|was|were|have|has|had|been)\b/gi) ?? [];
-    if (han < 8 && words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(text)) {
-      const split = text.split(/\s+\b(?:and|but)\b\s+/i);
-      if (split.length === 2 && split[0] && split[1] && split[0].split(/\s+/).length >= 4 && split[1].split(/\s+/).length >= 4) {
-        next.push(finishSentence(split[0]));
-        next.push(finishSentence(split[1]));
-        continue;
+    const spelled = text.match(/\b(fourteen|fifteen|thirty|forty|fifty)\b/i);
+    if (spelled) {
+      const digits = ({ fourteen: "14", fifteen: "15", thirty: "30", forty: "40", fifty: "50" } as Record<string, string>)[spelled[1].toLowerCase()] ?? "";
+      if (digits && source.includes(digits) && !source.toLowerCase().includes(spelled[1].toLowerCase())) {
+        dropped.push(spelled[1]);
+        text = text.replace(spelled[0], digits);
       }
     }
-    next.push(finishSentence(text));
+    const parts = splitForClarity(text);
+    for (const part of parts) next.push(finishSentence(part));
   }
   return { lines: next, dropped };
+}
+
+function splitForClarity(text: string) {
+  const han = [...text].filter((char) => /\p{Script=Han}/u.test(char)).length;
+  const words = text.split(/\s+/).filter(Boolean);
+  const verbs = text.match(/\b(is|are|was|were|have|has|had|been|focused|tested|taking|makes|keeps|deliver|creating)\b/gi) ?? [];
+  const crowded = han < 8 && ((words.length > 25) || (words.length > 16 && verbs.length >= 2 && /\b(and|but)\b/i.test(text)));
+  if (!crowded) return [text];
+  const split = text.split(/\s*,\s*|\s+\b(?:and|but)\b\s+/i).map((part) => part.trim()).filter(Boolean);
+  if (split.length < 2 || split.some((part) => part.split(/\s+/).length < 4)) return [text];
+  return split;
 }
 
 function unsupportedClause(piece: string, source: string) {
