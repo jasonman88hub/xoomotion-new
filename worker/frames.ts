@@ -75,6 +75,24 @@ export async function endCardPng(input: {
   return image.png().toBuffer();
 }
 
+/** Centered XOOMOTION mark on a clean field. The customer's badge stays on the scenes. */
+export async function logoEndCardPng(size: FrameSize, logoPng: Buffer) {
+  const { width, height } = size;
+  const maxWidth = Math.round(width * 0.36);
+  const maxHeight = Math.round(height * 0.36);
+  const logo = await sharp(logoPng).resize(maxWidth, maxHeight, { fit: "inside" }).png().toBuffer();
+  const meta = await sharp(logo).metadata();
+  const logoWidth = meta.width ?? maxWidth;
+  const logoHeight = meta.height ?? maxHeight;
+  const left = Math.max(0, Math.round((width - logoWidth) / 2));
+  const top = Math.max(0, Math.round((height - logoHeight) / 2));
+  const base = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#07111f"/>
+</svg>`);
+  return sharp(base).composite([{ input: logo, left, top }]).png().toBuffer();
+}
+
 export async function madeWithPng(size: FrameSize) {
   const { width, height } = size;
   const svg = `<?xml version="1.0" encoding="UTF-8"?>

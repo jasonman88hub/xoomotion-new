@@ -72,6 +72,30 @@ export async function encodeStill(input: {
   ]);
 }
 
+/** Adds quiet time at the end of a narration file. This does not change the speaking rate. */
+export async function appendSilence(audioPath: string, seconds: number) {
+  if (seconds <= 0) return audioPath;
+  const padded = `${audioPath}.pause.m4a`;
+  await run(ffmpeg(), [
+    "-y",
+    ...memoryArgs(),
+    "-i",
+    audioPath,
+    "-af",
+    `apad=pad_dur=${seconds.toFixed(3)}`,
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-ar",
+    "44100",
+    "-ac",
+    "2",
+    padded,
+  ]);
+  return padded;
+}
+
 export async function encodeHold(input: {
   imagePath: string;
   outputPath: string;

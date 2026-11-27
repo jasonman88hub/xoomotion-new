@@ -15,6 +15,15 @@ export const explainerTune = {
   kenBurnsDriftPx: 28,
   openCardSec: 2,
   endCardSec: 2.6,
+  /** Centered XOOMOTION mark after the spoken close. The music fade still ends with this card. */
+  logoEndCardSec: 2,
+  /**
+   * HeyGen speech speed. 1 is the voice default. 0.88 is 12 percent slower,
+   * inside the 10–15 percent Jason asked for. The API allows 0.75–1.25.
+   */
+  heygenSpeed: 0.88,
+  /** Quiet hold between spoken scenes, after the crossfade has taken its overlap. */
+  scenePauseSec: 0.5,
   /** Gap between browser actions. BROWSER_ACTION_DELAY_MS overrides this. */
   browserActionDelayMs: 2000,
   /** Jitter is this fraction of the delay, either side. */
@@ -40,3 +49,9 @@ export const explainerTune = {
   truePeakDb: -1,
   loudnessRange: 11,
 } as const;
+
+/** Silence added after a spoken scene so a pause remains once the crossfade is removed. */
+export function narrationTailSeconds(isLastScene: boolean) {
+  if (isLastScene) return 0;
+  return explainerTune.scenePauseSec + explainerTune.transitionSec;
+}

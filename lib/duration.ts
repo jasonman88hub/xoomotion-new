@@ -1,7 +1,6 @@
+import { explainerTune } from "@/lib/explainer-tune";
 import { MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS_PACK6 } from "@/lib/pricing";
 import type { StoredScript } from "@/lib/script/types";
-
-const END_CARD_SECONDS = 2.5;
 /** Hard ceiling on spoken characters per language version. 60s never needs more. */
 export const MAX_NARRATION_CHARS = 1500;
 
@@ -11,8 +10,10 @@ export const MAX_NARRATION_CHARS = 1500;
  * The 54.46s file includes the open card, end card, and watermark; after those
  * holds and the 0.4s crossfades, the speech itself is about 52.7s.
  * 61.0 / 52.7 ≈ 1.16, applied to every speaking rate.
+ * heygenSpeed then slows that measured pace by 12 percent, so the same
+ * sentence is estimated longer and the writer aims for slightly fewer words.
  */
-const HEYGEN_PACE = 61.03 / 52.66;
+const HEYGEN_PACE = (61.03 / 52.66) * explainerTune.heygenSpeed;
 
 const HAN = /[\u3400-\u9fff\uf900-\ufaff]/g;
 const KANA = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/g;
@@ -46,13 +47,21 @@ export function narrationChars(script: StoredScript) {
   );
 }
 
+/**
+ * Finished-file length: slowed speech, a pause between scenes, the open card,
+ * the text end card, and the logo card, minus the three joins that are not
+ * padded (open, end, and logo).
+ */
+export function projectedCutSeconds(speechSeconds: number, sceneCount: number) {
+  const gaps = Math.max(0, sceneCount - 1);
+  const cards = explainerTune.openCardSec + explainerTune.endCardSec + explainerTune.logoEndCardSec;
+  return speechSeconds + gaps * explainerTune.scenePauseSec + cards - 3 * explainerTune.transitionSec;
+}
+
 export function estimateScriptSeconds(script: StoredScript) {
   const perVersion = script.versions.map((version) => {
-    const spoken = version.scenes.reduce(
-      (sum, scene) => sum + estimateNarrationSeconds(scene.narration) + 0.35,
-      0,
-    );
-    return spoken + END_CARD_SECONDS;
+    const speech = version.scenes.reduce((sum, scene) => sum + estimateNarrationSeconds(scene.narration), 0);
+    return projectedCutSeconds(speech, version.scenes.length);
   });
   return Math.max(0, ...perVersion);
 }

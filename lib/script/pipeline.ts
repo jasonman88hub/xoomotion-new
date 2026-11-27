@@ -1,3 +1,4 @@
+import { ensureCoherence } from "@/lib/script/coherence";
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
@@ -68,6 +69,7 @@ const EN_OK = new Set([
   "then", "also", "just", "here", "there", "about", "have", "has", "been", "will", "not", "but", "our",
   "their", "offers", "provides", "using", "across", "within", "after", "before", "some", "other", "more",
   "its", "how", "who", "when", "where", "which", "while", "over", "under", "each", "one", "two",
+  "next", "example", "likewise", "importantly",
 ]);
 
 /** Content words in a beat that the beat's own quote does not contain. */
@@ -340,7 +342,7 @@ function spokenFromQuote(quote: string, language: string) {
   if (proof) return proof;
   const zh = language.startsWith("zh");
   if (/free audit|免费审计/i.test(quote) && /no credit card|无需信用卡/i.test(quote) && !/site builder|自建站/i.test(quote)) {
-    return zh ? "免费审计，无需信用卡。" : "The audit is free, with no credit card.";
+    return zh ? "这次审计是免费的，而且无需信用卡。" : "The audit is free, with no credit card.";
   }
   if (/10 major|10 大/.test(quote) && /chatgpt/i.test(quote)) {
     return zh
@@ -578,10 +580,11 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
 }
 
 function finish(input: DraftInput, lines: string[], model: string, usage: ScriptUsage, groups: Fact[][], repairs: number): ModelDraft {
+  const spoken = ensureCoherence(lines, input.language);
   const script: VideoScript = {
     title: brandName(input.outline) || input.outline.title || "XOOMOTION",
     language: input.language,
-    scenes: lines.map((narration, index) => ({
+    scenes: spoken.map((narration, index) => ({
       id: `scene-${index + 1}`,
       narration,
       caption: narration.slice(0, 24),
@@ -599,7 +602,7 @@ function finish(input: DraftInput, lines: string[], model: string, usage: Script
     modelAttempts: usage.calls,
     model,
     lengthNote: `${usage.calls} model calls, ${usage.ms}ms, ${repairs} repair rounds. Facts: ${groups.length}.`,
-    fidelityClaims: lines.map((line, index) => ({
+    fidelityClaims: spoken.map((line, index) => ({
       claim: line,
       sourceSentence: (groups[index] ?? []).map((fact) => fact.quote).join(" "),
       supported: true,
@@ -643,8 +646,8 @@ export function extendNarration(
     if (key.length < 12 || covered.includes(key)) continue;
     next.push(spoken);
   }
-  if (next.length === lines.length) return lines;
-  return applyClose(next, { sourceType: "url", language, outline, maxSeconds });
+  if (next.length === lines.length) return ensureCoherence(lines, language);
+  return ensureCoherence(applyClose(next, { sourceType: "url", language, outline, maxSeconds }), language);
 }
 
 /** Narration the website pipeline speaks after grounding, without a model call. */
@@ -652,7 +655,7 @@ export function groundedNarration(outline: DraftInput["outline"], language: Draf
   const source = sourceText(outline);
   const facts = selectFacts(supplementFacts([], source));
   const lines = groupFacts(facts).map((group) => spokenFromQuote(group.map((fact) => fact.quote).join(" "), language));
-  return applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds });
+  return ensureCoherence(applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds }), language);
 }
 
 function orderFacts(facts: Fact[]) {
@@ -732,6 +735,11 @@ async function writeBeats(input: DraftInput, key: string, model: string, groups:
     model,
     [
       `Write one narrator sentence in ${input.language} per beat, in order. Return JSON {sentences:string[]}.`,
+      "The sentences are one spoken explainer: hook, problem, solution, how it works, proof, then the close.",
+      "Each sentence after the first starts with a spoken transition such as So, Next, More importantly, or For example. In Chinese use 所以, 接下来, 更重要的是, or 比如.",
+      "Do not leave a telegraphic fragment such as 免费审计，无需信用卡 standing alone.",
+      "Do not stack two case studies. Lead into the first with 比如 or For example, and connect the next with 同样 or Likewise.",
+      "XOO names are pronounced Zoo. Do not invent a fact that is not in the beat.",
       `Each sentence is ${budget}, with a subject, and may use one or both facts in that beat.`,
       "Do not read a list such as The second step is Strategy. Say what the page says that step does.",
       "The first sentence must use the first beat, which is the page's problem: competitors get recommended while this brand is left out. Do not open on the free audit.",

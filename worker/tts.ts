@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { MISSING_NARRATION_MESSAGE } from "@/lib/delivery-qa";
 import { readEnv } from "@/lib/env";
+import { explainerTune } from "@/lib/explainer-tune";
 import { speakForTts } from "@/lib/pronunciation";
 import type { VideoLanguage } from "@/lib/script/types";
 import {
@@ -119,19 +120,31 @@ async function fetchHeyGen(url: URL, init: RequestInit) {
   throw lastError ?? new Error("HeyGen voice list failed");
 }
 
+export function heygenSpeechBody(input: { text: string; language: VideoLanguage; voiceId: string; model: string }) {
+  return {
+    model: input.model,
+    voice_id: input.voiceId,
+    text: input.text,
+    language: heygenLanguage(input.language),
+    speed: explainerTune.heygenSpeed,
+    output_format: { encoding: "mp3", sample_rate_hertz: 44100, bitrate_bps: 128000 },
+  };
+}
+
 async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string }) {
   const key = readEnv("HEYGEN_API_KEY");
   if (!key) throw new Error("HEYGEN_API_KEY is not set");
   const response = await fetch("https://api.heygen.com/v3/models/audio/tts", {
     method: "POST",
     headers: { "x-api-key": key, "content-type": "application/json" },
-    body: JSON.stringify({
-      model: readEnv("HEYGEN_TTS_MODEL") ?? "heygen-voice-1-turbo-free",
-      voice_id: input.voiceId,
-      text: input.text,
-      language: heygenLanguage(input.language),
-      output_format: { encoding: "mp3", sample_rate_hertz: 44100, bitrate_bps: 128000 },
-    }),
+    body: JSON.stringify(
+      heygenSpeechBody({
+        text: input.text,
+        language: input.language,
+        voiceId: input.voiceId,
+        model: readEnv("HEYGEN_TTS_MODEL") ?? "heygen-voice-1-turbo-free",
+      }),
+    ),
     signal: AbortSignal.timeout(60000),
   });
   const payload = (await response.json()) as { data?: { audio_url?: string }; error?: { message?: string } };

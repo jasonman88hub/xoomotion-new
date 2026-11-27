@@ -101,7 +101,7 @@ test("a short narration grows from an unused sentence and does not restate a lin
   };
   const lines = ["The audit is free, with no credit card."];
   const longer = extendNarration(outline, "en", lines, 60);
-  assert.equal(longer.filter((line) => line === lines[0]).length, 1);
+  assert.equal(longer.filter((line) => /audit is free, with no credit card/i.test(line)).length, 1);
   assert.ok(longer.some((line) => /Hong Kong clerks file/.test(line)));
   assert.ok(longer.length > lines.length);
 });
