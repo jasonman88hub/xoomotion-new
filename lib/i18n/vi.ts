@@ -1,3 +1,4 @@
+import { supportVi } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -584,4 +585,5 @@ export const vi: Dictionary = {
     roleLastSuperAdmin: "Bạn là quản trị hệ thống cuối cùng. Tài khoản này phải giữ vai trò đó.",
   },
   outreach: en.outreach,
+  support: supportVi,
 };

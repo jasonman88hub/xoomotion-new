@@ -1,3 +1,4 @@
+import { supportKo } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -510,4 +511,5 @@ export const ko: Dictionary = {
     roleLastSuperAdmin: "마지막 시스템 관리자이므로 이 계정은 시스템 관리자로 남아 있어야 합니다.",
   },
   outreach: en.outreach,
+  support: supportKo,
 };

@@ -63,6 +63,8 @@ export function AppShell({
     music: { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" },
     insights: { href: `/${locale}/admin/insights`, label: dictionary.admin.insights, match: "prefix" },
     outreach: { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" },
+    kb: { href: `/${locale}/admin/kb`, label: dictionary.support.navKb, match: "prefix" },
+    inquiries: { href: `/${locale}/admin/inquiries`, label: dictionary.support.navInquiries, match: "prefix" },
   };
   const admin = adminNavIds(superadmin).map((id) => adminLinks[id]);
   const items = (section === "admin" ? admin : customer).map((item) => ({

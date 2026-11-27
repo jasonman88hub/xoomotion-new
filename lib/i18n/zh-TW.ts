@@ -1,3 +1,4 @@
+import { supportZhTW } from "@/lib/i18n/support-copy";
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const zhTW: Dictionary = {
@@ -844,4 +845,5 @@ export const zhTW: Dictionary = {
     statusRunning: "進行中",
     missing: "沒有找到這筆記錄。",
   },
+  support: supportZhTW,
 };

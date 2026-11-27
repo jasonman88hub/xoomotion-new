@@ -1,3 +1,4 @@
+import type { SupportCopy } from "@/lib/i18n/support-copy";
 import type { VideoLanguage } from "@/lib/script/types";
 
 export type SourceCard = { title: string; value: string; steps: string[]; example: string; cta: string };
@@ -616,4 +617,5 @@ export type Dictionary = {
     statusRunning: string;
     missing: string;
   };
+  support: SupportCopy;
 };

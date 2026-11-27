@@ -24,7 +24,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     },
     {
       title: dictionary.footer.columns.resources,
-      links: [{ href: `/${locale}#faq`, label: dictionary.nav.faq }],
+      links: [
+        { href: `/${locale}#faq`, label: dictionary.nav.faq },
+        { href: `/${locale}/contact`, label: dictionary.support.contactTitle },
+      ],
     },
     {
       title: dictionary.footer.columns.company,

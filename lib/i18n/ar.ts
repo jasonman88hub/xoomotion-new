@@ -1,3 +1,4 @@
+import { supportAr } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -514,4 +515,5 @@ export const ar: Dictionary = {
     roleLastSuperAdmin: "أنت آخر مدير للنظام. يجب أن يبقى هذا الحساب مدير نظام.",
   },
   outreach: en.outreach,
+  support: supportAr,
 };

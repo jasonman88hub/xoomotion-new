@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { htmlLang, isLocale, LOCALES, localeDirection, type Locale } from "@/lib/locales";
 import { recordVisit } from "@/lib/events";
 import { passwordChangeDestination } from "@/lib/password-change";
+import { SupportSlot } from "@/components/support/slot";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -41,6 +42,7 @@ export default async function LocaleLayout({
         <PasswordGate locale={locale} />
       </Suspense>
       {children}
+      <SupportSlot locale={locale} />
     </div>
   );
 }

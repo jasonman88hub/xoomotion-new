@@ -1,3 +1,4 @@
+import { supportPt } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -515,4 +516,5 @@ export const pt: Dictionary = {
     roleLastSuperAdmin: "É o último administrador do sistema. Esta conta tem de continuar a sê-lo.",
   },
   outreach: en.outreach,
+  support: supportPt,
 };

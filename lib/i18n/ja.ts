@@ -1,3 +1,4 @@
+import { supportJa } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -584,4 +585,5 @@ export const ja: Dictionary = {
     roleLastSuperAdmin: "あなたが最後のシステム管理者です。このアカウントはシステム管理者のままにしてください。",
   },
   outreach: en.outreach,
+  support: supportJa,
 };
