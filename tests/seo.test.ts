@@ -206,6 +206,14 @@ test("llms files state the product, prices, and languages without a personal nam
   }
 });
 
+test("the twelve-language stat belongs to the $59.90 pack", () => {
+  for (const locale of LOCALES) {
+    const stat = getDictionary(locale).stats.find((item) => item.value === "12");
+    assert.ok(stat, locale);
+    assert.match(stat.label, /\$59\.90/, locale);
+  }
+});
+
 test("positioning keywords appear in each locale without repeating the hero title", () => {
   for (const locale of LOCALES) {
     const blob = marketingBlob(getDictionary(locale)).toLowerCase();

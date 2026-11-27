@@ -5,7 +5,7 @@ export const en: Dictionary = {
     title: "XOOMOTION — AI video generator for multilingual explainer videos",
     description:
       "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer with script, AI voiceover, and animation. Choose the video language per job.",
-    ogTitle: "Website to video: a polished AI explainer in twelve languages",
+    ogTitle: "Website to video: twelve languages on the $59.90 pack",
   },
   nav: {
     how: "How it works",
@@ -55,7 +55,7 @@ export const en: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "Together on the $24.90 and $59.90 packs" },
-    { value: "12", label: "voice languages" },
+    { value: "12", label: "voice languages on the $59.90 pack" },
     { value: "{pack1}", label: "for the first cut" },
     { value: "You", label: "pick the music and voice" },
   ],

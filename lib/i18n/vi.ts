@@ -56,7 +56,7 @@ export const vi: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "Cùng lúc ở gói $24.90 và $59.90" },
-    { value: "12", label: "ngôn ngữ video" },
+    { value: "12", label: "ngôn ngữ giọng trên gói $59.90" },
     { value: "{pack1}", label: "cho bản đầu tiên" },
     { value: "Bạn", label: "duyệt kịch bản trước" },
   ],

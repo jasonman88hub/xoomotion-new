@@ -47,7 +47,7 @@ export const ko: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "$24.90과 $59.90에서 함께" },
-    { value: "12", label: "영상 언어" },
+    { value: "12", label: "$59.90 팩의 영상 언어" },
     { value: "{pack1}", label: "첫 한 편" },
     { value: "직접", label: "음악과 목소리를 고름" },
   ],
