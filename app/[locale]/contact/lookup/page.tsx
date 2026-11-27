@@ -59,6 +59,7 @@ async function Lookup({
       <main className="mx-auto w-full max-w-xl px-4 py-10" data-testid="support-lookup">
         <h1 className="font-display text-4xl font-semibold text-slate-900">{copy.lookupTitle}</h1>
         <p className="mt-3 text-[15px] font-normal leading-6 text-slate-600">{copy.lookupIntro}</p>
+        <p className="mt-2 text-[15px] font-normal leading-6 text-slate-600">{copy.replyWithin}</p>
         <form method="get" className="mt-6 grid gap-3 rounded-[12px] border border-[#EEE] bg-white p-4">
           <label className="grid gap-1 text-[15px]">
             {copy.email}

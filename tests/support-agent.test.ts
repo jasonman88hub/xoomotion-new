@@ -1,14 +1,33 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildKbArticles, packLanguageNote } from "@/lib/support/articles";
-import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, pack9ListsPair, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
-import { answerParts } from "@/lib/support/links";
-import { inquiryIssue, referenceFromBytes } from "@/lib/support/inquiry";
-import { readOpenAIStream } from "@/lib/support/openai";
-import { rankArticles } from "@/lib/support/text";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES } from "@/lib/locales";
+import { buildKbArticles, packLanguageNote } from "@/lib/support/articles";
+import { directVisitorAnswer } from "@/lib/support/direct";
+import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, pack9ListsPair, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
+import { inquiryIssue, referenceFromBytes } from "@/lib/support/inquiry";
+import { answerParts } from "@/lib/support/links";
+import { readOpenAIStream } from "@/lib/support/openai";
+import { citationHref, rankArticles } from "@/lib/support/text";
 
-const FORBIDDEN = [/free trial/i, /coupon/i, /credits expire/i, /transfer credits/i, /commercial license/i, /delete your account/i, /payment method types/i];
+const FORBIDDEN = [/coupon/i, /credits expire/i, /transfer credits/i, /commercial license/i, /delete your account/i, /payment method types/i];
+const REFUND_MECHANICS = [/partial stripe/i, /proportional/i, /administrator can refund/i, /clawback/i, /taken back/i, /按比例/, /管理员/, /管理員/];
+const TRANSLATION_CLAIM = [/generated translation/i, /生成译文/, /生成譯文/, /生成訳/, /생성된 번역/, /traducción generada/i, /tradução gerada/i, /คำแปลที่สร้าง/, /bản dịch được tạo/, /ترجمة مول/, /созданным переводом/, /skapad översättning/i];
+const END_CARD: Record<(typeof LOCALES)[number], string> = {
+  en: "end card",
+  "zh-CN": "片尾",
+  "zh-TW": "片尾",
+  ja: "エンドカード",
+  ko: "엔드 카드",
+  es: "tarjeta final",
+  pt: "cartão final",
+  th: "การ์ดท้าย",
+  vi: "thẻ cuối",
+  ar: "بطاقة النهاية",
+  ru: "конечной карточкой",
+  sv: "slutkortet",
+};
 
 test("knowledge base uses site facts and leaves unconfirmed policies out", () => {
   for (const locale of LOCALES) {
@@ -27,7 +46,12 @@ test("knowledge base uses site facts and leaves unconfirmed policies out", () =>
   assert.match(body("narration"), /no field to rewrite/);
   assert.match(body("regen"), /free re-generate/);
   assert.match(body("regen"), /\$9\.90/);
-  assert.match(body("refunds"), /no visitor control/);
+  assert.match(body("refunds"), /case by case/);
+  assert.match(body("refunds"), /https:\/\/xoomotion\.com\/en\/contact/);
+  assert.match(body("refunds"), /failed payment adds no credits/i);
+  assert.match(body("refunds"), /failed render returns the credit/i);
+  assert.match(body("credits"), /No free trial right now/);
+  assert.match(body("overview"), /Launching soon/);
   assert.match(body("files"), /\.pptx/);
   assert.match(body("files"), /\.ppt and \.doc are refused/);
   assert.match(body("files"), /No password is typed/);
@@ -68,6 +92,8 @@ test("visitor text stays out of the system prompt and refund promises are replac
   assert.equal(applyGuardrail(kept, "en").text, kept);
   assert.equal(chatCostUsd(1000, 500), 1000 * (2 / 1_000_000) + 500 * (8 / 1_000_000));
   assert.match(system, /Do not use markdown links/);
+  assert.match(system, /https:\/\/xoomotion\.com\/en\/pricing/);
+  assert.match(system, /Never state a refund, trial, commercial-use, credit-expiry, or account-deletion policy beyond the knowledge excerpts/);
   assert.match(system, /\$9\.90 pack is English and Simplified Chinese only/);
 });
 
@@ -94,7 +120,7 @@ test("markdown links become site links and other urls stay text", () => {
   const parts = answerParts("See [价格页面](/zh-CN/pricing) and [offsite](https://example.com).");
   assert.deepEqual(parts, [
     { kind: "text", text: "See " },
-    { kind: "link", text: "价格页面", href: "/zh-CN/pricing" },
+    { kind: "link", text: "价格页面", href: "https://xoomotion.com/zh-CN/pricing" },
     { kind: "text", text: " and " },
     { kind: "text", text: "offsite" },
     { kind: "text", text: "." },
@@ -138,4 +164,94 @@ test("openai stream reader keeps text and usage", async () => {
   assert.equal(parsed.text, "Hello there");
   assert.equal(parsed.promptTokens, 11);
   assert.equal(parsed.completionTokens, 4);
+});
+
+test("every locale states the same length, upload, edit, and refund facts", () => {
+  const policy = readFileSync(new URL("../lib/support/policy.ts", import.meta.url), "utf8");
+  const prompt = readFileSync(new URL("../lib/support/guard.ts", import.meta.url), "utf8");
+  for (const pattern of REFUND_MECHANICS) assert.equal(pattern.test(policy), false, String(pattern));
+  assert.equal(prompt.includes("partial money return"), true);
+  for (const pattern of TRANSLATION_CLAIM) assert.equal(pattern.test(policy), false, String(pattern));
+  for (const locale of LOCALES) {
+    const articles = buildKbArticles(locale);
+    const body = (slug: string) => articles.find((article) => article.slug === slug)?.body ?? "";
+    const copy = getDictionary(locale).support;
+    assert.equal(body("refunds"), copy.refundAnswer, locale);
+    assert.match(body("refunds"), /https:\/\/xoomotion\.com\//, locale);
+    assert.equal(body("refunds").includes("/terms"), false, locale);
+    for (const pattern of REFUND_MECHANICS) assert.equal(pattern.test(body("refunds")), false, `${locale} ${pattern}`);
+    assert.match(body("duration"), /60/, locale);
+    assert.match(body("duration"), /70/, locale);
+    assert.match(body("duration"), /90/, locale);
+    assert.match(body("duration"), /120/, locale);
+    assert.match(body("duration"), new RegExp(END_CARD[locale]), locale);
+    assert.match(body("pricing"), /60/, locale);
+    assert.match(body("pricing"), /90/, locale);
+    assert.match(body("pricing"), /16:9/, locale);
+    assert.match(body("pricing"), /9\.90/, locale);
+    assert.match(body("pricing"), /24\.90/, locale);
+    assert.match(body("pricing"), /59\.90/, locale);
+    assert.match(body("files"), /pptx/i, locale);
+    assert.match(body("files"), /50/, locale);
+    assert.match(body("files"), /20/, locale);
+    assert.match(body("files"), /docx/i, locale);
+    assert.match(body("files"), /ppt/i, locale);
+    assert.match(body("files"), /doc/i, locale);
+    assert.match(body("faq-uploads"), /50/, locale);
+    assert.match(body("narration"), /SRT/, locale);
+    for (const pattern of TRANSLATION_CLAIM) assert.equal(pattern.test(body("narration")), false, `${locale} ${pattern}`);
+    assert.match(body("credits"), new RegExp(copy.trialAnswer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), locale);
+    assert.match(body("overview"), new RegExp(copy.launchAnswer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), locale);
+    assert.equal(copy.suggestions.length, 6, locale);
+    assert.match(copy.replyWithin, /1/, locale);
+    const ranked = rankArticles(articles, copy.suggestions[0] ?? "", 3, locale);
+    assert.equal(ranked.some((article) => article.slug === "duration" || article.slug === "pricing"), true, locale);
+  }
+  assert.equal(prompt.includes("account-deletion"), true);
+});
+
+test("fixed answers and absolute links", () => {
+  for (const locale of LOCALES) {
+    const copy = getDictionary(locale).support;
+    copy.suggestions.forEach((question, index) => {
+      const answer = directVisitorAnswer(locale, question);
+      assert.ok(answer, `${locale} ${question}`);
+      assert.equal(answer.topics.length > 0, true);
+      if (index === 4) assert.deepEqual(answer.topics, ["refund"]);
+      if (index === 5) assert.equal(answer.topics.includes("launch"), true);
+      assert.equal(/not sure|不确定|不確定|我不确定/.test(answer.text), false, question);
+    });
+    const trial = directVisitorAnswer(locale, locale === "en" ? "Is there a free trial?" : copy.trialAnswer);
+    assert.equal(trial?.text, copy.trialAnswer, locale);
+  }
+  const refund = directVisitorAnswer("en", "How do refunds work?");
+  assert.match(refund?.text ?? "", /case by case/);
+  assert.equal(/stripe|partial|terms/i.test(refund?.text ?? ""), false);
+  const launch = directVisitorAnswer("zh-CN", "什么时候上线？");
+  assert.equal(launch?.text, "即将上线，暂未公布日期。");
+  assert.equal(launch?.topics.includes("launch"), true);
+  const length = directVisitorAnswer("zh-CN", "每个套餐的视频时长是多少？");
+  assert.match(length?.text ?? "", /60/);
+  assert.match(length?.text ?? "", /片尾/);
+  const uploads = directVisitorAnswer("en", "What are the upload limits for PowerPoint, PDF, and Word?");
+  assert.match(uploads?.text ?? "", /50 slides/);
+  assert.match(uploads?.text ?? "", /20 pages/);
+  assert.match(uploads?.text ?? "", /\.ppt and \.doc are refused/);
+  const edit = directVisitorAnswer("zh-CN", "我能修改脚本或旁白吗？");
+  assert.match(edit?.text ?? "", /SRT/);
+  assert.equal(/生成译文/.test(edit?.text ?? ""), false);
+  assert.match(edit?.text ?? "", /专业/);
+  const pack = directVisitorAnswer("en", "Which languages does the $9.90 pack include?");
+  assert.equal(pack9ListsPair(pack?.text ?? ""), true);
+  assert.equal(pack9Overclaims(pack?.text ?? ""), false);
+  const bare = answerParts("See /en/pricing and https://xoomotion.com/zh-CN/contact.");
+  assert.deepEqual(bare, [
+    { kind: "text", text: "See " },
+    { kind: "link", text: "https://xoomotion.com/en/pricing", href: "https://xoomotion.com/en/pricing" },
+    { kind: "text", text: " and " },
+    { kind: "link", text: "https://xoomotion.com/zh-CN/contact", href: "https://xoomotion.com/zh-CN/contact" },
+    { kind: "text", text: "." },
+  ]);
+  assert.equal(citationHref("en", "/pricing"), "https://xoomotion.com/en/pricing");
+  assert.equal(citationHref("zh-CN", "/contact"), "https://xoomotion.com/zh-CN/contact");
 });

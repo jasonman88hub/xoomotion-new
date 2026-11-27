@@ -70,6 +70,11 @@ export type SupportCopy = {
   seedHint: string;
   gapsTitle: string;
   openChat: string;
+  replyWithin: string;
+  refundAnswer: string;
+  launchAnswer: string;
+  trialAnswer: string;
+  suggestions: string[];
 };
 
 export const supportEn: SupportCopy = {
@@ -144,10 +149,34 @@ export const supportEn: SupportCopy = {
   seedHint: "Replaces managed articles with the current site copy. Edited articles stay.",
   gapsTitle: "Not in the knowledge base",
   openChat: "Open help",
+  replyWithin: "We reply within 1 business day.",
+  refundAnswer: "Refund requests are handled case by case. Please leave a message at https://xoomotion.com/en/contact. A failed payment adds no credits. A failed render returns the credit.",
+  launchAnswer: "Launching soon; no date announced yet.",
+  trialAnswer: "No free trial right now; drafting the script is free.",
+  suggestions: [
+    "How long is a video on each pack?",
+    "Which languages does each pack include?",
+    "What are the upload limits for PowerPoint, PDF, and Word?",
+    "Can I edit the script or the narration?",
+    "How do refunds work?",
+    "When does XOOMOTION launch?",
+  ],
 };
 
 export const supportZhCN: SupportCopy = {
   ...supportEn,
+  replyWithin: "我们会在 1 个工作日内回复。",
+  refundAnswer: "退款请求按个案处理。请在 https://xoomotion.com/zh-CN/contact 留言。支付失败不会增加额度。渲染失败会退回该额度。",
+  launchAnswer: "即将上线，暂未公布日期。",
+  trialAnswer: "目前没有免费试用；起草脚本不收费。",
+  suggestions: [
+    "每个套餐的视频时长是多少？",
+    "每个套餐支持哪些语言？",
+    "PowerPoint、PDF 和 Word 的上传上限是多少？",
+    "我能修改脚本或旁白吗？",
+    "退款怎么处理？",
+    "XOOMOTION 什么时候上线？",
+  ],
   launcher: "帮助",
   title: "帮助",
   intro: "回答来自 XOOMOTION 的页面。",
@@ -223,6 +252,18 @@ export const supportZhCN: SupportCopy = {
 
 export const supportZhTW: SupportCopy = {
   ...supportZhCN,
+  replyWithin: "我們會在 1 個工作天內回覆。",
+  refundAnswer: "退款請求按個案處理。請在 https://xoomotion.com/zh-TW/contact 留言。付款失敗不會增加額度。渲染失敗會退回該額度。",
+  launchAnswer: "即將上線，尚未公布日期。",
+  trialAnswer: "目前沒有免費試用；起草腳本不收費。",
+  suggestions: [
+    "每個方案的影片時長是多久？",
+    "每個方案支援哪些語言？",
+    "PowerPoint、PDF 和 Word 的上傳上限是多少？",
+    "我能修改腳本或旁白嗎？",
+    "退款怎麼處理？",
+    "XOOMOTION 什麼時候上線？",
+  ],
   launcher: "說明",
   title: "說明",
   intro: "回答來自 XOOMOTION 的頁面。",
@@ -298,6 +339,18 @@ export const supportZhTW: SupportCopy = {
 
 export const supportJa: SupportCopy = {
   ...supportEn,
+  replyWithin: "1 営業日以内にご返信します。",
+  refundAnswer: "返金のご依頼はケースごとに対応します。https://xoomotion.com/ja/contact にメッセージを残してください。支払いが失敗してもクレジットは増えません。レンダーが失敗するとそのクレジットは戻ります。",
+  launchAnswer: "まもなく公開します。日付はまだ発表していません。",
+  trialAnswer: "現在、無料トライアルはありません。台本の下書きは無料です。",
+  suggestions: [
+    "各パックの動画の長さはどれくらいですか？",
+    "各パックはどの言語に対応していますか？",
+    "PowerPoint、PDF、Word のアップロード上限は？",
+    "台本やナレーションは編集できますか？",
+    "返金はどうなりますか？",
+    "XOOMOTION はいつ公開されますか？",
+  ],
   launcher: "ヘルプ",
   title: "ヘルプ",
   intro: "回答は XOOMOTION のページに基づきます。",
@@ -373,6 +426,18 @@ export const supportJa: SupportCopy = {
 
 export const supportKo: SupportCopy = {
   ...supportEn,
+  replyWithin: "1 영업일 이내에 답변합니다.",
+  refundAnswer: "환불 요청은 건별로 처리합니다. https://xoomotion.com/ko/contact 에 메시지를 남겨 주세요. 결제가 실패하면 크레딧은 늘지 않습니다. 렌더가 실패하면 그 크레딧이 돌아옵니다.",
+  launchAnswer: "곧 출시합니다. 날짜는 아직 발표하지 않았습니다.",
+  trialAnswer: "지금은 무료 체험이 없습니다. 대본 초안은 무료입니다.",
+  suggestions: [
+    "각 팩의 영상 길이는 얼마나 되나요?",
+    "각 팩은 어떤 언어를 지원하나요?",
+    "PowerPoint, PDF, Word의 업로드 한도는 얼마인가요?",
+    "대본이나 내레이션을 수정할 수 있나요?",
+    "환불은 어떻게 되나요?",
+    "XOOMOTION은 언제 출시되나요?",
+  ],
   launcher: "도움말",
   title: "도움말",
   intro: "답변은 XOOMOTION 페이지를 근거로 합니다.",
@@ -448,6 +513,18 @@ export const supportKo: SupportCopy = {
 
 export const supportEs: SupportCopy = {
   ...supportEn,
+  replyWithin: "Respondemos en 1 día laborable.",
+  refundAnswer: "Las solicitudes de reembolso se tratan caso por caso. Deja un mensaje en https://xoomotion.com/es/contact. Un pago fallido no añade créditos. Un render fallido devuelve el crédito.",
+  launchAnswer: "Lanzamiento pronto; aún no hay fecha anunciada.",
+  trialAnswer: "Ahora no hay prueba gratis; redactar el guion es gratis.",
+  suggestions: [
+    "¿Cuánto dura el vídeo de cada pack?",
+    "¿Qué idiomas incluye cada pack?",
+    "¿Cuáles son los límites de subida de PowerPoint, PDF y Word?",
+    "¿Puedo editar el guion o la narración?",
+    "¿Cómo funcionan los reembolsos?",
+    "¿Cuándo se lanza XOOMOTION?",
+  ],
   launcher: "Ayuda",
   title: "Ayuda",
   intro: "Las respuestas salen de las páginas de XOOMOTION.",
@@ -523,6 +600,18 @@ export const supportEs: SupportCopy = {
 
 export const supportPt: SupportCopy = {
   ...supportEs,
+  replyWithin: "Respondemos em 1 dia útil.",
+  refundAnswer: "Os pedidos de reembolso são tratados caso a caso. Deixe uma mensagem em https://xoomotion.com/pt/contact. Um pagamento falhado não adiciona créditos. Um render falhado devolve o crédito.",
+  launchAnswer: "Lançamento em breve; ainda sem data anunciada.",
+  trialAnswer: "Agora não há teste grátis; redigir o roteiro é grátis.",
+  suggestions: [
+    "Qual é a duração do vídeo de cada pacote?",
+    "Quais idiomas cada pacote inclui?",
+    "Quais são os limites de envio de PowerPoint, PDF e Word?",
+    "Posso editar o roteiro ou a narração?",
+    "Como funcionam os reembolsos?",
+    "Quando a XOOMOTION é lançada?",
+  ],
   launcher: "Ajuda",
   title: "Ajuda",
   intro: "As respostas vêm das páginas da XOOMOTION.",
@@ -598,6 +687,18 @@ export const supportPt: SupportCopy = {
 
 export const supportTh: SupportCopy = {
   ...supportEn,
+  replyWithin: "เราตอบภายใน 1 วันทำการ",
+  refundAnswer: "คำขอคืนเงินพิจารณาเป็นรายกรณี โปรดฝากข้อความที่ https://xoomotion.com/th/contact การชำระที่ล้มเหลวไม่เพิ่มเครดิต การเรนเดอร์ที่ล้มเหลวคืนเครดิตนั้น",
+  launchAnswer: "เปิดให้ใช้เร็วๆ นี้ ยังไม่ประกาศวันที่",
+  trialAnswer: "ตอนนี้ไม่มีทดลองใช้ฟรี การร่างสคริปต์ฟรี",
+  suggestions: [
+    "วิดีโอของแต่ละแพ็กยาวเท่าไร?",
+    "แต่ละแพ็กรองรับภาษาอะไรบ้าง?",
+    "อัปโหลด PowerPoint, PDF และ Word ได้สูงสุดเท่าไร?",
+    "ฉันแก้ไขสคริปต์หรือคำบรรยายได้ไหม?",
+    "การคืนเงินเป็นอย่างไร?",
+    "XOOMOTION จะเปิดเมื่อไร?",
+  ],
   launcher: "ช่วยเหลือ",
   title: "ช่วยเหลือ",
   intro: "คำตอบมาจากหน้าของ XOOMOTION",
@@ -673,6 +774,18 @@ export const supportTh: SupportCopy = {
 
 export const supportVi: SupportCopy = {
   ...supportEn,
+  replyWithin: "Chúng tôi trả lời trong 1 ngày làm việc.",
+  refundAnswer: "Yêu cầu hoàn tiền được xử lý theo từng trường hợp. Hãy để lại lời nhắn tại https://xoomotion.com/vi/contact. Thanh toán thất bại không cộng tín dụng. Kết xuất thất bại trả lại tín dụng đó.",
+  launchAnswer: "Sắp ra mắt; chưa công bố ngày.",
+  trialAnswer: "Hiện không có dùng thử miễn phí; soạn kịch bản là miễn phí.",
+  suggestions: [
+    "Video của mỗi gói dài bao lâu?",
+    "Mỗi gói gồm những ngôn ngữ nào?",
+    "Giới hạn tải lên PowerPoint, PDF và Word là bao nhiêu?",
+    "Tôi có sửa kịch bản hoặc lời thuyết minh được không?",
+    "Hoàn tiền được xử lý thế nào?",
+    "XOOMOTION ra mắt khi nào?",
+  ],
   launcher: "Trợ giúp",
   title: "Trợ giúp",
   intro: "Câu trả lời dựa trên các trang XOOMOTION.",
@@ -748,6 +861,18 @@ export const supportVi: SupportCopy = {
 
 export const supportAr: SupportCopy = {
   ...supportEn,
+  replyWithin: "نرد خلال 1 يوم عمل.",
+  refundAnswer: "طلبات الاسترداد تُعالَج كل حالة على حدة. اترك رسالة على https://xoomotion.com/ar/contact. الدفع الفاشل لا يضيف رصيدًا. التصيير الفاشل يعيد ذلك الرصيد.",
+  launchAnswer: "الإطلاق قريبًا، ولم يُعلَن تاريخ بعد.",
+  trialAnswer: "لا توجد تجربة مجانية الآن؛ صياغة النص مجانية.",
+  suggestions: [
+    "كم مدة فيديو كل باقة؟",
+    "ما اللغات التي تشملها كل باقة؟",
+    "ما حدود رفع PowerPoint وPDF وWord؟",
+    "هل يمكنني تعديل النص أو التعليق الصوتي؟",
+    "كيف تُعالَج طلبات الاسترداد؟",
+    "متى يُطلق XOOMOTION؟",
+  ],
   launcher: "مساعدة",
   title: "مساعدة",
   intro: "الإجابات من صفحات XOOMOTION.",
@@ -823,6 +948,18 @@ export const supportAr: SupportCopy = {
 
 export const supportRu: SupportCopy = {
   ...supportEn,
+  replyWithin: "Мы отвечаем в течение 1 рабочего дня.",
+  refundAnswer: "Запросы на возврат рассматриваются в каждом случае отдельно. Оставьте сообщение на https://xoomotion.com/ru/contact. Неудачный платёж не добавляет кредиты. Неудачный рендер возвращает кредит.",
+  launchAnswer: "Скоро запуск; дата ещё не объявлена.",
+  trialAnswer: "Бесплатной пробной версии сейчас нет; черновик сценария бесплатный.",
+  suggestions: [
+    "Какая длина видео в каждом пакете?",
+    "Какие языки входят в каждый пакет?",
+    "Какие лимиты загрузки у PowerPoint, PDF и Word?",
+    "Можно ли править сценарий или озвучку?",
+    "Как рассматриваются возвраты?",
+    "Когда запускается XOOMOTION?",
+  ],
   launcher: "Помощь",
   title: "Помощь",
   intro: "Ответы берутся со страниц XOOMOTION.",
@@ -898,6 +1035,18 @@ export const supportRu: SupportCopy = {
 
 export const supportSv: SupportCopy = {
   ...supportEn,
+  replyWithin: "Vi svarar inom 1 arbetsdag.",
+  refundAnswer: "Återbetalningar hanteras från fall till fall. Lämna ett meddelande på https://xoomotion.com/sv/contact. En misslyckad betalning lägger inte till krediter. En misslyckad rendering lämnar tillbaka krediten.",
+  launchAnswer: "Lanseras snart; inget datum är meddelat än.",
+  trialAnswer: "Ingen gratis provperiod just nu; att skriva manusutkastet är gratis.",
+  suggestions: [
+    "Hur lång är videon i varje paket?",
+    "Vilka språk ingår i varje paket?",
+    "Vilka uppladdningsgränser gäller för PowerPoint, PDF och Word?",
+    "Kan jag redigera manuset eller berättarrösten?",
+    "Hur hanteras återbetalningar?",
+    "När lanseras XOOMOTION?",
+  ],
   launcher: "Hjälp",
   title: "Hjälp",
   intro: "Svaren kommer från XOOMOTIONs sidor.",

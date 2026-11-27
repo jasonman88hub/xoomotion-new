@@ -23,14 +23,15 @@ const KEYWORDS: Record<string, string> = {
   overview: "what is xoomotion product explainer 产品 是什么",
   how: "how it works steps 如何 流程",
   features: "features website deck voice 功能",
-  pricing: "price pricing cost pay payment usd subscription pack 价格 费用 多少钱 付款 價錢 料金 가격 ราคา giá precio preço цена pris سعر",
-  credits: "credit draft limit free account signup 额度 草稿 积分",
-  narration: "script narration edit language captions 脚本 旁白 解说 台詞",
+  pricing: "price pricing cost pay payment usd subscription pack length seconds 60 70 90 120 16:9 价格 费用 多少钱 付款 时长 價錢 料金 가격 ราคา giá precio preço цена pris سعر",
+  credits: "credit draft limit free account signup trial 额度 草稿 积分 试用",
+  narration: "script narration edit language captions srt style music voice 脚本 旁白 解说 台詞 风格",
   regen: "regenerate re-generate free retry once 重做 重新生成 やり直し",
-  refunds: "refund refunded stripe dispute cancel failed 退款 退回 返金 환불",
-  files: "upload pptx pdf docx size url login 上传 檔案",
-  music: "music voice cc0 freepd track 音乐 配音 音樂",
-  duration: "seconds length 60 70 90 120 duration 秒 長度",
+  refunds: "refund refunded failed payment credit case 退款 退回 返金 환불",
+  files: "upload pptx pdf docx 50 20 slides pages size url 上传 檔案",
+  "faq-uploads": "upload pptx pdf docx 50 20 slides pages 上传 檔案",
+  music: "music voice cc0 freepd track style 音乐 配音 音樂",
+  duration: "seconds length 60 70 90 120 duration end card 秒 时长 時長 片尾 長度",
   terms: "terms legal 条款 條款",
   privacy: "privacy data card stripe 隐私 隱私",
   operator: "company contact hong kong xoocity hello 公司 联络",
@@ -62,10 +63,10 @@ export function buildKbArticles(locale: Locale): KbDraft[] {
       slug: "overview",
       locale,
       title: dictionary.meta.title,
-      body: [dictionary.hero.subtitle, dictionary.meta.description, dictionary.footer.blurb].join("\n\n"),
+      body: [dictionary.hero.subtitle, dictionary.meta.description, dictionary.footer.blurb, dictionary.support.launchAnswer].join("\n\n"),
       tags: "product",
       sourcePath: "/",
-      keywords: KEYWORDS.overview ?? "",
+      keywords: `${KEYWORDS.overview ?? ""} ${dictionary.support.suggestions[5] ?? ""}`,
     },
     {
       slug: "how",
@@ -99,24 +100,29 @@ export function buildKbArticles(locale: Locale): KbDraft[] {
         dictionary.pricing.names.pack6,
         dictionary.pricing.checklist.pack6.map((line) => `- ${price(line)}`).join("\n"),
         price(dictionary.faq.items[8]?.a ?? ""),
+        policyBlock(locale, "duration").body,
       ].join("\n\n"),
       tags: "pricing",
       sourcePath: "/pricing",
-      keywords: KEYWORDS.pricing ?? "",
+      keywords: `${KEYWORDS.pricing ?? ""} ${dictionary.support.suggestions[0] ?? ""} ${dictionary.support.suggestions[1] ?? ""}`,
     },
-    ...dictionary.faq.items.map((item, index) => ({
-      slug: FAQ_SLUGS[index] ?? `faq-${index + 1}`,
-      locale,
-      title: item.q,
-      body: price(item.a),
-      tags: "faq",
-      sourcePath: "/faq",
-      keywords: `${KEYWORDS[FAQ_SLUGS[index] ?? ""] ?? ""} ${item.q}`,
-    })),
+    ...dictionary.faq.items.map((item, index) => {
+      const slug = FAQ_SLUGS[index] ?? `faq-${index + 1}`;
+      const limits = slug === "faq-uploads" ? `\n\n${policyBlock(locale, "files").body}` : "";
+      return {
+        slug,
+        locale,
+        title: item.q,
+        body: `${price(item.a)}${limits}`,
+        tags: "faq",
+        sourcePath: "/faq",
+        keywords: `${KEYWORDS[slug] ?? ""} ${item.q}`,
+      };
+    }),
     policyDraft(locale, "narration", "create", "/dashboard/guide"),
     policyDraft(locale, "credits", "credits", "/pricing"),
     policyDraft(locale, "regen", "credits", "/pricing"),
-    policyDraft(locale, "refunds", "refunds", "/terms"),
+    policyDraft(locale, "refunds", "refunds", "/contact"),
     policyDraft(locale, "files", "uploads", "/dashboard/guide"),
     policyDraft(locale, "music", "music", "/pricing"),
     policyDraft(locale, "duration", "duration", "/pricing"),
@@ -162,14 +168,17 @@ export function buildKbArticles(locale: Locale): KbDraft[] {
 
 function policyDraft(locale: Locale, key: PolicyKey, tags: string, sourcePath: string): Omit<KbDraft, "searchText"> {
   const block = policyBlock(locale, key);
+  const copy = getDictionary(locale).support;
+  const question =
+    key === "duration" ? copy.suggestions[0] : key === "files" ? copy.suggestions[2] : key === "narration" ? copy.suggestions[3] : key === "refunds" ? copy.suggestions[4] : "";
   return {
     slug: key,
     locale,
     title: block.title,
-    body: block.body,
+    body: key === "credits" ? `${block.body}\n\n${copy.trialAnswer}` : block.body,
     tags,
     sourcePath,
-    keywords: KEYWORDS[key] ?? key,
+    keywords: `${KEYWORDS[key] ?? key} ${question ?? ""}`,
   };
 }
 

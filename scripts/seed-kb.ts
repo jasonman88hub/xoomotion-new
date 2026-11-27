@@ -1,4 +1,6 @@
-// Point DATABASE_URL at a Neon preview branch. Do not run this against production.
+// Updates managed KB rows (customized rows are skipped) for whatever DATABASE_URL is set.
+// Production reseed, only after owner approval:
+//   npx tsx scripts/seed-kb.ts
 import { loadEnv } from "@/scripts/load-env";
 import { upsertManagedArticles } from "@/lib/support/store";
 

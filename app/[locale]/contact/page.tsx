@@ -24,6 +24,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <main className="mx-auto w-full max-w-xl px-4 py-10">
         <h1 className="font-display text-4xl font-semibold text-slate-900">{copy.contactTitle}</h1>
         <p className="mt-3 text-[15px] font-normal leading-6 text-slate-600">{copy.contactIntro}</p>
+        <p className="mt-2 text-[15px] font-normal leading-6 text-slate-600">{copy.replyWithin}</p>
         <div className="mt-6 rounded-[12px] border border-[#EEE] bg-white p-4">
           <InquiryForm locale={locale} copy={copy} page={`/${locale}/contact`} />
         </div>

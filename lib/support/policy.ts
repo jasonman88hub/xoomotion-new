@@ -7,7 +7,7 @@ type Block = { title: string; body: string };
 const en = {
   narration: {
     title: "Narration on the confirm step",
-    body: "On the confirm step, the narration is shown as text. There is no field to rewrite the words. Changing the video language replaces that text with a generated translation of the draft. You also choose the music, the voice, and whether on-screen captions are burned in. An SRT file is included either way.",
+    body: "On the confirm step, the narration is shown as text. There is no field to rewrite the words. The $9.90 pack uses the Professional narration style. The $24.90 and $59.90 packs also include Friendly and Storytelling. You also choose the music, the voice, and whether on-screen captions are burned in. An SRT file is included either way.",
   },
   credits: {
     title: "Credits and drafts",
@@ -15,11 +15,11 @@ const en = {
   },
   regen: {
     title: "One free re-generate",
-    body: "The $24.90 and $59.90 packs include one free re-generate for a job. The server allows it only when the video is finished or the render failed, the free re-generate has not been used, and the credit spent on that render was a $24.90 or $59.90 credit. The same job is queued again. The script is not rewritten. That button does not send a new music track, voice, or caption choice, so those stay as already saved. The free re-generate is then marked used. If that free render fails, a credit is not returned. A finished $9.90 video does not get a free re-generate. A failed $9.90 video has already returned its credit, so rendering it again spends one credit.",
+    body: "The $24.90 and $59.90 packs include one free re-generate for a job. The server allows it only when the video is finished or the render failed, the free re-generate has not been used, and the credit spent on that render was a $24.90 or $59.90 credit. The same job is queued again. The script is not rewritten. That button does not send a new music track, voice, or caption choice, so those stay as already saved. The free re-generate is then marked used. A finished $9.90 video does not get a free re-generate. Rendering a $9.90 video again spends one credit.",
   },
   refunds: {
-    title: "Failed renders, refunds, and checkout",
-    body: "A failed render returns one credit only when the job was charged and that charge does not already have a matching return. A failed free re-generate does not return a credit. An administrator can refund a paid Stripe payment in full. The credits that order added are taken back. Credits already spent stay spent, and the number that cannot be removed is stored on the order. A partial Stripe refund marks the order partially refunded and removes a proportional share of the credits. A card dispute marks the order disputed. If Checkout expires, or an asynchronous payment fails, before the order is paid, the order is marked expired or failed and no credits are added. The customer billing page does not open a Stripe subscription portal, because packs are one-time payments. There is no visitor control to cancel a paid order or to start a refund.",
+    title: "Refunds",
+    body: "Refund requests are handled case by case. Please leave a message at https://xoomotion.com/en/contact. A failed payment adds no credits. A failed render returns the credit.",
   },
   files: {
     title: "Uploads and website addresses",
@@ -38,7 +38,7 @@ const en = {
 const zhCN: Record<PolicyKey, Block> = {
   narration: {
     title: "确认步骤上的旁白",
-    body: "在确认步骤，旁白以文本显示。没有可以改写词句的输入框。更换视频语言时，这段文字会换成草稿的生成译文。你还可以选择音乐、声音，以及是否把字幕烧进画面。无论是否烧录，都会附上 SRT 文件。",
+    body: "在确认步骤，旁白以文本显示。没有可以改写词句的输入框。9.90 美元套餐的旁白风格是专业。24.90 美元和 59.90 美元套餐还可以选择亲和和讲故事。你还可以选择音乐、声音，以及是否把字幕烧进画面。无论是否烧录，都会附上 SRT 文件。",
   },
   credits: {
     title: "额度和草稿",
@@ -46,11 +46,11 @@ const zhCN: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "一次免费重做",
-    body: "$24.90 和 $59.90 的额度包包含一次免费重做。服务器只在视频已完成或渲染失败、这次免费重做还没用过、并且这次渲染扣的是 $24.90 或 $59.90 额度时才允许。同一条任务会再次排队。脚本不会重写。这个按钮不会提交新的音乐、声音或字幕选择，所以它们保持已保存的值。免费重做随后被标记为已使用。如果这次免费渲染失败，不会再退回额度。已完成的 $9.90 视频没有免费重做。失败的 $9.90 视频已经退回额度，再次渲染会再使用一条额度。",
+    body: "$24.90 和 $59.90 的额度包包含一次免费重做。服务器只在视频已完成或渲染失败、这次免费重做还没用过、并且这次渲染扣的是 $24.90 或 $59.90 额度时才允许。同一条任务会再次排队。脚本不会重写。这个按钮不会提交新的音乐、声音或字幕选择，所以它们保持已保存的值。免费重做随后被标记为已使用。已完成的 $9.90 视频没有免费重做。再次渲染 $9.90 视频会再使用一条额度。",
   },
   refunds: {
-    title: "渲染失败、退款和结账",
-    body: "渲染失败时，只有任务已被扣额度、且这笔扣减还没有对应的退回，才会退回一条额度。免费重做失败不会退回额度。管理员可以把一笔已付款的 Stripe 付款全额退回。该订单加上的额度会被收回。已经用掉的额度仍然算用掉，收不回的数量记在订单上。部分 Stripe 退款会把订单标成部分退款，并按比例收回额度。银行卡争议会把订单标成争议。如果结账过期，或异步付款在订单变成已付款之前失败，订单会标成已过期或失败，并且不会加上额度。客户的账单页面不会打开 Stripe 订阅门户，因为额度包是一次性付款。访客不能取消已付款订单，也不能自行发起退款。",
+    title: "退款",
+    body: "退款请求按个案处理。请在 https://xoomotion.com/zh-CN/contact 留言。支付失败不会增加额度。渲染失败会退回该额度。",
   },
   files: {
     title: "上传和网址",
@@ -61,15 +61,15 @@ const zhCN: Record<PolicyKey, Block> = {
     body: "音乐不另扣额度。可以只要旁白。$9.90 包含 Kevin MacLeod 的 Arpent 和 Alexander Nakarada 的 Chronos。$24.90 再加 Kevin MacLeod 的 City Sunshine 和 Rafael Krux 的 Advertime。$59.90 再加 Rafael Krux 的 Inspiration 和 Kevin MacLeod 的 Tech Talk。这六首是 FreePD 收藏中的 CC0 1.0 曲目。项目说明写明不需要署名。$9.90 的声音是女声或男声，风格只有 Professional。$24.90 和 $59.90 再加 Friendly 和 Storytelling，以及青年女声、青年男声、低沉男声和成熟女声，渲染前可以听短样本。",
   },
   duration: {
-    title: "视频长度",
-    body: "使用 $9.90 或 $24.90 额度时，渲染器的目标是含片尾的 60 到 70 秒，超过 70 秒的脚本会被拒绝。超过 70 秒需要 $59.90 额度。使用 $59.90 额度时，目标是含片尾的 90 到 120 秒，超过 120 秒会被拒绝。价格页使用同样的 60–70 秒和 90–120 秒。",
+    title: "视频时长",
+    body: "视频时长：使用 $9.90 或 $24.90 额度时，渲染器的目标是含片尾的 60 到 70 秒，超过 70 秒的脚本会被拒绝。超过 70 秒需要 $59.90 额度。使用 $59.90 额度时，目标是含片尾的 90 到 120 秒，超过 120 秒会被拒绝。价格页使用同样的 60–70 秒和 90–120 秒。",
   },
 };
 
 const zhTW: Record<PolicyKey, Block> = {
   narration: {
     title: "確認步驟上的旁白",
-    body: "在確認步驟，旁白以文字顯示。沒有可以改寫詞句的輸入框。更換影片語言時，這段文字會換成草稿的生成譯文。你也可以選擇音樂、聲音，以及是否把字幕燒進畫面。無論是否燒錄，都會附上 SRT 檔。",
+    body: "在確認步驟，旁白以文字顯示。沒有可以改寫詞句的輸入框。9.90 美元方案的旁白風格是專業。24.90 美元和 59.90 美元方案還可以選擇親和和講故事。你也可以選擇音樂、聲音，以及是否把字幕燒進畫面。無論是否燒錄，都會附上 SRT 檔。",
   },
   credits: {
     title: "額度與草稿",
@@ -77,11 +77,11 @@ const zhTW: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "一次免費重做",
-    body: "$24.90 和 $59.90 的額度包包含一次免費重做。伺服器只在影片已完成或渲染失敗、這次免費重做還沒用過，而且這次渲染扣的是 $24.90 或 $59.90 額度時才允許。同一條任務會再次排隊。腳本不會重寫。這個按鈕不會送出新的音樂、聲音或字幕選擇，所以它們維持已儲存的值。免費重做隨後被標記為已使用。如果這次免費渲染失敗，不會再退回額度。已完成的 $9.90 影片沒有免費重做。失敗的 $9.90 影片已經退回額度，再次渲染會再使用一條額度。",
+    body: "$24.90 和 $59.90 的額度包包含一次免費重做。伺服器只在影片已完成或渲染失敗、這次免費重做還沒用過，而且這次渲染扣的是 $24.90 或 $59.90 額度時才允許。同一條任務會再次排隊。腳本不會重寫。這個按鈕不會送出新的音樂、聲音或字幕選擇，所以它們維持已儲存的值。免費重做隨後被標記為已使用。已完成的 $9.90 影片沒有免費重做。再次渲染 $9.90 影片會再使用一條額度。",
   },
   refunds: {
-    title: "渲染失敗、退款和結帳",
-    body: "渲染失敗時，只有任務已被扣額度、且這筆扣減還沒有對應的退回，才會退回一條額度。免費重做失敗不會退回額度。管理員可以把一筆已付款的 Stripe 付款全額退回。該訂單加上的額度會被收回。已經用掉的額度仍然算用掉，收不回的數量記在訂單上。部分 Stripe 退款會把訂單標成部分退款，並按比例收回額度。銀行卡爭議會把訂單標成爭議。如果結帳過期，或非同步付款在訂單變成已付款之前失敗，訂單會標成已過期或失敗，並且不會加上額度。客戶的帳單頁面不會開啟 Stripe 訂閱入口，因為額度包是一次性付款。訪客不能取消已付款訂單，也不能自行發起退款。",
+    title: "退款",
+    body: "退款請求按個案處理。請在 https://xoomotion.com/zh-TW/contact 留言。付款失敗不會增加額度。渲染失敗會退回該額度。",
   },
   files: {
     title: "上傳和網址",
@@ -92,15 +92,15 @@ const zhTW: Record<PolicyKey, Block> = {
     body: "音樂不另扣額度。可以只要旁白。$9.90 包含 Kevin MacLeod 的 Arpent 和 Alexander Nakarada 的 Chronos。$24.90 再加 Kevin MacLeod 的 City Sunshine 和 Rafael Krux 的 Advertime。$59.90 再加 Rafael Krux 的 Inspiration 和 Kevin MacLeod 的 Tech Talk。這六首是 FreePD 收藏中的 CC0 1.0 曲目。專案說明寫明不需要署名。$9.90 的聲音是女聲或男聲，風格只有 Professional。$24.90 和 $59.90 再加 Friendly 和 Storytelling，以及青年女聲、青年男聲、低沉男聲和成熟女聲，渲染前可以聽短樣本。",
   },
   duration: {
-    title: "影片長度",
-    body: "使用 $9.90 或 $24.90 額度時，渲染器的目標是含片尾的 60 到 70 秒，超過 70 秒的腳本會被拒絕。超過 70 秒需要 $59.90 額度。使用 $59.90 額度時，目標是含片尾的 90 到 120 秒，超過 120 秒會被拒絕。價格頁使用同樣的 60–70 秒和 90–120 秒。",
+    title: "影片時長",
+    body: "影片時長：使用 $9.90 或 $24.90 額度時，渲染器的目標是含片尾的 60 到 70 秒，超過 70 秒的腳本會被拒絕。超過 70 秒需要 $59.90 額度。使用 $59.90 額度時，目標是含片尾的 90 到 120 秒，超過 120 秒會被拒絕。價格頁使用同樣的 60–70 秒和 90–120 秒。",
   },
 };
 
 const ja: Record<PolicyKey, Block> = {
   narration: {
     title: "確認画面のナレーション",
-    body: "確認画面ではナレーションが文章として表示されます。語句を書き換える入力欄はありません。動画の言語を変えると、その文章は下書きの生成訳に置き換わります。音楽、声、画面上の字幕を焼き込むかも選べます。焼き込まなくても SRT ファイルは付きます。",
+    body: "確認画面ではナレーションが文章として表示されます。語句を書き換える入力欄はありません。9.90 米ドルのパックの語り口はプロフェッショナルです。24.90 米ドルと 59.90 米ドルのパックはフレンドリーとストーリーも選べます。音楽、声、画面上の字幕を焼き込むかも選べます。焼き込まなくても SRT ファイルは付きます。",
   },
   credits: {
     title: "クレジットと下書き",
@@ -108,11 +108,11 @@ const ja: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "無料の作り直し 1 回",
-    body: "$24.90 と $59.90 のパックには、1 本につき無料の作り直しが 1 回あります。サーバーは、動画が完成しているかレンダーが失敗し、その無料作り直しが未使用で、そのレンダーに使ったクレジットが $24.90 または $59.90 のときだけ許可します。同じジョブが再度キューに入ります。台本は書き直されません。そのボタンは新しい音楽、声、字幕の選択を送らないので、保存済みの値が残ります。その後、無料作り直しは使用済みになります。その無料レンダーが失敗してもクレジットは戻りません。完成した $9.90 の動画に無料作り直しはありません。失敗した $9.90 の動画はすでにクレジットが戻っているので、再度レンダーすると 1 クレジットを使います。",
+    body: "$24.90 と $59.90 のパックには、1 本につき無料の作り直しが 1 回あります。サーバーは、動画が完成しているかレンダーが失敗し、その無料作り直しが未使用で、そのレンダーに使ったクレジットが $24.90 または $59.90 のときだけ許可します。同じジョブが再度キューに入ります。台本は書き直されません。そのボタンは新しい音楽、声、字幕の選択を送らないので、保存済みの値が残ります。その後、無料作り直しは使用済みになります。完成した $9.90 の動画に無料作り直しはありません。再度レンダーすると 1 クレジットを使います。",
   },
   refunds: {
-    title: "レンダー失敗、返金、チェックアウト",
-    body: "レンダーが失敗したとき、ジョブが課金されていて、その課金に対応する返還がまだない場合だけ 1 クレジットが戻ります。無料作り直しの失敗ではクレジットは戻りません。管理者は支払い済みの Stripe 決済を全額返金できます。その注文で追加されたクレジットは回収されます。すでに使ったクレジットは使ったままです。回収できない数は注文に記録されます。一部の Stripe 返金は注文を一部返金にし、割合に応じたクレジットを外します。カードの異議は注文を紛争にします。支払い済みになる前にチェックアウトが期限切れになるか、非同期の支払いが失敗すると、注文は期限切れまたは失敗になり、クレジットは追加されません。パックは一回払いなので、顧客の請求ページは Stripe のサブスクリプション画面を開きません。訪問者が支払い済みの注文を取り消したり、返金を始めたりする操作はありません。",
+    title: "返金",
+    body: "返金のご依頼はケースごとに対応します。https://xoomotion.com/ja/contact にメッセージを残してください。支払いが失敗してもクレジットは増えません。レンダーが失敗するとそのクレジットは戻ります。",
   },
   files: {
     title: "アップロードと URL",
@@ -131,7 +131,7 @@ const ja: Record<PolicyKey, Block> = {
 const ko: Record<PolicyKey, Block> = {
   narration: {
     title: "확인 단계의 내레이션",
-    body: "확인 단계에서 내레이션은 글로 보입니다. 문장을 고치는 입력칸은 없습니다. 영상 언어를 바꾸면 그 글은 초안의 생성된 번역으로 바뀝니다. 음악, 목소리, 화면 자막을 구울지도 고릅니다. 굽지 않아도 SRT 파일은 포함됩니다.",
+    body: "확인 단계에서 내레이션은 글로 보입니다. 문장을 고치는 입력칸은 없습니다. 9.90달러 팩의 내레이션 스타일은 프로페셔널입니다. 24.90달러와 59.90달러 팩은 친근함과 스토리도 고를 수 있습니다. 음악, 목소리, 화면 자막을 구울지도 고릅니다. 굽지 않아도 SRT 파일은 포함됩니다.",
   },
   credits: {
     title: "크레딧과 초안",
@@ -139,11 +139,11 @@ const ko: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "무료 다시 만들기 한 번",
-    body: "$24.90과 $59.90 팩에는 작업당 무료 다시 만들기가 한 번 있습니다. 서버는 영상이 끝났거나 렌더가 실패했고, 그 무료 다시 만들기를 아직 쓰지 않았고, 그 렌더에 쓴 크레딧이 $24.90 또는 $59.90일 때만 허용합니다. 같은 작업이 다시 대기열에 들어갑니다. 대본은 다시 쓰지 않습니다. 그 버튼은 새 음악, 목소리, 자막 선택을 보내지 않으므로 저장된 값이 남습니다. 그다음 무료 다시 만들기는 사용됨으로 표시됩니다. 그 무료 렌더가 실패해도 크레딧은 돌아오지 않습니다. 끝난 $9.90 영상에는 무료 다시 만들기가 없습니다. 실패한 $9.90 영상은 이미 크레딧이 돌아왔으므로 다시 렌더하면 크레딧 1개를 씁니다.",
+    body: "$24.90과 $59.90 팩에는 작업당 무료 다시 만들기가 한 번 있습니다. 서버는 영상이 끝났거나 렌더가 실패했고, 그 무료 다시 만들기를 아직 쓰지 않았고, 그 렌더에 쓴 크레딧이 $24.90 또는 $59.90일 때만 허용합니다. 같은 작업이 다시 대기열에 들어갑니다. 대본은 다시 쓰지 않습니다. 그 버튼은 새 음악, 목소리, 자막 선택을 보내지 않으므로 저장된 값이 남습니다. 그다음 무료 다시 만들기는 사용됨으로 표시됩니다.  끝난 $9.90 영상에는 무료 다시 만들기가 없습니다. 다시 렌더하면 크레딧 1개를 씁니다.",
   },
   refunds: {
-    title: "렌더 실패, 환불, 결제",
-    body: "렌더가 실패하면, 작업이 청구되었고 그 청구에 맞는 반환이 아직 없을 때만 크레딧 1개가 돌아옵니다. 무료 다시 만들기가 실패하면 크레딧은 돌아오지 않습니다. 관리자는 결제된 Stripe 결제를 전액 환불할 수 있습니다. 그 주문이 더한 크레딧은 회수됩니다. 이미 쓴 크레딧은 쓴 채로 남고, 빼지 못한 수는 주문에 저장됩니다. 부분 Stripe 환불은 주문을 부분 환불로 표시하고 비례한 크레딧을 뺍니다. 카드 분쟁은 주문을 분쟁으로 표시합니다. 주문이 결제되기 전에 Checkout이 만료되거나 비동기 결제가 실패하면 주문은 만료 또는 실패가 되고 크레딧은 더해지지 않습니다. 팩은 일회 결제이므로 고객 결제 페이지는 Stripe 구독 포털을 열지 않습니다. 방문자가 결제된 주문을 취소하거나 환불을 시작하는 기능은 없습니다.",
+    title: "환불",
+    body: "환불 요청은 건별로 처리합니다. https://xoomotion.com/ko/contact 에 메시지를 남겨 주세요. 결제가 실패하면 크레딧은 늘지 않습니다. 렌더가 실패하면 그 크레딧이 돌아옵니다.",
   },
   files: {
     title: "업로드와 주소",
@@ -162,7 +162,7 @@ const ko: Record<PolicyKey, Block> = {
 const es: Record<PolicyKey, Block> = {
   narration: {
     title: "La narración en el paso de confirmación",
-    body: "En el paso de confirmación, la narración se muestra como texto. No hay un campo para reescribir las palabras. Cambiar el idioma del vídeo sustituye ese texto por una traducción generada del borrador. También eliges la música, la voz y si los subtítulos se graban en pantalla. El archivo SRT se incluye de cualquier modo.",
+    body: "En el paso de confirmación, la narración se muestra como texto. No hay un campo para reescribir las palabras. El pack de 9,90 USD usa el estilo Profesional. Los packs de 24,90 y 59,90 USD también incluyen Cercana y Narrativa. También eliges la música, la voz y si los subtítulos se graban en pantalla. El archivo SRT se incluye de cualquier modo.",
   },
   credits: {
     title: "Créditos y borradores",
@@ -170,11 +170,11 @@ const es: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "Una regeneración gratis",
-    body: "Los paquetes de $24.90 y $59.90 incluyen una regeneración gratis por trabajo. El servidor la permite solo si el vídeo está terminado o el render falló, la regeneración gratis no se ha usado y el crédito gastado en ese render era de $24.90 o $59.90. El mismo trabajo vuelve a la cola. El guion no se reescribe. Ese botón no envía una música, una voz ni una opción de subtítulos nuevas, así que se quedan como ya estaban guardadas. Después la regeneración gratis queda marcada como usada. Si ese render gratis falla, no se devuelve un crédito. Un vídeo de $9.90 terminado no tiene regeneración gratis. Un vídeo de $9.90 fallido ya devolvió su crédito, así que renderizarlo otra vez gasta un crédito.",
+    body: "Los paquetes de $24.90 y $59.90 incluyen una regeneración gratis por trabajo. El servidor la permite solo si el vídeo está terminado o el render falló, la regeneración gratis no se ha usado y el crédito gastado en ese render era de $24.90 o $59.90. El mismo trabajo vuelve a la cola. El guion no se reescribe. Ese botón no envía una música, una voz ni una opción de subtítulos nuevas, así que se quedan como ya estaban guardadas. Después la regeneración gratis queda marcada como usada. Un vídeo de $9.90 terminado no tiene regeneración gratis. Renderizar un vídeo de $9.90 otra vez gasta un crédito.",
   },
   refunds: {
-    title: "Renders fallidos, reembolsos y pago",
-    body: "Un render fallido devuelve un crédito solo si el trabajo se cobró y ese cargo todavía no tiene una devolución correspondiente. Una regeneración gratis fallida no devuelve un crédito. Un administrador puede reembolsar por completo un pago de Stripe ya pagado. Se retiran los créditos que ese pedido añadió. Los créditos ya gastados siguen gastados, y el número que no se puede retirar queda guardado en el pedido. Un reembolso parcial de Stripe marca el pedido como reembolsado en parte y retira una parte proporcional de los créditos. Una disputa de la tarjeta marca el pedido como disputado. Si el Checkout caduca, o un pago asíncrono falla, antes de que el pedido esté pagado, el pedido se marca como caducado o fallido y no se añaden créditos. La página de facturación del cliente no abre el portal de suscripciones de Stripe, porque los paquetes son pagos únicos. No hay un control para que el visitante cancele un pedido pagado o inicie un reembolso.",
+    title: "Reembolsos",
+    body: "Las solicitudes de reembolso se tratan caso por caso. Deja un mensaje en https://xoomotion.com/es/contact. Un pago fallido no añade créditos. Un render fallido devuelve el crédito.",
   },
   files: {
     title: "Subidas y direcciones web",
@@ -193,7 +193,7 @@ const es: Record<PolicyKey, Block> = {
 const pt: Record<PolicyKey, Block> = {
   narration: {
     title: "A narração no passo de confirmação",
-    body: "No passo de confirmação, a narração aparece como texto. Não há um campo para reescrever as palavras. Mudar o idioma do vídeo substitui esse texto por uma tradução gerada do rascunho. Também escolhes a música, a voz e se as legendas ficam gravadas no ecrã. O ficheiro SRT é incluído de qualquer forma.",
+    body: "No passo de confirmação, a narração aparece como texto. Não há um campo para reescrever as palavras. O pacote de US$ 9,90 usa o estilo Profissional. Os pacotes de US$ 24,90 e US$ 59,90 também incluem Próxima e Narrativa. Também escolhes a música, a voz e se as legendas ficam gravadas no ecrã. O ficheiro SRT é incluído de qualquer forma.",
   },
   credits: {
     title: "Créditos e rascunhos",
@@ -201,11 +201,11 @@ const pt: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "Uma recriação grátis",
-    body: "Os pacotes de $24.90 e $59.90 incluem uma recriação grátis por trabalho. O servidor só a permite quando o vídeo está concluído ou o render falhou, a recriação grátis ainda não foi usada e o crédito gasto nesse render era de $24.90 ou $59.90. O mesmo trabalho volta à fila. O guião não é reescrito. Esse botão não envia uma nova música, voz ou escolha de legendas, por isso ficam como já estavam guardadas. A recriação grátis fica então marcada como usada. Se esse render grátis falhar, um crédito não é devolvido. Um vídeo de $9.90 concluído não tem recriação grátis. Um vídeo de $9.90 falhado já devolveu o crédito, por isso renderizá-lo outra vez gasta um crédito.",
+    body: "Os pacotes de $24.90 e $59.90 incluem uma recriação grátis por trabalho. O servidor só a permite quando o vídeo está concluído ou o render falhou, a recriação grátis ainda não foi usada e o crédito gasto nesse render era de $24.90 ou $59.90. O mesmo trabalho volta à fila. O guião não é reescrito. Esse botão não envia uma nova música, voz ou escolha de legendas, por isso ficam como já estavam guardadas. A recriação grátis fica então marcada como usada. Um vídeo de $9.90 concluído não tem recriação grátis. Renderizar um vídeo de $9.90 outra vez gasta um crédito.",
   },
   refunds: {
-    title: "Renders falhados, reembolsos e pagamento",
-    body: "Um render falhado devolve um crédito só quando o trabalho foi cobrado e essa cobrança ainda não tem uma devolução correspondente. Uma recriação grátis falhada não devolve um crédito. Um administrador pode reembolsar na totalidade um pagamento Stripe já pago. Os créditos que essa encomenda acrescentou são retirados. Os créditos já gastos continuam gastos, e o número que não pode ser retirado fica guardado na encomenda. Um reembolso parcial da Stripe marca a encomenda como parcialmente reembolsada e retira uma parte proporcional dos créditos. Uma disputa do cartão marca a encomenda como disputada. Se o Checkout expirar, ou um pagamento assíncrono falhar, antes de a encomenda estar paga, a encomenda fica marcada como expirada ou falhada e não são acrescentados créditos. A página de faturação do cliente não abre o portal de subscrições da Stripe, porque os pacotes são pagamentos únicos. Não há um controlo para o visitante cancelar uma encomenda paga ou iniciar um reembolso.",
+    title: "Reembolsos",
+    body: "Os pedidos de reembolso são tratados caso a caso. Deixe uma mensagem em https://xoomotion.com/pt/contact. Um pagamento falhado não adiciona créditos. Um render falhado devolve o crédito.",
   },
   files: {
     title: "Carregamentos e endereços",
@@ -224,7 +224,7 @@ const pt: Record<PolicyKey, Block> = {
 const th: Record<PolicyKey, Block> = {
   narration: {
     title: "คำบรรยายในขั้นยืนยัน",
-    body: "ในขั้นยืนยัน คำบรรยายแสดงเป็นข้อความ ไม่มีช่องให้แก้คำ การเปลี่ยนภาษาของวิดีโอจะแทนที่ข้อความนั้นด้วยคำแปลที่สร้างจากฉบับร่าง คุณยังเลือกเพลง เสียง และจะเผาคำบรรยายบนภาพหรือไม่ ไฟล์ SRT รวมอยู่ไม่ว่าจะเผาหรือไม่",
+    body: "ในขั้นยืนยัน คำบรรยายแสดงเป็นข้อความ ไม่มีช่องให้แก้คำ แพ็ก 9.90 ดอลลาร์ใช้สไตล์มืออาชีพ แพ็ก 24.90 และ 59.90 ดอลลาร์เลือกเป็นกันเองและเล่าเรื่องได้ด้วย คุณยังเลือกเพลง เสียง และจะเผาคำบรรยายบนภาพหรือไม่ ไฟล์ SRT รวมอยู่ไม่ว่าจะเผาหรือไม่",
   },
   credits: {
     title: "เครดิตและฉบับร่าง",
@@ -232,11 +232,11 @@ const th: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "สร้างใหม่ฟรีหนึ่งครั้ง",
-    body: "แพ็ก $24.90 และ $59.90 รวมการสร้างใหม่ฟรีหนึ่งครั้งต่องาน เซิร์ฟเวอร์อนุญาตเฉพาะเมื่องานเสร็จหรือเรนเดอร์ล้มเหลว การสร้างใหม่ฟรียังไม่ถูกใช้ และเครดิตที่ใช้ในเรนเดอร์นั้นเป็นเครดิต $24.90 หรือ $59.90 งานเดิมเข้าคิวอีกครั้ง สคริปต์ไม่ถูกเขียนใหม่ ปุ่มนั้นไม่ส่งเพลง เสียง หรือตัวเลือกคำบรรยายใหม่ ดังนั้นค่าที่บันทึกไว้จึงคงอยู่ จากนั้นการสร้างใหม่ฟรีถูกทำเครื่องหมายว่าใช้แล้ว ถ้าเรนเดอร์ฟรีนั้นล้มเหลว จะไม่คืนเครดิต วิดีโอ $9.90 ที่เสร็จแล้วไม่มีการสร้างใหม่ฟรี วิดีโอ $9.90 ที่ล้มเหลวได้คืนเครดิตไปแล้ว ดังนั้นการเรนเดอร์อีกครั้งใช้หนึ่งเครดิต",
+    body: "แพ็ก $24.90 และ $59.90 รวมการสร้างใหม่ฟรีหนึ่งครั้งต่องาน เซิร์ฟเวอร์อนุญาตเฉพาะเมื่องานเสร็จหรือเรนเดอร์ล้มเหลว การสร้างใหม่ฟรียังไม่ถูกใช้ และเครดิตที่ใช้ในเรนเดอร์นั้นเป็นเครดิต $24.90 หรือ $59.90 งานเดิมเข้าคิวอีกครั้ง สคริปต์ไม่ถูกเขียนใหม่ ปุ่มนั้นไม่ส่งเพลง เสียง หรือตัวเลือกคำบรรยายใหม่ ดังนั้นค่าที่บันทึกไว้จึงคงอยู่ จากนั้นการสร้างใหม่ฟรีถูกทำเครื่องหมายว่าใช้แล้ว วิดีโอ $9.90 ที่เสร็จแล้วไม่มีการสร้างใหม่ฟรี การเรนเดอร์ $9.90 อีกครั้งใช้หนึ่งเครดิต",
   },
   refunds: {
-    title: "เรนเดอร์ล้มเหลว การคืนเงิน และการชำระ",
-    body: "เรนเดอร์ที่ล้มเหลวคืนหนึ่งเครดิตเฉพาะเมื่องานถูกหักและรายการหักนั้นยังไม่มีการคืนที่ตรงกัน การสร้างใหม่ฟรีที่ล้มเหลวไม่คืนเครดิต ผู้ดูแลสามารถคืนเงิน Stripe ที่ชำระแล้วเต็มจำนวน เครดิตที่คำสั่งซื้อนั้นเพิ่มจะถูกดึงกลับ เครดิตที่ใช้ไปแล้วยังคงใช้ไป และจำนวนที่ดึงกลับไม่ได้ถูกเก็บในคำสั่งซื้อ การคืนเงิน Stripe บางส่วนทำเครื่องหมายคำสั่งซื้อว่าคืนบางส่วนและดึงเครดิตตามสัดส่วน ข้อโต้แย้งบัตรทำเครื่องหมายคำสั่งซื้อว่ามีข้อโต้แย้ง ถ้า Checkout หมดอายุ หรือการชำระแบบไม่พร้อมกันล้มเหลว ก่อนคำสั่งซื้อถูกชำระ คำสั่งซื้อจะถูกทำเครื่องหมายว่าหมดอายุหรือล้มเหลว และไม่เพิ่มเครดิต หน้าเรียกเก็บเงินของลูกค้าไม่เปิดพอร์ทัลการสมัครสมาชิกของ Stripe เพราะแพ็กเป็นการชำระครั้งเดียว ไม่มีปุ่มให้ผู้เยี่ยมชมยกเลิกคำสั่งซื้อที่ชำระแล้วหรือเริ่มการคืนเงิน",
+    title: "การคืนเงิน",
+    body: "คำขอคืนเงินพิจารณาเป็นรายกรณี โปรดฝากข้อความที่ https://xoomotion.com/th/contact การชำระที่ล้มเหลวไม่เพิ่มเครดิต การเรนเดอร์ที่ล้มเหลวคืนเครดิตนั้น",
   },
   files: {
     title: "การอัปโหลดและที่อยู่เว็บ",
@@ -255,7 +255,7 @@ const th: Record<PolicyKey, Block> = {
 const vi: Record<PolicyKey, Block> = {
   narration: {
     title: "Lời thuyết minh ở bước xác nhận",
-    body: "Ở bước xác nhận, lời thuyết minh hiện thành chữ. Không có ô để viết lại câu chữ. Đổi ngôn ngữ video sẽ thay đoạn chữ đó bằng bản dịch được tạo từ bản nháp. Bạn cũng chọn nhạc, giọng, và có đốt phụ đề lên hình hay không. Tệp SRT vẫn được kèm theo dù có đốt hay không.",
+    body: "Ở bước xác nhận, lời thuyết minh hiện thành chữ. Không có ô để viết lại câu chữ. Gói 9,90 đô la dùng phong cách Chuyên nghiệp. Gói 24,90 và 59,90 đô la còn có Thân mật và Kể chuyện. Bạn cũng chọn nhạc, giọng, và có đốt phụ đề lên hình hay không. Tệp SRT vẫn được kèm theo dù có đốt hay không.",
   },
   credits: {
     title: "Tín dụng và bản nháp",
@@ -263,11 +263,11 @@ const vi: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "Một lần tạo lại miễn phí",
-    body: "Gói $24.90 và $59.90 gồm một lần tạo lại miễn phí cho một công việc. Máy chủ chỉ cho phép khi video đã xong hoặc lần kết xuất thất bại, lần tạo lại miễn phí chưa được dùng, và tín dụng đã dùng cho lần kết xuất đó là tín dụng $24.90 hoặc $59.90. Cùng một công việc được xếp hàng lại. Kịch bản không được viết lại. Nút đó không gửi lựa chọn nhạc, giọng hoặc phụ đề mới, nên các giá trị đã lưu được giữ. Lần tạo lại miễn phí sau đó được đánh dấu đã dùng. Nếu lần kết xuất miễn phí đó thất bại, tín dụng không được trả lại. Video $9.90 đã xong không có lần tạo lại miễn phí. Video $9.90 thất bại đã được trả tín dụng, nên kết xuất lại sẽ dùng một tín dụng.",
+    body: "Gói $24.90 và $59.90 gồm một lần tạo lại miễn phí cho một công việc. Máy chủ chỉ cho phép khi video đã xong hoặc lần kết xuất thất bại, lần tạo lại miễn phí chưa được dùng, và tín dụng đã dùng cho lần kết xuất đó là tín dụng $24.90 hoặc $59.90. Cùng một công việc được xếp hàng lại. Kịch bản không được viết lại. Nút đó không gửi lựa chọn nhạc, giọng hoặc phụ đề mới, nên các giá trị đã lưu được giữ. Lần tạo lại miễn phí sau đó được đánh dấu đã dùng. Video $9.90 đã xong không có lần tạo lại miễn phí. Kết xuất lại video $9.90 sẽ dùng một tín dụng.",
   },
   refunds: {
-    title: "Kết xuất thất bại, hoàn tiền và thanh toán",
-    body: "Một lần kết xuất thất bại trả lại một tín dụng chỉ khi công việc đã bị trừ và khoản trừ đó chưa có lần trả tương ứng. Lần tạo lại miễn phí thất bại không trả tín dụng. Quản trị viên có thể hoàn toàn bộ một khoản Stripe đã thanh toán. Các tín dụng mà đơn đó cộng vào sẽ bị thu lại. Tín dụng đã dùng vẫn là đã dùng, và số không thu lại được được lưu trên đơn. Một khoản hoàn Stripe một phần đánh dấu đơn là hoàn một phần và gỡ một phần tỷ lệ của tín dụng. Tranh chấp thẻ đánh dấu đơn là đang tranh chấp. Nếu Checkout hết hạn, hoặc một khoản thanh toán bất đồng bộ thất bại, trước khi đơn được thanh toán, đơn được đánh dấu hết hạn hoặc thất bại và không cộng tín dụng. Trang thanh toán của khách không mở cổng đăng ký Stripe, vì các gói là thanh toán một lần. Không có nút để khách hủy một đơn đã thanh toán hoặc bắt đầu hoàn tiền.",
+    title: "Hoàn tiền",
+    body: "Yêu cầu hoàn tiền được xử lý theo từng trường hợp. Hãy để lại lời nhắn tại https://xoomotion.com/vi/contact. Thanh toán thất bại không cộng tín dụng. Kết xuất thất bại trả lại tín dụng đó.",
   },
   files: {
     title: "Tải lên và địa chỉ web",
@@ -286,7 +286,7 @@ const vi: Record<PolicyKey, Block> = {
 const ar: Record<PolicyKey, Block> = {
   narration: {
     title: "التعليق الصوتي في خطوة التأكيد",
-    body: "في خطوة التأكيد يظهر التعليق الصوتي كنص. لا يوجد حقل لإعادة كتابة الكلمات. تغيير لغة الفيديو يستبدل ذلك النص بترجمة مولَّدة من المسودة. تختار أيضًا الموسيقى والصوت وما إذا كانت الترجمات تُحرق على الصورة. ملف SRT مرفق في الحالتين.",
+    body: "في خطوة التأكيد يظهر التعليق الصوتي كنص. لا يوجد حقل لإعادة كتابة الكلمات. باقة 9.90 دولارًا تستخدم الأسلوب المهني. باقتا 24.90 و59.90 دولارًا تشملان أيضًا الودود والقصصي. تختار أيضًا الموسيقى والصوت وما إذا كانت الترجمات تُحرق على الصورة. ملف SRT مرفق في الحالتين.",
   },
   credits: {
     title: "الأرصدة والمسودات",
@@ -294,11 +294,11 @@ const ar: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "إعادة توليد مجانية واحدة",
-    body: "باقتا 24.90 و59.90 دولارًا تشملان إعادة توليد مجانية واحدة لكل مهمة. يسمح الخادم بها فقط عندما يكون الفيديو منتهيًا أو فشل التصيير، ولم تُستخدم الإعادة المجانية، وكان الرصيد المصروف على ذلك التصيير من باقة 24.90 أو 59.90 دولارًا. تُعاد المهمة نفسها إلى قائمة الانتظار. لا يُعاد كتابة النص. ذلك الزر لا يرسل موسيقى أو صوتًا أو خيار ترجمة جديدًا، فتبقى القيم المحفوظة. ثم تُعلَّم الإعادة المجانية كمستخدمة. إذا فشل ذلك التصيير المجاني لا يُعاد رصيد. فيديو 9.90 دولارًا المنتهي لا يحصل على إعادة مجانية. فيديو 9.90 دولارًا الفاشل أُعيد رصيده أصلًا، لذا تصييره مرة أخرى يصرف رصيدًا واحدًا.",
+    body: "باقتا 24.90 و59.90 دولارًا تشملان إعادة توليد مجانية واحدة لكل مهمة. يسمح الخادم بها فقط عندما يكون الفيديو منتهيًا أو فشل التصيير، ولم تُستخدم الإعادة المجانية، وكان الرصيد المصروف على ذلك التصيير من باقة 24.90 أو 59.90 دولارًا. تُعاد المهمة نفسها إلى قائمة الانتظار. لا يُعاد كتابة النص. ذلك الزر لا يرسل موسيقى أو صوتًا أو خيار ترجمة جديدًا، فتبقى القيم المحفوظة. ثم تُعلَّم الإعادة المجانية كمستخدمة. فيديو 9.90 دولارًا المنتهي لا يحصل على إعادة مجانية. تصيير فيديو 9.90 دولارًا مرة أخرى يصرف رصيدًا واحدًا.",
   },
   refunds: {
-    title: "فشل التصيير والاسترداد والدفع",
-    body: "التصيير الفاشل يعيد رصيدًا واحدًا فقط عندما كانت المهمة مخصومة ولم يكن لذلك الخصم رد مطابق بعد. إعادة التوليد المجانية الفاشلة لا تعيد رصيدًا. يستطيع المسؤول رد دفعة Stripe المدفوعة بالكامل. تُسحب الأرصدة التي أضافها ذلك الطلب. الأرصدة المصروفة تبقى مصروفة، والعدد الذي لا يمكن سحبه يُحفظ على الطلب. رد Stripe الجزئي يعلّم الطلب مستردًا جزئيًا ويزيل حصة متناسبة من الأرصدة. نزاع البطاقة يعلّم الطلب متنازعًا عليه. إذا انتهت جلسة الدفع، أو فشل دفع غير متزامن، قبل أن يصبح الطلب مدفوعًا، يُعلَّم الطلب منتهيًا أو فاشلًا ولا تُضاف أرصدة. صفحة الفوترة للعميل لا تفتح بوابة اشتراك Stripe، لأن الباقات دفع لمرة واحدة. لا يوجد زر للزائر لإلغاء طلب مدفوع أو لبدء استرداد.",
+    title: "الاسترداد",
+    body: "طلبات الاسترداد تُعالَج كل حالة على حدة. اترك رسالة على https://xoomotion.com/ar/contact. الدفع الفاشل لا يضيف رصيدًا. التصيير الفاشل يعيد ذلك الرصيد.",
   },
   files: {
     title: "الرفع وعناوين المواقع",
@@ -317,7 +317,7 @@ const ar: Record<PolicyKey, Block> = {
 const ru: Record<PolicyKey, Block> = {
   narration: {
     title: "Текст озвучки на шаге подтверждения",
-    body: "На шаге подтверждения озвучка показана текстом. Поля, чтобы переписать слова, нет. Смена языка видео заменяет этот текст созданным переводом черновика. Также выбираются музыка, голос и то, вшивать ли субтитры в кадр. Файл SRT прилагается в любом случае.",
+    body: "На шаге подтверждения озвучка показана текстом. Поля, чтобы переписать слова, нет. Пакет за 9,90 USD использует стиль «Деловая». Пакеты за 24,90 и 59,90 USD также включают «Дружелюбная» и «История». Также выбираются музыка, голос и то, вшивать ли субтитры в кадр. Файл SRT прилагается в любом случае.",
   },
   credits: {
     title: "Кредиты и черновики",
@@ -325,11 +325,11 @@ const ru: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "Одна бесплатная пересборка",
-    body: "Пакеты за $24.90 и $59.90 включают одну бесплатную пересборку на задачу. Сервер разрешает её, только если видео готово или рендер не удался, бесплатная пересборка ещё не использована и кредит за тот рендер был кредитом за $24.90 или $59.90. Та же задача снова ставится в очередь. Сценарий не переписывается. Эта кнопка не отправляет новый трек, голос или выбор субтитров, поэтому остаются уже сохранённые значения. Затем бесплатная пересборка помечается использованной. Если этот бесплатный рендер не удался, кредит не возвращается. Готовое видео за $9.90 бесплатной пересборки не получает. Неудачное видео за $9.90 уже вернуло кредит, поэтому повторный рендер тратит один кредит.",
+    body: "Пакеты за $24.90 и $59.90 включают одну бесплатную пересборку на задачу. Сервер разрешает её, только если видео готово или рендер не удался, бесплатная пересборка ещё не использована и кредит за тот рендер был кредитом за $24.90 или $59.90. Та же задача снова ставится в очередь. Сценарий не переписывается. Эта кнопка не отправляет новый трек, голос или выбор субтитров, поэтому остаются уже сохранённые значения. Затем бесплатная пересборка помечается использованной. Готовое видео за $9.90 бесплатной пересборки не получает. Повторный рендер видео за $9.90 тратит один кредит.",
   },
   refunds: {
-    title: "Неудачный рендер, возвраты и оплата",
-    body: "Неудачный рендер возвращает один кредит, только если задача была списана и у этого списания ещё нет парного возврата. Неудачная бесплатная пересборка кредит не возвращает. Администратор может полностью вернуть оплаченный платёж Stripe. Кредиты, которые добавил этот заказ, забираются назад. Уже потраченные кредиты остаются потраченными, а число, которое нельзя снять, сохраняется в заказе. Частичный возврат Stripe помечает заказ частично возвращённым и снимает пропорциональную долю кредитов. Спор по карте помечает заказ спорным. Если Checkout истёк или асинхронный платёж не прошёл до того, как заказ стал оплаченным, заказ помечается истёкшим или неудачным и кредиты не добавляются. Страница оплаты клиента не открывает портал подписок Stripe, потому что пакеты — разовый платёж. У посетителя нет кнопки отменить оплаченный заказ или начать возврат.",
+    title: "Возвраты",
+    body: "Запросы на возврат рассматриваются в каждом случае отдельно. Оставьте сообщение на https://xoomotion.com/ru/contact. Неудачный платёж не добавляет кредиты. Неудачный рендер возвращает кредит.",
   },
   files: {
     title: "Загрузки и адреса сайтов",
@@ -348,7 +348,7 @@ const ru: Record<PolicyKey, Block> = {
 const sv: Record<PolicyKey, Block> = {
   narration: {
     title: "Berättarrösten i bekräftelsesteget",
-    body: "I bekräftelsesteget visas berättarrösten som text. Det finns inget fält för att skriva om orden. Om videons språk byts ersätts texten med en skapad översättning av utkastet. Du väljer också musik, röst och om undertexter bränns in i bilden. En SRT-fil ingår oavsett.",
+    body: "I bekräftelsesteget visas berättarrösten som text. Det finns inget fält för att skriva om orden. Paketet för 9,90 USD använder stilen Sakligt. Paketen för 24,90 och 59,90 USD har också Vänligt och Berättelse. Du väljer också musik, röst och om undertexter bränns in i bilden. En SRT-fil ingår oavsett.",
   },
   credits: {
     title: "Krediter och utkast",
@@ -356,11 +356,11 @@ const sv: Record<PolicyKey, Block> = {
   },
   regen: {
     title: "En gratis omgenerering",
-    body: "Paketen för $24.90 och $59.90 innehåller en gratis omgenerering per jobb. Servern tillåter den bara när videon är klar eller renderingen misslyckades, den gratis omgenereringen inte har använts och krediten som spenderades på den renderingen var en $24.90- eller $59.90-kredit. Samma jobb köas igen. Manuset skrivs inte om. Knappen skickar inte nytt musikspår, ny röst eller nytt textval, så de värden som redan sparats står kvar. Sedan markeras den gratis omgenereringen som använd. Om den gratis renderingen misslyckas återförs ingen kredit. En färdig $9.90-video får ingen gratis omgenerering. En misslyckad $9.90-video har redan fått sin kredit tillbaka, så att rendera den igen spenderar en kredit.",
+    body: "Paketen för $24.90 och $59.90 innehåller en gratis omgenerering per jobb. Servern tillåter den bara när videon är klar eller renderingen misslyckades, den gratis omgenereringen inte har använts och krediten som spenderades på den renderingen var en $24.90- eller $59.90-kredit. Samma jobb köas igen. Manuset skrivs inte om. Knappen skickar inte nytt musikspår, ny röst eller nytt textval, så de värden som redan sparats står kvar. Sedan markeras den gratis omgenereringen som använd. En färdig $9.90-video får ingen gratis omgenerering. Att rendera en $9.90-video igen spenderar en kredit.",
   },
   refunds: {
-    title: "Misslyckad rendering, återbetalning och kassa",
-    body: "En misslyckad rendering återför en kredit bara när jobbet debiterades och den debiteringen inte redan har en matchande återföring. En misslyckad gratis omgenerering återför ingen kredit. En administratör kan återbetala en betald Stripe-betalning i sin helhet. Krediterna som ordern lade till tas tillbaka. Krediter som redan har använts förblir använda, och antalet som inte kan tas bort sparas på ordern. En delvis Stripe-återbetalning markerar ordern som delvis återbetald och tar bort en proportionell andel av krediterna. En korttvist markerar ordern som tvistad. Om Checkout löper ut, eller en asynkron betalning misslyckas, innan ordern är betald markeras ordern som utgången eller misslyckad och inga krediter läggs till. Kundens fakturasida öppnar inte Stripes prenumerationsportal, eftersom paketen är engångsbetalningar. Det finns ingen kontroll för besökaren att avbryta en betald order eller starta en återbetalning.",
+    title: "Återbetalningar",
+    body: "Återbetalningar hanteras från fall till fall. Lämna ett meddelande på https://xoomotion.com/sv/contact. En misslyckad betalning lägger inte till krediter. En misslyckad rendering lämnar tillbaka krediten.",
   },
   files: {
     title: "Uppladdningar och webbadresser",
