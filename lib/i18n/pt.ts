@@ -216,7 +216,7 @@ export const pt: Dictionary = {
     title: "Antes de pagar.",
     items: [
       { q: "O que é que a XOOMOTION entrega?", a: "Um MP4 feito a partir do seu URL ou do seu PPT/PDF: narração, legendas, um zoom curto e um cartão final. Recebe o horizontal 1920×1080 e o vertical 1080×1920." },
-      { q: "Que línguas de narração existem?", a: "Inglês, chinês simplificado, chinês tradicional, japonês, coreano, tailandês, vietnamita, espanhol, português, árabe, russo e sueco. A língua do vídeo escolhe-se em cada trabalho, à parte da língua do site. Uma língua por vídeo. Outra língua gasta outro crédito." },
+      { q: "Que línguas de narração existem?", a: "O pack de $9.90 fala inglês ou chinês simplificado. O de $24.90 acrescenta japonês, coreano e espanhol: 5 línguas. O de $59.90 acrescenta chinês tradicional, tailandês, vietnamita, português, árabe, russo e sueco: as 12 línguas. A língua do vídeo escolhe-se em cada trabalho, à parte da língua do site. Uma língua por vídeo." },
       { q: "Filmagem do site em direto?", a: "Sim. Abrimos o URL, descemos até ao cabeçalho de cada cena e capturamos a página. Os decks mostram-se página a página. A imagem é o seu produto, não metragens de arquivo." },
       { q: "Posso ouvir a música e a voz?", a: "Pode. Na confirmação ouve um excerto, marca o par e escolhe se o texto fica no ecrã. O SRT continua incluído. Não se edita o guião nem a narração. O crédito usa-se ao gerar, não ao criar o rascunho. Os vídeos de $9.90 e $24.90 duram 60–70 segundos, cartão final incluído. Os de $59.90 duram 90–120 segundos." },
       { q: "O que vai no cartão final?", a: "Um título, o URL, uma linha de contacto e a marca XOOMOTION." },

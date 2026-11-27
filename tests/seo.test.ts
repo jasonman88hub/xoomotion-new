@@ -193,6 +193,9 @@ test("llms files state the product, prices, and languages without a personal nam
     assert.match(brief, /90–120/);
     assert.match(brief, /Word file \(\.docx\)/);
     assert.match(brief, /one aspect ratio/i);
+    assert.match(brief, /Languages: English and Simplified Chinese/);
+    assert.match(brief, /Japanese, Korean, and Spanish/);
+    assert.match(brief, /Languages: all 12/);
     assert.doesNotMatch(brief, /customer edits narration/i);
     assert.doesNotMatch(brief, /at most 60/);
     assert.doesNotMatch(brief, /twitter\.com/);

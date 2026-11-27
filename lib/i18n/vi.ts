@@ -238,7 +238,7 @@ export const vi: Dictionary = {
       },
       {
         q: "Video đọc được những ngôn ngữ nào?",
-        a: "Tiếng Anh, Trung giản thể, Trung phồn thể, Nhật, Hàn, Thái, Việt, Tây Ban Nha, Bồ Đào Nha, Ả Rập, Nga và Thụy Điển. Chọn ngôn ngữ video theo từng job, tách khỏi ngôn ngữ trang web. Mỗi video một ngôn ngữ. Ngôn ngữ khác tốn thêm một credit.",
+        a: "$9.90 đọc tiếng Anh hoặc Trung giản thể. $24.90 thêm Nhật, Hàn và Tây Ban Nha, tổng 5 ngôn ngữ. $59.90 thêm Trung phồn thể, Thái, Việt, Bồ Đào Nha, Ả Rập, Nga và Thụy Điển, đủ 12 ngôn ngữ. Chọn ngôn ngữ video theo từng job, tách khỏi ngôn ngữ trang web. Mỗi video một ngôn ngữ.",
       },
       {
         q: "Có quay website đang chạy không?",

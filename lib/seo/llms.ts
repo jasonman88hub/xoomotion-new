@@ -23,6 +23,21 @@ function pageLines() {
   ]);
 }
 
+function packLanguages(id: (typeof pricing.plans)[number]["id"]) {
+  switch (id) {
+    case "pack1":
+      return "Languages: English and Simplified Chinese. One language per video.";
+    case "pack3":
+      return "Languages: English, Simplified Chinese, Japanese, Korean, and Spanish. One language per video.";
+    case "pack6":
+      return "Languages: all 12 — English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese, Arabic, Russian, and Swedish. One language per video.";
+    default: {
+      const exhaustive: never = id;
+      return exhaustive;
+    }
+  }
+}
+
 function priceLines() {
   return pricing.plans.map((plan) => {
     const each = formatMoney(plan.perVideoAmount);
@@ -31,7 +46,7 @@ function priceLines() {
         ? "One aspect ratio: the customer picks 16:9 or 9:16."
         : "Both 16:9 and 9:16.";
     const length = plan.id === "pack6" ? "90–120 seconds" : "60–70 seconds";
-    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). One language. ${shape} ${length}, including the end card.`;
+    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). ${packLanguages(plan.id)} ${shape} ${length}, including the end card.`;
   });
 }
 
