@@ -41,7 +41,7 @@ export const en: Dictionary = {
     steps: [
       {
         title: "Bring the website or deck",
-        body: "Paste a public website URL, or upload a PowerPoint (.pptx), PDF, or Word (.docx) file. The generator reads the title, headings, and pages. The picture stays your product.",
+        body: "Paste a public website URL, or upload a PowerPoint (.pptx), PDF, or Word (.docx) file. Legacy .ppt and .doc files are not accepted. The generator reads the title, headings, and pages. The picture stays your product.",
       },
       {
         title: "Confirm music and voice",
