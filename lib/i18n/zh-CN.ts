@@ -141,7 +141,7 @@ export const zhCN: Dictionary = {
     limits: {
       website: "公开的 http 或 https 页面。一种语言。",
       ppt: "PPTX，最多 50 页、50 MB。把旁白写在演讲者备注里。",
-      doc: "DOCX 或 PDF，最多 20 页、20 MB。用标题划分场景。",
+      doc: "DOCX，最多 20 页、20 MB。用标题划分场景。",
     },
     tips: {
       website: "有清楚标题和几个小节的页面，草稿最干净。",
@@ -164,9 +164,9 @@ export const zhCN: Dictionary = {
         cta: "从 PowerPoint 开始",
       },
       doc: {
-        title: "Word 或 PDF 转视频",
+        title: "Word 转视频",
         value: "文档里的标题会变成影片的场景。",
-        steps: ["上传 DOCX 或 PDF", "修改旁白", "听起来对了再渲染"],
+        steps: ["上传 DOCX", "修改旁白", "听起来对了再渲染"],
         example: "例如：一页简报变成一条短片。",
         cta: "从文档开始",
       },
@@ -181,7 +181,7 @@ export const zhCN: Dictionary = {
         { q: "两种画幅怎么处理？", a: "16:9 用整页幻灯片。9:16 把幻灯片放在虚化背景上，并保留字幕。" },
       ],
       doc: [
-        { q: "接受哪些文件？", a: "DOCX 或 PDF，最多 20 页、20 MB。标题变成场景。文件只按文字读取，不会被执行。" },
+        { q: "接受哪些文件？", a: "DOCX，最多 20 页、20 MB。标题变成场景。文件只按文字读取，不会被执行。" },
         { q: "没有 AI 密钥呢？", a: "仍然会用内置模板，根据你的标题生成草稿。" },
       ],
     },

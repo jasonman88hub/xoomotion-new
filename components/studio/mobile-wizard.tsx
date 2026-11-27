@@ -154,7 +154,7 @@ export function MobileWizard({
                   : "rounded-2xl border border-[#BFDBFE] bg-white p-4 text-left"
               }
             >
-              <button type="button" onClick={() => setTab(item)} className="block w-full text-left">
+              <button type="button" onClick={() => { setTab(item); setBlocked(false); }} className="block w-full text-left">
                 <span className="block text-base font-semibold text-slate-900">{tabs[item]}</span>
                 <span className="mt-1 block text-sm leading-5 text-slate-600">{limits[item]}</span>
               </button>
@@ -167,7 +167,7 @@ export function MobileWizard({
                   aria-label={urlLabel}
                   value={sourceUrl}
                   placeholder="https://"
-                  onChange={(event) => setSourceUrl(event.target.value)}
+                  onChange={(event) => { setSourceUrl(event.target.value); setBlocked(false); }}
                   onClick={(event) => event.stopPropagation()}
                 />
               ) : null}
@@ -182,7 +182,7 @@ export function MobileWizard({
                       ? ".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
                       : ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   }
-                  onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+                  onChange={(event) => { setFileName(event.target.files?.[0]?.name ?? ""); setBlocked(false); }}
                   onClick={(event) => event.stopPropagation()}
                 />
               ) : null}
@@ -307,7 +307,7 @@ export function MobileWizard({
         <p className="text-sm leading-6 text-slate-600">{flow.defaults}</p>
       </section>
 
-      {blocked ? <p className="text-sm text-rose-700">{tab === "website" ? urlLabel : fileLabel}</p> : null}
+      {blocked ? <p className="text-sm text-rose-700">{tab === "website" ? urlLabel : limits[tab]}</p> : null}
 
       <div className="fixed inset-x-0 z-20 border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-3" style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}>
         {step < 3 ? (

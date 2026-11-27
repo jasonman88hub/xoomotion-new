@@ -67,7 +67,7 @@ test("logged-in phone dashboard walks the real routes", async ({ page }) => {
   await page.goto(`${base}/en/dashboard/new`);
   await page.getByRole("button", { name: /PowerPoint/ }).click();
   await expect(page.locator("#mobile-create input[type=file]")).toHaveAttribute("accept", /pdf/);
-  await page.getByRole("button", { name: /Document/ }).click();
+  await page.getByRole("button", { name: /Word/ }).click();
   await expect(page.locator("#mobile-create input[type=file]")).toHaveAttribute("accept", /\.docx/);
 
   await page.goto(`${base}/zh-CN/dashboard`);

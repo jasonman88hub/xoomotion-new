@@ -124,7 +124,7 @@ export const vi: Dictionary = {
     limits: {
       website: "A public http or https page. One language, up to 60 seconds.",
       ppt: "PPTX up to 50 slides and 50 MB. Put the narration in speaker notes.",
-      doc: "DOCX or PDF up to 20 pages and 20 MB. Use headings for each scene.",
+      doc: "DOCX up to 20 pages and 20 MB. Use headings for each scene.",
     },
     tips: {
       website: "Pages with a clear headline and a few sections draft the cleanest script.",
@@ -147,9 +147,9 @@ export const vi: Dictionary = {
         cta: "Start from PowerPoint",
       },
       doc: {
-        title: "Word or PDF to video",
+        title: "Word to video",
         value: "Headings in a document become the scenes of the film.",
-        steps: ["Upload DOCX or PDF", "Confirm music and voice", "Render when it sounds right"],
+        steps: ["Upload a DOCX", "Confirm music and voice", "Render when it sounds right"],
         example: "Example: a one-page brief turned into a short film.",
         cta: "Start from a document",
       },
@@ -164,7 +164,7 @@ export const vi: Dictionary = {
         { q: "How are the two shapes framed?", a: "16:9 uses the slide full frame. 9:16 fits the slide on a blurred background and keeps the captions." },
       ],
       doc: [
-        { q: "Which files are accepted?", a: "DOCX or PDF up to 20 pages and 20 MB. Headings become scenes. The file is read as text and is never executed." },
+        { q: "Which files are accepted?", a: "DOCX up to 20 pages and 20 MB. Headings become scenes. The file is read as text and is never executed." },
         { q: "What if there is no AI key?", a: "The draft still builds from your headings with the built-in template." },
       ],
     },

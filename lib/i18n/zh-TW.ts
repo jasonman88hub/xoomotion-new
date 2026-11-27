@@ -141,7 +141,7 @@ export const zhTW: Dictionary = {
     limits: {
       website: "公開的 http 或 https 頁面。一種語言，最長 60 秒。",
       ppt: "PPTX，最多 50 頁、50 MB。把旁白寫在演講者備註裡。",
-      doc: "DOCX 或 PDF，最多 20 頁、20 MB。用標題劃分場景。",
+      doc: "DOCX，最多 20 頁、20 MB。用標題劃分場景。",
     },
     tips: {
       website: "有清楚標題和幾個小節的頁面，草稿最乾淨。",
@@ -164,9 +164,9 @@ export const zhTW: Dictionary = {
         cta: "從 PowerPoint 開始",
       },
       doc: {
-        title: "Word 或 PDF 轉影片",
+        title: "Word 轉影片",
         value: "文件裡的標題會變成影片的場景。",
-        steps: ["上傳 DOCX 或 PDF", "修改旁白", "聽起來對了再渲染"],
+        steps: ["上傳 DOCX", "修改旁白", "聽起來對了再渲染"],
         example: "例如：一頁簡報變成一支短片。",
         cta: "從文件開始",
       },
@@ -181,7 +181,7 @@ export const zhTW: Dictionary = {
         { q: "兩種畫幅怎麼處理？", a: "16:9 用整頁投影片。9:16 把投影片放在虛化背景上，並保留字幕。" },
       ],
       doc: [
-        { q: "接受哪些檔案？", a: "DOCX 或 PDF，最多 20 頁、20 MB。標題變成場景。檔案只按文字讀取，不會被執行。" },
+        { q: "接受哪些檔案？", a: "DOCX，最多 20 頁、20 MB。標題變成場景。檔案只按文字讀取，不會被執行。" },
         { q: "沒有 AI 金鑰呢？", a: "仍然會用內建模板，根據你的標題產生草稿。" },
       ],
     },
