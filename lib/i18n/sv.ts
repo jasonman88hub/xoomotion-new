@@ -47,7 +47,7 @@ export const sv: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "Tillsammans på $24.90 och $59.90" },
-    { value: "12", label: "filmspråk" },
+    { value: "12", label: "röstspråk i paketet för $59.90" },
     { value: "{pack1}", label: "för första versionen" },
     { value: "Du", label: "väljer musik och röst" },
   ],

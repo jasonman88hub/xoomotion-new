@@ -47,7 +47,7 @@ export const ar: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "معًا في باقتي $24.90 و$59.90" },
-    { value: "12", label: "لغة للفيديو" },
+    { value: "12", label: "لغات الصوت في باقة $59.90" },
     { value: "{pack1}", label: "للنسخة الأولى" },
     { value: "أنت", label: "تختار الموسيقى والصوت" },
   ],

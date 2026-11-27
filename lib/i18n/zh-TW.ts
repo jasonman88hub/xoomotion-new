@@ -55,7 +55,7 @@ export const zhTW: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "$24.90 和 $59.90 同時交付" },
-    { value: "12", label: "種配音語言" },
+    { value: "12", label: "$59.90 額度包的配音語言" },
     { value: "{pack1}", label: "做出第一支" },
     { value: "你", label: "勾選音樂和人聲" },
   ],

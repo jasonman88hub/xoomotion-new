@@ -56,7 +56,7 @@ export const ja: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "$24.90と$59.90で同時に" },
-    { value: "12", label: "選べる動画の言語" },
+    { value: "12", label: "$59.90 パックの動画言語" },
     { value: "{pack1}", label: "最初の1本" },
     { value: "あなた", label: "音楽と声を選ぶ" },
   ],

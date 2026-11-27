@@ -47,7 +47,7 @@ export const es: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "Juntos en $24.90 y $59.90" },
-    { value: "12", label: "idiomas de vídeo" },
+    { value: "12", label: "idiomas de voz en el pack de $59.90" },
     { value: "{pack1}", label: "el primer corte" },
     { value: "Tú", label: "eliges la música y la voz" },
   ],

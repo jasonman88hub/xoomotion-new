@@ -55,7 +55,7 @@ export const zhCN: Dictionary = {
   },
   stats: [
     { value: "16:9 + 9:16", label: "$24.90 和 $59.90 同时交付" },
-    { value: "12", label: "种配音语言" },
+    { value: "12", label: "$59.90 额度包的配音语言" },
     { value: "{pack1}", label: "做出第一条" },
     { value: "你", label: "勾选音乐和人声" },
   ],
