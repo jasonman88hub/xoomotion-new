@@ -10,10 +10,13 @@ export const MAX_NARRATION_CHARS = 1500;
  * The 54.46s file includes the open card, end card, and watermark; after those
  * holds and the 0.4s crossfades, the speech itself is about 52.7s.
  * 61.0 / 52.7 ≈ 1.16, applied to every speaking rate.
- * heygenSpeed then slows that measured pace by 12 percent, so the same
- * sentence is estimated longer and the writer aims for slightly fewer words.
+ * heygenSpeed slows that pace by 12 percent.
+ * The v3 English XOOER script then estimated 65.6s and measured about 80s,
+ * so the writing target is scaled by 80/65.6. Real audio still decides the cut.
  */
-const HEYGEN_PACE = (61.03 / 52.66) * explainerTune.heygenSpeed;
+const V3_ESTIMATE_SECONDS = 65.6;
+const V3_REAL_SECONDS = 80;
+const HEYGEN_PACE = ((61.03 / 52.66) * explainerTune.heygenSpeed) / (V3_REAL_SECONDS / V3_ESTIMATE_SECONDS);
 
 const HAN = /[\u3400-\u9fff\uf900-\ufaff]/g;
 const KANA = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/g;

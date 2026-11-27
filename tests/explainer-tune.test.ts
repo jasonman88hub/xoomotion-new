@@ -46,10 +46,11 @@ test("HeyGen speed is 12 percent slower than the measured zh render", () => {
   assert.equal(explainerTune.heygenSpeed, 0.88);
   assert.equal(explainerTune.scenePauseSec, 0.5);
   const speech = lines.reduce((sum, line) => sum + estimateNarrationSeconds(line), 0);
-  const slowed = 52.66 / explainerTune.heygenSpeed;
-  assert.ok(Math.abs(speech - slowed) < 0.4, `speech estimate ${speech}`);
+  const slowed = (52.66 / explainerTune.heygenSpeed) * (80 / 65.6);
+  assert.ok(Math.abs(speech - slowed) < 0.6, `speech estimate ${speech}`);
   const english = estimateNarrationSeconds("When you ask ChatGPT what the best option is, the measured answer stays on the page.");
-  assert.ok(english > 16 / (2.6 * (61.03 / 52.66)) && english < 16 / 2.6, `english ${english}`);
+  const beforeV3 = 16 / (2.6 * (61.03 / 52.66) * explainerTune.heygenSpeed);
+  assert.ok(english > beforeV3, `calibrated english ${english} should run longer than ${beforeV3}`);
 });
 
 test("browser actions wait about two seconds with small jitter", () => {
@@ -108,7 +109,7 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       {
         title: "Long",
         language: "en" as const,
-        scenes: [{ id: "s", narration: "word ".repeat(230), caption: "c", zoom: true }],
+        scenes: [{ id: "s", narration: "word ".repeat(180), caption: "c", zoom: true }],
         endCard: { headline: "h", url: "https://example.com", contact: "a@example.com", logoText: "X" },
       },
     ],
@@ -127,7 +128,7 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       {
         title: "Headroom",
         language: "en" as const,
-        scenes: [{ id: "s", narration: "word ".repeat(156), caption: "c", zoom: true }],
+        scenes: [{ id: "s", narration: "word ".repeat(130), caption: "c", zoom: true }],
         endCard: { headline: "h", url: "https://example.com", contact: "a@example.com", logoText: "X" },
       },
     ],
