@@ -35,6 +35,17 @@ export function isLlmConfigured() {
  * NEXT_PUBLIC_SHOWCASE_MODE=1 forces it on. 0 forces it off.
  * When the flag is unset, showcase is on if Stripe or the database is missing.
  */
+/**
+ * The phone preview at /[locale]/preview/mobile is for local dev and Vercel
+ * preview builds. Production, and a production Node process with no Vercel
+ * env, must not serve it.
+ */
+export function hideMobilePreview() {
+  const vercelEnv = readEnv("VERCEL_ENV");
+  if (vercelEnv === "production") return true;
+  return !vercelEnv && readEnv("NODE_ENV") === "production";
+}
+
 export function isShowcaseMode() {
   const flag = (readEnv("NEXT_PUBLIC_SHOWCASE_MODE") ?? "").toLowerCase();
   if (flag === "1" || flag === "true" || flag === "on") return true;

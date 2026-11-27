@@ -216,7 +216,7 @@ export const sv: Dictionary = {
     title: "Innan du betalar.",
     items: [
       { q: "Vad lämnar XOOMOTION egentligen?", a: "En MP4 gjord av din URL eller din PPT/PDF: speakerröst, text, en kort zoom och ett slutkort. Du får liggande 1920×1080 och stående 1080×1920." },
-      { q: "Vilka speakerröstspråk finns?", a: "Engelska, förenklad kinesiska, traditionell kinesiska, japanska, koreanska, thailändska, vietnamesiska, spanska, portugisiska, arabiska, ryska och svenska. Filmspråket väljs per jobb, skilt från sajtens språk. Ett språk per film. Ett annat språk kostar en kredit till." },
+      { q: "Vilka speakerröstspråk finns?", a: "Paketet för $9.90 talar engelska eller förenklad kinesiska. Paketet för $24.90 lägger till japanska, koreanska och spanska: 5 språk. Paketet för $59.90 lägger till traditionell kinesiska, thailändska, vietnamesiska, portugisiska, arabiska, ryska och svenska: alla 12 språk. Filmspråket väljs per jobb, skilt från sajtens språk. Ett språk per film." },
       { q: "Filmar ni den levande webbplatsen?", a: "Ja. Vi öppnar URL:en, rullar till rubriken för varje scen och fångar sidan. Presentationer visas sida för sida. Bilden är din produkt, inte stockfilm." },
       { q: "Kan jag lyssna på musik och röst?", a: "Ja. I bekräftelsen spelar du ett klipp, kryssar i paret och väljer om texten bränns in. SRT ingår ändå. Manus och speaker redigeras inte. En kredit används när du genererar, inte när utkastet skapas. $9.90 och $24.90 är 60–70 sekunder, slutkortet inräknat. $59.90 är 90–120 sekunder." },
       { q: "Vad står på slutkortet?", a: "En rubrik, URL:en, en kontaktrad och ordet XOOMOTION." },

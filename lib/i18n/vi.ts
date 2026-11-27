@@ -46,7 +46,7 @@ export const vi: Dictionary = {
       },
       {
         title: "Xác nhận nhạc và giọng",
-        body: "Nghe một bản nhạc và một giọng, chọn cặp, và để chữ trên màn hình trừ khi bạn tắt. File SRT luôn có. Không nhạc, giọng và phụ đề hay lời dẫn.",
+        body: "Nghe một bản nhạc và một giọng, chọn cặp, và để chữ trên màn hình trừ khi bạn tắt. File SRT luôn có. Không sửa kịch bản hay lời dẫn.",
       },
       {
         title: "Xuất video lồng tiếng AI",
@@ -97,7 +97,7 @@ export const vi: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn xác nhận nhạc và giọng trước. Bạn không nhạc, giọng và phụ đề.",
+    guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn xác nhận nhạc và giọng trước. Bạn không sửa kịch bản.",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -238,7 +238,7 @@ export const vi: Dictionary = {
       },
       {
         q: "Video đọc được những ngôn ngữ nào?",
-        a: "Tiếng Anh, Trung giản thể, Trung phồn thể, Nhật, Hàn, Thái, Việt, Tây Ban Nha, Bồ Đào Nha, Ả Rập, Nga và Thụy Điển. Chọn ngôn ngữ video theo từng job, tách khỏi ngôn ngữ trang web. Mỗi video một ngôn ngữ. Ngôn ngữ khác tốn thêm một credit.",
+        a: "$9.90 đọc tiếng Anh hoặc Trung giản thể. $24.90 thêm Nhật, Hàn và Tây Ban Nha, tổng 5 ngôn ngữ. $59.90 thêm Trung phồn thể, Thái, Việt, Bồ Đào Nha, Ả Rập, Nga và Thụy Điển, đủ 12 ngôn ngữ. Chọn ngôn ngữ video theo từng job, tách khỏi ngôn ngữ trang web. Mỗi video một ngôn ngữ.",
       },
       {
         q: "Có quay website đang chạy không?",
@@ -246,7 +246,7 @@ export const vi: Dictionary = {
       },
       {
         q: "Tôi nghe nhạc và giọng được không?",
-        a: "Được. Ở bước xác nhận bạn nghe một đoạn, chọn cặp và chọn có đốt chữ lên hình không. SRT vẫn kèm theo. Không nhạc, giọng và phụ đề hay lời dẫn. Credit trừ khi tạo, không phải lúc nháp. Video $9.90 và $24.90 dài 60–70 giây kể cả thẻ kết. Video $59.90 dài 90–120 giây.",
+        a: "Được. Ở bước xác nhận bạn nghe một đoạn, chọn cặp và chọn có đốt chữ lên hình không. SRT vẫn kèm theo. Không sửa kịch bản hay lời dẫn. Credit trừ khi tạo, không phải lúc nháp. Video $9.90 và $24.90 dài 60–70 giây kể cả thẻ kết. Video $59.90 dài 90–120 giây.",
       },
       { q: "Thẻ kết có gì?", a: "Một dòng tiêu đề, URL, một dòng liên hệ, và chữ XOOMOTION." },
       {
@@ -292,7 +292,7 @@ export const vi: Dictionary = {
     terms: [
       "XOOMOTION biến URL trang web công khai, hoặc tệp PowerPoint (.pptx), PDF hoặc Word (.docx), thành video thuyết minh có lời thoại. Video $9.90 và $24.90 dài 60–70 giây. Video $59.90 dài 90–120 giây. $9.90 là một khung hình. $24.90 và $59.90 có cả 16:9 và 9:16.",
       "Tín dụng mua một lần bằng đô la Mỹ. Không có gói đăng ký. Tín dụng được dùng khi bạn bắt đầu kết xuất. Soạn thảo kịch bản không dùng tín dụng.",
-      "Trước khi kết xuất bạn xác nhận nhạc, giọng và chữ trên màn hình. Không nhạc, giọng và phụ đề hay lời dẫn. Bạn chịu trách nhiệm về trang hoặc tệp đã gửi và về quyền dùng nội dung đó trong video.",
+      "Trước khi kết xuất bạn xác nhận nhạc, giọng và chữ trên màn hình. Không sửa kịch bản hay lời dẫn. Bạn chịu trách nhiệm về trang hoặc tệp đã gửi và về quyền dùng nội dung đó trong video.",
       "Giá là số tiền hiển thị ở mục giá. Thẻ được Stripe xử lý.",
     ],
     privacy: [

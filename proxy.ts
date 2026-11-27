@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isShowcaseMode } from "@/lib/env";
+import { hideMobilePreview, isShowcaseMode } from "@/lib/env";
 import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
 import { showcaseBlocksApi } from "@/lib/showcase-api";
 
-/** First path segments that exist under /[locale]. /admin, /api, and assets stay put. */
+/** First path segments that exist under /[locale]. /admin, /api, /preview, and assets stay put. */
 const LOCALE_ROUTE_ROOTS = new Set([
   "account",
   "checkout",
@@ -13,7 +13,6 @@ const LOCALE_ROUTE_ROOTS = new Set([
   "how",
   "login",
   "magic",
-  "preview",
   "pricing",
   "privacy",
   "reset",
@@ -21,6 +20,12 @@ const LOCALE_ROUTE_ROOTS = new Set([
   "start",
   "terms",
 ]);
+
+function isPreviewPath(pathname: string) {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === "preview") return true;
+  return parts.length >= 2 && isLocale(parts[0] ?? "") && parts[1] === "preview";
+}
 
 function preferredLocale(request: NextRequest) {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
@@ -38,6 +43,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (showcaseBlocksApi(pathname, isShowcaseMode())) {
     return NextResponse.json({ error: "coming_soon" }, { status: 503 });
+  }
+  if (hideMobilePreview() && isPreviewPath(pathname)) {
+    return new NextResponse(null, { status: 404 });
   }
   if (pathname === "/") return redirectToLocale(request);
   const root = pathname.split("/").filter(Boolean)[0] ?? "";

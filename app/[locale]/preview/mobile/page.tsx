@@ -6,6 +6,7 @@ import { AddToHome } from "@/components/app/add-to-home";
 import { AppShell } from "@/components/app/shell";
 import { MobileWizard } from "@/components/studio/mobile-wizard";
 import { ThinSourcePrompt } from "@/components/studio/thin-source-prompt";
+import { hideMobilePreview } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { mobileCopy } from "@/lib/mobile-copy";
@@ -26,6 +27,7 @@ export default function MobilePreviewPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ screen?: string; step?: string }>;
 }) {
+  if (hideMobilePreview()) notFound();
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
       <Preview params={params} searchParams={searchParams} />
@@ -41,8 +43,6 @@ async function Preview({
   searchParams: Promise<{ screen?: string; step?: string }>;
 }) {
   await connection();
-  if (process.env.VERCEL_ENV === "production") notFound();
-  if (!process.env.VERCEL_ENV && process.env.NODE_ENV === "production") notFound();
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;

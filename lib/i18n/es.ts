@@ -216,7 +216,7 @@ export const es: Dictionary = {
     title: "Antes de pagar.",
     items: [
       { q: "¿Qué entrega exactamente XOOMOTION?", a: "Un MP4 hecho a partir de tu URL o de tu PPT/PDF: narración, subtítulos, un zoom breve y una tarjeta final. Recibes el horizontal 1920×1080 y el vertical 1080×1920." },
-      { q: "¿Qué idiomas de narración hay?", a: "Inglés, chino simplificado, chino tradicional, japonés, coreano, tailandés, vietnamita, español, portugués, árabe, ruso y sueco. El idioma del vídeo se elige en cada trabajo, aparte del idioma del sitio. Un idioma por vídeo. Otro idioma gasta otro crédito." },
+      { q: "¿Qué idiomas de narración hay?", a: "El pack de $9.90 habla inglés o chino simplificado. El de $24.90 añade japonés, coreano y español: 5 idiomas. El de $59.90 añade chino tradicional, tailandés, vietnamita, portugués, árabe, ruso y sueco: los 12 idiomas. El idioma del vídeo se elige en cada trabajo, aparte del idioma del sitio. Un idioma por vídeo." },
       { q: "¿Grabáis el sitio en vivo?", a: "Sí. Abrimos la URL, bajamos hasta el encabezado de cada escena y capturamos la página. Las presentaciones se muestran página a página. La imagen es tu producto, no metraje de archivo." },
       { q: "¿Puedo oír la música y la voz?", a: "Sí. En la confirmación oyes un fragmento, marcas el par y eliges si el texto queda en pantalla. El SRT sigue incluido. No se edita el guion ni la narración. El crédito se usa al generar, no al crear el borrador. Los vídeos de $9.90 y $24.90 duran 60–70 segundos, tarjeta final incluida. Los de $59.90 duran 90–120 segundos." },
       { q: "¿Qué hay en la tarjeta final?", a: "Un titular, la URL, una línea de contacto y la marca XOOMOTION." },
