@@ -578,7 +578,7 @@ function applyClose(lines: string[], input: DraftInput) {
     ? `了解${gap}${brand}，请访问 ${domain}。`
     : `Learn more about ${brand} at ${domain}.`;
   if (next.at(-1) === close) return next;
-  return [...next.filter((line) => !/dot com/i.test(line) || next.length === 1), close];
+  return [...next.filter((line) => !/dot com|xooer\.com/i.test(line) || next.length === 1), close];
 }
 
 async function extractFacts(input: DraftInput, key: string, model: string, usage: ScriptUsage) {

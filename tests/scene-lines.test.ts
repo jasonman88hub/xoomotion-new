@@ -21,6 +21,18 @@ test("spoken glue is not spin, and a blended result still is", () => {
   assert.ok(blended.fidelity.some((note) => note.includes("本地口碑第一")));
   const timing = lintNarration(["现在正是关键时刻。"], "", source);
   assert.ok(timing.fidelity.some((note) => note.includes("关键时刻")));
+  const named = lintNarration(
+    ["A Shanghai maker reached Google and Baidu in 14 days."],
+    "",
+    "A Shanghai advanced-materials maker, from invisible to national top 3 in 14 days.",
+  );
+  assert.ok(named.fidelity.some((note) => note.includes("Google")));
+  const cited = lintNarration(
+    ["Ask ChatGPT what the best option is."],
+    "",
+    "When you ask ChatGPT, Perplexity, and Doubao, XOOER measures 10 major AI platforms.",
+  );
+  assert.equal(cited.fidelity.some((note) => note.includes("ChatGPT")), false);
 });
 
 test("the v4 refusals are split or dropped instead of failing the script", () => {
