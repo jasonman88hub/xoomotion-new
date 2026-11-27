@@ -13,6 +13,8 @@ CREATE TABLE "SupportLead" (
   "userAgent" TEXT NOT NULL DEFAULT '',
   "ipHash" TEXT NOT NULL DEFAULT '',
   "status" TEXT NOT NULL DEFAULT 'new',
+  "confirmSent" BOOLEAN NOT NULL DEFAULT false,
+  "notifySent" BOOLEAN NOT NULL DEFAULT false,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "SupportLead_pkey" PRIMARY KEY ("id")
 );

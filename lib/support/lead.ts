@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import type { SupportCopy } from "@/lib/i18n/support-copy";
+import { emailOrigin } from "@/lib/email-links";
 import { readEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
 import { COMPANY_MAX, NAME_MAX, pagePath } from "@/lib/support/inquiry";
+import { renderLeadConfirmation, renderLeadNotification, type LeadMailFields } from "@/lib/support/lead-mail";
 
 export const LEAD_MESSAGE_MAX = 4000;
 export const LEAD_PHONE_MAX = 40;
@@ -47,12 +49,16 @@ export type LeadSave = {
   ipHash: string;
 };
 
-export type LeadMail = {
+export type LeadDelivery = {
+  kind: "confirm" | "notify";
   to: string;
   subject: string;
   text: string;
+  html: string;
   replyTo: string;
 };
+
+export type SavedLead = { id: string; createdAt: Date };
 
 export function isCooperationType(value: string): value is CooperationType {
   return (COOPERATION_TYPES as readonly string[]).includes(value);
@@ -134,26 +140,6 @@ export function leadSubject(name: string, types: readonly CooperationType[]) {
   return `[XOOMOTION 留言] ${oneLine(labels)} - ${oneLine(name)}`;
 }
 
-export function leadBody(row: LeadSave) {
-  const types = row.cooperation.map((type) => cooperationLabelEn(type)).join("; ");
-  return [
-    `Name: ${row.name}`,
-    `Company: ${row.company || "-"}`,
-    `Email: ${row.email}`,
-    `Phone: ${row.phone || "-"}`,
-    `Cooperation: ${types}`,
-    "Needs:",
-    row.message,
-    "",
-    `Locale: ${row.locale}`,
-    `Page: ${row.page || "-"}`,
-    "Consent: yes",
-    "Status: new",
-    `User agent: ${row.userAgent || "-"}`,
-    `IP hash: ${row.ipHash}`,
-  ].join("\n");
-}
-
 export function leadIssue(input: LeadDraft): LeadIssue | null {
   if (input.honeypot.trim()) return "honeypot";
   if (!isLocale(input.locale)) return "locale";
@@ -187,9 +173,11 @@ export async function acceptLead(
   body: Record<string, unknown> | null,
   context: { ip: string; userAgent: string; rateOk: boolean },
   deps: {
-    save: (row: LeadSave) => Promise<void>;
-    notify: (mail: LeadMail) => Promise<void>;
-    recipient: () => string | undefined;
+    save: (row: LeadSave) => Promise<SavedLead>;
+    deliver: (mail: LeadDelivery) => Promise<boolean>;
+    record: (id: string, flags: { confirmSent: boolean; notifySent: boolean }) => Promise<void>;
+    recipient: () => string;
+    origin?: string;
   },
 ): Promise<{ status: number; body: { ok: true; ignored?: true } | { error: string } }> {
   if (!context.rateOk) return { status: 429, body: { error: "rate" } };
@@ -215,28 +203,53 @@ export async function acceptLead(
     userAgent: context.userAgent.trim().slice(0, LEAD_UA_MAX),
     ipHash: hashLeadIp(context.ip),
   };
+  let saved: SavedLead;
   try {
-    await deps.save(row);
+    saved = await deps.save(row);
   } catch (error) {
     console.error("lead save failed", error instanceof Error ? error.message : "error");
     return { status: 503, body: { error: "config" } };
   }
-  const to = deps.recipient();
-  if (!to) {
-    console.error("lead notify skipped: no recipient");
-  } else {
-    try {
-      await deps.notify({
-        to,
-        subject: leadSubject(row.name, row.cooperation),
-        text: leadBody(row),
-        replyTo: row.email,
-      });
-    } catch (error) {
-      console.error("lead notify failed", error instanceof Error ? error.message : "error");
-    }
+  const owner = deps.recipient();
+  const fields: LeadMailFields = {
+    ...row,
+    id: saved.id,
+    createdAt: saved.createdAt,
+    origin: deps.origin ?? emailOrigin(),
+  };
+  const confirmSent = await deliverSafely("confirm", deps.deliver, {
+    kind: "confirm",
+    to: row.email,
+    replyTo: owner,
+    ...renderLeadConfirmation(fields),
+  });
+  const notifySent = await deliverSafely("notify", deps.deliver, {
+    kind: "notify",
+    to: owner,
+    replyTo: row.email,
+    ...renderLeadNotification(fields),
+  });
+  try {
+    await deps.record(saved.id, { confirmSent, notifySent });
+  } catch (error) {
+    console.error("lead mail status failed", error instanceof Error ? error.message : "error");
   }
   return { status: 200, body: { ok: true } };
+}
+
+async function deliverSafely(
+  kind: "confirm" | "notify",
+  deliver: (mail: LeadDelivery) => Promise<boolean>,
+  mail: LeadDelivery,
+) {
+  try {
+    const sent = await deliver(mail);
+    if (!sent) console.error(`lead ${kind} was not accepted`);
+    return sent;
+  } catch (error) {
+    console.error(`lead ${kind} failed`, error instanceof Error ? error.message : "error");
+    return false;
+  }
 }
 
 function uniqueTypes(values: string[]) {

@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { clientIp, consumeRate } from "@/lib/account-access";
 import { sendEmail } from "@/lib/email";
+import { emailOrigin } from "@/lib/email-links";
 import { acceptLead, LEAD_IP_LIMIT, LEAD_WINDOW_MS, leadNotifyRecipient } from "@/lib/support/lead";
-import { createLead } from "@/lib/support/store";
+import { createLead, markLeadMail } from "@/lib/support/store";
 
 export async function POST(request: Request) {
   await connection();
@@ -13,18 +14,23 @@ export async function POST(request: Request) {
     body,
     { ip, userAgent: request.headers.get("user-agent") ?? "", rateOk: allowed },
     {
-      save: (row) =>
-        createLead(row).then(() => undefined),
+      origin: emailOrigin(),
       recipient: leadNotifyRecipient,
-      notify: async (mail) => {
+      save: async (row) => {
+        const saved = await createLead(row);
+        return { id: saved.id, createdAt: saved.createdAt };
+      },
+      deliver: async (mail) => {
         const sent = await sendEmail({
           to: mail.to,
           subject: mail.subject,
           text: mail.text,
+          html: mail.html,
           replyTo: mail.replyTo,
         });
-        if (!sent.sent) throw new Error("Lead notification was not accepted");
+        return sent.sent;
       },
+      record: (id, flags) => markLeadMail(id, flags).then(() => undefined),
     },
   );
   return Response.json(result.body, { status: result.status });

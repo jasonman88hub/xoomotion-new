@@ -162,6 +162,13 @@ export async function createLead(input: {
   });
 }
 
+export async function markLeadMail(id: string, flags: { confirmSent: boolean; notifySent: boolean }) {
+  return required().supportLead.update({
+    where: { id },
+    data: flags,
+  });
+}
+
 export async function createInquiry(input: {
   name: string;
   email: string;
