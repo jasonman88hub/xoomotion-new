@@ -63,8 +63,8 @@ function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height 
   const text = xml(caption);
   const sx = (value: number) => Math.round((value * width) / WIDTH);
   const sy = (value: number) => Math.round((value * height) / HEIGHT);
-  void captionLift;
   const font = (value: number) => Math.max(14, sy(value));
+  const lift = Math.max(0, Math.round(captionLift));
   if (style === "friendly") {
     return `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
@@ -83,11 +83,14 @@ function frameSvg(style: NarrationStyle, caption: string, width = WIDTH, height 
   <text x="${sx(110)}" y="${sy(640)}" fill="#F8FAFC" font-family="Noto Serif CJK SC, DejaVu Serif, serif" font-size="${font(32)}">${text}</text>
 </svg>`;
   }
+  const barHeight = Math.max(36, sy(140));
+  const barTop = Math.max(0, height - barHeight - lift);
+  const mid = Math.round(width / 2);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect x="0" y="0" width="${width}" height="${Math.max(4, sy(8))}" fill="#2563EB"/>
-  <rect x="0" y="${sy(580)}" width="${width}" height="${sy(140)}" fill="#1E3A8A"/>
-  <text x="${sx(56)}" y="${sy(660)}" fill="#FFFFFF" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(34)}">${text}</text>
+  <rect x="0" y="${barTop}" width="${width}" height="${barHeight}" fill="#1E3A8A"/>
+  <text x="${mid}" y="${barTop + Math.round(barHeight * 0.62)}" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="${font(34)}">${text}</text>
 </svg>`;
 }
 

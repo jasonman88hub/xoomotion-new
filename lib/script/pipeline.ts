@@ -1,6 +1,7 @@
 import { coherenceProblems, sanitizeNarration, splitNarration } from "@/lib/script/coherence";
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { writeWithRepairs } from "@/lib/script/repair-pass";
+import { salvageNarration, shapeSceneLines } from "@/lib/script/scene-lines";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
 import { isFragment, lintNarration } from "@/lib/script/narration-lint";
@@ -113,7 +114,7 @@ export function scriptProblems(lines: string[], source: string, core: string, ma
 
 /** A beat a narrator would not say: a pasted headline, a dangling modifier, or a Latin "or" in Chinese. */
 export function speakabilityIssues(line: string) {
-  if (/dot com/i.test(line) && /了解|see\b/i.test(line)) return [];
+  if (/dot com/i.test(line) && /了解|请访问|learn more about|see\b/i.test(line)) return [];
   const issues: string[] = [];
   if (line.includes("·")) issues.push("middle dot");
   if (/\p{Script=Han}/u.test(line) && /\bor\b/i.test(line)) issues.push("Latin or");
@@ -125,6 +126,7 @@ export function speakabilityIssues(line: string) {
 
 function labelSentence(sentence: string) {
   const bare = sentence.replace(/[.!?。！？]+$/g, "").trim();
+  if (bare.includes("|")) return true;
   const han = [...bare].filter((char) => /\p{Script=Han}/u.test(char)).length;
   if (han >= 8) return false;
   const words = bare.split(/\s+/).filter(Boolean);
@@ -458,12 +460,21 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
     ];
   };
   const written = await writeWithRepairs(
-    (problems) => writeNarration(input, key, model, groups, problems, usage),
+    async (problems) => shapeSceneLines(await writeNarration(input, key, model, groups, problems, usage), input.language),
     judge,
     2,
   );
-  if (written.problems.length > 0) throw new ScriptRejectedError(written.problems);
-  return finish(input, applyClose(written.lines, input), model, usage, groups, usage.calls);
+  let lines = shapeSceneLines(written.lines, input.language);
+  if (written.problems.length > 0) lines = salvageNarration(lines, written.problems);
+  lines = applyClose(dropUnsourcedFileNames(lines, source), input);
+  if (scriptSeconds(lines) < band.targetMin) {
+    const longer = extendNarration(input.outline, input.language, lines, input.maxSeconds ?? 60);
+    if (scriptSeconds(longer) < band.targetMin) {
+      throw new ScriptTooThinError(Math.round(scriptSeconds(longer)), longer, longer, usage);
+    }
+    lines = longer;
+  }
+  return finish(input, lines, model, usage, groups, usage.calls);
 }
 
 function finish(input: DraftInput, lines: string[], model: string, usage: ScriptUsage, groups: Fact[][], repairs: number): ModelDraft {
@@ -517,21 +528,29 @@ export function extendNarration(
   language: DraftInput["language"],
   lines: string[],
   maxSeconds = 60,
+  /** Real audio is already short, so add a grounded line even when the estimate looks full. */
+  force = false,
 ) {
   const band = durationBand(maxSeconds);
   const source = sourceText(outline);
   const next = [...lines];
+  const start = scriptSeconds(next);
+  let added = 0;
   const sentences = source
     .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
     .map((sentence) => sentence.replace(/\s+/g, " ").trim())
     .filter((sentence) => sentence.length > 24);
   for (const sentence of sentences) {
-    if (scriptSeconds(next) >= band.targetMin) break;
-    const spoken = spokenFromQuote(sentence, language);
+    if (!force && scriptSeconds(next) >= band.targetMin) break;
+    if (force && added > 0 && scriptSeconds(next) >= start + 8) break;
+    if (force && added >= 2) break;
+    const spoken = shapeSceneLines([spokenFromQuote(sentence, language)], language)[0];
+    if (!spoken || spoken.includes("|")) continue;
     const key = compact(spoken).slice(0, 28);
     const covered = compact(next.join(" "));
     if (key.length < 12 || covered.includes(key)) continue;
     next.push(spoken);
+    added += 1;
   }
   const closed = next.length === lines.length ? lines : applyClose(next, { sourceType: "url", language, outline, maxSeconds });
   return closed.map((line) => sanitizeNarration(line, language));
@@ -558,6 +577,14 @@ function orderFacts(facts: Fact[]) {
   return [...ordered, ...ending];
 }
 
+export function dropUnsourcedFileNames(lines: string[], source: string) {
+  const hay = source.toLowerCase();
+  return lines.filter((line) => {
+    const fileName = line.match(/\S*\.(?:pptx|docx|pdf|ppt|doc|txt)\b/i)?.[0];
+    return !fileName || hay.includes(fileName.toLowerCase());
+  });
+}
+
 function applyClose(lines: string[], input: DraftInput) {
   const domain = spokenDomain(input.outline.url);
   const brand = brandName(input.outline);
@@ -568,7 +595,7 @@ function applyClose(lines: string[], input: DraftInput) {
     ? `了解${gap}${brand}，请访问 ${domain}。`
     : `Learn more about ${brand} at ${domain}.`;
   if (next.at(-1) === close) return next;
-  return [...next.filter((line) => !/dot com/i.test(line) || next.length === 1), close];
+  return [...next.filter((line) => !/dot com|xooer\.com/i.test(line) || next.length === 1), close];
 }
 
 async function extractFacts(input: DraftInput, key: string, model: string, usage: ScriptUsage) {
@@ -612,10 +639,13 @@ async function writeNarration(
     key,
     model,
     [
-      `Write the whole narration as ONE coherent spoken paragraph in ${input.language}. Return JSON {narration:string}.`,
-      "Shape it as a story: hook, problem, solution, how it works, proof, then the close.",
-      "Use a connector only where a person would. At most one sentence in three may start with one, never the same connector twice in a row, and never on the hook or the close.",
-      "Each sentence follows from the previous one by cause, contrast, or example.",
+      `Write ONE continuous narration in ${input.language} as JSON {"lines":["..."]}.`,
+      "Return 7 to 9 lines, not one line per fact and not one long paragraph. Together they should land near 60 to 70 seconds when spoken.",
+      "Each array item is one spoken sentence. English lines stay at or under 25 words. Chinese lines stay at or under 40 Chinese characters.",
+      "Order the story hook, problem, what the product does, how, one proof, then the close. Use at most one case study. Do not paste a page title or a line that contains a vertical bar.",
+      "The first line must stand on its own. Do not start it with That means, This means, or 这意味着.",
+      "Use a connector only where a person would. At most one line in three may start with one, never the same connector twice in a row, and never on the hook or the close.",
+      "Each line follows from the previous one by cause, contrast, or example.",
       zh ? "Close with 了解 BRAND，请访问 domain。" : "Close with Learn more about BRAND at domain.",
       "Do not invent a fact. Do not attach 无需信用卡 or no credit card to a noun the source does not use for it.",
       "XOO is pronounced Zoo. Do not end an English sentence with a Chinese full stop.",
@@ -624,12 +654,14 @@ async function writeNarration(
     JSON.stringify(groups.map((group) => group.map((fact) => ({ spoken: fact.spoken, quote: fact.quote })))),
     usage,
   );
-  const paragraph = typeof parsed.narration === "string"
-    ? parsed.narration
+  const lines = Array.isArray(parsed.lines)
+    ? parsed.lines.map(String)
     : Array.isArray(parsed.sentences)
-      ? parsed.sentences.map(String).join(" ")
-      : "";
-  return splitNarration(paragraph).map((line) => sanitizeNarration(line, input.language));
+      ? parsed.sentences.map(String)
+      : typeof parsed.narration === "string"
+        ? splitNarration(parsed.narration)
+        : [];
+  return lines.map((line) => sanitizeNarration(line, input.language));
 }
 
 async function complete(key: string, model: string, system: string, user: string, usage: ScriptUsage) {
@@ -663,5 +695,11 @@ async function complete(key: string, model: string, system: string, user: string
   usage.completionTokens += payload.usage?.completion_tokens ?? 0;
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("OpenAI returned an empty script");
-  return JSON.parse(content) as { facts?: Array<Record<string, unknown>>; sentences?: unknown[]; sentence?: unknown; narration?: unknown };
+  return JSON.parse(content) as {
+    facts?: Array<Record<string, unknown>>;
+    sentences?: unknown[];
+    sentence?: unknown;
+    narration?: unknown;
+    lines?: unknown[];
+  };
 }

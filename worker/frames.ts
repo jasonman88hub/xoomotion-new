@@ -7,6 +7,45 @@ import { wrapCaption } from "@/worker/line-break";
 export type Box = { x: number; y: number; width: number; height: number };
 export type FrameSize = { width: number; height: number };
 
+/** Centred caption plate. Equal side margins, and the bar sits above the corner logo. */
+export async function captionOverlayPng(caption: string, width: number, height: number, lift = 0) {
+  const margin = Math.round(width * 0.12);
+  const maxBar = width - margin * 2;
+  let fontSize = height > width ? 32 : 34;
+  const shown = caption
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 2);
+  const lines = shown.length > 0 ? shown : [""];
+  const widest = Math.max(...lines.map(captionUnits), 1);
+  while (fontSize > 18 && widest * fontSize + 80 > maxBar) fontSize -= 2;
+  const natural = widest * fontSize + 80;
+  const barWidth = Math.min(maxBar, Math.max(Math.round(width * 0.28), natural));
+  const barX = Math.round((width - barWidth) / 2);
+  const barHeight = 36 + lines.length * (fontSize + 16);
+  const barTop = Math.max(0, height - barHeight - Math.round(lift) - Math.round(height * 0.03));
+  const mid = Math.round(width / 2);
+  const text = lines
+    .map((line, index) => {
+      const y = barTop + 28 + fontSize + index * (fontSize + 12);
+      return `<text x="${mid}" y="${y}" text-anchor="middle" fill="#FFFFFF" font-family="${captionFontFamily}" font-size="${fontSize}">${xml(line)}</text>`;
+    })
+    .join("");
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  <rect x="${barX}" y="${barTop}" width="${barWidth}" height="${barHeight}" rx="12" fill="#1E3A8A"/>
+  ${text}
+</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+function captionUnits(text: string) {
+  let units = 0;
+  for (const char of text) units += /[A-Za-z0-9 .,'’]/.test(char) ? 0.58 : 1;
+  return units;
+}
+
 export async function frameScene(input: {
   png: Buffer;
   caption: string;
@@ -84,13 +123,18 @@ export async function logoEndCardPng(size: FrameSize, logoPng: Buffer) {
   const meta = await sharp(logo).metadata();
   const logoWidth = meta.width ?? maxWidth;
   const logoHeight = meta.height ?? maxHeight;
+  const wordSize = height > width ? 36 : 48;
   const left = Math.max(0, Math.round((width - logoWidth) / 2));
-  const top = Math.max(0, Math.round((height - logoHeight) / 2));
+  const top = Math.max(0, Math.round((height - logoHeight) / 2) - Math.round(wordSize * 0.8));
+  const word = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  <text x="${Math.round(width / 2)}" y="${top + logoHeight + Math.round(wordSize * 1.35)}" text-anchor="middle" fill="#f8fafc" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="${wordSize}" letter-spacing="8">XOOMOTION</text>
+</svg>`);
   const base = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#07111f"/>
 </svg>`);
-  return sharp(base).composite([{ input: logo, left, top }]).png().toBuffer();
+  return sharp(base).composite([{ input: logo, left, top }, { input: word, left: 0, top: 0 }]).png().toBuffer();
 }
 
 export async function madeWithPng(size: FrameSize) {

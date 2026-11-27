@@ -23,11 +23,14 @@ import { run } from "@/worker/exec";
 
 const voiceCache = new Map<string, string | null>();
 
+export type SpeechWord = { text: string; start: number; end: number };
+
 export async function synthesize(input: {
   text: string;
   language: VideoLanguage;
   outputBase: string;
   voice?: string | null;
+  speed?: number;
 }) {
   assertEspeakFallbackDisabledInProduction();
   const spoken = { ...input, text: speakForTts(input.text) };
@@ -43,12 +46,12 @@ export async function synthesize(input: {
     }
     const outputPath = `${spoken.outputBase}.mp3`;
     try {
-      await heygenSpeak({ ...spoken, outputPath, voiceId });
+      const words = await heygenSpeak({ ...spoken, outputPath, voiceId, speed: input.speed });
+      return { provider: "heygen" as const, path: outputPath, words };
     } catch (error) {
       const detail = error instanceof Error ? error.message : "HeyGen failed";
       throw new Error(`Premium voice failed (${detail}). This video was not delivered.`);
     }
-    return { provider: "heygen" as const, path: outputPath };
   }
   if (allowMachineVoice) return speakWithEspeak(spoken);
   throw new Error("Premium voice is unavailable: HeyGen credentials are missing. This video was not delivered.");
@@ -56,7 +59,7 @@ export async function synthesize(input: {
 
 function speakWithEspeak(spoken: { text: string; language: VideoLanguage; outputBase: string }) {
   const outputPath = `${spoken.outputBase}.wav`;
-  return espeak({ ...spoken, outputPath }).then(() => ({ provider: "espeak" as const, path: outputPath }));
+  return espeak({ ...spoken, outputPath }).then(() => ({ provider: "espeak" as const, path: outputPath, words: [] as SpeechWord[] }));
 }
 
 export async function resolveHeygenVoiceId(
@@ -120,18 +123,19 @@ async function fetchHeyGen(url: URL, init: RequestInit) {
   throw lastError ?? new Error("HeyGen voice list failed");
 }
 
-export function heygenSpeechBody(input: { text: string; language: VideoLanguage; voiceId: string; model: string }) {
+export function heygenSpeechBody(input: { text: string; language: VideoLanguage; voiceId: string; model: string; speed?: number }) {
+  const speed = input.speed ?? explainerTune.heygenSpeed;
   return {
     model: input.model,
     voice_id: input.voiceId,
     text: input.text,
     language: heygenLanguage(input.language),
-    speed: explainerTune.heygenSpeed,
+    speed: Math.min(0.95, Math.max(0.75, speed)),
     output_format: { encoding: "mp3", sample_rate_hertz: 44100, bitrate_bps: 128000 },
   };
 }
 
-async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string }) {
+async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string; speed?: number }) {
   const key = readEnv("HEYGEN_API_KEY");
   if (!key) throw new Error("HEYGEN_API_KEY is not set");
   const response = await fetch("https://api.heygen.com/v3/models/audio/tts", {
@@ -143,17 +147,38 @@ async function heygenSpeak(input: { text: string; language: VideoLanguage; outpu
         language: input.language,
         voiceId: input.voiceId,
         model: readEnv("HEYGEN_TTS_MODEL") ?? "heygen-voice-1-turbo-free",
+        speed: input.speed,
       }),
     ),
     signal: AbortSignal.timeout(60000),
   });
-  const payload = (await response.json()) as { data?: { audio_url?: string }; error?: { message?: string } };
-  if (!response.ok || !payload.data?.audio_url) {
+  const payload = (await response.json()) as { data?: Record<string, unknown>; error?: { message?: string } };
+  const audioUrl = typeof payload.data?.audio_url === "string" ? payload.data.audio_url : "";
+  if (!response.ok || !audioUrl) {
     throw new Error(payload.error?.message || `HeyGen TTS failed (${response.status})`);
   }
-  const audio = await fetch(payload.data.audio_url);
+  const audio = await fetch(audioUrl);
   if (!audio.ok) throw new Error(`HeyGen audio download failed (${audio.status})`);
   await writeFile(input.outputPath, Buffer.from(await audio.arrayBuffer()));
+  return readSpeechWords(payload.data);
+}
+
+function readSpeechWords(data: Record<string, unknown> | undefined): SpeechWord[] {
+  if (!data) return [];
+  const raw = data.words ?? data.word_timestamps ?? data.timestamps;
+  if (!Array.isArray(raw)) return [];
+  const words: SpeechWord[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const text = String(record.word ?? record.text ?? "").trim();
+    const start = Number(record.start ?? record.start_time ?? record.start_ms);
+    const end = Number(record.end ?? record.end_time ?? record.end_ms);
+    if (!text || !Number.isFinite(start) || !Number.isFinite(end)) continue;
+    const scale = start > 20 ? 0.001 : 1;
+    words.push({ text, start: start * scale, end: end * scale });
+  }
+  return words;
 }
 
 async function espeak(input: { text: string; language: VideoLanguage; outputPath: string }) {

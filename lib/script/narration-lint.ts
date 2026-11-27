@@ -126,6 +126,25 @@ function fidelityLine(line: string, index: number, source: string) {
   if (blended) notes.push(`Line ${index + 1} blends a result the source does not state as one claim ("${blended}"). Drop it.`);
   const drifted = qualifierDrift(line, source);
   if (drifted) notes.push(`Line ${index + 1} attaches "${drifted.qualifier}" to "${drifted.anchor}", which the source does not. Split them into separate sentences.`);
+  notes.push(...inventedNames(line, index, source));
+  return notes;
+}
+
+function inventedNames(line: string, index: number, source: string) {
+  if (!source.trim()) return [];
+  const sourceFold = source.toLowerCase();
+  const notes: string[] = [];
+  for (const name of ["百度", "谷歌", "LLM"]) {
+    if (line.includes(name) && !source.includes(name)) {
+      notes.push(`Line ${index + 1} names "${name}", which the source does not.`);
+    }
+  }
+  const names = line.match(/\b[A-Z][A-Za-z0-9]{2,}\b/g) ?? [];
+  for (const name of names) {
+    if (/^(The|This|Today|With|You|Your|Learn|For|Next|Then|So|And|But|Our|One|Ask|When|More)$/.test(name)) continue;
+    if (source.includes(name) || sourceFold.includes(name.toLowerCase())) continue;
+    notes.push(`Line ${index + 1} names "${name}", which the source does not.`);
+  }
   return notes;
 }
 
@@ -310,6 +329,16 @@ function vagueOpener(line: string, source: string) {
   return !mapsToSource(line, source);
 }
 
+/** Transitions are not claims. They must not be scored as spin. */
+function isSpokenGlue(clause: string) {
+  const bare = clause
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  return /^(for example|so|next|then|also|likewise|more importantly|比如|所以|接下来|然后|同样|更重要的是|关键是)$/.test(bare);
+}
+
 function mapsToSource(clause: string, source: string) {
   const number = clause.match(/\d+/)?.[0];
   if (number && source.includes(number)) return true;
@@ -334,6 +363,7 @@ function unmappedClause(line: string, index: number, source: string) {
   const clauses = line.split(/[，,；;]/).map((clause) => clause.trim()).filter((clause) => clause.length > 8);
   const notes: string[] = [];
   for (const clause of clauses) {
+    if (isSpokenGlue(clause)) continue;
     if (mapsToSource(clause, source)) continue;
     notes.push(`Line ${index + 1} has a clause that does not map to the source ("${clip(clause)}"). Drop the spin.`);
   }

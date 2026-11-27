@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { projectedCutSeconds } from "@/lib/duration";
-import { dropToFit, lineRole, measuredCutSeconds, type FitLine } from "@/lib/script/fit-audio";
+import { dropToFit, lineRole, measuredCutSeconds, rolesForLines, type FitLine } from "@/lib/script/fit-audio";
 
 const v3 = [
   "Be the Brand AI Recommends — Not Your Competitor.",
@@ -30,4 +30,37 @@ test("real audio that estimates at 65.6s and measures 80s drops low-priority lin
   assert.equal(dropped.has(v3.length - 1), false);
   assert.ok(dropped.size > 0);
   assert.ok(projectedCutSeconds(kept.reduce((sum, line) => sum + line.seconds, 0), kept.length) <= 70);
+});
+
+test("a long Chinese cut keeps the product explanation and drops the second case study", () => {
+  const lines = [
+    "让 AI 主动推荐你的品牌，而不是你的对手。",
+    "在零点击时代，越来越多用户在 AI 的回答里就结束了搜索。",
+    "XOOER 检测你在 10 大 AI 平台的可见度，并帮你成为它们引用的答案。",
+    "新一代 GEO 原生官网，为被 AI 引用而生。",
+    "这样，10 大 AI 引擎更容易读懂你、引用你、推荐你。",
+    "搜索正在消失，答案正在接管。",
+    "如果 AI 没提到你，你就在决策的第一步就被排除。",
+    "你可以选择自助平台，自主掌控、成本更低。",
+    "或者交给我们的专家团队全程托管。",
+    "一键发到自有站点与 18+ 外部渠道。",
+    "上海某新材料厂家，深耕电子新能源。",
+    "融入 XOOER GEO 后，14 天实现全国行业稳居前三。",
+    "另一家上海教育机构，专注小升初。",
+    "15 天内拿下本地 AI 搜索推荐首位。",
+    "了解 XOOER 数尔，请访问 xooer dot com。",
+  ];
+  const roles = rolesForLines(lines);
+  const equal = lines.map((narration, index) => ({ narration, seconds: 1, ...(roles[index] ?? { locked: false, priority: 3 }) }));
+  const overhead = measuredCutSeconds(equal) - lines.length;
+  const each = (120 - overhead) / lines.length;
+  const measured: FitLine[] = equal.map((line) => ({ ...line, seconds: each }));
+  const dropped = new Set(dropToFit(measured, 70));
+  const kept = lines.filter((_, index) => !dropped.has(index));
+  assert.equal(kept[0], lines[0]);
+  assert.equal(kept.at(-1), lines.at(-1));
+  assert.ok(kept.some((line) => line.includes("10 大 AI 平台")));
+  assert.equal(kept.some((line) => line.includes("15 天")), false);
+  assert.equal(kept.some((line) => line.includes("另一家")), false);
+  assert.ok(measuredCutSeconds(measured.filter((_, index) => !dropped.has(index))) <= 70);
 });

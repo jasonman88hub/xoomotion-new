@@ -354,11 +354,13 @@ function closeNarration(language: VideoLanguage, brand: string, domain: string) 
 
 export function scriptRuleFailure(script: VideoScript, outline: PageOutline) {
   const spoken = script.scenes.map((scene) => scene.narration).join(" ");
-  if (/\.(pptx|docx|pdf|ppt|doc|txt)\b/i.test(spoken)) return "The narration speaks a file name.";
+  const source = sourceText(outline);
+  const fileName = spoken.match(/\S*\.(?:pptx|docx|pdf|ppt|doc|txt)\b/i)?.[0];
+  if (fileName && !source.toLowerCase().includes(fileName.toLowerCase())) return "The narration speaks a file name.";
   if (/\b(invented here|fixture|source says|placeholder)\b/i.test(spoken)) return "The narration includes meta text.";
-  const source = sourceText(outline).replace(/,/g, "");
+  const numbersSource = source.replace(/,/g, "");
   const numbers = spoken.replace(/,/g, "").match(/\b\d{2,}\b/g) ?? [];
-  const invented = numbers.filter((number) => !source.includes(number));
+  const invented = numbers.filter((number) => !numbersSource.includes(number));
   if (invented.length > 0) return `The narration uses a number that is not in the source (${invented[0]}).`;
   return null;
 }
