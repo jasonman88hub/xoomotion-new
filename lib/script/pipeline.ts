@@ -1,8 +1,9 @@
-import { ensureCoherence } from "@/lib/script/coherence";
+import { coherenceProblems, sanitizeNarration, splitNarration } from "@/lib/script/coherence";
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
+import { writeWithRepairs } from "@/lib/script/repair-pass";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
 import { spokenDomain } from "@/lib/script/beats";
-import { isFragment, lintNarration, omitRestatements } from "@/lib/script/narration-lint";
+import { isFragment, lintNarration } from "@/lib/script/narration-lint";
 import type { DraftInput, VideoScript } from "@/lib/script/types";
 import type { ModelDraft } from "@/lib/script/openai";
 
@@ -91,20 +92,6 @@ export function outsideQuote(line: string, quote: string) {
     if (line.includes(claim) && !quoteCompact.includes(claim)) extras.push(claim);
   }
   return [...new Set(extras)];
-}
-
-function quoteProblems(lines: string[], groups: Fact[][]) {
-  const problems: string[] = [];
-  lines.forEach((line, index) => {
-    if (/dot com/i.test(line) && /了解|see\b/i.test(line)) return;
-    const quote = (groups[index] ?? []).map((fact) => fact.quote).join(" ");
-    if (!quote) return;
-    const extra = outsideQuote(line, quote);
-    if (extra.length > 0) problems.push(`Line ${index + 1} adds words not in its quote: ${extra.slice(0, 6).join(", ")}.`);
-    if (/周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line)) problems.push(`Line ${index + 1} drops 周浦 from the proof.`);
-    if (/(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line)) problems.push(`Line ${index + 1} drops 14 days.`);
-  });
-  return problems;
 }
 
 /** Problems that mean the script must not be returned. */
@@ -305,23 +292,6 @@ function groupFacts(facts: Fact[]) {
   return groups;
 }
 
-function dropRepeatedCounts(lines: string[], groups: Fact[][]) {
-  const seen = new Set<string>();
-  const keptLines: string[] = [];
-  const keptGroups: Fact[][] = [];
-  lines.forEach((line, index) => {
-    const count = line.match(/(\d+)\s*(?:大|个|major)?\s*(?:ai|平台|platform|模型|model)/i);
-    if (count && index !== lines.length - 1) {
-      const key = count[1] ?? "";
-      if (seen.has(key)) return;
-      seen.add(key);
-    }
-    keptLines.push(line);
-    keptGroups.push(groups[index] ?? []);
-  });
-  return { lines: keptLines, groups: keptGroups };
-}
-
 function capHan(text: string, max = 38) {
   const chars = [...text];
   let han = 0;
@@ -342,7 +312,7 @@ function spokenFromQuote(quote: string, language: string) {
   if (proof) return proof;
   const zh = language.startsWith("zh");
   if (/free audit|免费审计/i.test(quote) && /no credit card|无需信用卡/i.test(quote) && !/site builder|自建站/i.test(quote)) {
-    return zh ? "这次审计是免费的，而且无需信用卡。" : "The audit is free, with no credit card.";
+    return zh ? "你可以先做免费审计。无需信用卡。" : "The audit is free. No credit card is required.";
   }
   if (/10 major|10 大/.test(quote) && /chatgpt/i.test(quote)) {
     return zh
@@ -368,40 +338,6 @@ function spokenFromQuote(quote: string, language: string) {
   if (zh) return capHan((/[。！？]$/.test(text) ? text : `${text}。`).replace(/\bor\b/gi, "，"));
   const ended = /[.!?]$/.test(text) ? text : `${text}.`;
   return ended.charAt(0).toUpperCase() + ended.slice(1);
-}
-
-function groundLines(lines: string[], groups: Fact[][], language: string) {
-  return lines.map((line, index) => {
-    const quote = (groups[index] ?? []).map((fact) => fact.quote).join(" ");
-    if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
-    return spokenFromQuote(quote, language);
-  });
-}
-
-function clampLine(line: string, quote: string, language: string) {
-  if (!quote || (/dot com/i.test(line) && /了解|see\b/i.test(line))) return line;
-  const extra = outsideQuote(line, quote);
-  const missingZhoupu = /周浦|zhoupu/i.test(quote) && !/周浦|zhoupu/i.test(line);
-  const missingFourteen = /(?:\b14\b|14\s*天)/.test(quote) && !/14/.test(line);
-  if (extra.length === 0 && !missingZhoupu && !missingFourteen) return line;
-  const faithful = quote.replace(/\s+/g, " ").trim();
-  if (language.startsWith("zh")) return faithful.endsWith("。") ? faithful : `${faithful}。`;
-  return /[.!?]$/.test(faithful) ? faithful : `${faithful}.`;
-}
-
-function excessIndex(lines: string[], groups: Fact[][]) {
-  let drop = -1;
-  let rank = -1;
-  lines.forEach((line, index) => {
-    if (index === 0 || index === lines.length - 1 || /14|15|周浦|zhoupu/i.test(line)) return;
-    const factRank = Math.min(...(groups[index] ?? []).map((fact) => coverageRank(fact)), 9);
-    if (factRank <= 6 || factRank < rank) return;
-    if (factRank > rank || line.length > (lines[drop]?.length ?? 0)) {
-      rank = factRank;
-      drop = index;
-    }
-  });
-  return drop;
 }
 
 function addContext(facts: Fact[], source: string, maxSeconds: number) {
@@ -508,79 +444,30 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
       usage,
     );
   }
-  let groups = groupFacts(ordered);
-  let lines = await writeBeats(input, key, model, groups, usage);
-  lines = groundLines(lines, groups, input.language);
-  lines = applyClose(lines, input);
-  while (scriptSeconds(lines) > band.allowedMax && lines.length > 6) {
-    const drop = excessIndex(lines, groups);
-    if (drop < 0) break;
-    lines.splice(drop, 1);
-    groups.splice(drop, 1);
-  }
-  lines = applyClose(lines, input);
-  for (let round = 0; round < 3; round += 1) {
-    const problems = [
-      ...scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60),
-      ...quoteProblems(lines, groups),
+  const groups = groupFacts(ordered);
+  const core = classifyCopy(input.outline).coreMessage;
+  const judge = (spoken: string[]) => {
+    const lint = lintNarration(spoken, core, source);
+    return [
+      ...lint.duplicates,
+      ...lint.cliches,
+      ...lint.fidelity,
+      ...lint.clarity,
+      ...coherenceProblems(spoken, input.language),
+      ...spoken.flatMap((line, index) => speakabilityIssues(line).map((issue) => `Line ${index + 1} is not spoken narration: ${issue}.`)),
     ];
-    const failing = new Set(failingIndexes(lines, source, classifyCopy(input.outline).coreMessage));
-    for (const problem of problems) {
-      const match = problem.match(/Line (\d+)/);
-      if (match) failing.add(Number(match[1]) - 1);
-    }
-    const failingList = [...failing];
-    if (problems.length === 0) {
-      return finish(input, lines, model, usage, groups, round);
-    }
-    if (problems.some((problem) => /over the/.test(problem)) && lines.length > 6) {
-      const drop = excessIndex(lines, groups);
-      if (drop < 0) break;
-      lines.splice(drop, 1);
-      groups.splice(drop, 1);
-      lines = applyClose(lines, input);
-      continue;
-    }
-    if (failingList.length === 0 || round === 2) break;
-    for (const index of failingList) {
-      if (index === lines.length - 1 && spokenDomain(input.outline.url)) continue;
-      const fact = groups[index] ?? ordered[index];
-      if (!fact) continue;
-      const problem = problems.find((item) => item.includes(`Line ${index + 1}`)) ?? problems[0] ?? "Rewrite this beat.";
-      const next = await repairBeat(input, key, model, fact, lines[index] ?? "", problem, usage);
-      if (next) lines[index] = next;
-    }
-    lines = groundLines(lines, groups, input.language);
-    lines = applyClose(lines, input);
-  }
-  const omitted = omitRestatements(lines);
-  const aligned: Fact[][] = [];
-  let cursor = 0;
-  for (const line of omitted.lines) {
-    const found = lines.findIndex((item, index) => index >= cursor && item === line);
-    cursor = found + 1;
-    aligned.push(groups[found] ?? []);
-  }
-  lines = omitted.lines;
-  groups = aligned;
-  const kept = dropRepeatedCounts(lines, groups);
-  lines = kept.lines;
-  groups = kept.groups;
-  lines = lines.map((line, index) => clampLine(line, (groups[index] ?? []).map((fact) => fact.quote).join(" "), input.language));
-  lines = lines.map((line, index) => faithfulProof((groups[index] ?? []).map((fact) => fact.quote).join(" "), input.language) ?? line);
-  lines = applyClose(lines, input);
-  const finalProblems = [
-    ...scriptProblems(lines, source, classifyCopy(input.outline).coreMessage, input.maxSeconds ?? 60),
-    ...quoteProblems(lines, groups),
-  ];
-  if (finalProblems.some((problem) => /under the/.test(problem))) {
-    throw new ScriptTooThinError(Math.round(scriptSeconds(lines)), ordered.map((fact) => fact.quote), lines);
-  }
-  throw new ScriptRejectedError(finalProblems.length > 0 ? finalProblems : ["The script failed a check."]);
+  };
+  const written = await writeWithRepairs(
+    (problems) => writeNarration(input, key, model, groups, problems, usage),
+    judge,
+    2,
+  );
+  if (written.problems.length > 0) throw new ScriptRejectedError(written.problems);
+  return finish(input, applyClose(written.lines, input), model, usage, groups, usage.calls);
 }
 
 function finish(input: DraftInput, lines: string[], model: string, usage: ScriptUsage, groups: Fact[][], repairs: number): ModelDraft {
-  const spoken = ensureCoherence(lines, input.language);
+  const spoken = lines.map((line) => sanitizeNarration(line, input.language));
   const script: VideoScript = {
     title: brandName(input.outline) || input.outline.title || "XOOMOTION",
     language: input.language,
@@ -646,8 +533,8 @@ export function extendNarration(
     if (key.length < 12 || covered.includes(key)) continue;
     next.push(spoken);
   }
-  if (next.length === lines.length) return ensureCoherence(lines, language);
-  return ensureCoherence(applyClose(next, { sourceType: "url", language, outline, maxSeconds }), language);
+  const closed = next.length === lines.length ? lines : applyClose(next, { sourceType: "url", language, outline, maxSeconds });
+  return closed.map((line) => sanitizeNarration(line, language));
 }
 
 /** Narration the website pipeline speaks after grounding, without a model call. */
@@ -655,7 +542,7 @@ export function groundedNarration(outline: DraftInput["outline"], language: Draf
   const source = sourceText(outline);
   const facts = selectFacts(supplementFacts([], source));
   const lines = groupFacts(facts).map((group) => spokenFromQuote(group.map((fact) => fact.quote).join(" "), language));
-  return ensureCoherence(applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds }), language);
+  return applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds }).map((line) => sanitizeNarration(line, language));
 }
 
 function orderFacts(facts: Fact[]) {
@@ -677,26 +564,11 @@ function applyClose(lines: string[], input: DraftInput) {
   const next = lines.filter((line) => line.trim());
   if (!domain || !brand) return next;
   const gap = input.language.startsWith("zh") && /^[A-Za-z]/.test(brand) ? " " : "";
-  const close = input.language.startsWith("zh") ? `了解${gap}${brand}，${domain}。` : `See ${brand} at ${domain}.`;
+  const close = input.language.startsWith("zh")
+    ? `了解${gap}${brand}，请访问 ${domain}。`
+    : `Learn more about ${brand} at ${domain}.`;
   if (next.at(-1) === close) return next;
   return [...next.filter((line) => !/dot com/i.test(line) || next.length === 1), close];
-}
-
-function failingIndexes(lines: string[], source: string, core: string) {
-  const lint = lintNarration(lines, core, source);
-  const indexes = new Set<number>();
-  for (const note of [...lint.duplicates, ...lint.fidelity, ...lint.clarity, ...lint.cliches]) {
-    const match = note.match(/Line (\d+)/g);
-    if (!match) continue;
-    for (const item of match) {
-      const index = Number(item.replace(/\D/g, "")) - 1;
-      if (index >= 0) indexes.add(index);
-    }
-  }
-  lines.forEach((line, index) => {
-    if (isFragment(line)) indexes.add(index);
-  });
-  return [...indexes];
 }
 
 async function extractFacts(input: DraftInput, key: string, model: string, usage: ScriptUsage) {
@@ -727,49 +599,37 @@ async function extractFacts(input: DraftInput, key: string, model: string, usage
     .filter((fact) => fact.spoken && fact.quote);
 }
 
-async function writeBeats(input: DraftInput, key: string, model: string, groups: Fact[][], usage: ScriptUsage) {
-  const cjk = input.language.startsWith("zh") || input.language === "ja" || input.language === "ko";
-  const budget = groups.length >= 8 ? (cjk ? "about 30 Chinese characters" : "about 19 words") : cjk ? "about 28 Chinese characters" : "about 18 words";
+async function writeNarration(
+  input: DraftInput,
+  key: string,
+  model: string,
+  groups: Fact[][],
+  problems: string[],
+  usage: ScriptUsage,
+) {
+  const zh = input.language.startsWith("zh");
   const parsed = await complete(
     key,
     model,
     [
-      `Write one narrator sentence in ${input.language} per beat, in order. Return JSON {sentences:string[]}.`,
-      "The sentences are one spoken explainer: hook, problem, solution, how it works, proof, then the close.",
-      "Each sentence after the first starts with a spoken transition such as So, Next, More importantly, or For example. In Chinese use 所以, 接下来, 更重要的是, or 比如.",
-      "Do not leave a telegraphic fragment such as 免费审计，无需信用卡 standing alone.",
-      "Do not stack two case studies. Lead into the first with 比如 or For example, and connect the next with 同样 or Likewise.",
-      "XOO names are pronounced Zoo. Do not invent a fact that is not in the beat.",
-      `Each sentence is ${budget}, with a subject, and may use one or both facts in that beat.`,
-      "Do not read a list such as The second step is Strategy. Say what the page says that step does.",
-      "The first sentence must use the first beat, which is the page's problem: competitors get recommended while this brand is left out. Do not open on the free audit.",
-      "Every adjective, adverb, and claim word must already appear in that beat's quote. Do not add risk-free, tailored, optimal, quickly, 快速, locally, or search engines when the quote says AI engines.",
-      "Do not merge 14 days with 15 or 30. Keep 14 days with national top 3, and 15 days with 周浦口碑第一. Do not attach free or no credit card to the site builder.",
-      "Do not write 本可用于患者服务, 简化了操作流程, making your brand visible, or as tested across.",
-    ].join(" "),
+      `Write the whole narration as ONE coherent spoken paragraph in ${input.language}. Return JSON {narration:string}.`,
+      "Shape it as a story: hook, problem, solution, how it works, proof, then the close.",
+      "Use a connector only where a person would. At most one sentence in three may start with one, never the same connector twice in a row, and never on the hook or the close.",
+      "Each sentence follows from the previous one by cause, contrast, or example.",
+      zh ? "Close with 了解 BRAND，请访问 domain。" : "Close with Learn more about BRAND at domain.",
+      "Do not invent a fact. Do not attach 无需信用卡 or no credit card to a noun the source does not use for it.",
+      "XOO is pronounced Zoo. Do not end an English sentence with a Chinese full stop.",
+      problems.length > 0 ? `Fix these exact issues and rewrite the paragraph: ${problems.join(" ")}` : "",
+    ].filter((line) => line.length > 0).join(" "),
     JSON.stringify(groups.map((group) => group.map((fact) => ({ spoken: fact.spoken, quote: fact.quote })))),
     usage,
   );
-  const sentences = Array.isArray(parsed.sentences) ? parsed.sentences.map(String) : [];
-  if (sentences.length === groups.length && sentences.every((line) => line.trim())) return sentences;
-  const written: string[] = [];
-  for (const group of groups) {
-    const one = await repairBeat(input, key, model, group, "", "Write the sentence.", usage);
-    written.push(one || group.map((fact) => fact.spoken).join(" "));
-  }
-  return written;
-}
-
-async function repairBeat(input: DraftInput, key: string, model: string, facts: Fact | Fact[], current: string, problem: string, usage: ScriptUsage) {
-  const parsed = await complete(
-    key,
-    model,
-    `Rewrite one ${input.language} sentence. Return JSON {sentence:string}. Use only these facts. A complete narrator sentence with a subject. No spin, no list label, and no second number.`,
-    JSON.stringify({ problem, current, facts }),
-    usage,
-  );
-  const sentence = typeof parsed.sentence === "string" ? parsed.sentence.trim() : "";
-  return sentence;
+  const paragraph = typeof parsed.narration === "string"
+    ? parsed.narration
+    : Array.isArray(parsed.sentences)
+      ? parsed.sentences.map(String).join(" ")
+      : "";
+  return splitNarration(paragraph).map((line) => sanitizeNarration(line, input.language));
 }
 
 async function complete(key: string, model: string, system: string, user: string, usage: ScriptUsage) {
@@ -803,5 +663,5 @@ async function complete(key: string, model: string, system: string, user: string
   usage.completionTokens += payload.usage?.completion_tokens ?? 0;
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("OpenAI returned an empty script");
-  return JSON.parse(content) as { facts?: Array<Record<string, unknown>>; sentences?: unknown[]; sentence?: unknown };
+  return JSON.parse(content) as { facts?: Array<Record<string, unknown>>; sentences?: unknown[]; sentence?: unknown; narration?: unknown };
 }

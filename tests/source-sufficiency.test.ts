@@ -40,16 +40,15 @@ const howto: PageOutline = {
   ],
 };
 
-test("a slowed read lets the pitch clear 60 seconds, and the how-to still cannot", () => {
-  const pitched = outlineSufficiency(pitch, 60);
-  const guided = outlineSufficiency(howto, 60);
-  assert.equal(pitched.floor, 60);
-  assert.equal(pitched.enough, true);
-  assert.ok(pitched.seconds < 70);
-  assert.equal(guided.enough, false);
-  assert.ok(guided.seconds < 60);
-  assert.equal(outlineSufficiency(pitch, 90).enough, false);
-  assert.equal(outlineSufficiency(howto, 90).enough, false);
+test("the calibrated pace lets a short deck clear 60 seconds and still miss 90", () => {
+  for (const outline of [pitch, howto]) {
+    const standard = outlineSufficiency(outline, 60);
+    const long = outlineSufficiency(outline, 90);
+    assert.equal(standard.floor, 60);
+    assert.equal(standard.enough, true);
+    assert.equal(long.floor, 90);
+    assert.equal(long.enough, false);
+  }
 });
 
 test("xooer.com can fill a 60-second and a 90-second video", async () => {

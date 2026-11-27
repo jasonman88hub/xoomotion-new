@@ -2,59 +2,41 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import sharp from "sharp";
-import { assessDelivery } from "@/lib/delivery-qa";
 import { explainerTune, narrationTailSeconds } from "@/lib/explainer-tune";
-import { coherenceProblems, connectNarration, ensureCoherence } from "@/lib/script/coherence";
+import { coherenceProblems, sanitizeNarration } from "@/lib/script/coherence";
 import { heygenSpeechBody } from "@/worker/tts";
 import { logoEndCardPng } from "@/worker/frames";
 
-const zhList = [
-  "让 AI 主动推荐你的品牌，而不是你的对手。",
-  "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。",
-  "免费审计，无需信用卡。",
-  "问 ChatGPT、Perplexity、豆包，XOOER 检测你在 10 大 AI 平台的可见度。",
-  "AI 自建站是为被 AI 引用而生的新一代 GEO 原生官网。",
-  "用自助平台，自主掌控、成本更低。交给我们专家团队全程托管，省心省力、结果确定。",
-  "一键发到自有站点与 18+ 外部渠道，URL 全程留痕。",
-  "上海某新材料厂家，14 天，从 AI 世界查无此人到全国前三。",
-  "深耕上海周浦的升学辅导机构，15 天，从 AI 世界查无此人到周浦口碑第一。",
-  "了解 XOOER 数尔，xooer dot com。",
+const v3English = [
+  "Be the Brand AI Recommends — Not Your Competitor.",
+  "So, in the zero-click era, more and more searches end inside the AI's answer, and users never click through to your website.",
+  "Next, the audit is free, with no credit card.",
+  "Next, when you ask ChatGPT, Perplexity, and Doubao what the best option is, XOOER measures your visibility across 10 major AI platforms.",
+  "More importantly, the AI Site Builder is for GEO-native websites, a new generation of websites built to get cited.",
+  "Then, you can have full control at lower cost with the self-serve platform, or worry-free with predictable results, fully managed by our expert team.。",
+  "Then, one click to your own site and 18+ channels, every URL tracked.。",
+  "For example, a Shanghai advanced-materials maker of PPS specialty films for new-energy, aerospace and hydrogen, from invisible to national top 3 in 14 days.",
+  "So, see XOOER at xooer dot com.",
 ];
 
-test("a list of facts is rewritten once into a connected explainer", () => {
-  assert.ok(coherenceProblems(zhList, "zh-CN").length > 0);
-  const woven = connectNarration(zhList, "zh-CN");
-  assert.deepEqual(coherenceProblems(woven, "zh-CN"), []);
-  assert.equal(ensureCoherence(woven, "zh-CN").join("\n"), woven.join("\n"));
-  assert.match(woven[0] ?? "", /^让 AI/);
-  assert.match(woven.join("\n"), /这次审计是免费的，而且无需信用卡/);
-  assert.match(woven.join("\n"), /比如，上海某新材料厂家/);
-  assert.match(woven.join("\n"), /同样，深耕上海周浦/);
-  assert.match(woven.at(-1) ?? "", /了解 XOOER/);
-  assert.match(woven.at(-1) ?? "", /dot com/);
-  assert.equal(woven.join("").includes("30"), false);
-  const gate = assessDelivery({
-    ttsProvider: "heygen",
-    tier: "pack1",
-    outputs: [{ durationSec: 65, loudnessLufs: -14 }],
-    blockedFrames: 0,
-    musicRequired: true,
-    musicPresent: true,
-    narration: zhList,
-    language: "zh-CN",
-  });
-  assert.equal(gate.ok, false);
-  const passed = assessDelivery({
-    ttsProvider: "heygen",
-    tier: "pack1",
-    outputs: [{ durationSec: 65, loudnessLufs: -14 }],
-    blockedFrames: 0,
-    musicRequired: true,
-    musicPresent: true,
-    narration: woven,
-    language: "zh-CN",
-  });
-  assert.equal(passed.ok, true);
+const natural = [
+  "AI recommends your competitor while your brand stays out of the answer.",
+  "In the zero-click era, the search ends inside that answer, and the visitor never reaches your site.",
+  "XOOER starts with a free audit, and you do not need a credit card.",
+  "Ask ChatGPT, Perplexity, or Doubao, and XOOER measures your visibility across 10 major AI platforms.",
+  "The AI Site Builder makes a GEO-native website that those answers can cite.",
+  "For example, a Shanghai materials maker reached the national top 3 in 14 days.",
+  "Learn more about XOOER at xooer dot com.",
+];
+
+test("the v3 English script fails for connector stuffing, and a spoken paragraph does not", () => {
+  const stuffed = coherenceProblems(v3English, "en");
+  assert.ok(stuffed.some((problem) => /connector/.test(problem)));
+  assert.ok(stuffed.some((problem) => /repeats the connector/.test(problem)));
+  assert.ok(stuffed.some((problem) => /Chinese full stop/.test(problem)));
+  assert.ok(stuffed.some((problem) => /close/.test(problem)));
+  assert.deepEqual(coherenceProblems(natural, "en"), []);
+  assert.equal(sanitizeNarration("Then, one click to your own site.。", "en"), "Then, one click to your own site.");
 });
 
 test("HeyGen is asked to speak at the slower natural speed", () => {
