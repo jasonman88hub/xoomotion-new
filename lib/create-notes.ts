@@ -23,7 +23,7 @@ const en: Record<CreateTier, CreateCopy> = {
   pack1: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
     notes: {
-      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "Up to 60 seconds"],
+      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "60–70 seconds"],
       style: ["Professional", "Friendly and Storytelling are locked"],
       voice: ["Female", "Male"],
       language: ["English", "Simplified Chinese", "Other languages are locked"],
@@ -46,7 +46,7 @@ const en: Record<CreateTier, CreateCopy> = {
   pack3: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
     notes: {
-      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "Up to 60 seconds"],
+      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "60–70 seconds"],
       style: ["Professional", "Friendly", "Storytelling"],
       voice: ["Young man", "Young woman", "Deep male", "Mature female", "Play a sample before the video is made"],
       language: ["English", "Simplified Chinese", "Japanese", "Korean", "Spanish", "The other languages need the $59.90 pack"],
@@ -69,7 +69,7 @@ const en: Record<CreateTier, CreateCopy> = {
   pack6: {
     titles: { source: "Source", style: "Style", voice: "Voice", language: "Language", music: "Background music" },
     notes: {
-      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "Up to 90 seconds"],
+      source: ["Website URL, PowerPoint/PDF, or Word", "One language for the video", "90–120 seconds"],
       style: ["Professional", "Friendly", "Storytelling"],
       voice: ["Young man", "Young woman", "Deep male", "Mature female", "Play a sample before the video is made"],
       language: ["All 12 languages"],
@@ -95,7 +95,7 @@ const zh: Record<CreateTier, CreateCopy> = {
   pack1: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
     notes: {
-      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "最长 60 秒"],
+      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "60–70 秒"],
       style: ["专业", "亲和和讲故事已锁定"],
       voice: ["女声", "男声"],
       language: ["英语", "简体中文", "其他语言已锁定"],
@@ -118,7 +118,7 @@ const zh: Record<CreateTier, CreateCopy> = {
   pack3: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
     notes: {
-      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "最长 60 秒"],
+      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "60–70 秒"],
       style: ["专业", "亲和", "讲故事"],
       voice: ["青年男声", "青年女声", "低沉男声", "成熟女声", "制作前可试听"],
       language: ["英语", "简体中文", "日语", "韩语", "西班牙语", "其余语言需要 $59.90 额度包"],
@@ -141,7 +141,7 @@ const zh: Record<CreateTier, CreateCopy> = {
   pack6: {
     titles: { source: "来源", style: "风格", voice: "声音", language: "语言", music: "背景音乐" },
     notes: {
-      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "最长 90 秒"],
+      source: ["网站网址、PowerPoint/PDF 或 Word", "一条视频一种语言", "90–120 秒"],
       style: ["专业", "亲和", "讲故事"],
       voice: ["青年男声", "青年女声", "低沉男声", "成熟女声", "制作前可试听"],
       language: ["全部 12 种语言"],
@@ -163,6 +163,80 @@ const zh: Record<CreateTier, CreateCopy> = {
   },
 };
 
+const zhTW: Record<CreateTier, CreateCopy> = {
+  pack1: {
+    titles: { source: "來源", style: "風格", voice: "聲音", language: "語言", music: "背景音樂" },
+    notes: {
+      source: ["網站網址、PowerPoint/PDF 或 Word", "一支影片一種語言", "60–70 秒"],
+      style: ["專業", "親和和講故事已鎖定"],
+      voice: ["女聲", "男聲"],
+      language: ["英語", "簡體中文", "其他語言已鎖定"],
+      music: ["隨機（自動），或 2 首科技", "溫暖和商務已鎖定"],
+    },
+    summary: "這支影片",
+    style: "風格",
+    voice: "聲音",
+    language: "語言",
+    music: "音樂",
+    credits: "剩餘影片",
+    generate: "生成",
+    perks: ["只出一種畫幅：16:9 或 9:16", "自動字幕檔 SRT", "含 XOOMOTION 片尾"],
+    aspectTitle: "畫幅",
+    aspectBoth: "$24.90 和 $59.90 會同時給出橫式和直式。",
+    aspectOne: "這個額度包只出一種畫幅。請選擇橫式或直式。",
+    brandTitle: "品牌",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 額度包。",
+  },
+  pack3: {
+    titles: { source: "來源", style: "風格", voice: "聲音", language: "語言", music: "背景音樂" },
+    notes: {
+      source: ["網站網址、PowerPoint/PDF 或 Word", "一支影片一種語言", "60–70 秒"],
+      style: ["專業", "親和", "講故事"],
+      voice: ["青年男聲", "青年女聲", "低沉男聲", "成熟女聲", "製作前可試聽"],
+      language: ["英語", "簡體中文", "日語", "韓語", "西班牙語", "其餘語言需要 $59.90 額度包"],
+      music: ["隨機（自動）", "2 首科技", "2 首溫暖", "商務需要 $59.90 額度包"],
+    },
+    summary: "這支影片",
+    style: "風格",
+    voice: "聲音",
+    language: "語言",
+    music: "音樂",
+    credits: "剩餘影片",
+    generate: "生成",
+    perks: ["橫式+直式同時出", "自動字幕檔 SRT", "免費重做一次", "無浮水印片尾"],
+    aspectTitle: "畫幅",
+    aspectBoth: "橫式 16:9 和直式 9:16 會一起交付。",
+    aspectOne: "這個額度包只出一種畫幅。",
+    brandTitle: "品牌",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 額度包。",
+  },
+  pack6: {
+    titles: { source: "來源", style: "風格", voice: "聲音", language: "語言", music: "背景音樂" },
+    notes: {
+      source: ["網站網址、PowerPoint/PDF 或 Word", "一支影片一種語言", "90–120 秒"],
+      style: ["專業", "親和", "講故事"],
+      voice: ["青年男聲", "青年女聲", "低沉男聲", "成熟女聲", "製作前可試聽"],
+      language: ["全部 12 種語言"],
+      music: ["隨機（自動）", "2 首科技", "2 首溫暖", "2 首商務"],
+    },
+    summary: "這支影片",
+    style: "風格",
+    voice: "聲音",
+    language: "語言",
+    music: "音樂",
+    credits: "剩餘影片",
+    generate: "生成",
+    perks: ["橫式+直式同時出", "自動字幕檔 SRT", "免費重做一次", "無浮水印片尾", "上傳自己的 Logo 和品牌色"],
+    aspectTitle: "畫幅",
+    aspectBoth: "橫式 16:9 和直式 9:16 會一起交付。",
+    aspectOne: "這個額度包只出一種畫幅。",
+    brandTitle: "品牌",
+    brandLocked: "右下角白色底托上的 Logo 和品牌色需要 $59.90 額度包。",
+  },
+};
+
 export function createCopy(locale: string, tier: CreateTier): CreateCopy {
-  return (locale === "zh-CN" ? zh : en)[tier];
+  if (locale === "zh-CN") return zh[tier];
+  if (locale === "zh-TW") return zhTW[tier];
+  return en[tier];
 }

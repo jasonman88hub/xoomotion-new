@@ -16,6 +16,7 @@ import { isAdmin } from "@/lib/roles";
 import { formatMoney, pricing } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { publishCopy } from "@/lib/publish-flow";
+import { getCreditAccess } from "@/lib/tiers";
 import { accountUsage, usageTotal } from "@/lib/usage";
 
 export default function DashboardPage({
@@ -56,6 +57,7 @@ async function Dashboard({
     prisma.event.findMany({ where: { userId: user.id, type: "download" }, select: { jobId: true } }),
   ]);
   const visibleJobs = sourceFilter ? jobs.filter((job) => sourceKind(job) === sourceFilter) : jobs;
+  const access = await getCreditAccess(user.id, user.credits);
   const usage = accountUsage({ credits: user.credits, orders, jobs, ledger });
   const total = usageTotal(usage);
   const usedWidth = total === 0 ? 0 : Math.min(100, Math.round((usage.used / total) * 100));
@@ -80,21 +82,30 @@ async function Dashboard({
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
         {dictionary.office.greeting.replace("{name}", name)}
       </h1>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+      <article className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 md:hidden">
+        <p className="font-display text-4xl font-semibold text-[#2563EB]">{usage.remaining}</p>
+        <p className="mt-1 text-sm font-semibold text-slate-900">{dictionary.office.creditsRemaining}</p>
+        <p className="mt-1 text-sm text-slate-600">{access.maxSeconds >= 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}</p>
+      </article>
+      <div className="mt-4 hidden grid-cols-2 gap-2 sm:grid-cols-3 md:grid xl:grid-cols-5">
         <Stat label={dictionary.office.creditsBought} value={String(usage.bought)} />
         <Stat label={dictionary.office.creditsUsed} value={String(usage.used)} />
         <Stat label={dictionary.office.creditsRemaining} value={String(usage.remaining)} />
         <Stat label={dictionary.office.videosPurchased} value={String(usage.bought)} />
         <Stat label={dictionary.office.videosRendered} value={String(usage.rendered)} />
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EFF6FF]">
+      <div className="mt-2 hidden h-1.5 overflow-hidden rounded-full bg-[#EFF6FF] md:block">
         <div className="h-full bg-[#2563EB]" style={{ width: `${usedWidth}%` }} />
       </div>
-      <a href={`/${locale}/dashboard/new`} className="mt-6 flex items-center justify-center rounded-2xl bg-[#2563EB] px-6 py-5 text-lg font-semibold text-white">
+      <a href={`/${locale}/dashboard/new`} className="mt-6 flex min-h-14 items-center justify-center rounded-2xl bg-[#2563EB] px-6 py-5 text-lg font-semibold text-white">
         {publishCopy(locale).start}
       </a>
       <p className="mt-2 text-sm text-slate-500">{dictionary.office.inProgress}: {active}</p>
-      <section className="mt-10">
+      <p className="mt-4 text-sm text-slate-500 md:hidden">
+        {dictionary.office.buyTitle}
+        {isShowcaseMode() ? ` · ${dictionary.common.comingSoon}` : ""}
+      </p>
+      <section className="mt-10 hidden md:block">
         <div id="packs" className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.buyTitle}</h2>
           <a href={`/${locale}/dashboard/new`} className="text-sm font-medium text-[#2563EB]">

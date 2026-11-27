@@ -78,6 +78,7 @@ export async function createDraftJob(input: {
   scriptSource?: "url" | "upload";
   maxSeconds?: number;
   aspect?: string;
+  style?: NarrationStyle;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -119,8 +120,9 @@ export async function createDraftJob(input: {
       musicId: input.musicId ?? "tech",
       aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
+      style: input.style && input.style !== "professional" ? input.style : "professional",
       status: "script_ready",
-      scriptJson: JSON.stringify(variants.professional),
+      scriptJson: JSON.stringify(variants[input.style ?? "professional"]),
       variantsJson: JSON.stringify(variants),
     },
   });
@@ -148,6 +150,7 @@ export async function createBrowsingJob(input: {
       musicId?: string | null;
   uiLocale?: string;
   aspect?: string;
+  style?: NarrationStyle;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -162,6 +165,7 @@ export async function createBrowsingJob(input: {
       musicId: input.musicId ?? "tech",
       aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
+      style: input.style ?? "professional",
       status: "browsing",
       progress: 0,
     },

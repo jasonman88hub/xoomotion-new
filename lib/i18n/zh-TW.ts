@@ -105,7 +105,7 @@ export const zhTW: Dictionary = {
       },
       {
         title: "三種旁白風格",
-        body: "專業、親切或敘事。每種先看一張預覽圖，而不是腳本。做一種或三種都做，每種一支額度。",
+        body: "專業、親和或講故事。每種先看一張預覽圖，而不是腳本。做一種或三種都做，每種一支額度。",
       },
     ],
   },
@@ -141,7 +141,7 @@ export const zhTW: Dictionary = {
     limits: {
       website: "公開的 http 或 https 頁面。一種語言，最長 60 秒。",
       ppt: "PPTX，最多 50 頁、50 MB。把旁白寫在演講者備註裡。",
-      doc: "DOCX 或 PDF，最多 20 頁、20 MB。用標題劃分場景。",
+      doc: "DOCX，最多 20 頁、20 MB。用標題劃分場景。",
     },
     tips: {
       website: "有清楚標題和幾個小節的頁面，草稿最乾淨。",
@@ -164,9 +164,9 @@ export const zhTW: Dictionary = {
         cta: "從 PowerPoint 開始",
       },
       doc: {
-        title: "Word 或 PDF 轉影片",
+        title: "Word 轉影片",
         value: "文件裡的標題會變成影片的場景。",
-        steps: ["上傳 DOCX 或 PDF", "修改旁白", "聽起來對了再渲染"],
+        steps: ["上傳 DOCX", "修改旁白", "聽起來對了再渲染"],
         example: "例如：一頁簡報變成一支短片。",
         cta: "從文件開始",
       },
@@ -181,7 +181,7 @@ export const zhTW: Dictionary = {
         { q: "兩種畫幅怎麼處理？", a: "16:9 用整頁投影片。9:16 把投影片放在虛化背景上，並保留字幕。" },
       ],
       doc: [
-        { q: "接受哪些檔案？", a: "DOCX 或 PDF，最多 20 頁、20 MB。標題變成場景。檔案只按文字讀取，不會被執行。" },
+        { q: "接受哪些檔案？", a: "DOCX，最多 20 頁、20 MB。標題變成場景。檔案只按文字讀取，不會被執行。" },
         { q: "沒有 AI 金鑰呢？", a: "仍然會用內建模板，根據你的標題產生草稿。" },
       ],
     },
@@ -196,7 +196,7 @@ export const zhTW: Dictionary = {
     bestValue: "功能最全",
     checklist: {
       pack1: [
-        "1 支影片，每支最長 60 秒",
+        "1 支影片，每支 60–70 秒",
         "1 種風格：專業",
         "2 首背景音樂",
         "2 種聲音：男聲或女聲",
@@ -206,7 +206,7 @@ export const zhTW: Dictionary = {
         "SRT subtitle file with every video",
         "End card: Made with XOOMOTION",],
       pack3: [
-        "3 支影片，每支最長 60 秒，每支約 $8.30",
+        "3 支影片，每支 60–70 秒，每支約 $8.30",
         "3 種風格：專業、親和、講故事",
         "4 首背景音樂",
         "4 種聲音：青年男聲、青年女聲、低沉男聲、成熟女聲，製作前可試聽",
@@ -217,7 +217,7 @@ export const zhTW: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "8 支影片，每支最長 90 秒，每支約 $7.49",
+        "8 支影片，每支 90–120 秒，每支約 $7.49",
         "3 種風格：專業、親和、講故事",
         "6 首背景音樂",
         "4 種聲音：青年男聲、青年女聲、低沉男聲、成熟女聲，製作前可試聽",
@@ -230,8 +230,8 @@ export const zhTW: Dictionary = {
         "自己的 Logo：右下角白色底托，加上品牌色",],
     },
     perVideo: "每支 {price}",
-    maxLength: "每支最長 60 秒",
-    maxLengthLong: "每支最長 90 秒",
+    maxLength: "60–70 秒，含片尾",
+    maxLengthLong: "90–120 秒，含片尾",
     videos: "{count} 支影片",
     videoOne: "1 支影片",
     oneLanguage: "每支影片一種語言",
@@ -291,7 +291,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "旁白風格怎麼算？",
-        a: "每個素材會起草三種風格：專業、親切、敘事。你看到的是預覽圖，不是腳本。做一種或三種都做，每種一支額度。每種風格單獨成片，含 16:9 和 9:16。",
+        a: "每個素材會起草三種風格：專業、親和、講故事。你看到的是預覽圖，不是腳本。做一種或三種都做，每種一支額度。每種風格單獨成片，含 16:9 和 9:16。",
       },
       {
         q: "XOOMOTION 是誰在做？",
@@ -430,7 +430,7 @@ export const zhTW: Dictionary = {
     urlLabel: "網站網址",
     fileLabel: "PPT、PPTX 或 PDF",
     languages: "影片語言",
-    languageHint: "這是成片的語言，跟網站介面語言無關。每支影片一種語言，含片尾在內不超過 60 秒。",
+    languageHint: "這是成片的語言，跟網站介面語言無關。每支影片一種語言。$9.90 和 $24.90 含片尾 60–70 秒。$59.90 含片尾 90–120 秒。",
     videoLanguageNames: {
       en: "英語",
       "zh-CN": "簡體中文",
@@ -571,9 +571,9 @@ export const zhTW: Dictionary = {
     styleIntro: "同一素材三張預覽圖。付款之前看不到腳本。做一種或三種風格，每種一支額度。每種風格單獨成片，含 16:9 和 9:16。",
     styleProfessional: "專業",
     styleProfessionalBody: "乾淨利落，適合給客戶或投資人。",
-    styleFriendly: "親切",
+    styleFriendly: "親和",
     styleFriendlyBody: "輕鬆，語氣往上走。",
-    styleStorytelling: "敘事",
+    styleStorytelling: "講故事",
     styleStorytellingBody: "先講一個短故事，再落到產品。",
     styleCost: "{count} 種風格 = {count} 支額度。你還有 {credits} 支。",
     styleCostOne: "1 種風格 = 1 支額度。你還有 {credits} 支。",

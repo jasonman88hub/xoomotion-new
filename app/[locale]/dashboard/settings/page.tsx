@@ -13,6 +13,8 @@ import { brandCopy } from "@/lib/brand-copy";
 import { readBrandLogo } from "@/lib/brand-store";
 import { publishCopy } from "@/lib/publish-flow";
 import { logoPixelSize } from "@/worker/logo";
+import { LanguageMenu } from "@/components/marketing/language-menu";
+import { mobileCopy } from "@/lib/mobile-copy";
 import { getCreditAccess } from "@/lib/tiers";
 import { isAdmin } from "@/lib/roles";
 
@@ -62,11 +64,40 @@ async function Settings({
       isAdmin={isAdmin(user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.settingsTitle}</h1>
+      <article className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 md:hidden">
+        <p className="font-display text-4xl font-semibold text-[#2563EB]">{user.credits}</p>
+        <p className="mt-1 text-sm font-semibold text-slate-900">{dictionary.office.creditsRemaining}</p>
+      </article>
+      <nav className="mt-4 grid rounded-2xl border border-[#E2E8F0] bg-white md:hidden">
+        <a className="flex min-h-12 flex-col justify-center border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/orders`}>
+          {dictionary.office.orders}
+          <span className="mt-0.5 block text-xs font-normal text-slate-500">{dictionary.office.ordersIntro}</span>
+        </a>
+        <a className="flex min-h-12 items-center border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/guide`}>
+          {dictionary.studio.guideLink}
+        </a>
+        <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-3">
+          <span className="text-sm font-semibold text-slate-900">{dictionary.nav.language}</span>
+          <LanguageMenu locale={locale} path="/dashboard/settings" label={dictionary.nav.language} />
+        </div>
+        {isAdmin(user) ? (
+          <a className="border-t border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/admin`}>
+            {dictionary.office.adminLink}
+          </a>
+        ) : null}
+      </nav>
       <p className="mt-2 max-w-xl text-sm text-slate-600">{dictionary.office.settingsIntro}</p>
+      <p className="mt-2 text-sm text-slate-500 md:hidden">{mobileCopy(locale).lengthNote}</p>
       <p className="mt-2 text-sm text-slate-500">
         {dictionary.office.memberSince.replace("{date}", formatWhen(user.createdAt, locale))}
       </p>
       {query.saved ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.office.saved}</p> : null}
+      <form action="/api/auth/logout" method="post" className="mt-4 md:hidden">
+        <input type="hidden" name="locale" value={locale} />
+        <button type="submit" className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-[#BFDBFE] text-sm font-semibold text-[#1D4ED8]">
+          {dictionary.office.logout}
+        </button>
+      </form>
       <form action="/api/account" method="post" className="mt-8 grid max-w-lg gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
         <input type="hidden" name="locale" value={locale} />
         <Label htmlFor="name">{dictionary.auth.name}</Label>

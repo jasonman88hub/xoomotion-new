@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const password = String(form.get("password") ?? "");
   const prisma = getPrisma();
   const fail = NextResponse.redirect(
-    absolute(`/${locale}/login?error=1&next=${encodeURIComponent(next)}`),
+    absolute(`/${locale}/login?error=1&next=${encodeURIComponent(next)}`, request),
     303,
   );
   if (!prisma) return fail;
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const matched = Boolean(user?.passwordHash && verifyPassword(password, user.passwordHash));
   if (matched && user?.disabled) {
     return NextResponse.redirect(
-      absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`),
+      absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`, request),
       303,
     );
   }
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   await recordEvent({ type: "visit", userId: user.id });
   const session = await createSession(user.id);
   const destination = user.mustChangePassword ? `/${locale}/account/password` : next;
-  const response = NextResponse.redirect(absolute(destination), 303);
+  const response = NextResponse.redirect(absolute(destination, request), 303);
   response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
   return response;
 }

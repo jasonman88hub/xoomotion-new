@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { CreateStudio } from "@/components/studio/create-studio";
+import { MobileWizard } from "@/components/studio/mobile-wizard";
 import { ThinSourcePrompt } from "@/components/studio/thin-source-prompt";
 import { Stepper } from "@/components/studio/stepper";
 import { readBrandLogo } from "@/lib/brand-store";
@@ -89,14 +90,16 @@ async function NewVideo({
       email={gate.user.email}
       isAdmin={isAdmin(gate.user)}
     >
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="hidden flex-wrap items-end justify-between gap-2 md:flex">
         <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.newTitle}</h1>
         <a className="text-sm font-medium text-[#2563EB]" href={`/${locale}/dashboard/guide`}>
           {studio.guideLink}
         </a>
       </div>
-      <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.newIntro}</p>
-      <Stepper labels={[...publishCopy(locale).steps]} status={null} />
+      <p className="mt-2 hidden max-w-2xl text-sm text-slate-600 md:block">{dictionary.office.newIntro}</p>
+      <div className="hidden md:block">
+        <Stepper labels={[...publishCopy(locale).steps]} status={null} />
+      </div>
       {query.error === "thin" ? (
         <ThinSourcePrompt
           locale={locale}
@@ -106,6 +109,42 @@ async function NewVideo({
       ) : query.error ? (
         <p className="mt-4 text-sm text-rose-600">{draftError(query.error, dictionary.start, studio)}</p>
       ) : null}
+      <div className="md:hidden">
+        <MobileWizard
+          locale={locale}
+          initialTab={tab}
+          url={query.url ?? ""}
+          tier={tierFor(access.languages)}
+          costLine={dictionary.office.styleCostOne.replace("{count}", "1").replace("{credits}", String(access.total))}
+          stylesLocked={!access.styles}
+          fourVoices={access.extendedVoices}
+          languageAccess={access.languages}
+          frames={frames}
+          tabs={studio.tabs}
+          limits={studio.limits}
+          tips={studio.tips}
+          urlLabel={dictionary.start.urlLabel}
+          fileLabel={dictionary.start.fileLabel}
+          languageNames={dictionary.start.videoLanguageNames}
+          voiceNames={dictionary.office.voices}
+          styleNames={{
+            professional: dictionary.office.styleProfessional,
+            friendly: dictionary.office.styleFriendly,
+            storytelling: dictionary.office.styleStorytelling,
+          }}
+          styleBodies={{
+            professional: dictionary.office.styleProfessionalBody,
+            friendly: dictionary.office.styleFriendlyBody,
+            storytelling: dictionary.office.styleStorytellingBody,
+          }}
+          musicName={dictionary.office.musicRandom}
+          languageHint={dictionary.start.languageHint}
+          upgrade={dictionary.office.upgrade}
+          upgradeHref={`/${locale}/dashboard/settings`}
+          lengthLong={access.maxSeconds >= 90}
+        />
+      </div>
+      <div className="hidden md:block">
       <CreateStudio
         locale={locale}
         tab={tab}
@@ -162,6 +201,7 @@ async function NewVideo({
         logoHeight={logoPixels?.height ?? 1}
         brandColor={gate.user.brandColor}
       />
+      </div>
     </AppShell>
   );
 }

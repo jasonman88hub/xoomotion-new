@@ -71,6 +71,7 @@ export const metadata: Metadata = {
   description:
     "XOOMOTION is a multilingual AI video tool and a XOOCITY Member. Turn a website, deck, or URL into an explainer video.",
   applicationName: "XOOMOTION",
+  appleWebApp: { capable: true, title: "XOOMOTION", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: brand.faviconSvg, type: "image/svg+xml" },

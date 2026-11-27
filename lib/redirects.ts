@@ -1,4 +1,5 @@
 import { emailOrigin } from "@/lib/email-links";
+import { readEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
 
 export function localeFromForm(value: FormDataEntryValue | null): Locale {
@@ -13,6 +14,20 @@ export function safePath(locale: Locale, next: string | null | undefined) {
   return next;
 }
 
-export function absolute(pathname: string) {
-  return new URL(pathname, emailOrigin());
+/**
+ * Browser redirects on a preview stay on the host the person opened
+ * (the branch alias). Mail still uses emailOrigin(), which is the deployment URL.
+ */
+export function absolute(pathname: string, request?: Request) {
+  return new URL(pathname, request ? redirectOrigin(request) : emailOrigin());
+}
+
+export function redirectOrigin(request: Request) {
+  if (readEnv("VERCEL_ENV") === "preview") {
+    const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+    const host = rawHost.split(",")[0]?.trim() ?? "";
+    const proto = (request.headers.get("x-forwarded-proto") ?? "https").split(",")[0]?.trim() || "https";
+    if (/^[a-z0-9.-]+\.vercel\.app(?::\d+)?$/i.test(host)) return `${proto}://${host}`;
+  }
+  return emailOrigin();
 }

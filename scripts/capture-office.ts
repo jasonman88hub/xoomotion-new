@@ -57,7 +57,7 @@ async function main() {
   await page.goto(`http://127.0.0.1:43123/zh-CN/dashboard/jobs/${jobId}`, { waitUntil: "networkidle0", timeout: 60000 });
   await page.waitForSelector("#style-form");
   await clickLabel(page, "专业");
-  await clickLabel(page, "叙事");
+  await clickLabel(page, "讲故事");
   await page.waitForFunction("document.body.innerText.includes('2 种风格')");
   await shot(page, "xoomotion-style-picker-zh-CN-desktop");
 
