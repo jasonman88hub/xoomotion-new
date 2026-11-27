@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { musicTier } from "@/lib/music";
-import { videoLanguages, type VideoLanguage } from "@/lib/script/types";
+import { isVideoLanguage, videoLanguages, type VideoLanguage } from "@/lib/script/types";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
@@ -112,11 +112,12 @@ export async function creditBalances(db: LedgerReader, userId: string, userCredi
   return balances;
 }
 
-export function primaryJobLanguage(raw: string | null | undefined) {
+export function primaryJobLanguage(raw: string | null | undefined): VideoLanguage {
   if (!raw) return "en";
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed) && typeof parsed[0] === "string") return parsed[0];
+    const first = Array.isArray(parsed) ? parsed[0] : undefined;
+    if (typeof first === "string" && isVideoLanguage(first)) return first;
   } catch {
     return "en";
   }

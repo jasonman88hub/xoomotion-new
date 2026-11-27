@@ -61,6 +61,8 @@ export const storedScriptSchema = z.object({
     .optional(),
   /** What the extra length retry did when a draft was still under the minimum. */
   lengthNote: z.string().optional(),
+  /** Source text the render can mine for one longer pass. Not spoken as stored. */
+  sourceText: z.string().optional(),
   versions: z.array(videoScriptSchema).min(1),
 });
 

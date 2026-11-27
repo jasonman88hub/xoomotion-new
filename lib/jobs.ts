@@ -6,7 +6,8 @@ import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { draftAllStyles } from "@/lib/script/provider";
-import { outlineSufficiency } from "@/lib/script/sufficiency";
+import { sourceText } from "@/lib/script/copy-type";
+import { generatorSupport } from "@/lib/script/pipeline";
 import {
   isNarrationStyle,
   isVideoLanguage,
@@ -177,11 +178,12 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
   const owner = await prisma.user.findUnique({ where: { id: job.userId } });
   const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
   const maxSeconds = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
-  const check = outlineSufficiency(outline, maxSeconds);
+  const language = primaryJobLanguage(job.languages);
+  const check = generatorSupport(outline, language, maxSeconds);
   if (!check.enough) {
     await prisma.job.updateMany({
       where: { id: job.id, status: "reading" },
-      data: { status: "failed", error: `thin:${check.seconds}:${check.floor}`, progress: 0 },
+      data: { status: "failed", error: `thin:${Math.round(check.seconds)}:${check.floor}`, progress: 0 },
     });
     return null;
   }
@@ -207,7 +209,7 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
     data: {
       title: variants.professional.versions[0]?.title || outline.title || job.title,
       status: "script_ready",
-      scriptJson: JSON.stringify(variants.professional),
+      scriptJson: JSON.stringify({ ...variants.professional, sourceText: sourceText(outline) }),
       variantsJson: JSON.stringify(variants),
       previewJson: JSON.stringify(previews),
       progress: 0,

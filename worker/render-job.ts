@@ -3,14 +3,15 @@ import path from "node:path";
 import type { Browser } from "puppeteer-core";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
-import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
+import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, MISSING_NARRATION_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
 import { scriptFitsLimit, underDurationFloor } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { musicForRender } from "@/lib/music";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 import { getPrisma } from "@/lib/prisma";
-import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type Scene } from "@/lib/script/types";
+import { extendNarration } from "@/lib/script/pipeline";
+import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type PageOutline, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
 import { explainerTune } from "@/lib/explainer-tune";
 import { readStoredObject } from "@/lib/storage";
@@ -77,8 +78,24 @@ export async function renderJob(jobId: string) {
         `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
       );
     }
-    const floor = underDurationFloor(script, tierMax);
-    if (floor.under) {
+    const sourceOutline: PageOutline | null = script.sourceText
+      ? { url: job.sourceUrl ?? "", title: job.title, description: "", headings: [], capture: [script.sourceText] }
+      : null;
+    const speakScenes = async (sceneList: Scene[], language: (typeof script.versions)[number]["language"]) => {
+      const clips: { path: string; seconds: number; provider: string }[] = [];
+      for (const [index, scene] of sceneList.entries()) {
+        const spoken = await synthesize({
+          text: scene.narration,
+          language,
+          outputBase: path.join(dir, `${language}-${index}`),
+          voice: job.voice,
+        });
+        clips.push({ path: spoken.path, seconds: await probeDuration(spoken.path), provider: spoken.provider });
+      }
+      return clips;
+    };
+    if (!sourceOutline && underDurationFloor(script, tierMax).under) {
+      const floor = underDurationFloor(script, tierMax);
       throw new Error(`thin:${Math.round(floor.seconds)}:${floor.floor}`);
     }
     const storedShots = await loadStoredShots(job.previewJson, dir);
@@ -102,6 +119,45 @@ export async function renderJob(jobId: string) {
       const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
       const cues: { start: number; end: number; text: string }[] = [];
       let cueCursor = explainerTune.openCardSec;
+      let scenes = [...version.scenes];
+      let extended = false;
+      const lengthen = () => {
+        if (extended || !sourceOutline) return false;
+        extended = true;
+        const longer = extendNarration(
+          sourceOutline,
+          version.language,
+          scenes.map((scene) => scene.narration),
+          tierMax,
+        );
+        if (longer.length === scenes.length && longer.every((line, index) => line === scenes[index]?.narration)) return false;
+        scenes = longer.map((narration, index) => ({
+          id: `scene-${index + 1}`,
+          narration,
+          caption: narration.slice(0, 80),
+          zoom: index === 0,
+          focusText: scenes[index]?.focusText,
+          highlightSelector: scenes[index]?.highlightSelector,
+          slideIndex: scenes[index]?.slideIndex,
+        }));
+        return true;
+      };
+      let spoken = await speakScenes(scenes, version.language);
+      let spokenSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
+      if (projectedCutSeconds(spokenSeconds, scenes.length, watermark) < bounds.floorSec) {
+        if (!lengthen()) {
+          const projected = projectedCutSeconds(spokenSeconds, scenes.length, watermark);
+          throw new Error(`thin:${Math.round(projected)}:${bounds.floorSec}`);
+        }
+        spoken = await speakScenes(scenes, version.language);
+        spokenSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
+      }
+      const tail = explainerTune.endCardSec + (watermark ? 2 : 0);
+      if (spokenSeconds + explainerTune.openCardSec + tail > bounds.capSec) {
+        throw new Error(
+          `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
+        );
+      }
       for (const aspect of aspects) {
         const size = formats[aspect];
         const openPng = await endCardPng({
@@ -125,9 +181,8 @@ export async function renderJob(jobId: string) {
         });
         clips[aspect].push(openClip);
       }
-      let spokenSeconds = 0;
       if (needsBrowser && !browser) browser = await launchBrowser();
-      for (const [index, scene] of version.scenes.entries()) {
+      for (const [index, scene] of scenes.entries()) {
         const captured = new Map<Aspect, Awaited<ReturnType<typeof capture>>>();
         for (const aspect of aspects) {
           const size = formats[aspect];
@@ -136,22 +191,11 @@ export async function renderJob(jobId: string) {
             await capture(job.sourceType, job.sourceUrl, slides, storedShots, scene, index, browser, size.width, size.height),
           );
         }
-        const spoken = await synthesize({
-          text: scene.narration,
-          language: version.language,
-          outputBase: path.join(dir, `${version.language}-${index}`),
-          voice: job.voice,
-        });
-        if (spoken.provider !== PREMIUM_TTS_PROVIDER || ttsProvider == null) ttsProvider = spoken.provider;
-        spokenSeconds += await probeDuration(spoken.path);
-        const tail = explainerTune.endCardSec + (watermark ? 2 : 0);
-        if (spokenSeconds + explainerTune.openCardSec + tail > bounds.capSec) {
-          throw new Error(
-            `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
-          );
-        }
+        const take = spoken[index];
+        if (!take) throw new Error(MISSING_NARRATION_MESSAGE);
+        if (take.provider !== PREMIUM_TTS_PROVIDER || ttsProvider == null) ttsProvider = take.provider;
         const sceneStart = cueCursor;
-        cueCursor += await probeDuration(spoken.path);
+        cueCursor += take.seconds;
         cues.push({ start: sceneStart, end: cueCursor, text: scene.caption || scene.narration });
         for (const aspect of aspects) {
           const size = formats[aspect];
@@ -172,7 +216,7 @@ export async function renderJob(jobId: string) {
           const clip = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.mp4`);
           await encodeStill({
             imagePath,
-            audioPath: spoken.path,
+            audioPath: take.path,
             outputPath: clip,
             width: size.width,
             height: size.height,
@@ -372,6 +416,12 @@ async function readPreviewPng(jobId: string, previewJson: string | null, style: 
   } catch {
     return undefined;
   }
+}
+
+function projectedCutSeconds(spokenSeconds: number, sceneCount: number, watermark: boolean) {
+  const cards = explainerTune.openCardSec + explainerTune.endCardSec + (watermark ? 2 : 0);
+  const clips = sceneCount + 2 + (watermark ? 1 : 0);
+  return spokenSeconds + cards - Math.max(0, clips - 1) * explainerTune.transitionSec;
 }
 
 function displayUrl(value: string) {

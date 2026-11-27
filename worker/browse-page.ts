@@ -4,7 +4,7 @@ import { readEnv } from "@/lib/env";
 import { explainerTune } from "@/lib/explainer-tune";
 import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { outlineFromExtracted } from "@/lib/script/outline";
-import type { PageOutline } from "@/lib/script/types";
+import type { PageOutline, VideoLanguage } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
 import { installEvaluateNameShim, launchBrowser } from "@/worker/browser";
 import { isNavigationTimeout } from "@/worker/pace";
@@ -36,13 +36,13 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * One Chromium session reads the landing page, then up to three same-site nav
- * pages, and stops when the fact sheet can fill the tier. The render step does
- * not open the site again.
+ * pages, and stops when the script generator can fill the tier. The render step
+ * does not open the site again.
  */
 export async function readPageWithChromium(
   url: string,
   pause: (ms: number) => Promise<void> = sleep,
-  options?: { maxSeconds?: number },
+  options?: { maxSeconds?: number; language?: VideoLanguage },
 ): Promise<{ outline: PageOutline; screenshots: Buffer[]; visited: string[] }> {
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
@@ -51,6 +51,7 @@ export async function readPageWithChromium(
     const site = await collectSitePages({
       startUrl: url,
       maxSeconds: options?.maxSeconds ?? MAX_VIDEO_SECONDS,
+      language: options?.language ?? "en",
       pause: () => pause(browserActionDelayMs()),
       allow: (target) => assertPublicHttpUrl(target).then(() => undefined),
       read: (target) => readSitePage(browser, url, target, pause, screenshots),

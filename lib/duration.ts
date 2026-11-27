@@ -5,6 +5,15 @@ const END_CARD_SECONDS = 2.5;
 /** Hard ceiling on spoken characters per language version. 60s never needs more. */
 export const MAX_NARRATION_CHARS = 1500;
 
+/**
+ * HeyGen spoke the zh-CN XOOER script faster than the old guess.
+ * 193 han characters and 39 Latin words were estimated at 61.0s of speech.
+ * The 54.46s file includes the open card, end card, and watermark; after those
+ * holds and the 0.4s crossfades, the speech itself is about 52.7s.
+ * 61.0 / 52.7 ≈ 1.16, applied to every speaking rate.
+ */
+const HEYGEN_PACE = 61.03 / 52.66;
+
 const HAN = /[\u3400-\u9fff\uf900-\ufaff]/g;
 const KANA = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/g;
 const HANGUL = /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/g;
@@ -26,8 +35,8 @@ export function estimateNarrationSeconds(text: string) {
   const rest = trimmed.replace(HAN, " ").replace(KANA, " ").replace(HANGUL, " ").replace(THAI, " ");
   const words = rest.split(/\s+/).filter((word) => word.length > 0);
   const restChars = words.reduce((sum, word) => sum + word.length, 0);
-  const latin = Math.max(words.length / 2.6, restChars / 15);
-  return han / 4.2 + kana / 7 + hangul / 5 + thai / 12 + latin;
+  const latin = Math.max(words.length / (2.6 * HEYGEN_PACE), restChars / (15 * HEYGEN_PACE));
+  return han / (4.2 * HEYGEN_PACE) + kana / (7 * HEYGEN_PACE) + hangul / (5 * HEYGEN_PACE) + thai / (12 * HEYGEN_PACE) + latin;
 }
 
 export function narrationChars(script: StoredScript) {
