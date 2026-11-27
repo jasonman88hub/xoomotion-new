@@ -100,6 +100,7 @@ export type SupportCopy = {
   refundAnswer: string;
   launchAnswer: string;
   trialAnswer: string;
+  customAnswer: string;
   suggestions: string[];
 };
 
@@ -205,6 +206,8 @@ export const supportEn: SupportCopy = {
   refundAnswer: "Refund requests are handled case by case. Please leave a message at https://xoomotion.com/en/contact. A failed payment adds no credits. A failed render returns the credit.",
   launchAnswer: "Launching soon; no date announced yet.",
   trialAnswer: "No free trial right now; drafting the script is free.",
+  customAnswer:
+    "Packs cover videos up to 2 minutes. A $9.90 or $24.90 video is 60–70 seconds. A $59.90 video is 90–120 seconds. For a large number of videos, or a video longer than 2 minutes, contact us for a custom quote: https://xoomotion.com/en/contact",
   suggestions: [
     "How long is a video on each pack?",
     "Which languages does each pack include?",
@@ -212,6 +215,7 @@ export const supportEn: SupportCopy = {
     "Can I edit the script or the narration?",
     "How do refunds work?",
     "When does XOOMOTION launch?",
+    "Can you make a large number of videos, or videos longer than 2 minutes?",
   ],
 };
 
@@ -221,6 +225,8 @@ export const supportZhCN: SupportCopy = {
   refundAnswer: "退款请求按个案处理。请在 https://xoomotion.com/zh-CN/contact 留言。支付失败不会增加额度。渲染失败会退回该额度。",
   launchAnswer: "即将上线，暂未公布日期。",
   trialAnswer: "目前没有免费试用；起草脚本不收费。",
+  customAnswer:
+    "套餐内的视频最长 2 分钟。$9.90 和 $24.90 是 60–70 秒。$59.90 是 90–120 秒。如果需要大量视频，或超过 2 分钟的视频，请联系我们获取定制报价：https://xoomotion.com/zh-CN/contact",
   suggestions: [
     "每个套餐的视频时长是多少？",
     "每个套餐支持哪些语言？",
@@ -228,6 +234,7 @@ export const supportZhCN: SupportCopy = {
     "我能修改脚本或旁白吗？",
     "退款怎么处理？",
     "XOOMOTION 什么时候上线？",
+    "如果需要大量视频，或者超过 2 分钟的视频，可以联系你们定制吗？",
   ],
   launcher: "帮助",
   title: "帮助",
@@ -334,6 +341,8 @@ export const supportZhTW: SupportCopy = {
   refundAnswer: "退款請求按個案處理。請在 https://xoomotion.com/zh-TW/contact 留言。付款失敗不會增加額度。渲染失敗會退回該額度。",
   launchAnswer: "即將上線，尚未公布日期。",
   trialAnswer: "目前沒有免費試用；起草腳本不收費。",
+  customAnswer:
+    "方案內的影片最長 2 分鐘。$9.90 和 $24.90 是 60–70 秒。$59.90 是 90–120 秒。如果需要大量影片，或超過 2 分鐘的影片，請聯絡我們取得客製報價：https://xoomotion.com/zh-TW/contact",
   suggestions: [
     "每個方案的影片時長是多久？",
     "每個方案支援哪些語言？",
@@ -341,6 +350,7 @@ export const supportZhTW: SupportCopy = {
     "我能修改腳本或旁白嗎？",
     "退款怎麼處理？",
     "XOOMOTION 什麼時候上線？",
+    "如果需要大量影片，或者超過 2 分鐘的影片，可以聯絡你們客製嗎？",
   ],
   launcher: "說明",
   title: "說明",
@@ -447,6 +457,8 @@ export const supportJa: SupportCopy = {
   refundAnswer: "返金のご依頼はケースごとに対応します。https://xoomotion.com/ja/contact にメッセージを残してください。支払いが失敗してもクレジットは増えません。レンダーが失敗するとそのクレジットは戻ります。",
   launchAnswer: "まもなく公開します。日付はまだ発表していません。",
   trialAnswer: "現在、無料トライアルはありません。台本の下書きは無料です。",
+  customAnswer:
+    "パックの動画は最長2分です。$9.90 と $24.90 は60〜70秒です。$59.90 は90〜120秒です。本数が多い場合や、2分を超える動画は、カスタム見積もりをご連絡ください：https://xoomotion.com/ja/contact",
   suggestions: [
     "各パックの動画の長さはどれくらいですか？",
     "各パックはどの言語に対応していますか？",
@@ -454,6 +466,7 @@ export const supportJa: SupportCopy = {
     "台本やナレーションは編集できますか？",
     "返金はどうなりますか？",
     "XOOMOTION はいつ公開されますか？",
+    "本数が多い場合や、2分を超える動画は作れますか？",
   ],
   launcher: "ヘルプ",
   title: "ヘルプ",
@@ -560,6 +573,8 @@ export const supportKo: SupportCopy = {
   refundAnswer: "환불 요청은 건별로 처리합니다. https://xoomotion.com/ko/contact 에 메시지를 남겨 주세요. 결제가 실패하면 크레딧은 늘지 않습니다. 렌더가 실패하면 그 크레딧이 돌아옵니다.",
   launchAnswer: "곧 출시합니다. 날짜는 아직 발표하지 않았습니다.",
   trialAnswer: "지금은 무료 체험이 없습니다. 대본 초안은 무료입니다.",
+  customAnswer:
+    "팩 영상은 최대 2분입니다. $9.90과 $24.90은 60–70초입니다. $59.90은 90–120초입니다. 영상이 많거나 2분을 넘는 영상은 맞춤 견적을 위해 연락해 주세요: https://xoomotion.com/ko/contact",
   suggestions: [
     "각 팩의 영상 길이는 얼마나 되나요?",
     "각 팩은 어떤 언어를 지원하나요?",
@@ -567,6 +582,7 @@ export const supportKo: SupportCopy = {
     "대본이나 내레이션을 수정할 수 있나요?",
     "환불은 어떻게 되나요?",
     "XOOMOTION은 언제 출시되나요?",
+    "영상이 많거나 2분을 넘는 영상도 만들 수 있나요?",
   ],
   launcher: "도움말",
   title: "도움말",
@@ -673,6 +689,8 @@ export const supportEs: SupportCopy = {
   refundAnswer: "Las solicitudes de reembolso se tratan caso por caso. Deja un mensaje en https://xoomotion.com/es/contact. Un pago fallido no añade créditos. Un render fallido devuelve el crédito.",
   launchAnswer: "Lanzamiento pronto; aún no hay fecha anunciada.",
   trialAnswer: "Ahora no hay prueba gratis; redactar el guion es gratis.",
+  customAnswer:
+    "Los paquetes cubren vídeos de hasta 2 minutos. Uno de $9.90 o $24.90 dura 60–70 segundos. Uno de $59.90 dura 90–120 segundos. Para muchos vídeos, o uno de más de 2 minutos, contáctanos para un presupuesto a medida: https://xoomotion.com/es/contact",
   suggestions: [
     "¿Cuánto dura el vídeo de cada pack?",
     "¿Qué idiomas incluye cada pack?",
@@ -680,6 +698,7 @@ export const supportEs: SupportCopy = {
     "¿Puedo editar el guion o la narración?",
     "¿Cómo funcionan los reembolsos?",
     "¿Cuándo se lanza XOOMOTION?",
+    "¿Pueden hacer muchos vídeos, o uno de más de 2 minutos?",
   ],
   launcher: "Ayuda",
   title: "Ayuda",
@@ -786,6 +805,8 @@ export const supportPt: SupportCopy = {
   refundAnswer: "Os pedidos de reembolso são tratados caso a caso. Deixe uma mensagem em https://xoomotion.com/pt/contact. Um pagamento falhado não adiciona créditos. Um render falhado devolve o crédito.",
   launchAnswer: "Lançamento em breve; ainda sem data anunciada.",
   trialAnswer: "Agora não há teste grátis; redigir o roteiro é grátis.",
+  customAnswer:
+    "Os pacotes cobrem vídeos até 2 minutos. Um de $9.90 ou $24.90 dura 60–70 segundos. Um de $59.90 dura 90–120 segundos. Para muitos vídeos, ou um com mais de 2 minutos, contacta-nos para um orçamento à medida: https://xoomotion.com/pt/contact",
   suggestions: [
     "Qual é a duração do vídeo de cada pacote?",
     "Quais idiomas cada pacote inclui?",
@@ -793,6 +814,7 @@ export const supportPt: SupportCopy = {
     "Posso editar o roteiro ou a narração?",
     "Como funcionam os reembolsos?",
     "Quando a XOOMOTION é lançada?",
+    "Podem fazer muitos vídeos, ou um com mais de 2 minutos?",
   ],
   launcher: "Ajuda",
   title: "Ajuda",
@@ -899,6 +921,8 @@ export const supportTh: SupportCopy = {
   refundAnswer: "คำขอคืนเงินพิจารณาเป็นรายกรณี โปรดฝากข้อความที่ https://xoomotion.com/th/contact การชำระที่ล้มเหลวไม่เพิ่มเครดิต การเรนเดอร์ที่ล้มเหลวคืนเครดิตนั้น",
   launchAnswer: "เปิดให้ใช้เร็วๆ นี้ ยังไม่ประกาศวันที่",
   trialAnswer: "ตอนนี้ไม่มีทดลองใช้ฟรี การร่างสคริปต์ฟรี",
+  customAnswer:
+    "แพ็กเกจครอบคลุมวิดีโอได้สูงสุด 2 นาที $9.90 หรือ $24.90 คือ 60–70 วินาที $59.90 คือ 90–120 วินาที หากต้องการวิดีโอจำนวนมาก หรือยาวกว่า 2 นาที ติดต่อเราเพื่อขอใบเสนอราคาเฉพาะ: https://xoomotion.com/th/contact",
   suggestions: [
     "วิดีโอของแต่ละแพ็กยาวเท่าไร?",
     "แต่ละแพ็กรองรับภาษาอะไรบ้าง?",
@@ -906,6 +930,7 @@ export const supportTh: SupportCopy = {
     "ฉันแก้ไขสคริปต์หรือคำบรรยายได้ไหม?",
     "การคืนเงินเป็นอย่างไร?",
     "XOOMOTION จะเปิดเมื่อไร?",
+    "ทำวิดีโอจำนวนมาก หรือยาวกว่า 2 นาที ได้ไหม",
   ],
   launcher: "ช่วยเหลือ",
   title: "ช่วยเหลือ",
@@ -1012,6 +1037,8 @@ export const supportVi: SupportCopy = {
   refundAnswer: "Yêu cầu hoàn tiền được xử lý theo từng trường hợp. Hãy để lại lời nhắn tại https://xoomotion.com/vi/contact. Thanh toán thất bại không cộng tín dụng. Kết xuất thất bại trả lại tín dụng đó.",
   launchAnswer: "Sắp ra mắt; chưa công bố ngày.",
   trialAnswer: "Hiện không có dùng thử miễn phí; soạn kịch bản là miễn phí.",
+  customAnswer:
+    "Các gói phủ video tối đa 2 phút. Video $9.90 hoặc $24.90 dài 60–70 giây. Video $59.90 dài 90–120 giây. Nếu cần số lượng lớn, hoặc video dài hơn 2 phút, hãy liên hệ để nhận báo giá riêng: https://xoomotion.com/vi/contact",
   suggestions: [
     "Video của mỗi gói dài bao lâu?",
     "Mỗi gói gồm những ngôn ngữ nào?",
@@ -1019,6 +1046,7 @@ export const supportVi: SupportCopy = {
     "Tôi có sửa kịch bản hoặc lời thuyết minh được không?",
     "Hoàn tiền được xử lý thế nào?",
     "XOOMOTION ra mắt khi nào?",
+    "Có làm số lượng lớn, hoặc video dài hơn 2 phút không?",
   ],
   launcher: "Trợ giúp",
   title: "Trợ giúp",
@@ -1125,6 +1153,8 @@ export const supportAr: SupportCopy = {
   refundAnswer: "طلبات الاسترداد تُعالَج كل حالة على حدة. اترك رسالة على https://xoomotion.com/ar/contact. الدفع الفاشل لا يضيف رصيدًا. التصيير الفاشل يعيد ذلك الرصيد.",
   launchAnswer: "الإطلاق قريبًا، ولم يُعلَن تاريخ بعد.",
   trialAnswer: "لا توجد تجربة مجانية الآن؛ صياغة النص مجانية.",
+  customAnswer:
+    "الباقات تغطي فيديوهات حتى دقيقتين. فيديو $9.90 أو $24.90 مدته 60–70 ثانية. فيديو $59.90 مدته 90–120 ثانية. للكمية الكبيرة أو لفيديو أطول من دقيقتين، تواصل معنا لعرض سعر مخصص: https://xoomotion.com/ar/contact",
   suggestions: [
     "كم مدة فيديو كل باقة؟",
     "ما اللغات التي تشملها كل باقة؟",
@@ -1132,6 +1162,7 @@ export const supportAr: SupportCopy = {
     "هل يمكنني تعديل النص أو التعليق الصوتي؟",
     "كيف تُعالَج طلبات الاسترداد؟",
     "متى يُطلق XOOMOTION؟",
+    "هل يمكنكم عمل عدد كبير من الفيديوهات، أو فيديو أطول من دقيقتين؟",
   ],
   launcher: "مساعدة",
   title: "مساعدة",
@@ -1238,6 +1269,8 @@ export const supportRu: SupportCopy = {
   refundAnswer: "Запросы на возврат рассматриваются в каждом случае отдельно. Оставьте сообщение на https://xoomotion.com/ru/contact. Неудачный платёж не добавляет кредиты. Неудачный рендер возвращает кредит.",
   launchAnswer: "Скоро запуск; дата ещё не объявлена.",
   trialAnswer: "Бесплатной пробной версии сейчас нет; черновик сценария бесплатный.",
+  customAnswer:
+    "Пакеты покрывают видео до 2 минут. Видео за $9.90 или $24.90 длится 60–70 секунд. Видео за $59.90 длится 90–120 секунд. Для большого числа видео или ролика длиннее 2 минут напишите нам за индивидуальную оценку: https://xoomotion.com/ru/contact",
   suggestions: [
     "Какая длина видео в каждом пакете?",
     "Какие языки входят в каждый пакет?",
@@ -1245,6 +1278,7 @@ export const supportRu: SupportCopy = {
     "Можно ли править сценарий или озвучку?",
     "Как рассматриваются возвраты?",
     "Когда запускается XOOMOTION?",
+    "Можно сделать много видео или ролик длиннее 2 минут?",
   ],
   launcher: "Помощь",
   title: "Помощь",
@@ -1351,6 +1385,8 @@ export const supportSv: SupportCopy = {
   refundAnswer: "Återbetalningar hanteras från fall till fall. Lämna ett meddelande på https://xoomotion.com/sv/contact. En misslyckad betalning lägger inte till krediter. En misslyckad rendering lämnar tillbaka krediten.",
   launchAnswer: "Lanseras snart; inget datum är meddelat än.",
   trialAnswer: "Ingen gratis provperiod just nu; att skriva manusutkastet är gratis.",
+  customAnswer:
+    "Paketen täcker videor upp till 2 minuter. En video för $9.90 eller $24.90 är 60–70 sekunder. En video för $59.90 är 90–120 sekunder. För många videor, eller en video längre än 2 minuter, kontakta oss för en anpassad offert: https://xoomotion.com/sv/contact",
   suggestions: [
     "Hur lång är videon i varje paket?",
     "Vilka språk ingår i varje paket?",
@@ -1358,6 +1394,7 @@ export const supportSv: SupportCopy = {
     "Kan jag redigera manuset eller berättarrösten?",
     "Hur hanteras återbetalningar?",
     "När lanseras XOOMOTION?",
+    "Kan ni göra många videor, eller en video längre än 2 minuter?",
   ],
   launcher: "Hjälp",
   title: "Hjälp",

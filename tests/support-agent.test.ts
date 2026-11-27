@@ -242,7 +242,11 @@ test("every locale states the same length, upload, edit, and refund facts", () =
     for (const pattern of TRANSLATION_CLAIM) assert.equal(pattern.test(body("narration")), false, `${locale} ${pattern}`);
     assert.match(body("credits"), new RegExp(copy.trialAnswer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), locale);
     assert.match(body("overview"), new RegExp(copy.launchAnswer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), locale);
-    assert.equal(copy.suggestions.length, 6, locale);
+    assert.equal(copy.suggestions.length, 7, locale);
+    assert.equal(articles.some((article) => article.slug === "faq-custom"), true, locale);
+    assert.equal(articles.find((article) => article.slug === "faq-custom")?.body, copy.customAnswer, locale);
+    assert.equal(getDictionary(locale).faq.items[11]?.a, copy.customAnswer, locale);
+    assert.equal(getDictionary(locale).faq.items[11]?.contact, true, locale);
     assert.match(copy.replyWithin, /1/, locale);
     const ranked = rankArticles(articles, copy.suggestions[0] ?? "", 3, locale);
     assert.equal(ranked.some((article) => article.slug === "duration" || article.slug === "pricing"), true, locale);
@@ -260,8 +264,16 @@ test("fixed answers and absolute links", () => {
       const answer = directVisitorAnswer(locale, question);
       assert.ok(answer, `${locale} ${question}`);
       assert.equal(answer.topics.length > 0, true);
+      if (index === 0) assert.equal(answer.topics.includes("custom"), false, question);
       if (index === 4) assert.deepEqual(answer.topics, ["refund"]);
       if (index === 5) assert.equal(answer.topics.includes("launch"), true);
+      if (index === 6) {
+        assert.deepEqual(answer.topics, ["custom"]);
+        assert.equal(answer.text, copy.customAnswer);
+        assert.match(answer.text, /60/);
+        assert.match(answer.text, /120/);
+        assert.match(answer.text, /https:\/\/xoomotion\.com\/.*\/contact/);
+      }
       assert.equal(/not sure|不确定|不確定|我不确定/.test(answer.text), false, question);
     });
     const trial = directVisitorAnswer(locale, locale === "en" ? "Is there a free trial?" : copy.trialAnswer);

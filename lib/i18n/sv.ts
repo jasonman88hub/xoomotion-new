@@ -227,6 +227,11 @@ export const sv: Dictionary = {
       { q: "Hur fungerar betalningen?", a: "Du betalar en gång, i USD. Ingen prenumeration. 1 film kostar {pack1}. 3 filmer kostar {pack3}, ungefär {each3} styck. 8 filmer kostar {pack6}, ungefär {each6} styck. Filmer för $9.90 och $24.90 är 60–70 sekunder. Filmer för $59.90 är 90–120 sekunder. $9.90 är ett format. $24.90 och $59.90 innehåller 16:9 och 9:16." },
       { q: "Hur räknas berättarsätten?", a: "Varje källa skriver tre: Sakligt, vänligt och som en historia. Du ser en förhandsruta, inte manuset. Rendera ett eller alla tre, en kredit vardera. Varje sätt är en egen film i 16:9 och 9:16." },
       { q: "Vem driver XOOMOTION?", a: "XOOMOTION är en XOOCITY-medlem, en produkt från XOOCITY Meta Technology Ltd. i Hongkong." },
+      {
+        q: "Kan ni göra många videor, eller en video längre än 2 minuter?",
+        a: "Paketen täcker videor upp till 2 minuter. En video för $9.90 eller $24.90 är 60–70 sekunder. En video för $59.90 är 90–120 sekunder. För många videor, eller en video längre än 2 minuter, kontakta oss för en anpassad offert: https://xoomotion.com/sv/contact",
+        contact: true,
+      },
     ],
   },
   footer: {

@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/locales";
 import { packLanguageNote } from "@/lib/support/articles";
 import { policyBlock } from "@/lib/support/policy";
 
-export type VisitorTopic = "refund" | "launch" | "trial" | "editing" | "uploads" | "duration" | "languages";
+export type VisitorTopic = "refund" | "launch" | "trial" | "editing" | "uploads" | "duration" | "languages" | "custom";
 
 const REFUND =
   /refund|退款|退费|退費|返金|환불|reembolso|reembols|คืนเงิน|hoàn tiền|استرداد|возв|återbetal/i;
@@ -19,6 +19,8 @@ const DURATION =
   /how long|video length|时长|時長|多长|多長|動画の長さ|長さは|영상 길이|길이는|duración|duração|cuánto dura|hur lång|ความยาว|ยาวเท่าไร|dài bao lâu|độ dài|طول|مدة فيديو|дли(?:на|тельน)|längd|seconds long/i;
 const LANGUAGES =
   /which languages|what languages|languages does|哪些语言|哪些語言|言語|언어|idiomas|ภาษาอะไร|ngôn ngữ|اللغات|язык|språk/i;
+const CUSTOM =
+  /longer than (?:2|two) minutes|more than (?:2|two) minutes|large number of videos|bulk (?:order|video)|custom quote|超过\s*2\s*分钟|超過\s*2\s*分鐘|大量(?:的)?(?:视频|影片)|定制|客製|2分を超|本数が多い|2분[을를]?\s*넘|más de 2 minutos|mais de 2 minutos|ยาวกว่า\s*2\s*นาที|มากกว่า\s*2\s*นาที|hơn\s*2\s*phút|أطول من دقيقت|длиннее 2 минут|längre än 2 minuter/i;
 
 export function visitorTopics(message: string): VisitorTopic[] {
   const topics: VisitorTopic[] = [];
@@ -29,6 +31,8 @@ export function visitorTopics(message: string): VisitorTopic[] {
   if (UPLOADS.test(message)) topics.push("uploads");
   if (DURATION.test(message)) topics.push("duration");
   if (LANGUAGES.test(message)) topics.push("languages");
+  if (CUSTOM.test(message)) topics.push("custom");
+  if (topics.includes("custom")) return ["custom"];
   if (topics.includes("refund")) return ["refund"];
   return topics;
 }
@@ -54,6 +58,8 @@ export function directVisitorAnswer(locale: Locale, message: string) {
         return policyBlock(locale, "duration").body;
       case "languages":
         return packLanguageNote(locale);
+      case "custom":
+        return copy.customAnswer;
       default: {
         const neverTopic: never = topic;
         return neverTopic;

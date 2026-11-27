@@ -298,6 +298,11 @@ export const en: Dictionary = {
         q: "Who operates XOOMOTION?",
         a: "XOOMOTION is a XOOCITY Member, a product of XOOCITY Meta Technology Ltd. in Hong Kong.",
       },
+      {
+        q: "Can you make a large number of videos, or videos longer than 2 minutes?",
+        a: "Packs cover videos up to 2 minutes. A $9.90 or $24.90 video is 60–70 seconds. A $59.90 video is 90–120 seconds. For a large number of videos, or a video longer than 2 minutes, contact us for a custom quote: https://xoomotion.com/en/contact",
+        contact: true,
+      },
     ],
   },
   footer: {

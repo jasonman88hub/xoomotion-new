@@ -22,12 +22,12 @@ test("prices match the published offer", () => {
   assert.equal(entitlementFor("missing"), null);
 });
 
-test("locale dictionaries share a shape and eleven FAQ answers", () => {
+test("locale dictionaries share a shape and twelve FAQ answers", () => {
   assert.deepEqual(shape(en), shape(zhCN));
   assert.deepEqual(shape(en), shape(zhTW));
-  assert.equal(en.faq.items.length, 11);
-  assert.equal(zhCN.faq.items.length, 11);
-  assert.equal(zhTW.faq.items.length, 11);
+  assert.equal(en.faq.items.length, 12);
+  assert.equal(zhCN.faq.items.length, 12);
+  assert.equal(zhTW.faq.items.length, 12);
   assert.notEqual(en.hero.title, zhCN.hero.title);
   assert.notEqual(zhCN.hero.title, zhTW.hero.title);
 });

@@ -227,6 +227,11 @@ export const es: Dictionary = {
       { q: "¿Cómo es el pago?", a: "Pagas una vez, en USD. No hay suscripción. 1 vídeo cuesta {pack1}. 3 vídeos cuestan {pack3}, unos {each3} cada uno. 8 vídeos cuestan {pack6}, unos {each6} cada uno. Los vídeos de $9.90 y $24.90 duran 60–70 segundos. Los de $59.90 duran 90–120 segundos. $9.90 es un formato. $24.90 y $59.90 incluyen 16:9 y 9:16." },
       { q: "¿Cómo cuentan las formas de narrar?", a: "Cada fuente redacta tres: Profesional, Cercana y Narrativa. Ves un fotograma de prueba, no el guion. Renderiza una o las tres, un crédito cada una. Cada forma es su propio vídeo, en 16:9 y 9:16." },
       { q: "¿Quién opera XOOMOTION?", a: "XOOMOTION es miembro de XOOCITY, un producto de XOOCITY Meta Technology Ltd. en Hong Kong." },
+      {
+        q: "¿Pueden hacer muchos vídeos, o uno de más de 2 minutos?",
+        a: "Los paquetes cubren vídeos de hasta 2 minutos. Uno de $9.90 o $24.90 dura 60–70 segundos. Uno de $59.90 dura 90–120 segundos. Para muchos vídeos, o uno de más de 2 minutos, contáctanos para un presupuesto a medida: https://xoomotion.com/es/contact",
+        contact: true,
+      },
     ],
   },
   footer: {
