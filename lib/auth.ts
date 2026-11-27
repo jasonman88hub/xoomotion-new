@@ -55,16 +55,25 @@ export async function replaceUserSessions(userId: string) {
   return createSession(userId);
 }
 
+/** Drop the server session for this token. No token means there is nothing to delete. */
+export async function clearServerSession(token: string | undefined, remove: (tokenHash: string) => Promise<void>) {
+  if (!token) return;
+  await remove(hashToken(token));
+}
+
 export async function destroySession() {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) {
+  try {
+    const token = jar.get(SESSION_COOKIE)?.value;
     const prisma = getPrisma();
     if (prisma) {
-      await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
+      await clearServerSession(token, async (tokenHash) => {
+        await prisma.session.deleteMany({ where: { tokenHash } });
+      });
     }
+  } finally {
+    jar.set(SESSION_COOKIE, "", expiredSessionCookieOptions());
   }
-  jar.set(SESSION_COOKIE, "", expiredSessionCookieOptions());
 }
 
 export async function currentUser() {
