@@ -1,3 +1,4 @@
+import { supportSv } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -514,4 +515,5 @@ export const sv: Dictionary = {
     roleLastSuperAdmin: "Du är den sista systemadministratören. Det här kontot måste förbli systemadministratör.",
   },
   outreach: en.outreach,
+  support: supportSv,
 };

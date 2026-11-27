@@ -1,3 +1,4 @@
+import { supportRu } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -514,4 +515,5 @@ export const ru: Dictionary = {
     roleLastSuperAdmin: "Вы последний системный администратор. Эта учётная запись должна им остаться.",
   },
   outreach: en.outreach,
+  support: supportRu,
 };

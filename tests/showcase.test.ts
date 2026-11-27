@@ -20,6 +20,9 @@ const ALLOWED = [
   "/api/admin/outreach/export",
   "/api/voices/sample",
   "/api/music/preview",
+  "/api/support/chat",
+  "/api/support/inquiry",
+  "/api/support/lookup",
 ];
 
 const BLOCKED = [

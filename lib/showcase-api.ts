@@ -21,6 +21,7 @@ export function isShowcaseApiAllowed(pathname: string) {
   if (matchesPath(pathname, "/api/admin")) return true;
   if (matchesPath(pathname, "/api/voices/sample")) return true;
   if (matchesPath(pathname, "/api/music/preview")) return true;
+  if (matchesPath(pathname, "/api/support")) return true;
   return PASSWORD_AUTH_PATHS.some((path) => matchesPath(pathname, path));
 }
 

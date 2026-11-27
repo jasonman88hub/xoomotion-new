@@ -1,3 +1,4 @@
+import { supportEn } from "@/lib/i18n/support-copy";
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
@@ -866,4 +867,5 @@ export const en: Dictionary = {
     statusRunning: "Running",
     missing: "That record was not found.",
   },
+  support: supportEn,
 };

@@ -1,3 +1,4 @@
+import { supportTh } from "@/lib/i18n/support-copy";
 import { en } from "@/lib/i18n/en";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -584,4 +585,5 @@ export const th: Dictionary = {
     roleLastSuperAdmin: "คุณเป็นผู้ดูแลระบบสูงสุดคนสุดท้าย บัญชีนี้ต้องคงบทบาทนั้นไว้",
   },
   outreach: en.outreach,
+  support: supportTh,
 };

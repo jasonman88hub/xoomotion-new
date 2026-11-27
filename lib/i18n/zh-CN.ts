@@ -1,3 +1,4 @@
+import { supportZhCN } from "@/lib/i18n/support-copy";
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const zhCN: Dictionary = {
@@ -844,4 +845,5 @@ export const zhCN: Dictionary = {
     statusRunning: "进行中",
     missing: "没有找到这条记录。",
   },
+  support: supportZhCN,
 };
