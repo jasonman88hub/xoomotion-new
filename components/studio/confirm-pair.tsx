@@ -119,7 +119,7 @@ export function ConfirmPair({
     .filter((group) => group.tracks.length > 0);
 
   return (
-    <form action={`/api/jobs/${jobId}/render`} method="post" className="mt-4 grid items-start gap-4 pb-20 lg:grid-cols-[minmax(0,1fr)_17rem] lg:pb-0">
+    <form action={`/api/jobs/${jobId}/render`} method="post" className="mt-4 grid items-start gap-4 pb-36 lg:grid-cols-[minmax(0,1fr)_17rem] lg:pb-0">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="confirm" value="1" />
       <input type="hidden" name="music" value={musicEnabled ? musicId : "none"} />
@@ -243,9 +243,12 @@ export function ConfirmPair({
           {copy.generate}
         </button>
       </aside>
-      <div className="fixed inset-x-0 bottom-20 z-20 flex items-center gap-3 border-t border-[#E2E8F0] bg-white px-4 py-3 md:bottom-0 lg:hidden">
-        <p className="text-sm text-slate-500">{left}</p>
-        <button type="submit" disabled={!canGenerate} className="h-11 flex-1 rounded-full bg-[#2563EB] text-sm font-semibold text-white disabled:opacity-50">
+      <div
+        className="fixed inset-x-0 z-20 border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-3 md:bottom-0 lg:hidden"
+        style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}
+      >
+        <p className="mb-2 text-center text-sm text-slate-500">{left}</p>
+        <button type="submit" disabled={!canGenerate} className="h-14 w-full rounded-2xl bg-[#2563EB] text-base font-semibold text-white disabled:opacity-50">
           {copy.generate}
         </button>
       </div>

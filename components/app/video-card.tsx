@@ -1,3 +1,4 @@
+import { JobThumb } from "@/components/app/job-thumb";
 import { StatusPill } from "@/components/app/status-pill";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
@@ -28,8 +29,8 @@ export function VideoCard({
   };
 }) {
   const output = parseOutput(job.outputJson, job.id);
-  const poster =
-    output.poster ?? (job.status === "choosing" ? `/api/jobs/${job.id}/preview?style=professional` : null);
+  const style = job.style === "friendly" || job.style === "storytelling" ? job.style : "professional";
+  const poster = output.poster ?? `/api/jobs/${job.id}/preview?style=${style}`;
   const styleName =
     job.style === "professional"
       ? dictionary.office.styleProfessional
@@ -41,15 +42,11 @@ export function VideoCard({
   const languages = formatJobLanguages(job.languages, dictionary.start.videoLanguageNames);
   return (
     <article className="grid gap-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5">
-      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block w-full max-w-full overflow-hidden rounded-lg bg-[#EFF6FF] sm:w-40">
-        {poster ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={poster} alt="" className="aspect-video w-40 max-w-full object-cover" />
-        ) : (
-          <div className="grid aspect-video w-full max-w-full place-items-center text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase sm:w-40">
-            {job.sourceType === "upload" ? dictionary.office.sourceFile : dictionary.office.sourceUrl}
-          </div>
-        )}
+      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block w-full overflow-hidden rounded-lg bg-[#EFF6FF]">
+        <JobThumb
+          src={poster}
+          label={job.sourceType === "upload" ? dictionary.office.sourceFile : dictionary.office.sourceUrl}
+        />
       </a>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">

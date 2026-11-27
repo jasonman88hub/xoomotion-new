@@ -148,8 +148,7 @@ export async function POST(request: Request) {
       const pageUrl = tab === "website" ? String(form.get("url") ?? "") : undefined;
       return thinBack(locale, tab, Math.max(0, Math.round(error.seconds)), need, pageUrl, request);
     }
-    const message = error instanceof Error ? error.message : "draft failed";
-    return back(encodeURIComponent(message.slice(0, 120)));
+    return back("draft");
   }
 }
 

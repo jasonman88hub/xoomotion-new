@@ -17,7 +17,7 @@ export function LanguageMenu({
       <summary
         className={
           light
-            ? "flex cursor-pointer list-none items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm text-slate-800"
+            ? "flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm text-slate-800"
             : "flex cursor-pointer list-none items-center gap-1 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-sm text-white"
         }
         aria-label={label}
@@ -40,8 +40,8 @@ export function LanguageMenu({
               aria-current={item === locale ? "true" : undefined}
               className={
                 item === locale
-                  ? "block rounded-xl bg-[#0F172A] px-3 py-2 text-white"
-                  : "block rounded-xl px-3 py-2 hover:bg-slate-100"
+                  ? "flex min-h-11 items-center rounded-xl bg-[#0F172A] px-3 text-white"
+                  : "flex min-h-11 items-center rounded-xl px-3 hover:bg-slate-100"
               }
             >
               {nativeName(item)}

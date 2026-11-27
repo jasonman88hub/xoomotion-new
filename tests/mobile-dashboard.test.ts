@@ -72,6 +72,8 @@ test("the phone wizard reuses the thin-source prompt and sends PDF to the PowerP
   const route = readFileSync(new URL("../app/api/jobs/route.ts", import.meta.url), "utf8");
   assert.match(route, /sourceSufficiency/);
   assert.match(route, /thinBack/);
+  assert.match(route, /return back\("draft"\)/);
+  assert.doesNotMatch(route, /encodeURIComponent\(message/);
   const shell = readFileSync(new URL("../components/app/shell.tsx", import.meta.url), "utf8");
   assert.match(shell, /BottomTabs/);
   assert.match(shell, /md:hidden/);

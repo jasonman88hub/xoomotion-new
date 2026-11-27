@@ -13,6 +13,7 @@ import { brandCopy } from "@/lib/brand-copy";
 import { readBrandLogo } from "@/lib/brand-store";
 import { publishCopy } from "@/lib/publish-flow";
 import { logoPixelSize } from "@/worker/logo";
+import { LanguageMenu } from "@/components/marketing/language-menu";
 import { mobileCopy } from "@/lib/mobile-copy";
 import { getCreditAccess } from "@/lib/tiers";
 import { isAdmin } from "@/lib/roles";
@@ -63,14 +64,22 @@ async function Settings({
       isAdmin={isAdmin(user)}
     >
       <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.settingsTitle}</h1>
-      <nav className="mt-4 grid overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white md:hidden">
-        <a className="border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/orders`}>
+      <article className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 md:hidden">
+        <p className="font-display text-4xl font-semibold text-[#2563EB]">{user.credits}</p>
+        <p className="mt-1 text-sm font-semibold text-slate-900">{dictionary.office.creditsRemaining}</p>
+      </article>
+      <nav className="mt-4 grid rounded-2xl border border-[#E2E8F0] bg-white md:hidden">
+        <a className="flex min-h-12 flex-col justify-center border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/orders`}>
           {dictionary.office.orders}
           <span className="mt-0.5 block text-xs font-normal text-slate-500">{dictionary.office.ordersIntro}</span>
         </a>
-        <a className="px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/guide`}>
+        <a className="flex min-h-12 items-center border-b border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/dashboard/guide`}>
           {dictionary.studio.guideLink}
         </a>
+        <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-3">
+          <span className="text-sm font-semibold text-slate-900">{dictionary.nav.language}</span>
+          <LanguageMenu locale={locale} path="/dashboard/settings" label={dictionary.nav.language} />
+        </div>
         {isAdmin(user) ? (
           <a className="border-t border-[#F1F5F9] px-4 py-3 text-sm font-semibold" href={`/${locale}/admin`}>
             {dictionary.office.adminLink}

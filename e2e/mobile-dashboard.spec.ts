@@ -51,13 +51,34 @@ test("logged-in phone dashboard walks the real routes", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Videos" })).toBeVisible();
 
   await page.goto(`${base}/en/dashboard/settings`);
+  await expect(page.getByText("Credits remaining")).toBeVisible();
   await expect(page.getByRole("link", { name: /Orders/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Help/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+  await page.getByRole("link", { name: /Orders/ }).click();
+  await expect(page.getByRole("heading", { name: "Orders" })).toBeVisible();
+  await expect(page.getByText("No purchases yet.")).toBeVisible();
+  const ordersOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(ordersOverflow).toBeLessThanOrEqual(1);
+
+  await page.goto(`${base}/en/dashboard/guide`);
+  await expect(page.getByRole("heading", { name: "How to get a good video" })).toBeVisible();
+
+  await page.goto(`${base}/en/dashboard/new`);
+  await page.getByRole("button", { name: /PowerPoint/ }).click();
+  await expect(page.locator("#mobile-create input[type=file]")).toHaveAttribute("accept", /pdf/);
+  await page.getByRole("button", { name: /Document/ }).click();
+  await expect(page.locator("#mobile-create input[type=file]")).toHaveAttribute("accept", /\.docx/);
 
   await page.goto(`${base}/zh-CN/dashboard`);
   await expect(page.getByRole("link", { name: "首页" })).toBeVisible();
   await expect(page.getByRole("link", { name: "制作" })).toBeVisible();
+  await expect(page.getByText("剩余条数")).toBeVisible();
   const zhOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(zhOverflow).toBeLessThanOrEqual(1);
+  await page.getByRole("link", { name: "制作" }).click();
+  await expect(page.getByText("1 / 4")).toBeVisible();
+  await page.locator("#mobile-create input[name=url]").fill("https://www.xooer.com/");
+  await page.getByRole("button", { name: "继续" }).click();
+  await expect(page.locator("#mobile-create")).toContainText("60–70 秒，含片尾。");
 });

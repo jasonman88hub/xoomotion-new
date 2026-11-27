@@ -45,7 +45,22 @@ async function Orders({ params }: { params: Promise<{ locale: string }> }) {
           {dictionary.office.emptyOrders}
         </p>
       ) : (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+        <>
+        <ul className="mt-4 grid gap-3 md:hidden">
+          {orders.map((order) => {
+            const plan = getPlan(order.planId);
+            const planName = plan ? dictionary.pricing.names[plan.id] : order.planId;
+            return (
+              <li key={order.id} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                <p className="text-base font-semibold text-slate-900">{planName}</p>
+                <p className="mt-1 text-sm text-slate-600">{formatWhen(order.paidAt ?? order.createdAt, locale)}</p>
+                <p className="mt-2 text-sm font-medium text-slate-900">{formatMoney(order.amount)}</p>
+                <p className="mt-1 text-sm text-slate-600">{orderStatusLabel(order.status, dictionary.office)}</p>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-[#E2E8F0] text-xs tracking-wide text-slate-500 uppercase">
               <tr>
@@ -73,6 +88,7 @@ async function Orders({ params }: { params: Promise<{ locale: string }> }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </AppShell>
   );
