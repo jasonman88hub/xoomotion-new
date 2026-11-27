@@ -1,4 +1,9 @@
+import { wrapCaption } from "@/worker/line-break";
+
 export type TimedText = { text: string; start: number; end: number };
+
+/** One caption line stays inside a centred bar even when every glyph is full width. */
+export const CAPTION_LINE_CHARS = 16;
 
 /**
  * Caption cues for one spoken clip.
@@ -13,8 +18,8 @@ export function captionCues(
 ): TimedText[] {
   const duration = Math.max(0.2, audioSeconds);
   const stamped = words.filter((word) => word.end > word.start && word.text.trim());
-  if (stamped.length > 0) return groupWords(stamped, language, duration);
-  return weighPhrases(splitPhrases(narration, language), duration);
+  const cues = stamped.length > 0 ? groupWords(stamped, language, duration) : weighPhrases(splitPhrases(narration, language), duration);
+  return cues.flatMap((cue) => fitCue(cue, language));
 }
 
 /** Where each scene's audio begins in the finished file, after the open-card crossfade. */
@@ -85,6 +90,25 @@ function weighPhrases(phrases: string[], duration: number) {
     const end = index === phrases.length - 1 ? duration : cursor + share;
     cursor = end;
     return { text: phrase, start, end: Math.max(start + 0.05, end) };
+  });
+}
+
+/** A cue that would overflow one or two lines becomes several shorter cues. */
+function fitCue(cue: TimedText, language: string): TimedText[] {
+  const lines = wrapCaption(cue.text, CAPTION_LINE_CHARS, language).filter((line) => line.trim().length > 0);
+  if (lines.length <= 2) return [cue];
+  const groups: string[] = [];
+  for (let index = 0; index < lines.length; index += 2) groups.push(lines.slice(index, index + 2).join("\n"));
+  const weights = groups.map((group) => Math.max(1, [...group].length));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const span = Math.max(0.05, cue.end - cue.start);
+  let cursor = cue.start;
+  return groups.map((text, index) => {
+    const share = ((weights[index] ?? 1) / total) * span;
+    const start = cursor;
+    const end = index === groups.length - 1 ? cue.end : cursor + share;
+    cursor = end;
+    return { text, start, end: Math.max(start + 0.05, end) };
   });
 }
 

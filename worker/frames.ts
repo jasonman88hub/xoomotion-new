@@ -7,17 +7,36 @@ import { wrapCaption } from "@/worker/line-break";
 export type Box = { x: number; y: number; width: number; height: number };
 export type FrameSize = { width: number; height: number };
 
-/** Centered caption plate. The right side stays clear for the corner logo. */
+/** Centred caption plate. Equal side margins, and the bar sits above the corner logo. */
 export async function captionOverlayPng(caption: string, width: number, height: number, lift = 0) {
-  const barHeight = Math.max(96, Math.round(height * 0.11));
-  const barTop = Math.max(0, height - barHeight - Math.round(lift));
-  const barWidth = Math.round(width * 0.78);
+  const margin = Math.round(width * 0.12);
+  const maxBar = width - margin * 2;
+  const fontSize = height > width ? 32 : 34;
+  const maxChars = Math.max(10, Math.floor((maxBar - 80) / fontSize));
+  const lines = caption
+    .split("\n")
+    .flatMap((line) => wrapCaption(line, maxChars))
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 2);
+  const shown = lines.length > 0 ? lines : [""];
+  const longest = Math.max(...shown.map((line) => [...line].length), 1);
+  const natural = longest * fontSize + 80;
+  const barWidth = Math.min(maxBar, Math.max(Math.round(width * 0.28), natural));
+  const barX = Math.round((width - barWidth) / 2);
+  const barHeight = 36 + shown.length * (fontSize + 16);
+  const barTop = Math.max(0, height - barHeight - Math.round(lift) - Math.round(height * 0.03));
   const mid = Math.round(width / 2);
-  const text = caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const text = shown
+    .map((line, index) => {
+      const y = barTop + 28 + fontSize + index * (fontSize + 12);
+      return `<text x="${mid}" y="${y}" text-anchor="middle" fill="#FFFFFF" font-family="${captionFontFamily}" font-size="${fontSize}">${xml(line)}</text>`;
+    })
+    .join("");
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="${barTop}" width="${barWidth}" height="${barHeight}" fill="#1E3A8A"/>
-  <text x="${mid}" y="${barTop + Math.round(barHeight * 0.62)}" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" font-size="${height > width ? 34 : 36}">${text}</text>
+  <rect x="${barX}" y="${barTop}" width="${barWidth}" height="${barHeight}" rx="12" fill="#1E3A8A"/>
+  ${text}
 </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }

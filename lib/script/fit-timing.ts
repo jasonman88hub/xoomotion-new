@@ -10,6 +10,27 @@ export const MAX_HEYGEN_SPEED = 0.95;
  * Finished length. The logo clip includes the incoming crossfade so the mark
  * stays on screen for the full logo duration after the fade.
  */
+/**
+ * Pause that lands a cut on the aim, without going under the floor or
+ * lengthening a cut that is already short enough.
+ */
+export function pauseToLand(input: {
+  speechSeconds: number;
+  sceneCount: number;
+  transitionSec: number;
+  floorSeconds: number;
+  aimSeconds: number;
+  pauseSec: number;
+}) {
+  const gaps = Math.max(1, input.sceneCount - 1);
+  const cards = explainerTune.openCardSec + explainerTune.endCardSec + explainerTune.logoEndCardSec;
+  const fixed = input.speechSeconds + cards - 2 * input.transitionSec;
+  const forAim = (input.aimSeconds - fixed) / gaps;
+  const forFloor = (input.floorSeconds + 0.5 - fixed) / gaps;
+  const next = Math.min(input.pauseSec, Math.max(0.12, forAim, forFloor));
+  return Math.round(next * 100) / 100;
+}
+
 export function playbackSeconds(speechSeconds: number, sceneCount: number, pauseSec: number, transitionSec: number) {
   const gaps = Math.max(0, sceneCount - 1);
   const cards = explainerTune.openCardSec + explainerTune.endCardSec + explainerTune.logoEndCardSec;

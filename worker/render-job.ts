@@ -15,7 +15,7 @@ import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type PageOut
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
 import { explainerTune } from "@/lib/explainer-tune";
 import { captionCues, sceneAudioStarts } from "@/lib/script/caption-sync";
-import { planShorterCut, playbackSeconds } from "@/lib/script/fit-timing";
+import { pauseToLand, planShorterCut, playbackSeconds } from "@/lib/script/fit-timing";
 import { dropToFit, rolesForLines } from "@/lib/script/fit-audio";
 import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
@@ -167,6 +167,22 @@ export async function renderJob(jobId: string) {
       for (let round = 0; round < 4; round += 1) {
         const speechSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
         const projected = playbackSeconds(speechSeconds, scenes.length, pauseSec, transitionSec);
+        const aim = bounds.capSec >= 70 && bounds.floorSec <= 60 ? 67 : bounds.capSec;
+        if (projected > aim && projected >= bounds.floorSec) {
+          const nextPause = pauseToLand({
+            speechSeconds,
+            sceneCount: scenes.length,
+            transitionSec,
+            floorSeconds: bounds.floorSec,
+            aimSeconds: aim,
+            pauseSec,
+          });
+          if (nextPause < pauseSec - 0.01) {
+            pauseSec = nextPause;
+            console.log(`Fit ${job.id} ${version.language} pause ${pauseSec}s to land near ${aim}s`);
+            continue;
+          }
+        }
         if (projected <= bounds.capSec && projected >= bounds.floorSec) break;
         if (projected > bounds.capSec) {
           const plan = planShorterCut({
