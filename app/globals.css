@@ -348,7 +348,9 @@ summary::-webkit-details-marker {
   }
 
   .phone-app .app-dense h1,
+  .phone-app .app-dense h1.font-semibold,
   .phone-app .app-dense h2,
+  .phone-app .app-dense h2.font-semibold,
   .phone-app .app-dense .font-bold,
   .phone-app .app-dense .font-extrabold {
     font-weight: 600 !important;
@@ -395,12 +397,15 @@ summary::-webkit-details-marker {
 
   .phone-app .app-dense .bg-\[\#EFF6FF\],
   .phone-app .app-dense .bg-\[\#F7FAFF\],
-  .phone-app .app-dense .bg-\[\#DBE7FB\],
   .phone-app .app-dense .bg-slate-50,
   .phone-app .app-dense .bg-emerald-50,
   .phone-app .app-dense .bg-amber-50,
   .phone-app .app-dense .bg-rose-50 {
     background: #fafafa !important;
+  }
+
+  .phone-app .app-dense .bg-\[\#DBE7FB\] {
+    background: #e5e5e5 !important;
   }
 
   .phone-app .app-dense .bg-\[\#2563EB\]:not(button):not(a),
@@ -410,8 +415,7 @@ summary::-webkit-details-marker {
   }
 
   .phone-app .app-dense a.bg-\[\#2563EB\],
-  .phone-app .app-dense button.bg-\[\#2563EB\],
-  .phone-app .app-dense button.w-full {
+  .phone-app .app-dense button.bg-\[\#2563EB\] {
     display: flex;
     align-items: center;
     justify-content: center;
