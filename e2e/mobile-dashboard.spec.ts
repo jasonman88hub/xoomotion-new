@@ -32,7 +32,7 @@ test("logged-in phone dashboard walks the real routes", async ({ page }) => {
 
   await page.getByRole("link", { name: "Create" }).click();
   await expect(page.getByText("1 / 4")).toBeVisible();
-  await page.locator("input[name=url]").fill("https://xoomotion.com");
+  await page.locator("#mobile-create input[name=url]").fill("https://xoomotion.com");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("2 / 4")).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
@@ -41,10 +41,11 @@ test("logged-in phone dashboard walks the real routes", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("3 / 4")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("4 / 4")).toBeVisible();
-  await expect(page.getByText(/60–70 seconds/)).toBeVisible();
-  await page.getByRole("button", { name: "Generate" }).click();
-  await expect(page).toHaveURL(/\/en\/dashboard\/(jobs\/|new\?)/, { timeout: 120_000 });
+  await expect(page.locator("#mobile-create").getByText("4 / 4")).toBeVisible();
+  await expect(page.locator("#mobile-create")).toContainText("60–70 seconds, including the end card.");
+  await page.locator("#mobile-create").getByRole("button", { name: "Generate" }).click();
+  await page.waitForURL(/\/en\/dashboard\/(jobs\/|new\?)/, { timeout: 120_000 });
+  await expect(page.getByRole("heading", { name: /too thin|完整视频/ })).toBeVisible();
 
   await page.goto(`${base}/en/dashboard/videos`);
   await expect(page.getByRole("heading", { name: "Videos" })).toBeVisible();

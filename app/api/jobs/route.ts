@@ -6,6 +6,7 @@ import { createBrowsingJob, createDraftJob } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
 import { BrowserOutlineNeeded, extractOutline, extractUploadOutline, OutlineLimitError } from "@/lib/script/outline";
+import { ScriptTooThinError } from "@/lib/script/pipeline";
 import { sourceText } from "@/lib/script/copy-type";
 import { sourceSufficiency } from "@/lib/script/sufficiency";
 import { isNarrationStyle, isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
@@ -142,6 +143,11 @@ export async function POST(request: Request) {
     await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
   } catch (error) {
+    if (error instanceof ScriptTooThinError) {
+      const need = access.maxSeconds >= 90 ? 90 : 60;
+      const pageUrl = tab === "website" ? String(form.get("url") ?? "") : undefined;
+      return thinBack(locale, tab, Math.max(0, Math.round(error.seconds)), need, pageUrl, request);
+    }
     const message = error instanceof Error ? error.message : "draft failed";
     return back(encodeURIComponent(message.slice(0, 120)));
   }
