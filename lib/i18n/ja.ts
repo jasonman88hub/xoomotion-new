@@ -33,8 +33,8 @@ export const ja: Dictionary = {
     urlLabel: "ウェブサイトのURL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "このURLから下書き",
-    uploadCta: "PPTまたはPDFを上げる",
-    note: "{pack1}から · 書き出す前に台本を直せる · SRT付き",
+    uploadCta: "PowerPoint、PDF、Wordを上げる",
+    note: "{pack1}から · 音楽と声を確認 · SRT付き",
   },
   how: {
     eyebrow: "使い方",
@@ -42,15 +42,15 @@ export const ja: Dictionary = {
     steps: [
       {
         title: "素材を渡す",
-        body: "公開URLを貼るか、PPT、PPTX、PDFをアップロード。読むのはタイトル、見出し、スライドです。ストック映像は使いません。",
+        body: "公開サイトのURLを貼るか、PowerPoint（.pptx）、PDF、Word（.docx）を上げます。古い .ppt と .doc は受け付けません。読むのはタイトル、見出し、ページです。",
       },
       {
-        title: "台本を直す",
-        body: "シーンごとにナレーション、画面の字幕、強調箇所が届きます。クレジットを使う前に、どの行も直せます。",
+        title: "音楽と声を確認",
+        body: "曲と声を試し、組み合わせにチェックを入れ、画面の文字は消さない限り残します。SRTは必ず付きます。台本とナレーションは編集しません。",
       },
       {
         title: "AIナレーション動画を書き出す",
-        body: "実際のページを撮り、台本を読み、字幕・ズーム・SRTを付けます。$9.90は選んだ画角1つ、最長60秒、片尾は Made with XOOMOTION。$24.90と$59.90は16:9と9:16を同時に渡し、透かしなし。$59.90は最長90秒。",
+        body: "実際のページを撮り、台本を読み、字幕・ズーム・SRTを付けます。$9.90は選んだ画角1つ、60–70秒、片尾は Made with XOOMOTION。$24.90と$59.90は16:9と9:16を同時に渡し、透かしなし。$59.90は90–120秒。",
       },
     ],
   },
@@ -58,13 +58,13 @@ export const ja: Dictionary = {
     { value: "16:9 + 9:16", label: "$24.90と$59.90で同時に" },
     { value: "12", label: "選べる動画の言語" },
     { value: "{pack1}", label: "最初の1本" },
-    { value: "あなた", label: "先に台本を確認" },
+    { value: "あなた", label: "音楽と声を選ぶ" },
   ],
   flow: {
     url: "URL",
     script: "台本",
     video: "動画",
-    caption: "リンクを貼る。台本を直す。パックどおりに書き出す。",
+    caption: "リンクを貼る。音楽と声を確認。パックどおりに書き出す。",
   },
   demo: {
     eyebrow: "サンプル",
@@ -81,7 +81,7 @@ export const ja: Dictionary = {
     title: "製品デモ動画もSaaS解説動画も、AI動画生成で。",
     items: [
       { title: "サイトを動画に", body: "URLを開き、台本が指す箇所を撮ります。すでにサイトや資料がある中小企業の解説動画向けです。" },
-      { title: "資料もそのまま", body: "サイトではなくファイルのときは、PPT、PPTX、PDFの各ページが画面になります。" },
+      { title: "資料もそのまま", body: "サイトではなくファイルのときは、PowerPoint（.pptx）、PDF、Word（.docx）の各ページが画面になります。" },
       { title: "多言語AI動画", body: "動画の言語は1本ごとに選びます。このサイトの表示言語とは別です。1本につき1言語です。" },
       { title: "両方の比率", body: "1920×1080と1080×1920を、あとから切るのではなく、それぞれ構図を取って入れます。" },
       { title: "字幕、強調、ズーム", body: "シーンごとに見出しを指し、字幕を置き、ゆっくり寄れます。" },
@@ -97,7 +97,7 @@ export const ja: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "各ソースの短い説明です。1クレジットで1本。長さと画角はパックに従います。台本は先に直せます。",
+    guideIntro: "各ソースの短い説明です。1クレジットで1本。長さと画角はパックに従います。先に音楽と声を確認します。台本は編集しません。",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -117,12 +117,12 @@ export const ja: Dictionary = {
     thinBody: "{need} 秒の動画には、話せる事実がもっと必要です。各事実を一度だけ話すと、この素材は約 {have} 秒です。繰り返しや創作で長さを足すことはできません。",
     thinAsk: "スピーカーノート、ページやスライド、より長い文書、またはウェブサイトの URL を追加して、もう一度送信してください。クレジットは使っていません。",
     tourTitle: "First video",
-    tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
+    tourBody: "Pick a source, confirm the music and voice, then render. You can draft before you buy.",
     tourDismiss: "Got it",
     steps: ["Source", "Script & scenes", "Style", "Preview & purchase", "Render & download"],
     tabs: { website: "Website", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
-      website: "A public http or https page. One language, up to 60 seconds.",
+      website: "A public http or https page. One language.",
       ppt: "PPTX up to 50 slides and 50 MB. Put the narration in speaker notes.",
       doc: "DOCX up to 20 pages and 20 MB. Use headings for each scene.",
     },
@@ -179,7 +179,7 @@ export const ja: Dictionary = {
     bestValue: "機能がすべて",
     checklist: {
       pack1: [
-        "1本、最長60秒",
+        "1本、60–70秒",
         "スタイル1つ：プロフェッショナル",
         "背景音楽2曲",
         "声2つ：男性または女性",
@@ -189,7 +189,7 @@ export const ja: Dictionary = {
         "SRT subtitle file with every video",
         "End card: Made with XOOMOTION",],
       pack3: [
-        "3本、各最長60秒（1本あたり約$8.30）",
+        "3本、各60–70秒（1本あたり約$8.30）",
         "スタイル3つ：プロフェッショナル、フレンドリー、ストーリーテリング",
         "背景音楽4曲",
         "声4つ：若い男性、若い女性、低い男性、落ち着いた女性。制作前に試聴",
@@ -200,7 +200,7 @@ export const ja: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "8本、各最長90秒（1本あたり約$7.49）",
+        "8本、各90–120秒（1本あたり約$7.49）",
         "スタイル3つ：プロフェッショナル、フレンドリー、ストーリーテリング",
         "背景音楽6曲",
         "声4つ：若い男性、若い女性、低い男性、落ち着いた女性。制作前に試聴",
@@ -218,14 +218,14 @@ export const ja: Dictionary = {
     videos: "{count}本",
     videoOne: "1本",
     oneLanguage: "1本につき1言語",
-    bothFormats: "どの動画も16:9と9:16",
+    bothFormats: "$24.90と$59.90は16:9と9:16",
     endCard: "URLと連絡先のエンドカード",
     includes: { pack1: "プロ、英語か簡体字、男女の声、テック", pack3: "3つの語り口", pack6: "3つの語り口とBGM3曲" },
     names: { pack1: "1本", pack3: "3本", pack6: "8本" },
     blurbs: {
       pack1: "必要なときに、解説を1本。",
       pack3: "公開と、そのあとの2本に足ります。",
-      pack6: "8本、各最長90秒、12言語すべて。",
+      pack6: "8本、各90–120秒、12言語すべて。",
     },
   },
   faq: {
@@ -245,22 +245,22 @@ export const ja: Dictionary = {
         a: "はい。URLを開き、シーンの見出しまでスクロールして撮ります。資料はページごとに出します。映るのはあなたの製品で、ストック映像ではありません。",
       },
       {
-        q: "台本は直せますか？",
-        a: "直せます。下書きはシーンごとです。ナレーションや字幕を変えてから書き出します。クレジットは下書きのときではなく、書き出しを始めたときに使います。エンドカードを含めて60秒以内です。",
+        q: "音楽と声は試せますか？",
+        a: "はい。確認で短いクリップを聞き、組み合わせを選び、画面の文字を焼き込むか決めます。SRTは付きます。台本とナレーションは編集しません。クレジットは下書きではなく生成のときに使います。$9.90と$24.90はエンドカード込みで60–70秒。$59.90は90–120秒です。",
       },
       { q: "エンドカードには何が載りますか？", a: "見出し、URL、連絡先、そしてXOOMOTIONのワードマークです。" },
       {
         q: "2つの比率はどう違いますか？",
         a: "各シーンを16:9と9:16で別々に構図を取ります。できあがると、ダウンロードページに両方のファイルがあります。",
       },
-      { q: "上げられるファイルは？", a: "PPT、PPTX、PDFです。大きすぎるファイルは上がらないことがあります。受け取れたファイルが、使う資料です。" },
+      { q: "上げられるファイルは？", a: "公開サイトのURL、PowerPoint（.pptx）、PDF、Word（.docx）です。古い .ppt と .doc は受け付けません。大きすぎるファイルは上がらないことがあります。" },
       {
         q: "書き出しにはどれくらいかかりますか？",
         a: "短い解説なら、たいてい数分です。裏で進むので、離れても、ファイルができてから戻れば大丈夫です。",
       },
       {
         q: "支払いはどうなりますか？",
-        a: "米ドルの一回払いです。サブスクはありません。1本は{pack1}。3本は{pack3}で、1本あたり約{each3}。8本は{pack6}で、1本あたり約{each6}。1本最長60秒。16:9と9:16が付きます。",
+        a: "米ドルの一回払いです。サブスクはありません。1本は{pack1}。3本は{pack3}で、1本あたり約{each3}。8本は{pack6}で、1本あたり約{each6}。$9.90と$24.90は60–70秒。$59.90は90–120秒。$9.90は画角1つ。$24.90と$59.90は16:9と9:16です。",
       },
       {
         q: "語り口はどう数えますか？",
@@ -290,9 +290,9 @@ export const ja: Dictionary = {
     termsTitle: "利用規約",
     privacyTitle: "プライバシー",
     terms: [
-      "XOOMOTIONは、公開されているウェブサイトのURL、またはPPT、PPTX、PDFを、ナレーション付きの解説動画にします。1本は最長60秒で、16:9と9:16の両方が含まれます。",
+      "XOOMOTIONは、公開されているウェブサイトのURL、またはPowerPoint（.pptx）、PDF、Word（.docx）を、ナレーション付きの解説動画にします。$9.90と$24.90は60–70秒。$59.90は90–120秒。$9.90は選んだ画角1つ。$24.90と$59.90は16:9と9:16の両方です。",
       "クレジットは米ドルの一回払いです。サブスクはありません。クレジットは書き出しを始めたときに使います。台本の下書きでは使いません。",
-      "書き出す前に台本を確認し、修正できます。提出したページやファイルについて、動画にする権利は利用者にあります。",
+      "書き出す前に音楽、声、画面の文字を確認します。台本とナレーションは編集しません。提出したページやファイルについて、動画にする権利は利用者にあります。",
       "料金は料金欄に表示された金額です。カード決済はStripeが処理します。",
     ],
     privacy: [
@@ -304,9 +304,9 @@ export const ja: Dictionary = {
   },
   pages: {
     homeCrumb: "ホーム",
-    how: { title: "AI解説動画の作り方", description: "サイトか資料を渡し、台本を直し、AIナレーション動画を16:9と9:16で書き出します。", ogTitle: "URLや資料からAI解説動画を作る", crumb: "使い方", intro: "サイトを動画にする流れです。台本を直してから、1クレジットで両方の比率を書き出します。最長60秒です。" },
-    pricing: { title: "AI動画生成の料金", description: "XOOMOTIONの買い切りクレジット。1本 $9.90、3本 $24.90、8本 $59.90。各動画に16:9と9:16が含まれます。", ogTitle: "クレジットは $9.90 から。サブスクはありません", crumb: "料金", intro: "$9.90から · 一回払い · SRT付き" },
-    faq: { title: "よくある質問：多言語AI動画", description: "言語、台本の修正、サイトの撮影、アップロード、書き出し時間、クレジット料金について。", ogTitle: "多言語AI動画ツールへの質問", crumb: "よくある質問", intro: "クレジットを買う前に、実務的な答えをまとめました。" },
+    how: { title: "AI解説動画の作り方", description: "サイトのURL、PowerPoint、PDF、Wordを渡し、音楽と声を確認して書き出します。$9.90と$24.90は60–70秒。$59.90は90–120秒です。", ogTitle: "URLや資料からAI解説動画を作る", crumb: "使い方", intro: "サイトを動画にする流れです。音楽と声を確認します。$9.90は選んだ画角1つで60–70秒。$24.90と$59.90は両方の画角です。$59.90は90–120秒です。" },
+    pricing: { title: "AI動画生成の料金", description: "XOOMOTIONの買い切りクレジット。1本 $9.90、3本 $24.90、8本 $59.90。$9.90は画角1つ。$24.90と$59.90は16:9と9:16。$9.90と$24.90は60–70秒。$59.90は90–120秒。", ogTitle: "クレジットは $9.90 から。サブスクはありません", crumb: "料金", intro: "$9.90から · 一回払い · SRT付き" },
+    faq: { title: "よくある質問：多言語AI動画", description: "言語、音楽、声、字幕、サイトの撮影、アップロード、書き出し時間、クレジット料金について。", ogTitle: "多言語AI動画ツールへの質問", crumb: "よくある質問", intro: "クレジットを買う前に、実務的な答えをまとめました。" },
   },
   auth: {
     loginTitle: "ログイン",
@@ -398,11 +398,11 @@ export const ja: Dictionary = {
   },
   start: {
     title: "動画を始める",
-    intro: "ページまたは資料から台本を下書きします。書き出す前に、すべての行を直せます。",
+    intro: "ページまたは資料から台本を下書きします。台本とナレーションは編集しません。音楽、声、字幕を確認します。",
     urlLabel: "ウェブサイトのURL",
-    fileLabel: "PPT、PPTX、またはPDF",
+    fileLabel: "PowerPoint（.pptx）、PDF、またはWord（.docx）",
     languages: "動画の言語",
-    languageHint: "これは動画の言語で、このサイトの表示言語とは別です。1本につき1言語。エンドカードを含めて60秒以内です。",
+    languageHint: "これは動画の言語で、このサイトの表示言語とは別です。1本につき1言語。エンドカード込みで、$9.90と$24.90は60–70秒、$59.90は90–120秒です。",
     videoLanguageNames: {
       en: "英語",
       "zh-CN": "簡体字中国語",
@@ -420,9 +420,9 @@ export const ja: Dictionary = {
     submit: "台本を下書き",
     needAccount: "アカウントを作るか、ログインしてください。入力したURLはこのページに残ります。",
     errorUrl: "そのURLは読めませんでした。公開されたhttpまたはhttpsのリンクを使ってください。",
-    errorFile: "そのファイルは読めませんでした。PPT、PPTX、PDFを上げてください。",
+    errorFile: "そのファイルは読めませんでした。PowerPoint（.pptx）、PDF、またはWord（.docx）を上げてください。",
     errorSize: "ファイルが大きすぎてアップロードできません。",
-    errorType: "PPT、PPTX、PDFを上げてください。",
+    errorType: "PowerPoint（.pptx）、PDF、またはWord（.docx）を上げてください。",
     errorGeneric: "下書きを始められませんでした。しばらくしてからもう一度。",
   },
   job: {
@@ -445,8 +445,8 @@ export const ja: Dictionary = {
     back: "動画一覧",
     provider: "下書きに使ったもの",
     noCredits: "このアカウントに動画クレジットがありません。パックを買ってから、書き出しに戻ってください。",
-    duration: "推定 {seconds}秒 / 60秒",
-    tooLong: "この台本はおよそ{seconds}秒です。エンドカードを含めて60秒に収まるよう、ナレーションを短くしてください。",
+    duration: "推定 {seconds}秒、エンドカード込み",
+    tooLong: "この台本はおよそ{seconds}秒です。この下書きはパックの上限を超えています。$9.90と$24.90は60–70秒、$59.90は90–120秒です。ナレーションは編集しません。",
   },
   checkout: {
     successTitle: "支払いを受け取りました",

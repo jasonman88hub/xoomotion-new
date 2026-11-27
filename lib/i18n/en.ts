@@ -32,7 +32,7 @@ export const en: Dictionary = {
     urlLabel: "Website URL",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Draft from this URL",
-    uploadCta: "Upload a PPT, PDF, or Word file",
+    uploadCta: "Upload a PowerPoint, PDF, or Word file",
     note: "From {pack1} · SRT included",
   },
   how: {
@@ -41,7 +41,7 @@ export const en: Dictionary = {
     steps: [
       {
         title: "Bring the website or deck",
-        body: "Paste a public URL or upload a PPT, PPTX, or PDF. The generator reads the title, headings, and slides. The picture stays your product.",
+        body: "Paste a public website URL, or upload a PowerPoint (.pptx), PDF, or Word (.docx) file. The generator reads the title, headings, and pages. The picture stays your product.",
       },
       {
         title: "Confirm music and voice",
@@ -49,7 +49,7 @@ export const en: Dictionary = {
       },
       {
         title: "Render the AI voiceover video",
-        body: "We capture the real pages, speak the script, and add captions, a slow zoom, and an SRT file. $9.90 delivers the aspect you pick, up to 60 seconds, with a Made with XOOMOTION end card. $24.90 and $59.90 deliver 16:9 and 9:16 with no watermark. $59.90 runs to 90 seconds.",
+        body: "We capture the real pages, speak the script, and add captions, a slow zoom, and an SRT file. $9.90 delivers the aspect you pick, 60–70 seconds, with a Made with XOOMOTION end card. $24.90 and $59.90 deliver 16:9 and 9:16 with no watermark. $59.90 runs 90–120 seconds.",
       },
     ],
   },
@@ -85,7 +85,7 @@ export const en: Dictionary = {
       },
       {
         title: "Decks too",
-        body: "PPT, PPTX, and PDF pages become frames when the source is a file instead of a site.",
+        body: "PowerPoint (.pptx), PDF, and Word (.docx) pages become frames when the source is a file instead of a site.",
       },
       {
         title: "Multilingual AI video",
@@ -159,7 +159,7 @@ export const en: Dictionary = {
       ppt: {
         title: "PowerPoint to video",
         value: "Each slide becomes a scene, with your notes as the voice.",
-        steps: ["Upload the PPTX", "Check every slide", "Render 16:9 and 9:16"],
+        steps: ["Upload the PPTX", "Check every slide", "Render what the pack includes"],
         example: "Example: a pitch deck spoken slide by slide.",
         cta: "Start from PowerPoint",
       },
@@ -235,18 +235,18 @@ export const en: Dictionary = {
     videos: "{count} videos",
     videoOne: "1 video",
     oneLanguage: "One language per video",
-    bothFormats: "16:9 and 9:16 on every video",
+    bothFormats: "16:9 and 9:16 on the $24.90 and $59.90 packs",
     endCard: "End card with URL and contact",
     includes: {
-      pack1: "1 video, 60 seconds, Professional, 2 music tracks, male or female voice, English or Simplified Chinese",
-      pack3: "3 videos, 60 seconds, 3 styles, 4 music tracks, 4 voices, English, Chinese, Japanese, Korean, Spanish, voice samples",
-      pack6: "8 videos, 90 seconds, 3 styles, 6 music tracks, 4 voices with samples, all 12 languages",
+      pack1: "1 video, 60–70 seconds, Professional, 2 music tracks, male or female voice, English or Simplified Chinese",
+      pack3: "3 videos, 60–70 seconds, 3 styles, 4 music tracks, 4 voices, English, Chinese, Japanese, Korean, Spanish, voice samples",
+      pack6: "8 videos, 90–120 seconds, 3 styles, 6 music tracks, 4 voices with samples, all 12 languages",
     },
     names: { pack1: "1 video", pack3: "3 videos", pack6: "8 videos" },
     blurbs: {
       pack1: "One explainer, when you need it.",
       pack3: "Enough for a launch and two follow-ups.",
-      pack6: "Eight videos, up to 90 seconds, in every language.",
+      pack6: "Eight videos, 90–120 seconds, in every language.",
     },
   },
   faq: {
@@ -255,11 +255,11 @@ export const en: Dictionary = {
     items: [
       {
         q: "What does XOOMOTION actually deliver?",
-        a: "An MP4 explainer from a website, a PPT or PDF, or a Word file: narration, captions, and an SRT file. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include 16:9 and 9:16. $59.90 runs to 90 seconds.",
+        a: "An MP4 explainer from a website URL, a PowerPoint, a PDF, or a Word file: narration, captions, and an SRT file. $9.90 is one aspect and runs 60–70 seconds. $24.90 includes 16:9 and 9:16 and runs 60–70 seconds. $59.90 includes both formats and runs 90–120 seconds.",
       },
       {
         q: "Which voice-over languages are included?",
-        a: "The $9.90 pack speaks English or Simplified Chinese, with a male or female voice, Professional style, and 2 music tracks. The $24.90 pack adds Japanese, Korean, and Spanish, the other two styles, four voices with samples, and 4 music tracks. The $59.90 pack adds Traditional Chinese, Thai, Vietnamese, Portuguese, Arabic, Russian, and Swedish, 6 music tracks, and runs to 90 seconds. You pick the video language per job, separate from the site language. Each video uses one language.",
+        a: "The $9.90 pack speaks English or Simplified Chinese, with a male or female voice, Professional style, and 2 music tracks. The $24.90 pack adds Japanese, Korean, and Spanish, the other two styles, four voices with samples, and 4 music tracks. The $59.90 pack adds Traditional Chinese, Thai, Vietnamese, Portuguese, Arabic, Russian, and Swedish, 6 music tracks, and runs 90–120 seconds. You pick the video language per job, separate from the site language. Each video uses one language.",
       },
       {
         q: "Do you film the live website?",
@@ -267,7 +267,7 @@ export const en: Dictionary = {
       },
       {
         q: "Can I preview the music and voice?",
-        a: "Yes. On the confirm step you play a short clip of each allowed track and voice, tick the pair, and choose whether on-screen text is burned in. The SRT file is still included. A credit is used when you generate, not when the draft is created. $9.90 and $24.90 must finish within 60 seconds, including the end card. $59.90 may run to 90 seconds.",
+        a: "Yes. On the confirm step you play a short clip of each allowed track and voice, tick the pair, and choose whether on-screen text is burned in. The SRT file is still included. A credit is used when you generate, not when the draft is created. You do not edit the script or the narration. $9.90 and $24.90 run 60–70 seconds, including the end card. $59.90 runs 90–120 seconds.",
       },
       {
         q: "What is on the end card?",
@@ -279,7 +279,7 @@ export const en: Dictionary = {
       },
       {
         q: "Which files can I upload?",
-        a: "A website URL, PPT, PPTX, PDF, or Word (DOCX). Very large files may not upload.",
+        a: "A public website URL, a PowerPoint (.pptx), a PDF, or a Word file (.docx). Legacy .ppt and .doc files are not accepted. Very large files may not upload.",
       },
       {
         q: "How long does rendering take?",
@@ -287,7 +287,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do payments work?",
-        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 8 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
+        a: "You pay once, in USD. There is no subscription. 1 video is {pack1}. 3 videos are {pack3}, about {each3} each. 8 videos are {pack6}, about {each6} each. $9.90 and $24.90 videos run 60–70 seconds. $59.90 videos run 90–120 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
       },
       {
         q: "How do the narration styles work?",
@@ -318,7 +318,7 @@ export const en: Dictionary = {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
     terms: [
-      "XOOMOTION turns a public website, a PPT, PPTX, or PDF deck, or a Word file into a narrated explainer. $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16. Every video includes an SRT file.",
+      "XOOMOTION turns a public website URL, a PowerPoint (.pptx), a PDF, or a Word file (.docx) into a narrated explainer. Legacy .ppt and .doc files are not accepted. $9.90 and $24.90 videos run 60–70 seconds. $59.90 videos run 90–120 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16. Every video includes an SRT file.",
       "Credits are a one-time purchase in USD. There is no subscription. A credit is used when you start a render. Drafting a script does not use a credit.",
       "Before rendering you confirm the music, the voice, and whether on-screen text is burned in. You are responsible for the page or file you submit, and for having the right to use that material in a video.",
       "The prices on the pricing section are the prices charged. Card payments are processed by Stripe.",
@@ -334,21 +334,21 @@ export const en: Dictionary = {
     homeCrumb: "Home",
     how: {
       title: "How to create an AI explainer video",
-      description: "Create an explainer in three steps: bring a website, deck, or Word file, confirm music and voice, then render. Aspect and length follow the pack.",
+      description: "Create an explainer in three steps: bring a website URL, PowerPoint, PDF, or Word file, confirm music and voice, then render. $9.90 and $24.90 videos run 60–70 seconds. $59.90 videos run 90–120 seconds.",
       ogTitle: "Create an AI explainer video from a URL or a deck",
       crumb: "How it works",
-      intro: "This is the website to video flow. One credit renders one video. $9.90 is one aspect up to 60 seconds. $24.90 and $59.90 include both formats. $59.90 runs to 90 seconds.",
+      intro: "This is the website to video flow. One credit renders one video. Bring a website URL, PowerPoint, PDF, or Word file. $9.90 is one aspect and runs 60–70 seconds. $24.90 and $59.90 include both formats. $59.90 runs 90–120 seconds.",
     },
     pricing: {
       title: "AI video generator pricing",
-      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
+      description: "One-time XOOMOTION credit packs: 1 video for $9.90, 3 videos for $24.90, or 8 videos for $59.90. $9.90 and $24.90 videos run 60–70 seconds. $59.90 videos run 90–120 seconds. $9.90 is one aspect. $24.90 and $59.90 include 16:9 and 9:16.",
       ogTitle: "Credit packs from $9.90, no subscription",
       crumb: "Pricing",
       intro: "Pay once · from $9.90 · SRT included",
     },
     faq: {
       title: "FAQ — multilingual AI video",
-      description: "Answers about XOOMOTION: languages, script edits, website capture, uploads, render time, and credit-pack pricing from $9.90.",
+      description: "Answers about XOOMOTION: languages, music, voice, subtitles, website capture, uploads, render time, and credit-pack pricing from $9.90.",
       ogTitle: "Questions about the multilingual AI video tool",
       crumb: "FAQ",
       intro: "Practical answers before you buy a credit pack.",
@@ -444,9 +444,9 @@ export const en: Dictionary = {
   },
   start: {
     title: "Start a video",
-    intro: "We draft a script from the page or the deck. You can edit every line before rendering.",
+    intro: "We draft a script from the website, PowerPoint, PDF, or Word file. You preview the music, the voice, and the subtitles. You do not edit the script or the narration.",
     urlLabel: "Website URL",
-    fileLabel: "PPT, PPTX, or PDF",
+    fileLabel: "PowerPoint, PDF, or Word",
     languages: "Video language",
     languageHint: "This is the language of the video. It does not follow the language of this site. Each video uses one language. $9.90 and $24.90 finish in 60–70 seconds. $59.90 finishes in 90–120 seconds, including the end card.",
     videoLanguageNames: {
@@ -466,9 +466,9 @@ export const en: Dictionary = {
     submit: "Draft the script",
     needAccount: "Create an account or log in. The URL you entered stays on this page.",
     errorUrl: "That URL could not be read. Use a public http or https link.",
-    errorFile: "That file could not be read. Upload a PPT, PPTX, or PDF.",
+    errorFile: "That file could not be read. Upload a PowerPoint (.pptx), PDF, or Word (.docx) file.",
     errorSize: "That file is too large to upload.",
-    errorType: "Upload a PPT, PPTX, or PDF.",
+    errorType: "Upload a PowerPoint (.pptx), PDF, or Word (.docx) file.",
     errorGeneric: "The draft could not be started. Try again in a moment.",
   },
   job: {
@@ -492,7 +492,7 @@ export const en: Dictionary = {
     provider: "Drafted with",
     noCredits: "This account has no video credits. Buy a pack, then come back to render.",
     duration: "Estimated length {seconds}s, including the end card",
-    tooLong: "This script is about {seconds}s. Shorten the narration so the video, including the end card, stays within your pack limit.",
+    tooLong: "This draft is about {seconds}s, past your pack limit including the end card. $9.90 and $24.90 run 60–70 seconds. $59.90 runs 90–120 seconds.",
   },
   checkout: {
     successTitle: "Payment received",
@@ -570,7 +570,7 @@ export const en: Dictionary = {
     newTitle: "New video",
     newIntro: "Paste a URL, or upload a PowerPoint, PDF, or Word file. Confirm the music and voice, then render. One credit makes one video. Styles, music, languages, and aspect follow your pack.",
     urlTitle: "From a website",
-    uploadTitle: "From a PPT or PDF",
+    uploadTitle: "From a PowerPoint, PDF, or Word file",
     draftCta: "See the three styles",
     voiceLabel: "Voice",
     voices: {
