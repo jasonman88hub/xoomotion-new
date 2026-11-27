@@ -78,6 +78,31 @@ test("the v4 refusals are split or dropped instead of failing the script", () =>
     60,
   );
   assert.equal(extended.some((line) => line.includes("|")), false);
+  const full = [
+    "让 AI 主动推荐你的品牌，而不是你的对手。",
+    "现在，越来越多用户在 AI 的回答里就结束搜索，根本不会点进你的网站。",
+    "XOOER 能检测你在 10 大 AI 平台的可见度，并帮你成为它们引用的答案。",
+    "了解 XOOER 数尔，请访问 xooer dot com。",
+  ];
+  const forced = extendNarration(
+    {
+      url: "https://www.xooer.com/zh-CN",
+      title: "XOOER",
+      description: "XOOER | Cross-Border GEO Platform for China & Global AI.",
+      headings: [],
+      capture: [
+        ...full,
+        "上海某教育机构在 15 天内拿到了本地 AI 搜索推荐的首位。",
+      ],
+    },
+    "zh-CN",
+    full,
+    60,
+    true,
+  );
+  assert.ok(forced.length > full.length);
+  assert.equal(forced.some((line) => line.includes("|")), false);
+  assert.ok(forced.some((line) => line.includes("15")));
   const saved = salvageNarration(shaped, enRefusal.split(/(?=Line \d)/).filter((part) => part.startsWith("Line")));
   assert.ok(saved.length > 0);
   assert.equal(saved.some((line) => line === "National top 3"), false);

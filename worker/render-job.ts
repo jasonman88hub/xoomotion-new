@@ -136,6 +136,7 @@ export async function renderJob(jobId: string) {
           version.language,
           scenes.map((scene) => scene.narration),
           tierMax,
+          true,
         );
         if (longer.length === scenes.length && longer.every((line, index) => line === scenes[index]?.narration)) return false;
         scenes = longer.map((narration, index) => ({
@@ -166,8 +167,8 @@ export async function renderJob(jobId: string) {
           continue;
         }
         if (projected < bounds.floorSec && !extended) {
-          console.log(`Fit ${job.id} ${version.language} extended`);
           if (!lengthen()) break;
+          console.log(`Fit ${job.id} ${version.language} extended`);
           spoken = await speakScenes(scenes, version.language);
           continue;
         }

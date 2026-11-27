@@ -528,22 +528,29 @@ export function extendNarration(
   language: DraftInput["language"],
   lines: string[],
   maxSeconds = 60,
+  /** Real audio is already short, so add a grounded line even when the estimate looks full. */
+  force = false,
 ) {
   const band = durationBand(maxSeconds);
   const source = sourceText(outline);
   const next = [...lines];
+  const start = scriptSeconds(next);
+  let added = 0;
   const sentences = source
     .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
     .map((sentence) => sentence.replace(/\s+/g, " ").trim())
     .filter((sentence) => sentence.length > 24);
   for (const sentence of sentences) {
-    if (scriptSeconds(next) >= band.targetMin) break;
+    if (!force && scriptSeconds(next) >= band.targetMin) break;
+    if (force && added > 0 && scriptSeconds(next) >= start + 8) break;
+    if (force && added >= 2) break;
     const spoken = shapeSceneLines([spokenFromQuote(sentence, language)], language)[0];
     if (!spoken || spoken.includes("|")) continue;
     const key = compact(spoken).slice(0, 28);
     const covered = compact(next.join(" "));
     if (key.length < 12 || covered.includes(key)) continue;
     next.push(spoken);
+    added += 1;
   }
   const closed = next.length === lines.length ? lines : applyClose(next, { sourceType: "url", language, outline, maxSeconds });
   return closed.map((line) => sanitizeNarration(line, language));
