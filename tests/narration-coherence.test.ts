@@ -48,10 +48,31 @@ test("HeyGen is asked to speak at the slower natural speed", () => {
 });
 
 test("the closing card centers the XOOMOTION logo", async () => {
-  const logo = await readFile(new URL("../public/brand/logo.png", import.meta.url));
+  const logo = await readFile(new URL("../public/brand/xoomotion-logo-horizontal-dark.svg", import.meta.url));
   const card = await logoEndCardPng({ width: 1920, height: 1080 }, logo);
   assert.equal(card.subarray(0, 4).toString("hex"), "89504e47");
   const meta = await sharp(card).metadata();
   assert.equal(meta.width, 1920);
   assert.equal(meta.height, 1080);
+  const { data, info } = await sharp(card).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let minX = info.width;
+  let minY = info.height;
+  let maxX = 0;
+  let maxY = 0;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const index = (y * info.width + x) * 3;
+      const field = data[index] === 7 && data[index + 1] === 17 && data[index + 2] === 31;
+      if (field) continue;
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+  }
+  assert.ok(maxX > minX, "the lockup is drawn");
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  assert.ok(Math.abs(centerX - info.width / 2) < 16);
+  assert.ok(Math.abs(centerY - info.height / 2) < 16);
 });

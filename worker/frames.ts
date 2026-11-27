@@ -114,7 +114,7 @@ export async function endCardPng(input: {
   return image.png().toBuffer();
 }
 
-/** Centered XOOMOTION mark on a clean field. The customer's badge stays on the scenes. */
+/** Centered XOOMOTION lockup on a clean field. The artwork already includes the wordmark. */
 export async function logoEndCardPng(size: FrameSize, logoPng: Buffer) {
   const { width, height } = size;
   const maxWidth = Math.round(width * 0.36);
@@ -123,18 +123,13 @@ export async function logoEndCardPng(size: FrameSize, logoPng: Buffer) {
   const meta = await sharp(logo).metadata();
   const logoWidth = meta.width ?? maxWidth;
   const logoHeight = meta.height ?? maxHeight;
-  const wordSize = height > width ? 36 : 48;
   const left = Math.max(0, Math.round((width - logoWidth) / 2));
-  const top = Math.max(0, Math.round((height - logoHeight) / 2) - Math.round(wordSize * 0.8));
-  const word = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
-<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-  <text x="${Math.round(width / 2)}" y="${top + logoHeight + Math.round(wordSize * 1.35)}" text-anchor="middle" fill="#f8fafc" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="${wordSize}" letter-spacing="8">XOOMOTION</text>
-</svg>`);
+  const top = Math.max(0, Math.round((height - logoHeight) / 2));
   const base = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#07111f"/>
 </svg>`);
-  return sharp(base).composite([{ input: logo, left, top }, { input: word, left: 0, top: 0 }]).png().toBuffer();
+  return sharp(base).composite([{ input: logo, left, top }]).png().toBuffer();
 }
 
 export async function madeWithPng(size: FrameSize) {
