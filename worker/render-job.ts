@@ -337,8 +337,6 @@ export async function renderJob(jobId: string) {
       browser = null;
 
       const srtName = `subtitles-${version.language}.srt`;
-      await writeFile(path.join(dir, srtName), buildSrt(cues));
-      files.push({ name: srtName, language: version.language, format: "srt" });
       for (const aspect of aspects) {
         const size = formats[aspect];
         const card = await endCardPng({
@@ -388,6 +386,8 @@ export async function renderJob(jobId: string) {
         await applySoundtrack(full, bedPath);
         files.push({ name, language: version.language, format: aspect });
       }
+      await writeFile(path.join(dir, srtName), buildSrt(cues));
+      files.push({ name: srtName, language: version.language, format: "srt" });
     }
 
     const outputs = [];
