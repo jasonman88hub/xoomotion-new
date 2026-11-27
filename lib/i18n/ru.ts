@@ -292,6 +292,8 @@ export const ru: Dictionary = {
     passwordChangeMismatch: "Новый пароль и подтверждение не совпадают.",
     passwordChangeSame: "Новый пароль должен отличаться от текущего.",
     passwordChangeCurrent: "Текущий пароль неверный.",
+    passwordChangeHome: "На главную",
+    passwordChangeForgot: "Забыли текущий пароль?",
     errorInvalid: "Проверьте почту и задайте пароль не короче 10 символов.",
     errorExists: "Аккаунт с этой почтой уже есть. Войдите.",
     errorConfig: "Аккаунты пока недоступны. База данных не настроена.",

@@ -364,6 +364,8 @@ export const zhCN: Dictionary = {
     passwordChangeMismatch: "新密码和确认密码不一致。",
     passwordChangeSame: "新密码必须和当前密码不同。",
     passwordChangeCurrent: "当前密码不正确。",
+    passwordChangeHome: "返回首页",
+    passwordChangeForgot: "忘记了当前密码？",
     errorInvalid: "请检查邮箱，密码至少 10 个字符。",
     errorExists: "这个邮箱已经注册。请直接登录。",
     errorConfig: "账户功能还不可用，数据库尚未配置。",

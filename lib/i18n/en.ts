@@ -382,6 +382,8 @@ export const en: Dictionary = {
     passwordChangeMismatch: "The new password and confirmation do not match.",
     passwordChangeSame: "The new password has to be different from the current one.",
     passwordChangeCurrent: "The current password is not right.",
+    passwordChangeHome: "Back to home",
+    passwordChangeForgot: "Forgot your current password?",
     errorInvalid: "Check the email, and use a password of at least 10 characters.",
     errorExists: "An account with that email already exists. Log in instead.",
     errorConfig: "Accounts are not available yet. The database is not configured.",

@@ -336,6 +336,8 @@ export const vi: Dictionary = {
     passwordChangeMismatch: "Mật khẩu mới và phần xác nhận không khớp.",
     passwordChangeSame: "Mật khẩu mới phải khác mật khẩu hiện tại.",
     passwordChangeCurrent: "Mật khẩu hiện tại không đúng.",
+    passwordChangeHome: "Về trang chủ",
+    passwordChangeForgot: "Quên mật khẩu hiện tại?",
     errorInvalid: "Kiểm tra email và dùng mật khẩu ít nhất 10 ký tự.",
     errorExists: "Email này đã có tài khoản. Hãy đăng nhập.",
     errorConfig: "Chưa mở tài khoản được. Cơ sở dữ liệu chưa được cấu hình.",

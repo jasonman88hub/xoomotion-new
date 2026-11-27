@@ -292,6 +292,8 @@ export const sv: Dictionary = {
     passwordChangeMismatch: "Det nya lösenordet och bekräftelsen stämmer inte överens.",
     passwordChangeSame: "Det nya lösenordet måste skilja sig från det nuvarande.",
     passwordChangeCurrent: "Det nuvarande lösenordet stämmer inte.",
+    passwordChangeHome: "Tillbaka till startsidan",
+    passwordChangeForgot: "Har du glömt ditt nuvarande lösenord?",
     errorInvalid: "Kontrollera e-posten och använd ett lösenord på minst 10 tecken.",
     errorExists: "Det finns redan ett konto med den e-posten. Logga in i stället.",
     errorConfig: "Konton är inte öppna ännu. Databasen är inte inställd.",

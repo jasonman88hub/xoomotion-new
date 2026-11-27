@@ -292,6 +292,8 @@ export const pt: Dictionary = {
     passwordChangeMismatch: "A palavra-passe nova e a confirmação não coincidem.",
     passwordChangeSame: "A palavra-passe nova tem de ser diferente da atual.",
     passwordChangeCurrent: "A palavra-passe atual não está correta.",
+    passwordChangeHome: "Voltar ao início",
+    passwordChangeForgot: "Esqueceu a palavra-passe atual?",
     errorInvalid: "Confirme o email e use uma palavra-passe com pelo menos 10 caracteres.",
     errorExists: "Já existe uma conta com esse email. Entre em vez de criar outra.",
     errorConfig: "As contas ainda não estão disponíveis. A base de dados não está configurada.",

@@ -288,6 +288,8 @@ export const ko: Dictionary = {
     passwordChangeMismatch: "새 비밀번호와 확인이 일치하지 않습니다.",
     passwordChangeSame: "새 비밀번호는 현재 비밀번호와 달라야 합니다.",
     passwordChangeCurrent: "현재 비밀번호가 맞지 않습니다.",
+    passwordChangeHome: "홈으로 돌아가기",
+    passwordChangeForgot: "현재 비밀번호를 잊으셨나요?",
     errorInvalid: "이메일을 확인하고, 비밀번호는 10자 이상으로 해 주세요.",
     errorExists: "이 이메일로 된 계정이 이미 있습니다. 로그인해 주세요.",
     errorConfig: "아직 계정을 만들 수 없습니다. 데이터베이스가 설정되지 않았습니다.",

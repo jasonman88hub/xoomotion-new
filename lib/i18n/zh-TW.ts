@@ -364,6 +364,8 @@ export const zhTW: Dictionary = {
     passwordChangeMismatch: "新密碼和確認密碼不一致。",
     passwordChangeSame: "新密碼必須和目前密碼不同。",
     passwordChangeCurrent: "目前密碼不正確。",
+    passwordChangeHome: "返回首頁",
+    passwordChangeForgot: "忘記目前的密碼？",
     errorInvalid: "請檢查電子郵件，密碼至少 10 個字元。",
     errorExists: "這個電子郵件已經註冊。請直接登入。",
     errorConfig: "帳戶功能還不可用，資料庫尚未設定。",
