@@ -131,6 +131,37 @@ export async function saveMessage(input: {
   });
 }
 
+export async function createLead(input: {
+  name: string;
+  email: string;
+  company: string;
+  phone: string;
+  cooperation: string[];
+  message: string;
+  consent: boolean;
+  locale: string;
+  page: string;
+  userAgent: string;
+  ipHash: string;
+}) {
+  return required().supportLead.create({
+    data: {
+      name: input.name,
+      email: input.email,
+      company: input.company,
+      phone: input.phone,
+      cooperation: JSON.stringify(input.cooperation),
+      message: input.message,
+      consent: input.consent,
+      locale: input.locale,
+      page: input.page,
+      userAgent: input.userAgent,
+      ipHash: input.ipHash,
+      status: "new",
+    },
+  });
+}
+
 export async function createInquiry(input: {
   name: string;
   email: string;

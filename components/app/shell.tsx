@@ -65,6 +65,7 @@ export function AppShell({
     outreach: { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" },
     kb: { href: `/${locale}/admin/kb`, label: dictionary.support.navKb, match: "prefix" },
     inquiries: { href: `/${locale}/admin/inquiries`, label: dictionary.support.navInquiries, match: "prefix" },
+    leads: { href: `/${locale}/admin/leads`, label: dictionary.support.navLeads, match: "prefix" },
   };
   const admin = adminNavIds(superadmin).map((id) => adminLinks[id]);
   const items = (section === "admin" ? admin : customer).map((item) => ({

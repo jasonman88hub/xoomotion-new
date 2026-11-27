@@ -16,6 +16,7 @@ export async function sendEmail(input: {
   subject: string;
   text: string;
   html?: string;
+  replyTo?: string;
   attachments?: EmailAttachment[];
 }) {
   const key = readEnv("RESEND_API_KEY");
@@ -33,6 +34,7 @@ export async function sendEmail(input: {
       subject: input.subject,
       text: input.text,
       html: input.html,
+      reply_to: input.replyTo || undefined,
       attachments: input.attachments?.map((file) => ({
         filename: file.filename,
         content: file.content,

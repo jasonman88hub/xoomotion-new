@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { InquiryForm } from "@/components/support/inquiry-form";
-import { answerParts } from "@/lib/support/links";
+import { LeadForm } from "@/components/support/lead-form";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
+import { answerParts } from "@/lib/support/links";
+import { anchorIsVisible, anchorMessageIndex, scrollTopFor, stickModeAfterUserScroll, stickModeOnSend, type StickMode } from "@/lib/support/scroll";
 
 type Citation = { title: string; href: string };
 type Bubble = { role: "user" | "assistant"; text: string; citations: Citation[]; unsure: boolean };
@@ -21,15 +23,53 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
   const [messages, setMessages] = useState<Bubble[]>([]);
   const [conversationId, setConversationId] = useState("");
   const [leave, setLeave] = useState(false);
+  const [leadOpen, setLeadOpen] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef<StickMode>("pin-start");
+  const programmaticTop = useRef<number | null>(null);
   const admin = pathname.includes(`/${locale}/admin`);
   const dashboard = pathname.includes(`/${locale}/dashboard`);
   const job = pathname.includes(`/${locale}/dashboard/jobs/`);
   const raise = job ? "job" : dashboard ? "tabs" : "none";
+  const anchor = anchorMessageIndex(messages.map((message) => message.role));
+
+  useLayoutEffect(() => {
+    const el = logRef.current;
+    if (!el || leadOpen) return;
+    const box = readLogBox(el);
+    if (!box) return;
+    const top = scrollTopFor(stickRef.current, box);
+    if (top === null || Math.abs(el.scrollTop - top) < 1) return;
+    programmaticTop.current = top;
+    el.scrollTop = top;
+  }, [messages, leadOpen]);
+
   if (admin) return null;
+
+  function onLogScroll() {
+    const el = logRef.current;
+    if (!el || leadOpen) return;
+    const box = readLogBox(el);
+    if (!box) return;
+    const matchesProgrammatic = programmaticTop.current !== null && Math.abs(el.scrollTop - programmaticTop.current) < 2;
+    if (matchesProgrammatic) {
+      programmaticTop.current = null;
+      return;
+    }
+    programmaticTop.current = null;
+    const next = stickModeAfterUserScroll({
+      matchesProgrammatic: false,
+      distanceFromBottom: box.scrollHeight - el.scrollTop - box.clientHeight,
+      anchorVisible: anchorIsVisible({ ...box, scrollTop: el.scrollTop }),
+    });
+    if (next) stickRef.current = next;
+  }
 
   async function send(preset?: string) {
     const message = (preset ?? text).trim();
     if (!message || pending) return;
+    stickRef.current = stickModeOnSend();
+    setLeadOpen(false);
     setError("");
     setPending(true);
     setText("");
@@ -101,44 +141,68 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               {copy.close}
             </button>
           </header>
-          <div className="support-log" data-testid="support-log">
-            {showcase ? <p className="mb-3 text-[15px] font-normal text-[#404040]">{common.comingSoonBody}</p> : null}
-            {messages.map((message, index) => (
-              <article key={`${message.role}-${index}`} className={message.role === "user" ? "mb-3 text-end" : "mb-3"}>
-                <p className={message.role === "user" ? "inline-block rounded-[12px] bg-[#F5F5F5] px-3 py-2 text-start text-[15px] font-normal text-[#171717]" : "whitespace-pre-wrap text-[15px] font-normal leading-6 text-[#171717]"}>
-                  {message.role === "assistant"
-                    ? answerParts(message.text || (pending ? copy.thinking : "")).map((part, partIndex) =>
-                        part.kind === "link" ? (
-                          <a key={partIndex} href={part.href} className="text-[#2563EB] underline">
-                            {part.text}
-                          </a>
-                        ) : (
-                          <span key={partIndex}>{part.text}</span>
-                        ),
-                      )
-                    : message.text}
-                </p>
-              </article>
-            ))}
-            {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
-            {leave ? (
-              <div className="mt-3 border-t border-[#EEE] pt-3">
-                <InquiryForm locale={locale} copy={copy} page={pathname} conversationId={conversationId} />
-              </div>
-            ) : null}
+          <div className="support-log" data-testid="support-log" ref={logRef} onScroll={onLogScroll}>
+            {leadOpen ? (
+              <LeadForm locale={locale} copy={copy} page={pathname} />
+            ) : (
+              <>
+                {showcase ? <p className="mb-3 text-[15px] font-normal text-[#404040]">{common.comingSoonBody}</p> : null}
+                {messages.map((message, index) => (
+                  <article key={`${message.role}-${index}`} className={message.role === "user" ? "mb-3 text-end" : "mb-3"} data-scroll-anchor={index === anchor ? "" : undefined}>
+                    <p className={message.role === "user" ? "inline-block rounded-[12px] bg-[#F5F5F5] px-3 py-2 text-start text-[15px] font-normal text-[#171717]" : "whitespace-pre-wrap text-[15px] font-normal leading-6 text-[#171717]"}>
+                      {message.role === "assistant"
+                        ? answerParts(message.text || (pending ? copy.thinking : "")).map((part, partIndex) =>
+                            part.kind === "link" ? (
+                              <a key={partIndex} href={part.href} className="text-[#2563EB] underline">
+                                {part.text}
+                              </a>
+                            ) : (
+                              <span key={partIndex}>{part.text}</span>
+                            ),
+                          )
+                        : message.text}
+                    </p>
+                  </article>
+                ))}
+                {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
+                {leave ? (
+                  <div className="mt-3 border-t border-[#EEE] pt-3">
+                    <InquiryForm locale={locale} copy={copy} page={pathname} conversationId={conversationId} />
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
-          <nav className="flex flex-wrap gap-2 border-t border-[#EEE] px-3 py-2" data-testid="support-suggestions" aria-label={copy.title}>
-            {copy.suggestions.map((question) => (
-              <button
-                key={question}
-                type="button"
-                className="rounded-[12px] border border-[#EEE] px-2 py-1 text-start text-[13px] font-normal text-[#171717]"
-                onClick={() => void send(question)}
-              >
-                {question}
-              </button>
-            ))}
-          </nav>
+          <div className="border-t border-[#EEE] px-3 py-2">
+            <select
+              data-testid="support-suggestions"
+              aria-label={copy.suggestionsLabel}
+              className="h-9 w-full rounded-[12px] border border-[#EEE] bg-white px-2 text-[13px] font-normal text-[#171717]"
+              value=""
+              disabled={pending}
+              onChange={(event) => {
+                const question = event.target.value;
+                if (question) void send(question);
+              }}
+            >
+              <option value="">{copy.suggestionsLabel}</option>
+              {copy.suggestions.map((question) => (
+                <option key={question} value={question}>
+                  {question}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="border-t border-[#EEE] px-3 py-2">
+            <button
+              type="button"
+              data-testid="support-lead"
+              className="text-[15px] font-normal text-[#2563EB]"
+              onClick={() => setLeadOpen((value) => !value)}
+            >
+              {leadOpen ? copy.leadBack : copy.leaveMessage}
+            </button>
+          </div>
           <form
             className="flex gap-2 border-t border-[#EEE] p-3"
             onSubmit={(event) => {
@@ -159,11 +223,6 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               {copy.send}
             </button>
           </form>
-          {messages.some((message) => message.unsure) && !leave ? (
-            <button type="button" data-testid="support-leave" className="px-4 pb-3 text-start text-[15px] font-normal text-[#2563EB]" onClick={() => setLeave(true)}>
-              {copy.leaveMessage}
-            </button>
-          ) : null}
         </section>
       ) : null}
       <button type="button" className="support-launcher" data-testid="support-launcher" aria-label={copy.openChat} onClick={() => setOpen((value) => !value)}>
@@ -173,4 +232,18 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
       </button>
     </div>
   );
+}
+
+function readLogBox(el: HTMLElement) {
+  const anchor = el.querySelector<HTMLElement>("[data-scroll-anchor]");
+  if (!anchor) return null;
+  const elRect = el.getBoundingClientRect();
+  const anchorRect = anchor.getBoundingClientRect();
+  return {
+    anchorTop: anchorRect.top - elRect.top + el.scrollTop,
+    anchorHeight: anchorRect.height,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+    scrollTop: el.scrollTop,
+  };
 }

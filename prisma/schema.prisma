@@ -347,3 +347,24 @@ model SupportInquiry {
   @@index([status, createdAt])
   @@index([email])
 }
+
+model SupportLead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  company     String   @default("")
+  phone       String   @default("")
+  cooperation String   @default("[]")
+  message     String
+  consent     Boolean  @default(false)
+  locale      String
+  page        String   @default("")
+  userAgent   String   @default("")
+  ipHash      String   @default("")
+  status      String   @default("new")
+  createdAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([createdAt])
+}
