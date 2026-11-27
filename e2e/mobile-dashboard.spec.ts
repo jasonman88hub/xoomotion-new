@@ -6,6 +6,10 @@ const password = process.env.E2E_PASSWORD;
 
 test.skip(!base || !email || !password, "Set E2E_BASE_URL, E2E_EMAIL, and E2E_PASSWORD to run the preview mobile flow.");
 
+test.beforeEach(async ({ page }) => {
+  if (process.env.E2E_SHARE) await page.goto(process.env.E2E_SHARE, { waitUntil: "domcontentloaded" });
+});
+
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,

@@ -25,16 +25,16 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/dashboard/new`), 303);
+  if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/dashboard/new`, request), 303);
   const tab = tabFrom(String(form.get("sourceType") ?? "url"));
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);
   const requestedVoice = String(form.get("voice") ?? "");
   const quota = await draftAllowed(getPrisma()!, user);
-  if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`), 303);
+  if (!quota.ok) return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=quota`, request), 303);
   const balances = await creditBalances(getPrisma()!, user.id, user.credits);
   const access = accessFromBalances(balances);
   if (languages.some((language) => !languageAllowed(language, access.languages))) {
-    return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=language`), 303);
+    return NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=language`, request), 303);
   }
   let voiceChoice = isVoiceChoice(requestedVoice) ? requestedVoice : defaultVoice();
   if (!access.extendedVoices && !isPack1Voice(voiceChoice)) voiceChoice = defaultVoice();
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const aspect = normalizeAspect(highestTier(balances), String(form.get("aspect") ?? ""));
   const requestedStyle = String(form.get("style") ?? "");
   const style = isNarrationStyle(requestedStyle) && (access.styles || requestedStyle === "professional") ? requestedStyle : "professional";
-  const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`), 303);
+  const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`, request), 303);
   const music = resolveMusicRequest({
     requested: String(form.get("music") ?? ""),
     tier: highestTier(balances) ?? "pack1",
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       }
       const docx = filename.toLowerCase().endsWith(".docx");
       const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
-      if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor);
+      if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, undefined, request);
       const job = await createDraftJob({
         userId: user.id,
         sourceType: "upload",
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
         style,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: docx ? "doc" : "ppt" } });
-      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
+      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
     }
 
     const url = String(form.get("url") ?? "").trim();
@@ -122,10 +122,10 @@ export async function POST(request: Request) {
         style,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
-      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
+      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
     }
     const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
-    if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, parsed.toString());
+    if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, parsed.toString(), request);
     const job = await createDraftJob({
       userId: user.id,
       sourceType: "url",
@@ -140,17 +140,17 @@ export async function POST(request: Request) {
       style,
     });
     await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname } });
-    return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`), 303);
+    return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
   } catch (error) {
     const message = error instanceof Error ? error.message : "draft failed";
     return back(encodeURIComponent(message.slice(0, 120)));
   }
 }
 
-function thinBack(locale: string, tab: string, have: number, need: number, url?: string) {
+function thinBack(locale: string, tab: string, have: number, need: number, url?: string, request?: Request) {
   const params = new URLSearchParams({ tab, error: "thin", have: String(have), need: String(need) });
   if (url) params.set("url", url);
-  return NextResponse.redirect(absolute(`/${locale}/dashboard/new?${params}`), 303);
+  return NextResponse.redirect(absolute(`/${locale}/dashboard/new?${params}`, request), 303);
 }
 
 function tabFrom(value: string): SourceKind {

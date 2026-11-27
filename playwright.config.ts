@@ -7,5 +7,7 @@ export default defineConfig({
   use: {
     browserName: "chromium",
     ignoreHTTPSErrors: true,
+    video: "on",
   },
+  outputDir: "/opt/cursor/artifacts/playwright",
 });

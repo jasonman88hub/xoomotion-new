@@ -12,13 +12,13 @@ export async function POST(
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(absolute(`/${locale}/login`), 303);
+  if (!user) return NextResponse.redirect(absolute(`/${locale}/login`, request), 303);
   const confirm = String(form.get("confirm") ?? "") === "1";
   const language = String(form.get("language") ?? "");
   if (confirm && isVideoLanguage(language)) {
     const saved = await applyJobLanguage(id, user.id, language);
     if (!saved.ok && saved.reason === "language") {
-      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=language`), 303);
+      return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}?error=language`, request), 303);
     }
   }
   const result = await queueRender(
@@ -33,5 +33,5 @@ export async function POST(
       : undefined,
   );
   const suffix = result.ok ? "" : `?error=${result.reason}`;
-  return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}${suffix}`), 303);
+  return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${id}${suffix}`, request), 303);
 }

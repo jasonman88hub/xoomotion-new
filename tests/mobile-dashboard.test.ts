@@ -6,6 +6,19 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES } from "@/lib/locales";
 import { mobileCopy } from "@/lib/mobile-copy";
 import { durationBand } from "@/lib/duration";
+import { redirectOrigin } from "@/lib/redirects";
+
+test("preview login stays on the host the phone opened", () => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = "preview";
+  const origin = redirectOrigin(
+    new Request("https://alias.vercel.app/api/auth/login", {
+      headers: { host: "alias.vercel.app", "x-forwarded-proto": "https" },
+    }),
+  );
+  process.env.VERCEL_ENV = previous;
+  assert.equal(origin, "https://alias.vercel.app");
+});
 
 test("duration bands stay 60-70 and 90-120", () => {
   assert.deepEqual(durationBand(60), { tierSeconds: 60, targetMin: 60, targetMax: 70, allowedMax: 70 });
