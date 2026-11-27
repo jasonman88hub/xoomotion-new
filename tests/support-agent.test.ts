@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildKbArticles } from "@/lib/support/articles";
-import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, supportSystemPrompt } from "@/lib/support/guard";
+import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, priceLanguageIssue, repairPriceLanguages, supportSystemPrompt } from "@/lib/support/guard";
+import { answerParts } from "@/lib/support/links";
 import { inquiryIssue, referenceFromBytes } from "@/lib/support/inquiry";
 import { readOpenAIStream } from "@/lib/support/openai";
 import { rankArticles } from "@/lib/support/text";
@@ -66,6 +67,30 @@ test("visitor text stays out of the system prompt and refund promises are replac
   assert.equal(commitmentSignal(kept), false);
   assert.equal(applyGuardrail(kept, "en").text, kept);
   assert.equal(chatCostUsd(1000, 500), 1000 * (2 / 1_000_000) + 500 * (8 / 1_000_000));
+  assert.match(system, /Do not use markdown links/);
+  assert.match(system, /12 voice-over languages/);
+});
+
+test("a price answer that names only the $9.90 languages is repaired", () => {
+  const wrong = "一条视频的价格是 $9.90 美元，支持英语和简体中文配音。";
+  assert.equal(priceLanguageIssue(wrong), "narrow");
+  const repaired = repairPriceLanguages(wrong, "zh-CN");
+  assert.equal(priceLanguageIssue(repaired), "ok");
+  assert.match(repaired, /日语|12/);
+  const full = "One video is $9.90. There are 12 voice-over languages. Each video uses one. The $9.90 pack is English or Simplified Chinese.";
+  assert.equal(priceLanguageIssue(full), "ok");
+  assert.equal(priceLanguageIssue("I'm not sure about a film crew."), "none");
+});
+
+test("markdown links become site links and other urls stay text", () => {
+  const parts = answerParts("See [价格页面](/zh-CN/pricing) and [offsite](https://example.com).");
+  assert.deepEqual(parts, [
+    { kind: "text", text: "See " },
+    { kind: "link", text: "价格页面", href: "/zh-CN/pricing" },
+    { kind: "text", text: " and " },
+    { kind: "text", text: "offsite" },
+    { kind: "text", text: "." },
+  ]);
 });
 
 test("inquiry validation, honeypot, and reference code", () => {

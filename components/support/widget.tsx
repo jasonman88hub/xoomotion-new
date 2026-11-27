@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { InquiryForm } from "@/components/support/inquiry-form";
+import { answerParts } from "@/lib/support/links";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 
@@ -105,8 +106,18 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
             {showcase ? <p className="mb-3 text-[15px] font-normal text-[#404040]">{common.comingSoonBody}</p> : null}
             {messages.map((message, index) => (
               <article key={`${message.role}-${index}`} className={message.role === "user" ? "mb-3 text-end" : "mb-3"}>
-                <p className={message.role === "user" ? "inline-block rounded-[12px] bg-[#F5F5F5] px-3 py-2 text-start text-[15px] font-normal text-[#171717]" : "text-[15px] font-normal leading-6 text-[#171717]"}>
-                  {message.text || (pending ? copy.thinking : "")}
+                <p className={message.role === "user" ? "inline-block rounded-[12px] bg-[#F5F5F5] px-3 py-2 text-start text-[15px] font-normal text-[#171717]" : "whitespace-pre-wrap text-[15px] font-normal leading-6 text-[#171717]"}>
+                  {message.role === "assistant"
+                    ? answerParts(message.text || (pending ? copy.thinking : "")).map((part, partIndex) =>
+                        part.kind === "link" ? (
+                          <a key={partIndex} href={part.href} className="text-[#2563EB] underline">
+                            {part.text}
+                          </a>
+                        ) : (
+                          <span key={partIndex}>{part.text}</span>
+                        ),
+                      )
+                    : message.text}
                 </p>
                 {message.citations.length > 0 ? (
                   <ul className="mt-1 text-[13px] font-normal text-[#2563EB]">

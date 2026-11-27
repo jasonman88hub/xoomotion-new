@@ -31,7 +31,7 @@ const en = {
   },
   duration: {
     title: "Video length",
-    body: "For a $9.90 or $24.90 credit, the renderer targets 60 to 70 seconds including the end card and rejects a script over 70 seconds. A script over 70 seconds needs a $59.90 credit. For a $59.90 credit, the renderer targets 90 to 120 seconds including the end card and rejects a script over 120 seconds. The public FAQ also says $9.90 and $24.90 videos are at most 60 seconds and $59.90 videos are at most 90 seconds. The numbers the renderer enforces are 70 seconds and 120 seconds.",
+    body: "For a $9.90 or $24.90 credit, the renderer targets 60 to 70 seconds including the end card and rejects a script over 70 seconds. A script over 70 seconds needs a $59.90 credit. For a $59.90 credit, the renderer targets 90 to 120 seconds including the end card and rejects a script over 120 seconds. The pricing page uses the same 60–70 and 90–120 ranges.",
   },
 } satisfies Record<PolicyKey, Block>;
 
@@ -62,7 +62,7 @@ const zhCN: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "视频长度",
-    body: "使用 $9.90 或 $24.90 额度时，渲染器的目标是含片尾的 60 到 70 秒，超过 70 秒的脚本会被拒绝。超过 70 秒需要 $59.90 额度。使用 $59.90 额度时，目标是含片尾的 90 到 120 秒，超过 120 秒会被拒绝。公开的常见问题还写着 $9.90 和 $24.90 最长 60 秒，$59.90 最长 90 秒。渲染器实际执行的上限是 70 秒和 120 秒。",
+    body: "使用 $9.90 或 $24.90 额度时，渲染器的目标是含片尾的 60 到 70 秒，超过 70 秒的脚本会被拒绝。超过 70 秒需要 $59.90 额度。使用 $59.90 额度时，目标是含片尾的 90 到 120 秒，超过 120 秒会被拒绝。价格页使用同样的 60–70 秒和 90–120 秒。",
   },
 };
 
@@ -93,7 +93,7 @@ const zhTW: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "影片長度",
-    body: "使用 $9.90 或 $24.90 額度時，渲染器的目標是含片尾的 60 到 70 秒，超過 70 秒的腳本會被拒絕。超過 70 秒需要 $59.90 額度。使用 $59.90 額度時，目標是含片尾的 90 到 120 秒，超過 120 秒會被拒絕。公開的常見問題還寫著 $9.90 和 $24.90 最長 60 秒，$59.90 最長 90 秒。渲染器實際執行的上限是 70 秒和 120 秒。",
+    body: "使用 $9.90 或 $24.90 額度時，渲染器的目標是含片尾的 60 到 70 秒，超過 70 秒的腳本會被拒絕。超過 70 秒需要 $59.90 額度。使用 $59.90 額度時，目標是含片尾的 90 到 120 秒，超過 120 秒會被拒絕。價格頁使用同樣的 60–70 秒和 90–120 秒。",
   },
 };
 
@@ -124,7 +124,7 @@ const ja: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "動画の長さ",
-    body: "$9.90 または $24.90 のクレジットでは、レンダラーはエンドカードを含めて 60 から 70 秒を目標にし、70 秒を超える台本を拒否します。70 秒を超えるには $59.90 のクレジットが必要です。$59.90 では、エンドカードを含めて 90 から 120 秒を目標にし、120 秒を超える台本を拒否します。公開 FAQ は、$9.90 と $24.90 は最長 60 秒、$59.90 は最長 90 秒とも書いています。レンダラーが適用する上限は 70 秒と 120 秒です。",
+    body: "$9.90 または $24.90 のクレジットでは、レンダラーはエンドカードを含めて 60 から 70 秒を目標にし、70 秒を超える台本を拒否します。70 秒を超えるには $59.90 のクレジットが必要です。$59.90 では、エンドカードを含めて 90 から 120 秒を目標にし、120 秒を超える台本を拒否します。料金ページも同じ 60〜70 秒と 90〜120 秒です。",
   },
 };
 
@@ -155,7 +155,7 @@ const ko: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "영상 길이",
-    body: "$9.90 또는 $24.90 크레딧에서 렌더러는 엔드 카드를 포함해 60초에서 70초를 목표로 하고, 70초를 넘는 대본은 거절합니다. 70초를 넘으면 $59.90 크레딧이 필요합니다. $59.90은 엔드 카드를 포함해 90초에서 120초를 목표로 하고, 120초를 넘는 대본은 거절합니다. 공개 FAQ는 $9.90과 $24.90이 최대 60초, $59.90이 최대 90초라고도 적습니다. 렌더러가 적용하는 한계는 70초와 120초입니다.",
+    body: "$9.90 또는 $24.90 크레딧에서 렌더러는 엔드 카드를 포함해 60초에서 70초를 목표로 하고, 70초를 넘는 대본은 거절합니다. 70초를 넘으면 $59.90 크레딧이 필요합니다. $59.90은 엔드 카드를 포함해 90초에서 120초를 목표로 하고, 120초를 넘는 대본은 거절합니다. 가격 페이지도 같은 60–70초와 90–120초입니다.",
   },
 };
 
@@ -186,7 +186,7 @@ const es: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Duración del vídeo",
-    body: "Con un crédito de $9.90 o $24.90, el renderizador apunta a 60 a 70 segundos, tarjeta final incluida, y rechaza un guion de más de 70 segundos. Un guion de más de 70 segundos necesita un crédito de $59.90. Con un crédito de $59.90, apunta a 90 a 120 segundos, tarjeta final incluida, y rechaza un guion de más de 120 segundos. La FAQ pública también dice que los vídeos de $9.90 y $24.90 duran como máximo 60 segundos y los de $59.90 como máximo 90 segundos. Los números que aplica el renderizador son 70 segundos y 120 segundos.",
+    body: "Con un crédito de $9.90 o $24.90, el renderizador apunta a 60 a 70 segundos, tarjeta final incluida, y rechaza un guion de más de 70 segundos. Un guion de más de 70 segundos necesita un crédito de $59.90. Con un crédito de $59.90, apunta a 90 a 120 segundos, tarjeta final incluida, y rechaza un guion de más de 120 segundos. La página de precios usa los mismos rangos de 60 a 70 y de 90 a 120 segundos.",
   },
 };
 
@@ -217,7 +217,7 @@ const pt: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Duração do vídeo",
-    body: "Com um crédito de $9.90 ou $24.90, o renderizador aponta para 60 a 70 segundos, cartão final incluído, e rejeita um guião acima de 70 segundos. Um guião acima de 70 segundos precisa de um crédito de $59.90. Com um crédito de $59.90, aponta para 90 a 120 segundos, cartão final incluído, e rejeita um guião acima de 120 segundos. A FAQ pública também diz que os vídeos de $9.90 e $24.90 têm no máximo 60 segundos e os de $59.90 no máximo 90 segundos. Os números que o renderizador aplica são 70 segundos e 120 segundos.",
+    body: "Com um crédito de $9.90 ou $24.90, o renderizador aponta para 60 a 70 segundos, cartão final incluído, e rejeita um guião acima de 70 segundos. Um guião acima de 70 segundos precisa de um crédito de $59.90. Com um crédito de $59.90, aponta para 90 a 120 segundos, cartão final incluído, e rejeita um guião acima de 120 segundos. A página de preços usa os mesmos intervalos de 60 a 70 e de 90 a 120 segundos.",
   },
 };
 
@@ -248,7 +248,7 @@ const th: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "ความยาววิดีโอ",
-    body: "สำหรับเครดิต $9.90 หรือ $24.90 ตัวเรนเดอร์เล็ง 60 ถึง 70 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 70 วินาที สคริปต์ที่เกิน 70 วินาทีต้องใช้เครดิต $59.90 สำหรับเครดิต $59.90 เล็ง 90 ถึง 120 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 120 วินาที คำถามที่พบบ่อยสาธารณะยังบอกว่าวิดีโอ $9.90 และ $24.90 ยาวสุด 60 วินาที และ $59.90 ยาวสุด 90 วินาที ตัวเลขที่ตัวเรนเดอร์บังคับใช้คือ 70 วินาทีและ 120 วินาที",
+    body: "สำหรับเครดิต $9.90 หรือ $24.90 ตัวเรนเดอร์เล็ง 60 ถึง 70 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 70 วินาที สคริปต์ที่เกิน 70 วินาทีต้องใช้เครดิต $59.90 สำหรับเครดิต $59.90 เล็ง 90 ถึง 120 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 120 วินาที หน้าราคาใช้ช่วงเดียวกัน คือ 60–70 วินาทีและ 90–120 วินาที",
   },
 };
 
@@ -279,7 +279,7 @@ const vi: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Độ dài video",
-    body: "Với tín dụng $9.90 hoặc $24.90, bộ kết xuất nhắm 60 đến 70 giây kể cả thẻ cuối và từ chối kịch bản quá 70 giây. Kịch bản quá 70 giây cần tín dụng $59.90. Với tín dụng $59.90, bộ kết xuất nhắm 90 đến 120 giây kể cả thẻ cuối và từ chối kịch bản quá 120 giây. FAQ công khai cũng nói video $9.90 và $24.90 dài tối đa 60 giây và $59.90 tối đa 90 giây. Con số mà bộ kết xuất áp dụng là 70 giây và 120 giây.",
+    body: "Với tín dụng $9.90 hoặc $24.90, bộ kết xuất nhắm 60 đến 70 giây kể cả thẻ cuối và từ chối kịch bản quá 70 giây. Kịch bản quá 70 giây cần tín dụng $59.90. Với tín dụng $59.90, bộ kết xuất nhắm 90 đến 120 giây kể cả thẻ cuối và từ chối kịch bản quá 120 giây. Trang giá dùng cùng các khoảng 60–70 giây và 90–120 giây.",
   },
 };
 
@@ -310,7 +310,7 @@ const ar: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "طول الفيديو",
-    body: "مع رصيد 9.90 أو 24.90 دولارًا يستهدف المصيّر 60 إلى 70 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 70 ثانية. النص الأطول من 70 ثانية يحتاج رصيد 59.90 دولارًا. مع رصيد 59.90 دولارًا يستهدف 90 إلى 120 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 120 ثانية. الأسئلة الشائعة العامة تقول أيضًا إن فيديوهات 9.90 و24.90 دولارًا حدها 60 ثانية وفيديوهات 59.90 دولارًا حدها 90 ثانية. الأرقام التي يفرضها المصيّر هي 70 ثانية و120 ثانية.",
+    body: "مع رصيد 9.90 أو 24.90 دولارًا يستهدف المصيّر 60 إلى 70 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 70 ثانية. النص الأطول من 70 ثانية يحتاج رصيد 59.90 دولارًا. مع رصيد 59.90 دولارًا يستهدف 90 إلى 120 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 120 ثانية. صفحة الأسعار تستخدم نفس المدى: 60–70 ثانية و90–120 ثانية.",
   },
 };
 
@@ -341,7 +341,7 @@ const ru: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Длина видео",
-    body: "Для кредита $9.90 или $24.90 рендерер целится в 60–70 секунд вместе с конечной карточкой и отклоняет сценарий длиннее 70 секунд. Сценарий длиннее 70 секунд требует кредит $59.90. Для кредита $59.90 цель — 90–120 секунд вместе с конечной карточкой, сценарий длиннее 120 секунд отклоняется. Публичный FAQ также говорит, что видео за $9.90 и $24.90 не длиннее 60 секунд, а за $59.90 — не длиннее 90 секунд. Числа, которые применяет рендерер, — 70 секунд и 120 секунд.",
+    body: "Для кредита $9.90 или $24.90 рендерер целится в 60–70 секунд вместе с конечной карточкой и отклоняет сценарий длиннее 70 секунд. Сценарий длиннее 70 секунд требует кредит $59.90. Для кредита $59.90 цель — 90–120 секунд вместе с конечной карточкой, сценарий длиннее 120 секунд отклоняется. Страница цен использует те же диапазоны: 60–70 и 90–120 секунд.",
   },
 };
 
@@ -372,7 +372,7 @@ const sv: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Videons längd",
-    body: "För en kredit på $9.90 eller $24.90 siktar renderaren på 60 till 70 sekunder inklusive slutkortet och avvisar ett manus över 70 sekunder. Ett manus över 70 sekunder behöver en kredit på $59.90. För en kredit på $59.90 siktar renderaren på 90 till 120 sekunder inklusive slutkortet och avvisar ett manus över 120 sekunder. Den offentliga FAQ säger också att videor för $9.90 och $24.90 är högst 60 sekunder och videor för $59.90 högst 90 sekunder. Talen som renderaren tillämpar är 70 sekunder och 120 sekunder.",
+    body: "För en kredit på $9.90 eller $24.90 siktar renderaren på 60 till 70 sekunder inklusive slutkortet och avvisar ett manus över 70 sekunder. Ett manus över 70 sekunder behöver en kredit på $59.90. För en kredit på $59.90 siktar renderaren på 90 till 120 sekunder inklusive slutkortet och avvisar ett manus över 120 sekunder. Prissidan använder samma intervall, 60–70 och 90–120 sekunder.",
   },
 };
 

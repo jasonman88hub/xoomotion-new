@@ -74,6 +74,8 @@ export function buildKbArticles(locale: Locale): KbDraft[] {
       locale,
       title: dictionary.pages.pricing.title,
       body: [
+        price(dictionary.faq.items[1]?.a ?? ""),
+        price(dictionary.pricing.oneLanguage),
         price(dictionary.pricing.note),
         dictionary.pricing.names.pack1,
         dictionary.pricing.checklist.pack1.map((line) => `- ${price(line)}`).join("\n"),

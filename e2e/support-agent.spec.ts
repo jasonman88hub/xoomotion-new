@@ -22,12 +22,15 @@ test("widget answers, falls back to a message, and lookup works", async ({ page 
   const pricing = await ask(page, "How much does one video cost?");
   await page.screenshot({ path: `${out}/phone-en-open.png` });
   expect(pricing.text).toMatch(/9\.90/);
+  expect(pricing.text).not.toMatch(/\[[^\]]+\]\(\//);
   await writeFile(`${out}/usage.json`, JSON.stringify({ pricing: pricing.usage, chinese: null }, null, 2));
 
   await page.goto(`${base}/zh-CN`);
   const chinese = await ask(page, "一条视频多少钱？");
   await page.screenshot({ path: `${out}/phone-zh-open.png` });
   expect(chinese.text).toMatch(/9\.90|价格|额度/);
+  expect(chinese.text).toMatch(/12|日语|日語/);
+  expect(chinese.text).not.toMatch(/\[[^\]]+\]\(\//);
   await writeFile(`${out}/usage.json`, JSON.stringify({ pricing: pricing.usage, chinese: chinese.usage }, null, 2));
 
   await page.goto(`${base}/en`);

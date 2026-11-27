@@ -240,23 +240,6 @@ export function readStoredScript(raw: string | null): StoredScript | null {
   return parsed.success ? parsed.data : null;
 }
 
-export async function saveScript(jobId: string, userId: string, script: StoredScript) {
-  const prisma = getPrisma();
-  if (!prisma) throw new Error("Database is not configured");
-  const job = await prisma.job.findFirst({ where: { id: jobId, userId } });
-  if (!job) return null;
-  if (job.status === "rendering" || job.status === "queued") return job;
-  return prisma.job.update({
-    where: { id: job.id },
-    data: {
-      scriptJson: JSON.stringify(script),
-      title: script.versions[0]?.title || job.title,
-      status: "script_ready",
-      error: null,
-    },
-  });
-}
-
 export function readStyleVariants(raw: string | null) {
   if (!raw) return null;
   const parsed = variantsSchema.safeParse(JSON.parse(raw));

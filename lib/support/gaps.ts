@@ -1,10 +1,6 @@
 /** Policies that are not published in the knowledge base because the product does not define them. */
 export const KB_GAPS = [
   {
-    id: "script-api",
-    text: "The confirm screen shows narration as read-only text. POST /api/jobs/[id]/script and components/app/script-editor.tsx can still save narration, but no page mounts that editor. llms.txt still says the customer edits narration. That sentence is not seeded.",
-  },
-  {
     id: "commercial-video",
     text: "The terms page does not grant commercial-use rights for the finished video. Not seeded as a license.",
   },
@@ -39,10 +35,6 @@ export const KB_GAPS = [
   {
     id: "visitor-refund",
     text: "Visitors have no self-serve refund or paid-order cancel. The implemented refund paths are described. A promise to refund a visitor is not seeded.",
-  },
-  {
-    id: "duration-copy",
-    text: "FAQ and terms say 60s and 90s maximums. lib/duration.ts enforces 70s and 120s. Both wordings are seeded and labeled. They are not reconciled into one number.",
   },
   {
     id: "legacy-office",
