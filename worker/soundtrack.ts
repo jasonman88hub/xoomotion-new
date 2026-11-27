@@ -40,7 +40,7 @@ export async function fitMusicBed(bedPath: string, videoSeconds: number, directo
 export async function applySoundtrack(videoPath: string, bedPath: string | null) {
   const duration = await probeDuration(videoPath);
   const fitted = bedPath ? await fitMusicBed(bedPath, duration, path.dirname(videoPath)) : null;
-  const mix = fitted ? narrationMusicFilter(Math.max(0, duration - explainerTune.musicFadeOutSec)) : "";
+  const mix = fitted ? narrationMusicFilter(duration) : "";
   const measured = await measureLoudness(videoPath, fitted, mix);
   const normal = loudnormFilter(measured);
   const filter = fitted ? `${mix},[mix]${normal}[aout]` : `[0:a]${normal}[aout]`;

@@ -61,13 +61,17 @@ export function fittedBedFilter(bedSeconds: number, videoSeconds: number) {
   return parts.join(";");
 }
 
-/** The bed passed here is already fitted to the video. fadeOutStartSec is unused and kept for older callers. */
-export function narrationMusicFilter(fadeOutStartSec = 0) {
+/**
+ * The bed passed here is already fitted to the picture.
+ * The narration stream ends before the logo card, and the sidechain closes the bed
+ * with it, so the voice is padded to the picture before the mix.
+ */
+export function narrationMusicFilter(videoSeconds = 0) {
   const { bedGainDb, voiceGainDb, attackMs, releaseMs, threshold, ratio } = musicDuck;
-  void fadeOutStartSec;
+  const pad = videoSeconds > 0 ? `apad=whole_dur=${videoSeconds.toFixed(3)},` : "";
   return [
     `[1:a]volume=${bedGainDb}dB[bed]`,
-    `[0:a]volume=${voiceGainDb}dB,asplit=2[voice][sc]`,
+    `[0:a]${pad}volume=${voiceGainDb}dB,asplit=2[voice][sc]`,
     `[bed][sc]sidechaincompress=threshold=${threshold}:ratio=${ratio}:attack=${attackMs}:release=${releaseMs}:makeup=1:level_sc=1[ducked]`,
     `[voice][ducked]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[mix]`,
   ].join(";");
