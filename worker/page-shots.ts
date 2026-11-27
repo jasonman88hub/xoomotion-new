@@ -1,5 +1,5 @@
 import type { Browser } from "puppeteer-core";
-import { assignSectionCrops, type PageRegion, type ShotPlan } from "@/lib/script/section-shots";
+import { assignSectionCrops, regionKind, type PageRegion, type ShotPlan } from "@/lib/script/section-shots";
 import { assertPublicHttpUrl } from "@/lib/url-guard";
 import { openWorkerPage } from "@/worker/browse-page";
 
@@ -24,7 +24,12 @@ export async function captureSectionShots(
     await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 35_000 });
     await page.waitForNetworkIdle({ idleTime: 400, timeout: 8_000 }).catch(() => undefined);
-    const regions = await page.evaluate(collectRegions);
+    const raw = await page.evaluate(collectRegions);
+    const regions = raw.map((region, index) => ({
+      ...region,
+      id: index,
+      kind: regionKind(region),
+    }));
     const plans = plansFor(lines, regions);
     const shots: SectionShot[] = [];
     for (const plan of plans) {
@@ -59,16 +64,11 @@ function scrollToRegion(top: number, height: number, scroll: number) {
   window.scrollTo(0, Math.max(0, Math.min(limit, y)));
 }
 
-function collectRegions(): PageRegion[] {
+function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: string; anchors: number }> {
   const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
   const chrome = (element: Element) => Boolean(element.closest("footer, nav, [role='contentinfo'], [role='navigation']"));
-  const linkDense = (element: Element) => {
-    const anchors = element.querySelectorAll("a").length;
-    const text = clean(element.textContent);
-    return anchors >= 6 && text.length / anchors < 48;
-  };
   const headings = Array.from(document.querySelectorAll("h1, h2, h3")).filter((node) => !chrome(node));
-  const regions: PageRegion[] = [];
+  const regions: Array<{ text: string; top: number; height: number; label: string; anchors: number }> = [];
   headings.forEach((heading, index) => {
     const label = clean(heading.textContent);
     if (label.length < 2) return;
@@ -88,32 +88,49 @@ function collectRegions(): PageRegion[] {
       previous.text = `${previous.text} ${label}`.slice(0, 700);
       return;
     }
+    const text = `${label}. ${body}`.slice(0, 280);
     regions.push({
-      id: regions.length,
-      text: `${label}. ${body}`.slice(0, 700),
+      text,
       top: Math.max(0, top),
       height,
-      kind: linkDense(block) ? "links" : "content",
+      label,
+      anchors: block.querySelectorAll("a").length,
     });
   });
+  for (const image of Array.from(document.querySelectorAll("img"))) {
+    if (chrome(image) || image.getBoundingClientRect().width < 96) continue;
+    const card = image.closest("figure, li, article, section, div");
+    if (!card || chrome(card)) continue;
+    const text = clean(card.textContent).slice(0, 280);
+    if (text.length < 24) continue;
+    const top = Math.max(0, card.getBoundingClientRect().top + window.scrollY);
+    if (regions.some((region) => Math.abs(region.top - top) < 80)) continue;
+    regions.push({
+      text,
+      top,
+      height: Math.max(420, card.getBoundingClientRect().height),
+      label: text.slice(0, 80),
+      anchors: card.querySelectorAll("a").length,
+    });
+  }
   const footer = document.querySelector("footer");
   if (footer) {
     const rect = footer.getBoundingClientRect();
     regions.push({
-      id: regions.length,
       text: clean(footer.textContent).slice(0, 400),
       top: Math.max(0, rect.top + window.scrollY),
       height: Math.max(240, rect.height),
-      kind: "links",
+      label: "footer",
+      anchors: Math.max(6, footer.querySelectorAll("a").length),
     });
   }
   if (regions.length === 0) {
     regions.push({
-      id: 0,
       text: clean(document.body?.innerText).slice(0, 700),
       top: 0,
       height: Math.max(window.innerHeight, document.documentElement.scrollHeight),
-      kind: "content",
+      label: "page",
+      anchors: 0,
     });
   }
   return regions;

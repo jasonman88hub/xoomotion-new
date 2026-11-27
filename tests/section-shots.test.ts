@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assignSectionCrops, type PageRegion } from "@/lib/script/section-shots";
+import { assignSectionCrops, regionKind, type PageRegion } from "@/lib/script/section-shots";
 
 const page: PageRegion[] = [
   { id: 0, text: "Be the brand AI recommends. Hero. Most searches end inside the answer.", top: 0, height: 900, kind: "content" },
@@ -47,4 +47,7 @@ test("a link list is used once only when the page has no content section", () =>
     page,
   );
   assert.equal(mixed.some((shot) => shot.regionId === 5), false);
+  assert.equal(regionKind({ label: "GEO FAQ", text: "What changes after the product?", anchors: 2 }), "links");
+  assert.equal(regionKind({ label: "footer", text: "Privacy Terms Careers", anchors: 8 }), "links");
+  assert.equal(regionKind({ label: "14 days", text: "A Shanghai materials maker reached the national top 3 in 14 days.", anchors: 1 }), "content");
 });

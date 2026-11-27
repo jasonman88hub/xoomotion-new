@@ -312,6 +312,11 @@ export async function renderJob(jobId: string) {
           seconds: explainerTune.endCardSec,
         });
         clips[aspect].push(cardClip);
+        const speechSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
+        const projected = projectedCutSeconds(speechSeconds, scenes.length);
+        const logoSec = projected > bounds.capSec - 0.45
+          ? Math.max(1.5, explainerTune.logoEndCardSec - (projected - bounds.capSec + 0.55))
+          : explainerTune.logoEndCardSec;
         const logoPng = await logoEndCardPng(size, xoomotionLogo);
         const logoPath = path.join(dir, `logo-${version.language}-${aspect.replace(":", "x")}.png`);
         await writeFile(logoPath, logoPng);
@@ -321,7 +326,7 @@ export async function renderJob(jobId: string) {
           outputPath: logoClip,
           width: size.width,
           height: size.height,
-          seconds: explainerTune.logoEndCardSec,
+          seconds: logoSec,
         });
         clips[aspect].push(logoClip);
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;

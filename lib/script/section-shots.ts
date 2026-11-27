@@ -13,6 +13,19 @@ export type PageRegion = {
   kind: "content" | "links";
 };
 
+/** A footer, a FAQ block, or a dense set of short links. */
+export function regionKind(input: { label: string; text: string; anchors: number }): "content" | "links" {
+  if (/^footer$/i.test(input.label) || /\bfaq\b|常见问题|常見問題/i.test(`${input.label} ${input.text.slice(0, 80)}`)) return "links";
+  if (input.anchors >= 6 && input.text.length / Math.max(1, input.anchors) < 48) return "links";
+  const lines = input.text
+    .split(/\n|(?<=[。？?])/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 1);
+  const short = lines.filter((line) => line.length < 40).length;
+  if (lines.length >= 6 && short / lines.length > 0.75) return "links";
+  return "content";
+}
+
 export type ShotPlan = {
   regionId: number;
   /** 0 is the top of the region. 1 is the bottom. */
