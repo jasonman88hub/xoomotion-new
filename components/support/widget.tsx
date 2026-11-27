@@ -131,19 +131,32 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
   return (
     <div className="support-dock" data-raise={raise} data-testid="support-dock">
       {open ? (
-        <section className="support-panel" data-testid="support-panel" aria-label={copy.title}>
-          <header className="flex items-start justify-between gap-3 border-b border-[#EEE] px-4 py-3">
-            <div>
-              <p className="text-[15px] font-normal text-[#171717]">{copy.title}</p>
-              <p className="text-[13px] font-normal text-[#8A8A8A]">{copy.intro}</p>
+        <section className={leadOpen ? "support-panel support-panel-form" : "support-panel"} data-testid="support-panel" aria-label={copy.title}>
+          <header className="support-head">
+            <div className="support-head-title">
+              <p className="text-[15px] font-normal leading-5 text-[#171717]">{copy.title}</p>
+              <p className="support-head-intro">{copy.intro}</p>
             </div>
-            <button type="button" className="text-[15px] font-normal text-[#2563EB]" onClick={() => setOpen(false)} aria-label={copy.close}>
+            <button
+              type="button"
+              data-testid="support-lead"
+              className="support-leave"
+              aria-pressed={leadOpen}
+              onClick={() => setLeadOpen((value) => !value)}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                <path d="M5 6.5h14v9H8l-3 2.5v-11.5Z" strokeLinejoin="round" />
+              </svg>
+              <span className="support-leave-full">{copy.leaveMessage}</span>
+              <span className="support-leave-short">{copy.leaveShort}</span>
+            </button>
+            <button type="button" className="support-head-close" onClick={() => setOpen(false)} aria-label={copy.close}>
               {copy.close}
             </button>
           </header>
-          <div className="support-log" data-testid="support-log" ref={logRef} onScroll={onLogScroll}>
+          <div className={leadOpen ? "support-log support-log-form" : "support-log"} data-testid="support-log" ref={logRef} onScroll={onLogScroll}>
             {leadOpen ? (
-              <LeadForm locale={locale} copy={copy} page={pathname} />
+              <LeadForm locale={locale} copy={copy} page={pathname} onBack={() => setLeadOpen(false)} />
             ) : (
               <>
                 {showcase ? <p className="mb-3 text-[15px] font-normal text-[#404040]">{common.comingSoonBody}</p> : null}
@@ -173,6 +186,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               </>
             )}
           </div>
+          {leadOpen ? null : (
           <div className="border-t border-[#EEE] px-3 py-2">
             <select
               data-testid="support-suggestions"
@@ -193,16 +207,8 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               ))}
             </select>
           </div>
-          <div className="border-t border-[#EEE] px-3 py-2">
-            <button
-              type="button"
-              data-testid="support-lead"
-              className="text-[15px] font-normal text-[#2563EB]"
-              onClick={() => setLeadOpen((value) => !value)}
-            >
-              {leadOpen ? copy.leadBack : copy.leaveMessage}
-            </button>
-          </div>
+          )}
+          {leadOpen ? null : (
           <form
             className="flex gap-2 border-t border-[#EEE] p-3"
             onSubmit={(event) => {
@@ -223,6 +229,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               {copy.send}
             </button>
           </form>
+          )}
         </section>
       ) : null}
       <button type="button" className="support-launcher" data-testid="support-launcher" aria-label={copy.openChat} onClick={() => setOpen((value) => !value)}>

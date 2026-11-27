@@ -131,6 +131,8 @@ test("lead copy is present in every locale", () => {
     assert.notEqual(copy.coopBuy, english.coopBuy, locale);
     assert.notEqual(copy.consentBefore, english.consentBefore, locale);
     assert.notEqual(copy.leadSentTitle, english.leadSentTitle, locale);
+    assert.notEqual(copy.leadIntro, english.leadIntro, locale);
+    assert.notEqual(copy.leaveShort, english.leaveShort, locale);
     assert.notEqual(copy.navLeads, english.navLeads, locale);
   }
 });
