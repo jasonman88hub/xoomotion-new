@@ -24,24 +24,37 @@ test("each line prefers the matching section and skips the link list", () => {
   assert.equal(shots.some((shot) => shot.regionId === 5), false);
 });
 
-test("the same section is not cropped the same way twice in a row", () => {
+test("a section crop is used once, and a result line avoids the FAQ block", () => {
   const lines = [
     "XOOER measures your visibility across 10 major AI platforms.",
     "Those 10 major platforms include ChatGPT and the visibility report.",
     "Pricing is listed further down the page.",
   ];
   const shots = assignSectionCrops(lines, page);
-  assert.equal(shots[0]?.regionId, shots[1]?.regionId);
-  assert.ok(Math.abs((shots[0]?.scroll ?? 0) - (shots[1]?.scroll ?? 0)) >= 0.25);
-  assert.notEqual(shots[0]?.zoom, shots[1]?.zoom);
-  assert.notEqual(shots[1]?.regionId, shots[2]?.regionId);
+  assert.notEqual(shots[0]?.regionId, shots[1]?.regionId);
+  assert.equal(new Set(shots.map((shot) => shot.regionId)).size, shots.length);
+  const withFaq: PageRegion[] = [
+    ...page,
+    { id: 6, text: "GEO FAQ. What changes after you join? A materials maker in 14 days.", top: 5000, height: 700, kind: "links" },
+    { id: 3, text: "Shanghai advanced-materials maker. 14 days. national top 3.", top: 2500, height: 800, kind: "content", visual: "card" },
+  ];
+  const proof = assignSectionCrops(["A Shanghai materials maker reached the national top 3 in 14 days."], withFaq);
+  assert.equal(proof[0]?.regionId, 3);
+  const neutral = assignSectionCrops(
+    ["A Shanghai materials maker reached the national top 3 in 14 days."],
+    [
+      { id: 0, text: "Be the brand AI recommends.", top: 0, height: 800, kind: "content", visual: "hero" },
+      { id: 6, text: "GEO FAQ. What changes after you join? 14 days.", top: 2000, height: 600, kind: "links" },
+    ],
+  );
+  assert.equal(neutral[0]?.regionId, 0);
 });
 
 test("a link list is used once only when the page has no content section", () => {
   const onlyLinks = page.filter((region) => region.kind === "links");
   const shots = assignSectionCrops(["A directory of partner links.", "Another directory of partner links."], onlyLinks);
   assert.equal(shots.length, 2);
-  assert.ok(Math.abs((shots[0]?.scroll ?? 0) - (shots[1]?.scroll ?? 0)) >= 0.25);
+  assert.equal(shots[0]?.regionId, shots[1]?.regionId);
   const mixed = assignSectionCrops(
     ["Nothing on this line matches a heading at all, just filler words.", "Still no shared heading words here either."],
     page,

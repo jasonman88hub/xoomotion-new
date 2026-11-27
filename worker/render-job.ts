@@ -4,7 +4,7 @@ import type { Browser } from "puppeteer-core";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
 import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, MISSING_NARRATION_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
-import { durationBand, projectedCutSeconds, scriptFitsLimit } from "@/lib/duration";
+import { durationBand, scriptFitsLimit } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { musicForRender } from "@/lib/music";
 import { maxVideoSeconds } from "@/lib/pricing";
@@ -13,18 +13,20 @@ import { getPrisma } from "@/lib/prisma";
 import { extendNarration } from "@/lib/script/pipeline";
 import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type PageOutline, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
-import { explainerTune, narrationTailSeconds } from "@/lib/explainer-tune";
+import { explainerTune } from "@/lib/explainer-tune";
+import { captionCues, sceneAudioStarts } from "@/lib/script/caption-sync";
+import { planShorterCut, playbackSeconds } from "@/lib/script/fit-timing";
 import { dropToFit, rolesForLines } from "@/lib/script/fit-audio";
 import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { captureSectionShots } from "@/worker/page-shots";
 import { deckFrames } from "@/worker/deck";
-import { appendSilence, concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
+import { appendSilence, concatCrossfade, encodeCaptionedStill, encodeHold, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
-import { endCardPng, frameScene, logoEndCardPng } from "@/worker/frames";
-import { stampLogo } from "@/worker/logo";
-import { synthesize } from "@/worker/tts";
+import { captionOverlayPng, endCardPng, frameScene, logoEndCardPng } from "@/worker/frames";
+import { captionLiftFor, stampLogo } from "@/worker/logo";
+import { synthesize, type SpeechWord } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
 import { readBrandLogo } from "@/lib/brand-store";
@@ -84,11 +86,12 @@ export async function renderJob(jobId: string) {
     const sourceOutline: PageOutline | null = script.sourceText
       ? { url: job.sourceUrl ?? "", title: job.title, description: "", headings: [], capture: [script.sourceText] }
       : null;
-    const spokenCache = new Map<string, { narration: string; path: string; seconds: number; provider: string }>();
-    const speakScenes = async (sceneList: Scene[], language: (typeof script.versions)[number]["language"]) => {
-      const clips: { narration: string; path: string; seconds: number; provider: string }[] = [];
+    const spokenCache = new Map<string, { narration: string; path: string; seconds: number; provider: string; words: SpeechWord[] }>();
+    const speakScenes = async (sceneList: Scene[], language: (typeof script.versions)[number]["language"], speed: number) => {
+      const clips: { narration: string; path: string; seconds: number; provider: string; words: SpeechWord[] }[] = [];
       for (const [index, scene] of sceneList.entries()) {
-        const cached = spokenCache.get(scene.narration);
+        const cacheKey = `${speed}|${scene.narration}`;
+        const cached = spokenCache.get(cacheKey);
         if (cached) {
           clips.push(cached);
           continue;
@@ -98,9 +101,16 @@ export async function renderJob(jobId: string) {
           language,
           outputBase: path.join(dir, `${language}-${index}-${spokenCache.size}`),
           voice: job.voice,
+          speed,
         });
-        const take = { narration: scene.narration, path: spoken.path, seconds: await probeDuration(spoken.path), provider: spoken.provider };
-        spokenCache.set(scene.narration, take);
+        const take = {
+          narration: scene.narration,
+          path: spoken.path,
+          seconds: await probeDuration(spoken.path),
+          provider: spoken.provider,
+          words: spoken.words ?? [],
+        };
+        spokenCache.set(cacheKey, take);
         clips.push(take);
       }
       return clips;
@@ -126,7 +136,6 @@ export async function renderJob(jobId: string) {
     for (const version of script.versions) {
       const clips: Record<Aspect, string[]> = { "16:9": [], "9:16": [] };
       const cues: { start: number; end: number; text: string }[] = [];
-      let cueCursor = explainerTune.openCardSec;
       let scenes = [...version.scenes];
       let extended = false;
       const lengthen = () => {
@@ -151,31 +160,61 @@ export async function renderJob(jobId: string) {
         }));
         return true;
       };
-      let spoken = await speakScenes(scenes, version.language);
-      for (let round = 0; round < 2; round += 1) {
-        const projected = projectedCutSeconds(spoken.reduce((sum, item) => sum + item.seconds, 0), scenes.length);
+      let speed: number = explainerTune.heygenSpeed;
+      let pauseSec: number = explainerTune.scenePauseSec;
+      let transitionSec: number = explainerTune.transitionSec;
+      let spoken = await speakScenes(scenes, version.language, speed);
+      for (let round = 0; round < 4; round += 1) {
+        const speechSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
+        const projected = playbackSeconds(speechSeconds, scenes.length, pauseSec, transitionSec);
+        if (projected <= bounds.capSec && projected >= bounds.floorSec) break;
         if (projected > bounds.capSec) {
-          const roles = rolesForLines(scenes.map((scene) => scene.narration));
-          const drop = new Set(dropToFit(scenes.map((scene, index) => ({
-            narration: scene.narration,
-            seconds: spoken[index]?.seconds ?? 0,
-            ...(roles[index] ?? { locked: false, priority: 3 }),
-          })), bounds.capSec));
-          if (drop.size === 0) break;
-          console.log(`Fit ${job.id} ${version.language} dropped ${drop.size} lines`);
-          scenes = scenes.filter((_, index) => !drop.has(index));
-          spoken = await speakScenes(scenes, version.language);
-          continue;
+          const plan = planShorterCut({
+            speechSeconds,
+            sceneCount: scenes.length,
+            capSeconds: bounds.capSec,
+            pauseSec,
+            transitionSec,
+            speed,
+          });
+          if (!plan.drop && !plan.respeak && (plan.pauseSec !== pauseSec || plan.transitionSec !== transitionSec)) {
+            pauseSec = plan.pauseSec;
+            transitionSec = plan.transitionSec;
+            console.log(`Fit ${job.id} ${version.language} pause ${pauseSec}s transition ${transitionSec}s`);
+            continue;
+          }
+          if (plan.respeak && plan.speed > speed) {
+            speed = plan.speed;
+            pauseSec = plan.pauseSec;
+            transitionSec = plan.transitionSec;
+            console.log(`Fit ${job.id} ${version.language} speed ${speed}`);
+            spoken = await speakScenes(scenes, version.language, speed);
+            continue;
+          }
+          if (plan.drop) {
+            const roles = rolesForLines(scenes.map((scene) => scene.narration));
+            const drop = new Set(dropToFit(scenes.map((scene, index) => ({
+              narration: scene.narration,
+              seconds: spoken[index]?.seconds ?? 0,
+              ...(roles[index] ?? { locked: false, priority: 3 }),
+            })), bounds.capSec));
+            if (drop.size === 0) break;
+            console.log(`Fit ${job.id} ${version.language} dropped ${drop.size} lines`);
+            scenes = scenes.filter((_, index) => !drop.has(index));
+            spoken = await speakScenes(scenes, version.language, speed);
+            continue;
+          }
+          break;
         }
         if (projected < bounds.floorSec && !extended) {
           if (!lengthen()) break;
           console.log(`Fit ${job.id} ${version.language} extended`);
-          spoken = await speakScenes(scenes, version.language);
+          spoken = await speakScenes(scenes, version.language, speed);
           continue;
         }
         break;
       }
-      const projected = projectedCutSeconds(spoken.reduce((sum, item) => sum + item.seconds, 0), scenes.length);
+      const projected = playbackSeconds(spoken.reduce((sum, item) => sum + item.seconds, 0), scenes.length, pauseSec, transitionSec);
       if (projected > bounds.capSec) {
         throw new Error(
           `Narration runs about ${Math.ceil(projected)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
@@ -185,7 +224,9 @@ export async function renderJob(jobId: string) {
         throw new Error(`thin:${Math.round(projected)}:${bounds.floorSec}`);
       }
       deliveredLines.push(...scenes.map((scene) => scene.narration));
-      spoken = await padScenePauses(spoken);
+      console.log(`Fit ${job.id} ${version.language} kept ${scenes.length} lines at speed ${speed}, pause ${pauseSec}s`);
+      const speechSeconds = spoken.map((item) => item.seconds);
+      spoken = await padScenePauses(spoken, (isLast) => (isLast ? 0 : pauseSec + transitionSec));
       for (const aspect of aspects) {
         const size = formats[aspect];
         const openPng = await endCardPng({
@@ -246,9 +287,7 @@ export async function renderJob(jobId: string) {
         const take = spoken[index];
         if (!take) throw new Error(MISSING_NARRATION_MESSAGE);
         if (take.provider !== PREMIUM_TTS_PROVIDER || ttsProvider == null) ttsProvider = take.provider;
-        const sceneStart = cueCursor;
-        cueCursor += take.seconds;
-        cues.push({ start: sceneStart, end: cueCursor, text: scene.caption || scene.narration });
+        const phraseBook = captionCues(scene.narration, speechSeconds[index] ?? take.seconds, version.language, take.words);
         for (const aspect of aspects) {
           const size = formats[aspect];
           const raw = captured.get(aspect);
@@ -260,19 +299,29 @@ export async function renderJob(jobId: string) {
             language: version.language,
             style: narrationStyle,
             box: raw.box,
-            burnCaptions: job.burnCaptions,
+            burnCaptions: false,
           });
           const framed = brandLogo ? await stampLogo(framedBase, brandLogo, size.width, size.height) : framedBase;
           const imagePath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.png`);
           await writeFile(imagePath, framed);
+          const lift = captionLiftFor(size.width, size.height);
+          const overlays: { png: string; start: number; end: number }[] = [];
+          if (job.burnCaptions !== false) {
+            for (const [phraseIndex, phrase] of phraseBook.entries()) {
+              const overlayPath = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}-cap-${phraseIndex}.png`);
+              await writeFile(overlayPath, await captionOverlayPng(phrase.text, size.width, size.height, lift));
+              overlays.push({ png: overlayPath, start: phrase.start, end: phrase.end });
+            }
+          }
           const clip = path.join(dir, `${version.language}-${aspect.replace(":", "x")}-${index}.mp4`);
-          await encodeStill({
+          await encodeCaptionedStill({
             imagePath,
             audioPath: take.path,
             outputPath: clip,
             width: size.width,
             height: size.height,
             zoom: scene.zoom,
+            overlays,
           });
           clips[aspect].push(clip);
         }
@@ -312,11 +361,6 @@ export async function renderJob(jobId: string) {
           seconds: explainerTune.endCardSec,
         });
         clips[aspect].push(cardClip);
-        const speechSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
-        const projected = projectedCutSeconds(speechSeconds, scenes.length);
-        const logoSec = projected > bounds.capSec - 0.45
-          ? Math.max(1.5, explainerTune.logoEndCardSec - (projected - bounds.capSec + 0.55))
-          : explainerTune.logoEndCardSec;
         const logoPng = await logoEndCardPng(size, xoomotionLogo);
         const logoPath = path.join(dir, `logo-${version.language}-${aspect.replace(":", "x")}.png`);
         await writeFile(logoPath, logoPng);
@@ -326,12 +370,21 @@ export async function renderJob(jobId: string) {
           outputPath: logoClip,
           width: size.width,
           height: size.height,
-          seconds: logoSec,
+          seconds: explainerTune.logoEndCardSec + transitionSec,
         });
         clips[aspect].push(logoClip);
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
         const full = path.join(dir, name);
-        await concatCrossfade(clips[aspect], full);
+        await concatCrossfade(clips[aspect], full, transitionSec);
+        const starts = sceneAudioStarts(explainerTune.openCardSec, transitionSec, spoken.map((item) => item.seconds));
+        if (cues.length === 0) {
+          scenes.forEach((scene, index) => {
+            const origin = starts[index] ?? 0;
+            for (const phrase of captionCues(scene.narration, speechSeconds[index] ?? 0, version.language, spoken[index]?.words ?? [])) {
+              cues.push({ start: origin + phrase.start, end: origin + phrase.end, text: phrase.text });
+            }
+          });
+        }
         await applySoundtrack(full, bedPath);
         files.push({ name, language: version.language, format: aspect });
       }
@@ -483,10 +536,10 @@ async function readPreviewPng(jobId: string, previewJson: string | null, style: 
   }
 }
 
-async function padScenePauses(clips: { narration: string; path: string; seconds: number; provider: string }[]) {
+async function padScenePauses<T extends { path: string; seconds: number }>(clips: T[], tailFor: (isLast: boolean) => number) {
   const padded = [];
   for (const [index, clip] of clips.entries()) {
-    const tail = narrationTailSeconds(index === clips.length - 1);
+    const tail = tailFor(index === clips.length - 1);
     if (tail <= 0) {
       padded.push(clip);
       continue;

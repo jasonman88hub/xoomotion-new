@@ -11,7 +11,26 @@ export type PageRegion = {
   top: number;
   height: number;
   kind: "content" | "links";
+  /** Hero, a photo or stats card, or an ordinary heading block. */
+  visual?: "hero" | "card" | "section";
 };
+
+/** A spoken line about a client, a result, or a counted outcome. */
+export function asksForResult(line: string) {
+  return (
+    /\d+\s*(?:days?|天)/i.test(line) ||
+    /top\s*(?:\d|three)|前[一二三]/i.test(line) ||
+    /testimonial|case study|客户|案例|厂家|maker|institution/i.test(line)
+  );
+}
+
+function showsResult(text: string) {
+  return (
+    /\d+\s*(?:days?|天)/i.test(text) ||
+    /top\s*(?:\d|three)|前[一二三]/i.test(text) ||
+    /testimonial|case study|客户|案例|成果/i.test(text)
+  );
+}
 
 /** A footer, a FAQ block, or a dense set of short links. */
 export function regionKind(input: { label: string; text: string; anchors: number }): "content" | "links" {
@@ -44,36 +63,40 @@ export function assignSectionCrops(lines: string[], regions: PageRegion[]): Shot
   const links = regions.filter((region) => region.kind === "links").sort((left, right) => left.top - right.top);
   const pool = content.length > 0 ? content : links.slice(0, 1);
   if (pool.length === 0 || lines.length === 0) return [];
-  let lastId = -1;
-  let lastScroll = -1;
+  const hero = pool.find((region) => region.visual === "hero") ?? pool[0]!;
+  const used = new Set<number>();
   let zoom = false;
-  let linkUses = 0;
-  const uses = new Map<number, number>();
   return lines.map((line, index) => {
-    const ranked = [...pool].sort((left, right) => scoreLine(line, right.text) - scoreLine(line, left.text) || left.top - right.top);
-    const positive = ranked.filter((region) => scoreLine(line, region.text) > 0);
-    let pick = positive.find((region) => region.id !== lastId) ?? positive[0];
-    if (!pick) {
-      const previous = pool.findIndex((region) => region.id === lastId);
-      pick = pool[(previous + 1) % pool.length] ?? pool[0];
-    }
-    if (!pick) pick = pool[0]!;
-    if (pick.kind === "links") {
-      if (linkUses >= 1 && content.length > 0) {
-        pick = content[index % content.length] ?? pick;
-      } else {
-        linkUses += 1;
-      }
-    }
-    const seen = uses.get(pick.id) ?? 0;
-    let scroll = seen === 0 ? 0.08 : seen === 1 ? 0.62 : 0.34;
-    if (pick.id === lastId && Math.abs(scroll - lastScroll) < 0.25) scroll = lastScroll < 0.4 ? 0.72 : 0.1;
+    const isClose = index === lines.length - 1;
+    const unused = pool.filter((region) => !used.has(region.id));
+    let pick = chooseRegion(line, unused, hero);
+    if (!pick && isClose) pick = hero;
+    if (!pick) pick = unused[0] ?? hero;
+    const repeated = used.has(pick.id);
+    used.add(pick.id);
     zoom = !zoom;
-    uses.set(pick.id, seen + 1);
-    lastId = pick.id;
-    lastScroll = scroll;
-    return { regionId: pick.id, scroll, zoom };
+    return { regionId: pick.id, scroll: repeated ? 0.2 : 0.08, zoom };
   });
+}
+
+function chooseRegion(line: string, unused: PageRegion[], hero: PageRegion) {
+  if (unused.length === 0) return undefined;
+  if (asksForResult(line)) {
+    const results = unused.filter((region) => showsResult(region.text));
+    const cards = results.filter((region) => region.visual === "card");
+    if (cards.length > 0) return best(line, cards);
+    if (results.length > 0) return best(line, results);
+    const stats = unused.filter((region) => region.visual === "card");
+    if (stats.length > 0) return best(line, stats);
+    return unused.find((region) => region.id === hero.id) ?? unused[0];
+  }
+  const positive = unused.filter((region) => scoreLine(line, region.text) > 0);
+  if (positive.length > 0) return best(line, positive);
+  return unused[0];
+}
+
+function best(line: string, regions: PageRegion[]) {
+  return [...regions].sort((left, right) => scoreLine(line, right.text) - scoreLine(line, left.text) || left.top - right.top)[0];
 }
 
 function scoreLine(line: string, region: string) {

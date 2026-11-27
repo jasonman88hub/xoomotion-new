@@ -64,11 +64,11 @@ function scrollToRegion(top: number, height: number, scroll: number) {
   window.scrollTo(0, Math.max(0, Math.min(limit, y)));
 }
 
-function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: string; anchors: number }> {
+function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: string; anchors: number; visual: "hero" | "card" | "section" }> {
   const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
   const chrome = (element: Element) => Boolean(element.closest("footer, nav, [role='contentinfo'], [role='navigation']"));
   const headings = Array.from(document.querySelectorAll("h1, h2, h3")).filter((node) => !chrome(node));
-  const regions: Array<{ text: string; top: number; height: number; label: string; anchors: number }> = [];
+  const regions: Array<{ text: string; top: number; height: number; label: string; anchors: number; visual: "hero" | "card" | "section" }> = [];
   headings.forEach((heading, index) => {
     const label = clean(heading.textContent);
     if (label.length < 2) return;
@@ -89,12 +89,14 @@ function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: stri
       return;
     }
     const text = `${label}. ${body}`.slice(0, 280);
+    const placedTop = Math.max(0, top);
     regions.push({
       text,
-      top: Math.max(0, top),
+      top: placedTop,
       height,
       label,
       anchors: block.querySelectorAll("a").length,
+      visual: placedTop < 240 ? "hero" : "section",
     });
   });
   for (const image of Array.from(document.querySelectorAll("img"))) {
@@ -111,6 +113,7 @@ function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: stri
       height: Math.max(420, card.getBoundingClientRect().height),
       label: text.slice(0, 80),
       anchors: card.querySelectorAll("a").length,
+      visual: "card",
     });
   }
   const footer = document.querySelector("footer");
@@ -122,6 +125,7 @@ function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: stri
       height: Math.max(240, rect.height),
       label: "footer",
       anchors: Math.max(6, footer.querySelectorAll("a").length),
+      visual: "section",
     });
   }
   if (regions.length === 0) {
@@ -131,6 +135,7 @@ function collectRegions(): Array<Omit<PageRegion, "id" | "kind"> & { label: stri
       height: Math.max(window.innerHeight, document.documentElement.scrollHeight),
       label: "page",
       anchors: 0,
+      visual: "hero",
     });
   }
   return regions;

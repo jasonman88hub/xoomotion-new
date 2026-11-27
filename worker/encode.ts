@@ -130,7 +130,54 @@ export async function encodeHold(input: {
  * Crossfades two clips at a time, then joins the pieces with stream copy.
  * One filter graph of every 1080p scene exceeds the 2GB worker.
  */
-export async function concatCrossfade(clips: string[], outputPath: string) {
+export async function encodeCaptionedStill(input: {
+  imagePath: string;
+  audioPath: string;
+  outputPath: string;
+  width: number;
+  height: number;
+  zoom: boolean;
+  overlays: { png: string; start: number; end: number }[];
+}) {
+  if (input.overlays.length === 0) {
+    await encodeStill(input);
+    return;
+  }
+  const duration = await probeDuration(input.audioPath);
+  const frames = Math.max(fps, Math.round(duration * fps));
+  const zoom = explainerTune.kenBurnsZoom;
+  const drift = explainerTune.kenBurnsDriftPx;
+  const base = input.zoom
+    ? `zoompan=z='min(1+${zoom}*on/${frames}\\,${1 + zoom})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)+${drift}*on/${frames}':d=${frames}:s=${input.width}x${input.height}:fps=${fps}`
+    : `scale=${input.width}:${input.height},fps=${fps}`;
+  const args = ["-y", ...memoryArgs(), "-loop", "1", "-i", input.imagePath, "-i", input.audioPath];
+  for (const overlay of input.overlays) args.push("-loop", "1", "-i", overlay.png);
+  let chain = `[0:v]${base}[base0]`;
+  input.overlays.forEach((overlay, index) => {
+    const start = Math.max(0, overlay.start).toFixed(3);
+    const end = Math.max(overlay.start + 0.05, overlay.end).toFixed(3);
+    const next = index === input.overlays.length - 1 ? "vout" : `base${index + 1}`;
+    chain += `;[base${index}][${index + 2}:v]overlay=0:0:enable='between(t,${start},${end})'[${next}]`;
+  });
+  await run(ffmpeg(), [
+    ...args,
+    "-filter_complex",
+    chain,
+    "-map",
+    "[vout]",
+    "-map",
+    "1:a",
+    "-t",
+    duration.toFixed(3),
+    "-r",
+    String(fps),
+    ...videoAudioArgs(),
+    "-shortest",
+    input.outputPath,
+  ]);
+}
+
+export async function concatCrossfade(clips: string[], outputPath: string, transitionSec: number = explainerTune.transitionSec) {
   if (clips.length < 2) {
     await concatClips(clips, outputPath);
     return;
@@ -138,7 +185,7 @@ export async function concatCrossfade(clips: string[], outputPath: string) {
   const durations: number[] = [];
   for (const clip of clips) durations.push(await probeDuration(clip));
   const shortest = Math.min(...durations);
-  const transition = Math.min(explainerTune.transitionSec, Math.max(0.15, shortest / 3));
+  const transition = Math.min(transitionSec, Math.max(0.15, shortest / 3));
   const parts: string[] = [];
   const temporary: string[] = [];
   try {
