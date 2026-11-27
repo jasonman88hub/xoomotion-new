@@ -222,7 +222,7 @@ test("superadmin keeps admin access and outreach stays out of the admin nav othe
   assert.equal(superAdminDenial({ role: "admin" }), "admin");
   assert.equal(superAdminDenial({ role: "superadmin" }), null);
 
-  assert.deepEqual(adminNavIds(false), ["overview", "orders", "users", "jobs", "music", "insights", "kb", "inquiries"]);
+  assert.deepEqual(adminNavIds(false), ["overview", "orders", "users", "jobs", "music", "insights", "kb", "inquiries", "leads"]);
   assert.equal(adminNavIds(true).includes("outreach"), true);
   assert.equal(roleLabel("superadmin", en.admin), en.admin.roleSuperAdmin);
   assert.equal(roleLabel("admin", en.admin), en.admin.roleAdmin);
