@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scriptRuleFailure } from "@/lib/script/beats";
-import { dropUnsourcedFileNames } from "@/lib/script/pipeline";
+import { dropUnsourcedFileNames, extendNarration } from "@/lib/script/pipeline";
 import { lintNarration } from "@/lib/script/narration-lint";
 import { salvageNarration, shapeSceneLines } from "@/lib/script/scene-lines";
 import type { VideoScript } from "@/lib/script/types";
@@ -58,6 +58,26 @@ test("the v4 refusals are split or dropped instead of failing the script", () =>
     shapeSceneLines(["XOOER | Cross-Border GEO Platform for China & Global AI."], "en").length,
     0,
   );
+  assert.deepEqual(
+    shapeSceneLines(["That means your brand could be invisible when people ask ChatGPT."], "en"),
+    ["Your brand could be invisible when people ask ChatGPT."],
+  );
+  const extended = extendNarration(
+    {
+      url: "https://www.xooer.com/",
+      title: "XOOER",
+      description: "A brand page.",
+      headings: [],
+      capture: [
+        "In the zero-click era, more and more searches end inside the AI answer and users never click through.",
+        "XOOER | Cross-Border GEO Platform for China & Global AI.",
+      ],
+    },
+    "en",
+    ["Your brand can be invisible when people ask ChatGPT for a recommendation."],
+    60,
+  );
+  assert.equal(extended.some((line) => line.includes("|")), false);
   const saved = salvageNarration(shaped, enRefusal.split(/(?=Line \d)/).filter((part) => part.startsWith("Line")));
   assert.ok(saved.length > 0);
   assert.equal(saved.some((line) => line === "National top 3"), false);

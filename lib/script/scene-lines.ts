@@ -6,15 +6,23 @@ const ZH_HAN = 40;
 /** One idea per line. Long lines are split. Headlines are spoken or removed. */
 export function shapeSceneLines(lines: string[], language: string) {
   const shaped: string[] = [];
-  for (const raw of lines) {
-    const clean = sanitizeNarration(raw, language);
-    if (!clean) continue;
+  lines.forEach((raw, index) => {
+    const clean = sanitizeNarration(index === 0 ? stripDanglingHook(raw, language) : raw, language);
+    if (!clean) return;
     for (const piece of splitToIdeas(clean, language)) {
       const spoken = spokenLine(piece, language);
       if (spoken) shaped.push(spoken);
     }
-  }
+  });
   return shaped;
+}
+
+/** The first line has no previous sentence, so "That means" cannot open it. */
+function stripDanglingHook(line: string, language: string) {
+  const pattern = language.startsWith("zh") ? /^(这意味着|这让)[，,\s]*/ : /^(that means|this means)\b[, ]*/i;
+  const stripped = line.replace(pattern, "").trim();
+  if (stripped === line.trim() || stripped.length < 12) return line;
+  return stripped.charAt(0).toUpperCase() + stripped.slice(1);
 }
 
 /**

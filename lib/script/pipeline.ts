@@ -538,7 +538,8 @@ export function extendNarration(
     .filter((sentence) => sentence.length > 24);
   for (const sentence of sentences) {
     if (scriptSeconds(next) >= band.targetMin) break;
-    const spoken = spokenFromQuote(sentence, language);
+    const spoken = shapeSceneLines([spokenFromQuote(sentence, language)], language)[0];
+    if (!spoken || spoken.includes("|")) continue;
     const key = compact(spoken).slice(0, 28);
     const covered = compact(next.join(" "));
     if (key.length < 12 || covered.includes(key)) continue;
@@ -635,6 +636,7 @@ async function writeNarration(
       "Return 7 to 9 lines, not one line per fact and not one long paragraph. Together they should land near 60 to 70 seconds when spoken.",
       "Each array item is one spoken sentence. English lines stay at or under 25 words. Chinese lines stay at or under 40 Chinese characters.",
       "Order the story hook, problem, what the product does, how, one proof, then the close. Use at most one case study. Do not paste a page title or a line that contains a vertical bar.",
+      "The first line must stand on its own. Do not start it with That means, This means, or 这意味着.",
       "Use a connector only where a person would. At most one line in three may start with one, never the same connector twice in a row, and never on the hook or the close.",
       "Each line follows from the previous one by cause, contrast, or example.",
       zh ? "Close with 了解 BRAND，请访问 domain。" : "Close with Learn more about BRAND at domain.",
