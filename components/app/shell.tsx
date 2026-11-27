@@ -118,18 +118,16 @@ export function AppShell({
       </aside>
       <div className="min-w-0">
         <header className="relative sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 py-2 md:px-4">
-          <div className="flex items-center gap-3">
-            <Link href={`/${locale}/dashboard`} className="inline-flex md:hidden">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href={`/${locale}/dashboard`} className="inline-flex shrink-0 md:hidden">
               <BrandLockup tone="light" className="h-7 w-auto" />
             </Link>
-            {section === "admin" ? (
-              <MobileNav label={dictionary.office.menu} items={items}>
-                <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
-              </MobileNav>
-            ) : null}
-            <p className="hidden text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>
+            <p className="hidden truncate text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>
           </div>
-          <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
+          <div className="flex shrink-0 items-center gap-2">
+            {section === "admin" ? <MobileNav label={dictionary.office.menu} items={items} /> : null}
+            <LanguageMenu locale={locale} path={path} label={dictionary.nav.language} />
+          </div>
         </header>
         <div className={section === "customer" ? "app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 pb-24 text-sm md:px-4 md:py-4 md:pb-4" : "app-dense mx-auto w-full max-w-screen-2xl px-3 py-3 text-sm md:px-4 md:py-4"}>
           {children}

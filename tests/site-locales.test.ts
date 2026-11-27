@@ -7,6 +7,7 @@ import {
   LOCALE_CATALOG,
   LOCALES,
   localeDirection,
+  localeShort,
   nativeName,
 } from "@/lib/locales";
 import { formatMoney, withUsdPrices } from "@/lib/pricing";
@@ -52,6 +53,12 @@ test("every locale stores every dictionary key and a real translation", () => {
   assert.equal(nativeName("zh-TW"), "繁體中文");
   assert.equal(nativeName("zh-CN"), "简体中文");
   assert.equal(LOCALE_CATALOG.ja.nativeName, "日本語");
+  assert.equal(localeShort("en"), "EN");
+  assert.equal(localeShort("zh-CN"), "简");
+  assert.equal(localeShort("zh-TW"), "繁");
+  assert.equal(localeShort("ja"), "JA");
+  assert.equal(localeShort("es"), "ES");
+  for (const locale of LOCALES) assert.equal(localeShort(locale).length > 0, true, locale);
 });
 
 test("usd prices keep the amount and follow the locale's number format", () => {

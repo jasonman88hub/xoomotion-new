@@ -45,6 +45,26 @@ export function nativeName(locale: Locale) {
   return LOCALE_CATALOG[locale].nativeName;
 }
 
+/** Short label for the header trigger. The open list still uses nativeName. */
+const LOCALE_SHORT: { [K in Locale]: string } = {
+  en: "EN",
+  "zh-CN": "简",
+  "zh-TW": "繁",
+  ja: "JA",
+  ko: "KO",
+  th: "TH",
+  vi: "VI",
+  es: "ES",
+  pt: "PT",
+  ar: "AR",
+  ru: "RU",
+  sv: "SV",
+};
+
+export function localeShort(locale: Locale) {
+  return LOCALE_SHORT[locale];
+}
+
 export function htmlLang(locale: Locale) {
   return LOCALE_CATALOG[locale].htmlLang;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export function MobileNav({
   label,
@@ -13,29 +13,62 @@ export function MobileNav({
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    function onPointer(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
   return (
-    <div className="md:hidden">
+    <div ref={root} className="relative md:hidden">
       <button
         type="button"
-        className="rounded-full border border-[#BFDBFE] px-3 py-1.5 text-sm font-medium text-[#1E3A8A]"
+        className="grid h-11 w-11 place-items-center rounded-full border border-[#EEE] bg-white text-[#171717]"
+        aria-label={label}
         aria-expanded={open}
+        aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        {label}
+        {open ? (
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+          </svg>
+        )}
       </button>
       {open ? (
-        <nav className="absolute left-0 right-0 top-full z-30 border-b border-[#1E40AF] bg-[#1E3A8A] px-4 py-3 text-white">
+        <nav
+          id={menuId}
+          className="absolute end-0 z-40 mt-2 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[#EEE] bg-white py-1 text-[#171717]"
+          aria-label={label}
+        >
           {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={item.active ? "block rounded-lg bg-white/15 px-2.5 py-1.5 text-sm" : "block rounded-lg px-2.5 py-1.5 text-sm text-white/80"}
+              className={item.active ? "flex min-h-11 items-center bg-[#F5F5F5] px-4 text-[15px] font-medium" : "flex min-h-11 items-center px-4 text-[15px] font-normal"}
               onClick={() => setOpen(false)}
             >
               {item.label}
             </Link>
           ))}
-          {children ? <div className="mt-3 border-t border-white/15 pt-3">{children}</div> : null}
+          {children ? <div className="border-t border-[#EEE] px-2 py-2">{children}</div> : null}
         </nav>
       ) : null}
     </div>
