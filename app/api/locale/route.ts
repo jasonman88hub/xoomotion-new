@@ -8,7 +8,7 @@ export function GET(request: Request) {
   const locale: Locale = isLocale(requested) ? requested : "en";
   const next = url.searchParams.get("next") ?? "";
   const destination = next.startsWith(`/${locale}`) && !next.startsWith("//") ? next : `/${locale}`;
-  const response = NextResponse.redirect(absolute(destination), 303);
+  const response = NextResponse.redirect(absolute(destination, request), 303);
   response.cookies.set(LOCALE_COOKIE, locale, {
     httpOnly: true,
     sameSite: "lax",

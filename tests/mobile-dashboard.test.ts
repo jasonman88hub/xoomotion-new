@@ -18,6 +18,8 @@ test("preview login stays on the host the phone opened", () => {
   );
   process.env.VERCEL_ENV = previous;
   assert.equal(origin, "https://alias.vercel.app");
+  const localeRoute = readFileSync(new URL("../app/api/locale/route.ts", import.meta.url), "utf8");
+  assert.match(localeRoute, /absolute\(destination, request\)/);
 });
 
 test("duration bands stay 60-70 and 90-120", () => {

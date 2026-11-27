@@ -7,11 +7,11 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(absolute(`/${locale}/login`), 303);
+  if (!user) return NextResponse.redirect(absolute(`/${locale}/login`, request), 303);
   const prisma = getPrisma();
-  if (!prisma) return NextResponse.redirect(absolute(`/${locale}/dashboard/settings`), 303);
+  if (!prisma) return NextResponse.redirect(absolute(`/${locale}/dashboard/settings`, request), 303);
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
-  if (!name) return NextResponse.redirect(absolute(`/${locale}/dashboard/settings`), 303);
+  if (!name) return NextResponse.redirect(absolute(`/${locale}/dashboard/settings`, request), 303);
   await prisma.user.update({ where: { id: user.id }, data: { name } });
-  return NextResponse.redirect(absolute(`/${locale}/dashboard/settings?saved=1`), 303);
+  return NextResponse.redirect(absolute(`/${locale}/dashboard/settings?saved=1`, request), 303);
 }
