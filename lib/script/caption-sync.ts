@@ -1,9 +1,7 @@
-import { wrapCaption } from "@/worker/line-break";
-
 export type TimedText = { text: string; start: number; end: number };
 
-/** One caption line stays inside a centred bar even when every glyph is full width. */
-export const CAPTION_LINE_CHARS = 16;
+/** Visual width of one caption line. Latin is narrower than Han, and a word is never cut. */
+export const CAPTION_LINE_UNITS = 24;
 
 /**
  * Caption cues for one spoken clip.
@@ -47,36 +45,28 @@ function groupWords(words: TimedText[], language: string, duration: number) {
     });
     bucket = [];
   };
-  for (const word of words) {
+  for (let index = 0; index < words.length; index += 1) {
+    const word = words[index];
+    if (!word) continue;
     bucket.push(word);
     const text = bucket.map((item) => item.text).join(language.startsWith("zh") ? "" : " ");
+    const next = words[index + 1];
+    const midWord = /[A-Za-z0-9]$/.test(word.text) && Boolean(next && /^[A-Za-z0-9]/.test(next.text));
     const ended = /[.!?。！？]$/.test(word.text.trim());
-    if (ended || text.length >= (language.startsWith("zh") ? 16 : 42)) flush();
+    if (!midWord && (ended || glyphUnits(text) >= CAPTION_LINE_UNITS)) flush();
   }
   flush();
   return cues.filter((cue) => cue.end > cue.start + 0.05);
 }
 
 function splitPhrases(narration: string, language: string) {
+  void language;
   const text = narration.replace(/\s+/g, " ").trim();
   const parts = text
     .split(/(?<=[.!?。！？])\s+|(?<=[，,;；])\s*/)
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
-  const limit = language.startsWith("zh") ? 18 : 48;
-  const phrases: string[] = [];
-  for (const part of parts.length > 0 ? parts : [text]) {
-    if (part.length <= limit) {
-      phrases.push(part);
-      continue;
-    }
-    const words = language.startsWith("zh") ? [...part] : part.split(/\s+/);
-    const size = language.startsWith("zh") ? 16 : 7;
-    for (let index = 0; index < words.length; index += size) {
-      phrases.push(words.slice(index, index + size).join(language.startsWith("zh") ? "" : " "));
-    }
-  }
-  return phrases.filter((phrase) => phrase.trim().length > 0);
+  return parts.length > 0 ? parts : [text];
 }
 
 function weighPhrases(phrases: string[], duration: number) {
@@ -95,8 +85,9 @@ function weighPhrases(phrases: string[], duration: number) {
 
 /** A cue that would overflow one or two lines becomes several shorter cues. */
 function fitCue(cue: TimedText, language: string): TimedText[] {
-  const lines = wrapCaption(cue.text, CAPTION_LINE_CHARS, language).filter((line) => line.trim().length > 0);
-  if (lines.length <= 2) return [cue];
+  void language;
+  const lines = packLines(cue.text, CAPTION_LINE_UNITS);
+  if (lines.length <= 2) return [{ ...cue, text: lines.join("\n") }];
   const groups: string[] = [];
   for (let index = 0; index < lines.length; index += 2) groups.push(lines.slice(index, index + 2).join("\n"));
   const weights = groups.map((group) => Math.max(1, [...group].length));
@@ -110,6 +101,39 @@ function fitCue(cue: TimedText, language: string): TimedText[] {
     cursor = end;
     return { text, start, end: Math.max(start + 0.05, end) };
   });
+}
+
+function packLines(text: string, maxUnits: number) {
+  const tokens = text.match(/[A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*|\s+|[、，,;；：:]|./g) ?? [text];
+  const lines: string[] = [];
+  let current = "";
+  const push = () => {
+    if (current.trim()) lines.push(current.trim());
+    current = "";
+  };
+  for (const token of tokens) {
+    if (/^\s+$/.test(token)) {
+      if (current && glyphUnits(current + " ") <= maxUnits) current += " ";
+      continue;
+    }
+    if (current && glyphUnits(current + token) > maxUnits) {
+      if (/^[、，,;；：:]/.test(token)) {
+        current += token;
+        push();
+        continue;
+      }
+      push();
+    }
+    current = current ? `${current}${token}` : token;
+  }
+  push();
+  return lines.length > 0 ? lines : [text.trim()];
+}
+
+function glyphUnits(text: string) {
+  let units = 0;
+  for (const char of text) units += /[A-Za-z0-9]/.test(char) ? 0.62 : 1;
+  return units;
 }
 
 function clamp(value: number, min: number, max: number) {

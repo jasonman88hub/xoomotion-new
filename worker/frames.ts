@@ -11,23 +11,22 @@ export type FrameSize = { width: number; height: number };
 export async function captionOverlayPng(caption: string, width: number, height: number, lift = 0) {
   const margin = Math.round(width * 0.12);
   const maxBar = width - margin * 2;
-  const fontSize = height > width ? 32 : 34;
-  const maxChars = Math.max(10, Math.floor((maxBar - 80) / fontSize));
-  const lines = caption
+  let fontSize = height > width ? 32 : 34;
+  const shown = caption
     .split("\n")
-    .flatMap((line) => wrapCaption(line, maxChars))
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
     .slice(0, 2);
-  const shown = lines.length > 0 ? lines : [""];
-  const longest = Math.max(...shown.map((line) => [...line].length), 1);
-  const natural = longest * fontSize + 80;
+  const lines = shown.length > 0 ? shown : [""];
+  const widest = Math.max(...lines.map(captionUnits), 1);
+  while (fontSize > 18 && widest * fontSize + 80 > maxBar) fontSize -= 2;
+  const natural = widest * fontSize + 80;
   const barWidth = Math.min(maxBar, Math.max(Math.round(width * 0.28), natural));
   const barX = Math.round((width - barWidth) / 2);
-  const barHeight = 36 + shown.length * (fontSize + 16);
+  const barHeight = 36 + lines.length * (fontSize + 16);
   const barTop = Math.max(0, height - barHeight - Math.round(lift) - Math.round(height * 0.03));
   const mid = Math.round(width / 2);
-  const text = shown
+  const text = lines
     .map((line, index) => {
       const y = barTop + 28 + fontSize + index * (fontSize + 12);
       return `<text x="${mid}" y="${y}" text-anchor="middle" fill="#FFFFFF" font-family="${captionFontFamily}" font-size="${fontSize}">${xml(line)}</text>`;
@@ -39,6 +38,12 @@ export async function captionOverlayPng(caption: string, width: number, height: 
   ${text}
 </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+function captionUnits(text: string) {
+  let units = 0;
+  for (const char of text) units += /[A-Za-z0-9 .,'’]/.test(char) ? 0.58 : 1;
+  return units;
 }
 
 export async function frameScene(input: {
