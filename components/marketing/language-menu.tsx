@@ -1,4 +1,7 @@
-import { localeSwitchPath, LOCALES, nativeName, type Locale } from "@/lib/locales";
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { localeShort, localeSwitchPath, LOCALES, nativeName, type Locale } from "@/lib/locales";
 
 export function LanguageMenu({
   locale,
@@ -12,43 +15,67 @@ export function LanguageMenu({
   tone?: "light" | "dark";
 }) {
   const light = tone === "light";
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    function onPointer(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
   return (
-    <details className="relative w-fit">
-      <summary
+    <div ref={root} className="relative">
+      <button
+        type="button"
         className={
           light
-            ? "flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm text-slate-800"
-            : "flex cursor-pointer list-none items-center gap-1 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-sm text-white"
+            ? "grid h-11 min-w-11 place-items-center rounded-full border border-[#EEE] bg-white px-2.5 text-[13px] font-medium tracking-wide text-[#171717]"
+            : "grid h-11 min-w-11 place-items-center rounded-full border border-white/30 bg-white/10 px-2.5 text-[13px] font-medium tracking-wide text-white"
         }
         aria-label={label}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
       >
-        <span lang={locale}>{nativeName(locale)}</span>
-        <span aria-hidden="true" className="text-xs">
-          ▾
-        </span>
-      </summary>
-      <ul
-        className="absolute end-0 z-40 mt-2 max-h-[70vh] w-56 overflow-auto rounded-2xl border border-[#E2E8F0] bg-white p-1 text-sm text-slate-900 shadow-lg"
-        aria-label={label}
-      >
-        {LOCALES.map((item) => (
-          <li key={item}>
-            <a
-              href={localeSwitchPath(item, path)}
-              hrefLang={item}
-              lang={item}
-              aria-current={item === locale ? "true" : undefined}
-              className={
-                item === locale
-                  ? "flex min-h-11 items-center rounded-xl bg-[#0F172A] px-3 text-white"
-                  : "flex min-h-11 items-center rounded-xl px-3 hover:bg-slate-100"
-              }
-            >
-              {nativeName(item)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
+        <span lang={locale}>{localeShort(locale)}</span>
+      </button>
+      {open ? (
+        <ul
+          id={menuId}
+          className="absolute end-0 z-40 mt-2 max-h-[70vh] w-56 overflow-auto rounded-xl border border-[#EEE] bg-white p-1 text-[15px] font-normal text-[#171717] shadow-none"
+          aria-label={label}
+        >
+          {LOCALES.map((item) => (
+            <li key={item}>
+              <a
+                href={localeSwitchPath(item, path)}
+                hrefLang={item}
+                lang={item}
+                aria-current={item === locale ? "true" : undefined}
+                className={
+                  item === locale
+                    ? "flex min-h-11 items-center rounded-lg bg-[#F5F5F5] px-3 font-medium"
+                    : "flex min-h-11 items-center rounded-lg px-3 hover:bg-[#FAFAFA]"
+                }
+              >
+                {nativeName(item)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
