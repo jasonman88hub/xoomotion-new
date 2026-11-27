@@ -17,6 +17,7 @@ import { explainerTune, narrationTailSeconds } from "@/lib/explainer-tune";
 import { dropToFit, rolesForLines } from "@/lib/script/fit-audio";
 import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
+import { captureSectionShots } from "@/worker/page-shots";
 import { deckFrames } from "@/worker/deck";
 import { appendSilence, concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
@@ -105,7 +106,7 @@ export async function renderJob(jobId: string) {
       return clips;
     };
     const storedShots = await loadStoredShots(job.previewJson, dir);
-    const needsBrowser = job.sourceType === "url" && storedShots.length === 0;
+    const needsBrowser = job.sourceType === "url";
     const bedPath = await materializeMusicBed(job.musicId, dir, job.id);
     const musicRequired = musicForRender(job.musicId, job.id) !== "none";
     const narrationStyle = job.style && isNarrationStyle(job.style) ? job.style : "professional";
@@ -209,13 +210,37 @@ export async function renderJob(jobId: string) {
         clips[aspect].push(openClip);
       }
       if (needsBrowser && !browser) browser = await launchBrowser();
+      const sectionShots = new Map<Aspect, Buffer[]>();
+      if (needsBrowser && browser && job.sourceUrl) {
+        for (const aspect of aspects) {
+          const size = formats[aspect];
+          const shots = await captureSectionShots(browser, job.sourceUrl, scenes.map((scene) => scene.narration), size);
+          sectionShots.set(aspect, shots.map((shot) => shot.png));
+          shots.forEach((shot, index) => {
+            const scene = scenes[index];
+            if (scene) scene.zoom = shot.zoom;
+          });
+        }
+        console.log(`Shots ${job.id} ${version.language} ${sectionShots.get(aspects[0] ?? "16:9")?.length ?? 0} sections`);
+      }
       for (const [index, scene] of scenes.entries()) {
         const captured = new Map<Aspect, Awaited<ReturnType<typeof capture>>>();
         for (const aspect of aspects) {
           const size = formats[aspect];
           captured.set(
             aspect,
-            await capture(job.sourceType, job.sourceUrl, slides, storedShots, scene, index, browser, size.width, size.height),
+            await capture(
+              job.sourceType,
+              job.sourceUrl,
+              slides,
+              storedShots,
+              scene,
+              index,
+              browser,
+              size.width,
+              size.height,
+              sectionShots.get(aspect)?.[index],
+            ),
           );
         }
         const take = spoken[index];
@@ -387,13 +412,15 @@ async function capture(
   browser: Browser | null,
   width: number,
   height: number,
+  prepared?: Buffer,
 ) {
   if (sourceType === "upload") {
     const slide = slides[scene.slideIndex ?? index] ?? slides[slides.length - 1];
     if (!slide) throw new Error("The deck did not produce any pages");
     return { png: await readFile(slide), box: null };
   }
-  const stored = storedShots[index] ?? storedShots[storedShots.length - 1];
+  if (prepared && prepared.length > 0) return { png: prepared, box: null };
+  const stored = storedShots.length > 0 ? storedShots[index % storedShots.length] : undefined;
   if (stored) return { png: stored, box: null };
   if (browser && sourceUrl) {
     const shot = await screenshotPage(browser, sourceUrl, {
