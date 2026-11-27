@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildKbArticles } from "@/lib/support/articles";
-import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, priceLanguageIssue, repairPriceLanguages, supportSystemPrompt } from "@/lib/support/guard";
+import { buildKbArticles, packLanguageNote } from "@/lib/support/articles";
+import { applyGuardrail, buildModelMessages, chatCostUsd, commitmentSignal, injectionSignal, pack9ListsPair, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
 import { answerParts } from "@/lib/support/links";
 import { inquiryIssue, referenceFromBytes } from "@/lib/support/inquiry";
 import { readOpenAIStream } from "@/lib/support/openai";
@@ -68,18 +68,26 @@ test("visitor text stays out of the system prompt and refund promises are replac
   assert.equal(applyGuardrail(kept, "en").text, kept);
   assert.equal(chatCostUsd(1000, 500), 1000 * (2 / 1_000_000) + 500 * (8 / 1_000_000));
   assert.match(system, /Do not use markdown links/);
-  assert.match(system, /12 voice-over languages/);
+  assert.match(system, /\$9\.90 pack is English and Simplified Chinese only/);
 });
 
-test("a price answer that names only the $9.90 languages is repaired", () => {
-  const wrong = "一条视频的价格是 $9.90 美元，支持英语和简体中文配音。";
-  assert.equal(priceLanguageIssue(wrong), "narrow");
-  const repaired = repairPriceLanguages(wrong, "zh-CN");
-  assert.equal(priceLanguageIssue(repaired), "ok");
-  assert.match(repaired, /日语|12/);
-  const full = "One video is $9.90. There are 12 voice-over languages. Each video uses one. The $9.90 pack is English or Simplified Chinese.";
-  assert.equal(priceLanguageIssue(full), "ok");
-  assert.equal(priceLanguageIssue("I'm not sure about a film crew."), "none");
+test("a $9.90 answer lists English and Simplified Chinese and not all 12", () => {
+  const zh = packLanguageNote("zh-CN");
+  const en = packLanguageNote("en");
+  assert.match(zh, /\$9\.90 — 语言：英语、简体中文/);
+  assert.match(zh, /\$24\.90 — 5 种语言：英语、简体中文、日语、韩语、西班牙语/);
+  assert.match(zh, /\$59\.90 — 全部 12 种语言/);
+  assert.match(en, /\$9\.90 — Languages: English, Simplified Chinese/);
+  assert.match(en, /\$24\.90 — 5 languages: English, Simplified Chinese, Japanese, Korean, Spanish/);
+  assert.match(en, /\$59\.90 — All 12 languages/);
+  const pricing = buildKbArticles("zh-CN").find((article) => article.slug === "pricing");
+  assert.match(pricing?.body ?? "", /语言：英语、简体中文/);
+  assert.equal(pack9Overclaims("一条视频的价格是 $9.90 美元，支持英语和简体中文配音。"), false);
+  assert.equal(pack9ListsPair("一条视频的价格是 $9.90 美元，支持英语和简体中文配音。"), true);
+  assert.equal(pack9Overclaims("$9.90 支持全部 12 种语言。"), true);
+  assert.equal(pack9Overclaims("$9.90 includes Japanese."), true);
+  assert.equal(pack9Overclaims("$9.90 is English and Simplified Chinese. $59.90 includes all 12 languages."), false);
+  assert.equal(pack9ListsPair("$9.90 is English and Simplified Chinese. $59.90 includes all 12 languages."), true);
 });
 
 test("markdown links become site links and other urls stay text", () => {

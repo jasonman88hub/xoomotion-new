@@ -36,7 +36,7 @@ export function supportSystemPrompt(input: { locale: Locale; showcase: boolean; 
     `Reply in ${nativeName(input.locale)} (${input.locale}).`,
     "Answer only from the knowledge excerpts. If they do not contain the answer, say you are not sure and invite the visitor to leave a message.",
     "Cite a page as a plain path such as /en/pricing. Do not use markdown links.",
-    "The product has 12 voice-over languages. Each video uses one language. English and Simplified Chinese are the languages on the $9.90 pack, not the only languages. If a price answer mentions languages, name the pack and say that each video uses one language.",
+    "Voice-over languages follow the pack. The $9.90 pack is English and Simplified Chinese only. Do not say that pack includes all 12 languages or any other language. The $24.90 pack is English, Simplified Chinese, Japanese, Korean, and Spanish. Only the $59.90 pack includes all 12. Each video uses one language.",
     "Never promise a refund, a discount, a coupon, a price change, a launch date, or a feature that is not in the excerpts.",
     "Never invent prices, languages, file limits, or policies.",
     "Do not claim you completed an action such as a refund, a credit change, or an account change.",
@@ -84,45 +84,22 @@ export function fallbackAnswer(locale: Locale) {
   return `${copy.unsure} ${copy.unsureOffer}`;
 }
 
-const NARROW_LANGUAGES = [
-  /english and simplified chinese/i,
-  /english or simplified chinese/i,
-  /英语和简体中文/,
-  /英语或简体中文/,
-  /英語和簡體中文/,
-  /英語或簡體中文/,
-];
+const PACK9_EXTRA =
+  /all 12|全部\s*12|12\s*(?:种|種)|japanese|korean|spanish|thai|vietnamese|portuguese|arabic|russian|swedish|日语|日語|韩语|韓語|西班牙语|西班牙語|泰语|泰語|越南|葡萄牙|阿拉伯|俄语|瑞典|繁体|繁體/i;
 
-const BROADER_LANGUAGES = [
-  /\b12\b/,
-  /twelve/i,
-  /japanese/i,
-  /thai/i,
-  /日语/,
-  /日語/,
-  /泰语/,
-  /泰語/,
-  /全部\s*12/,
-  /12\s*种/,
-  /12\s*種/,
-];
-
-/** A price reply that names only the $9.90 languages, without the other packs or the 12-language set. */
-export function priceLanguageIssue(text: string): "ok" | "narrow" | "none" {
-  const priced = /\$?\d+\.\d{2}|9\.90|24\.90|59\.90|价格|價錢|料金|가격|precio|preço/.test(text);
-  if (!priced) return "none";
-  const aboutLanguage = /language|voice-over|voiceover|配音|语言|語言|言語|언어|idioma/i.test(text);
-  if (!aboutLanguage) return "ok";
-  const narrow = NARROW_LANGUAGES.some((pattern) => pattern.test(text));
-  const broader = BROADER_LANGUAGES.some((pattern) => pattern.test(text));
-  if (narrow && !broader) return "narrow";
-  return "ok";
+/** True when a sentence gives the $9.90 pack a language outside English and Simplified Chinese. */
+export function pack9Overclaims(text: string) {
+  return text.split(/\n+|(?<=[。！？!?])|(?<=\.)(?!\d)/).some((chunk) => {
+    if (!/9\.90/.test(chunk)) return false;
+    if (/24\.90|59\.90/.test(chunk)) return false;
+    return PACK9_EXTRA.test(chunk);
+  });
 }
 
-export function repairPriceLanguages(text: string, locale: Locale) {
-  if (priceLanguageIssue(text) !== "narrow") return text;
-  const languages = getDictionary(locale).faq.items[1]?.a ?? "";
-  return `${text.trim()}\n\n${languages}`;
+export function pack9ListsPair(text: string) {
+  const english = /english/i.test(text) || /英语/.test(text) || /英語/.test(text);
+  const simplified = /simplified chinese/i.test(text) || /简体中文/.test(text) || /簡體中文/.test(text);
+  return english && simplified && !pack9Overclaims(text);
 }
 
 export function applyGuardrail(text: string, locale: Locale) {

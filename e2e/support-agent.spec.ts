@@ -29,7 +29,9 @@ test("widget answers, falls back to a message, and lookup works", async ({ page 
   const chinese = await ask(page, "一条视频多少钱？");
   await page.screenshot({ path: `${out}/phone-zh-open.png` });
   expect(chinese.text).toMatch(/9\.90|价格|额度/);
-  expect(chinese.text).toMatch(/12|日语|日語/);
+  expect(chinese.text).toMatch(/英语/);
+  expect(chinese.text).toMatch(/简体中文/);
+  expect(chinese.text).not.toMatch(/9\.90[^.\n]{0,80}(全部\s*12|all 12)/i);
   expect(chinese.text).not.toMatch(/\[[^\]]+\]\(\//);
   await writeFile(`${out}/usage.json`, JSON.stringify({ pricing: pricing.usage, chinese: chinese.usage }, null, 2));
 

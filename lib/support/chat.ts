@@ -1,6 +1,7 @@
 import { isShowcaseMode } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
-import { applyGuardrail, buildModelMessages, fallbackAnswer, injectionSignal, repairPriceLanguages, supportSystemPrompt } from "@/lib/support/guard";
+import { applyGuardrail, buildModelMessages, fallbackAnswer, injectionSignal, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
+import { packLanguageNote } from "@/lib/support/articles";
 import { chatIssue, pagePath } from "@/lib/support/inquiry";
 import { completeSupport, type ModelUsage } from "@/lib/support/openai";
 import { citationsFor, ensureConversation, excerptsFor, recentMessages, retrieveArticles, saveMessage } from "@/lib/support/store";
@@ -54,7 +55,7 @@ export async function answerVisitor(input: {
         }),
       });
       const guarded = applyGuardrail(completion.text, locale);
-      text = repairPriceLanguages(guarded.text, locale);
+      text = pack9Overclaims(guarded.text) ? packLanguageNote(locale) : guarded.text;
       unsure = guarded.unsure;
       usage = { promptTokens: completion.promptTokens, completionTokens: completion.completionTokens, model: completion.model };
     } catch {

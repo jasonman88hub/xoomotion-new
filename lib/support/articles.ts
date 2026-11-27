@@ -38,6 +38,22 @@ const KEYWORDS: Record<string, string> = {
 
 export type KbDraft = RankedArticle & { keywords: string };
 
+function languageLine(lines: readonly string[]) {
+  return lines.find((line) => /language|语言|語言|言語|언어|idioma|ภาษา|ngôn|язык|språk|لغ/i.test(line)) ?? "";
+}
+
+/** Pack language lines copied from the pricing checklist. */
+export function packLanguageNote(locale: Locale) {
+  const dictionary = getDictionary(locale);
+  const checklist = dictionary.pricing.checklist;
+  return [
+    `$9.90 — ${languageLine(checklist.pack1)}`,
+    `$24.90 — ${languageLine(checklist.pack3)}`,
+    `$59.90 — ${languageLine(checklist.pack6)}`,
+    dictionary.pricing.oneLanguage,
+  ].join("\n");
+}
+
 export function buildKbArticles(locale: Locale): KbDraft[] {
   const dictionary = getDictionary(locale);
   const price = (text: string) => withUsdPrices(text, locale);
@@ -74,8 +90,7 @@ export function buildKbArticles(locale: Locale): KbDraft[] {
       locale,
       title: dictionary.pages.pricing.title,
       body: [
-        price(dictionary.faq.items[1]?.a ?? ""),
-        price(dictionary.pricing.oneLanguage),
+        packLanguageNote(locale),
         price(dictionary.pricing.note),
         dictionary.pricing.names.pack1,
         dictionary.pricing.checklist.pack1.map((line) => `- ${price(line)}`).join("\n"),
