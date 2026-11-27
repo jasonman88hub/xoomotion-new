@@ -30,7 +30,7 @@ test("a Cloudflare block page is recognized and a normal page is not", () => {
   assert.equal(isBlockPage("Shop factory-direct products globally."), false);
 });
 
-test("HeyGen spoke the XOOER zh script faster than the old estimate", () => {
+test("HeyGen speed is 12 percent slower than the measured zh render", () => {
   const lines = [
     "让 AI 主动推荐你的品牌，而不是你的对手。",
     "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。",
@@ -43,10 +43,13 @@ test("HeyGen spoke the XOOER zh script faster than the old estimate", () => {
     "深耕上海周浦的升学辅导机构，15 天，从 AI 世界查无此人到周浦口碑第一。",
     "了解 XOOER 数尔，xooer dot com。",
   ];
+  assert.equal(explainerTune.heygenSpeed, 0.88);
+  assert.equal(explainerTune.scenePauseSec, 0.5);
   const speech = lines.reduce((sum, line) => sum + estimateNarrationSeconds(line), 0);
-  assert.ok(speech > 52 && speech < 53.4, `speech estimate ${speech}`);
+  const slowed = 52.66 / explainerTune.heygenSpeed;
+  assert.ok(Math.abs(speech - slowed) < 0.4, `speech estimate ${speech}`);
   const english = estimateNarrationSeconds("When you ask ChatGPT what the best option is, the measured answer stays on the page.");
-  assert.ok(english < 16 / 2.6, `english words should count a faster HeyGen pace, got ${english}`);
+  assert.ok(english > 16 / (2.6 * (61.03 / 52.66)) && english < 16 / 2.6, `english ${english}`);
 });
 
 test("browser actions wait about two seconds with small jitter", () => {

@@ -4,7 +4,7 @@ import type { Browser } from "puppeteer-core";
 import { sendVideoReadyEmail } from "@/lib/email";
 import { notifyJobFailed } from "@/lib/job-mail";
 import { assessDelivery, BLOCKED_FRAME_MESSAGE, durationWindow, MISSING_FRAME_MESSAGE, MISSING_NARRATION_MESSAGE, PREMIUM_TTS_PROVIDER } from "@/lib/delivery-qa";
-import { scriptFitsLimit, underDurationFloor } from "@/lib/duration";
+import { projectedCutSeconds, scriptFitsLimit, underDurationFloor } from "@/lib/duration";
 import { refundRenderCredit } from "@/lib/jobs";
 import { musicForRender } from "@/lib/music";
 import { maxVideoSeconds } from "@/lib/pricing";
@@ -13,17 +13,18 @@ import { getPrisma } from "@/lib/prisma";
 import { extendNarration } from "@/lib/script/pipeline";
 import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type PageOutline, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
-import { explainerTune } from "@/lib/explainer-tune";
+import { explainerTune, narrationTailSeconds } from "@/lib/explainer-tune";
+import { coherenceProblems, connectNarration } from "@/lib/script/coherence";
 import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
-import { concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
+import { appendSilence, concatCrossfade, encodeHold, encodeStill, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
-import { endCardPng, frameScene, madeWithPng } from "@/worker/frames";
+import { endCardPng, frameScene, logoEndCardPng } from "@/worker/frames";
 import { stampLogo } from "@/worker/logo";
 import { synthesize } from "@/worker/tts";
-import { aspectsForJob, brandKitTier, xoomotionEndCard, type Aspect as PerkAspect } from "@/lib/perks";
+import { aspectsForJob, brandKitTier, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
 import { readBrandLogo } from "@/lib/brand-store";
 import { previewFileName } from "@/lib/style-preview";
@@ -68,8 +69,8 @@ export async function renderJob(jobId: string) {
     });
     const tierMax = maxVideoSeconds(charge?.tier);
     const bounds = durationWindow(charge?.tier);
-    const watermark = xoomotionEndCard(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
+    const xoomotionLogo = await readFile(path.join(process.cwd(), "public", "brand", "logo.png"));
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
@@ -111,6 +112,7 @@ export async function renderJob(jobId: string) {
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
     const slides = deckPath ? await deckFrames(deckPath, dir) : [];
     const files: { name: string; language: string; format: Aspect | "srt" }[] = [];
+    const deliveredLines: string[] = [];
     let ttsProvider: string | null = null;
     const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
     let done = 0;
@@ -142,20 +144,27 @@ export async function renderJob(jobId: string) {
         }));
         return true;
       };
+      scenes = weaveOnce(scenes, version.language);
       let spoken = await speakScenes(scenes, version.language);
       let spokenSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
-      if (projectedCutSeconds(spokenSeconds, scenes.length, watermark) < bounds.floorSec) {
+      if (projectedCutSeconds(spokenSeconds, scenes.length) < bounds.floorSec) {
         if (!lengthen()) {
-          const projected = projectedCutSeconds(spokenSeconds, scenes.length, watermark);
+          const projected = projectedCutSeconds(spokenSeconds, scenes.length);
           throw new Error(`thin:${Math.round(projected)}:${bounds.floorSec}`);
         }
+        scenes = weaveOnce(scenes, version.language);
         spoken = await speakScenes(scenes, version.language);
         spokenSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
       }
-      const tail = explainerTune.endCardSec + (watermark ? 2 : 0);
-      if (spokenSeconds + explainerTune.openCardSec + tail > bounds.capSec) {
+      deliveredLines.push(...scenes.map((scene) => scene.narration));
+      spoken = await padScenePauses(spoken);
+      spokenSeconds = spoken.reduce((sum, item) => sum + item.seconds, 0);
+      const cards = explainerTune.openCardSec + explainerTune.endCardSec + explainerTune.logoEndCardSec;
+      const joins = Math.max(0, scenes.length + 2);
+      const projected = spokenSeconds + cards - joins * explainerTune.transitionSec;
+      if (projected > bounds.capSec) {
         throw new Error(
-          `Narration runs about ${Math.ceil(spokenSeconds + explainerTune.openCardSec + tail)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
+          `Narration runs about ${Math.ceil(projected)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
         );
       }
       for (const aspect of aspects) {
@@ -260,14 +269,18 @@ export async function renderJob(jobId: string) {
           seconds: explainerTune.endCardSec,
         });
         clips[aspect].push(cardClip);
-        if (watermark) {
-          const mark = await madeWithPng(size);
-          const markPath = path.join(dir, `mark-${version.language}-${aspect.replace(":", "x")}.png`);
-          await writeFile(markPath, brandLogo ? await stampLogo(mark, brandLogo, size.width, size.height) : mark);
-          const markClip = path.join(dir, `mark-${version.language}-${aspect.replace(":", "x")}.mp4`);
-          await encodeHold({ imagePath: markPath, outputPath: markClip, width: size.width, height: size.height, seconds: 2 });
-          clips[aspect].push(markClip);
-        }
+        const logoPng = await logoEndCardPng(size, xoomotionLogo);
+        const logoPath = path.join(dir, `logo-${version.language}-${aspect.replace(":", "x")}.png`);
+        await writeFile(logoPath, logoPng);
+        const logoClip = path.join(dir, `logo-${version.language}-${aspect.replace(":", "x")}.mp4`);
+        await encodeHold({
+          imagePath: logoPath,
+          outputPath: logoClip,
+          width: size.width,
+          height: size.height,
+          seconds: explainerTune.logoEndCardSec,
+        });
+        clips[aspect].push(logoClip);
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
         const full = path.join(dir, name);
         await concatCrossfade(clips[aspect], full);
@@ -292,6 +305,8 @@ export async function renderJob(jobId: string) {
       blockedFrames: 0,
       musicRequired,
       musicPresent: Boolean(bedPath),
+      narration: deliveredLines,
+      language: script.versions[0]?.language,
     });
     if (!qa.ok) throw new Error(qa.failures.map((failure) => failure.message).join(" "));
 
@@ -418,10 +433,32 @@ async function readPreviewPng(jobId: string, previewJson: string | null, style: 
   }
 }
 
-function projectedCutSeconds(spokenSeconds: number, sceneCount: number, watermark: boolean) {
-  const cards = explainerTune.openCardSec + explainerTune.endCardSec + (watermark ? 2 : 0);
-  const clips = sceneCount + 2 + (watermark ? 1 : 0);
-  return spokenSeconds + cards - Math.max(0, clips - 1) * explainerTune.transitionSec;
+function weaveOnce(scenes: Scene[], language: string) {
+  const lines = scenes.map((scene) => scene.narration);
+  if (coherenceProblems(lines, language).length === 0) return scenes;
+  const woven = connectNarration(lines, language);
+  const next = scenes.map((scene, index) => {
+    const narration = woven[index] ?? scene.narration;
+    return { ...scene, narration, caption: narration.slice(0, 80) };
+  });
+  if (coherenceProblems(next.map((scene) => scene.narration), language).length > 0) {
+    throw new Error("Narration does not connect. This video was not delivered.");
+  }
+  return next;
+}
+
+async function padScenePauses(clips: { path: string; seconds: number; provider: string }[]) {
+  const padded = [];
+  for (const [index, clip] of clips.entries()) {
+    const tail = narrationTailSeconds(index === clips.length - 1);
+    if (tail <= 0) {
+      padded.push(clip);
+      continue;
+    }
+    const path = await appendSilence(clip.path, tail);
+    padded.push({ ...clip, path, seconds: await probeDuration(path) });
+  }
+  return padded;
 }
 
 function displayUrl(value: string) {

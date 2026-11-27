@@ -40,16 +40,16 @@ const howto: PageOutline = {
   ],
 };
 
-test("a thin pitch or how-to is blocked before a 60-second credit is used", () => {
-  for (const outline of [pitch, howto]) {
-    const standard = outlineSufficiency(outline, 60);
-    const long = outlineSufficiency(outline, 90);
-    assert.equal(standard.floor, 60);
-    assert.equal(standard.enough, false);
-    assert.ok(standard.seconds < 60);
-    assert.equal(long.floor, 90);
-    assert.equal(long.enough, false);
-  }
+test("a slowed read lets the pitch clear 60 seconds, and the how-to still cannot", () => {
+  const pitched = outlineSufficiency(pitch, 60);
+  const guided = outlineSufficiency(howto, 60);
+  assert.equal(pitched.floor, 60);
+  assert.equal(pitched.enough, true);
+  assert.ok(pitched.seconds < 70);
+  assert.equal(guided.enough, false);
+  assert.ok(guided.seconds < 60);
+  assert.equal(outlineSufficiency(pitch, 90).enough, false);
+  assert.equal(outlineSufficiency(howto, 90).enough, false);
 });
 
 test("xooer.com can fill a 60-second and a 90-second video", async () => {

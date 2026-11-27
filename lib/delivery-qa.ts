@@ -1,5 +1,6 @@
 import { durationBand } from "@/lib/duration";
 import { maxVideoSeconds } from "@/lib/pricing";
+import { coherenceProblems } from "@/lib/script/coherence";
 
 /** HeyGen is the only voice a customer may receive. */
 export const PREMIUM_TTS_PROVIDER = "heygen";
@@ -33,10 +34,13 @@ export type DeliveryCheck = {
   /** False only when the customer chose narration with no bed (`musicId` "none"). */
   musicRequired: boolean;
   musicPresent: boolean;
+  /** Spoken lines, when the caller has them. A list of facts fails the gate. */
+  narration?: string[];
+  language?: string;
 };
 
 export type QaFailure = {
-  code: "voice" | "duration" | "loudness" | "blocked" | "music";
+  code: "voice" | "duration" | "loudness" | "blocked" | "music" | "coherence";
   message: string;
 };
 
@@ -80,6 +84,15 @@ export function assessDelivery(input: DeliveryCheck): { ok: true } | { ok: false
   }
   if (input.musicRequired && !input.musicPresent) {
     failures.push({ code: "music", message: "Background music is missing. This video was not delivered." });
+  }
+  if (input.narration && input.narration.length > 0) {
+    const disjointed = coherenceProblems(input.narration, input.language ?? "en");
+    if (disjointed.length > 0) {
+      failures.push({
+        code: "coherence",
+        message: `Narration does not connect. ${disjointed[0] ?? "The lines read as a list."}`,
+      });
+    }
   }
   if (failures.length > 0) return { ok: false, failures };
   return { ok: true };
