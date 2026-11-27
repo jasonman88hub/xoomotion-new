@@ -54,6 +54,10 @@ test("the v4 refusals are split or dropped instead of failing the script", () =>
     assert.equal(line.endsWith("."), true);
   }
   assert.equal(shaped.includes("National top 3"), false);
+  assert.equal(
+    shapeSceneLines(["XOOER | Cross-Border GEO Platform for China & Global AI."], "en").length,
+    0,
+  );
   const saved = salvageNarration(shaped, enRefusal.split(/(?=Line \d)/).filter((part) => part.startsWith("Line")));
   assert.ok(saved.length > 0);
   assert.equal(saved.some((line) => line === "National top 3"), false);

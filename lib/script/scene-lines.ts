@@ -91,6 +91,7 @@ function finish(line: string, language: string) {
 
 function isHeadline(line: string) {
   const bare = line.replace(/[.!?。！？]+$/g, "").trim();
+  if (bare.includes("|")) return true;
   const han = [...bare].filter((char) => /\p{Script=Han}/u.test(char)).length;
   if (han >= 8) return false;
   const words = bare.split(/\s+/).filter(Boolean);

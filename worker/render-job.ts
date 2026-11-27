@@ -14,7 +14,7 @@ import { extendNarration } from "@/lib/script/pipeline";
 import { isNarrationStyle, storedScriptSchema, type NarrationStyle, type PageOutline, type Scene } from "@/lib/script/types";
 import { ensureLocalFile, isR2Configured, jobDir, uploadRenderedObject } from "@/lib/storage";
 import { explainerTune, narrationTailSeconds } from "@/lib/explainer-tune";
-import { dropToFit, lineRole } from "@/lib/script/fit-audio";
+import { dropToFit, rolesForLines } from "@/lib/script/fit-audio";
 import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { deckFrames } from "@/worker/deck";
@@ -153,10 +153,11 @@ export async function renderJob(jobId: string) {
       for (let round = 0; round < 2; round += 1) {
         const projected = projectedCutSeconds(spoken.reduce((sum, item) => sum + item.seconds, 0), scenes.length);
         if (projected > bounds.capSec) {
+          const roles = rolesForLines(scenes.map((scene) => scene.narration));
           const drop = new Set(dropToFit(scenes.map((scene, index) => ({
             narration: scene.narration,
             seconds: spoken[index]?.seconds ?? 0,
-            ...lineRole(scene.narration, index),
+            ...(roles[index] ?? { locked: false, priority: 3 }),
           })), bounds.capSec));
           if (drop.size === 0) break;
           console.log(`Fit ${job.id} ${version.language} dropped ${drop.size} lines`);

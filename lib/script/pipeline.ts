@@ -126,6 +126,7 @@ export function speakabilityIssues(line: string) {
 
 function labelSentence(sentence: string) {
   const bare = sentence.replace(/[.!?。！？]+$/g, "").trim();
+  if (bare.includes("|")) return true;
   const han = [...bare].filter((char) => /\p{Script=Han}/u.test(char)).length;
   if (han >= 8) return false;
   const words = bare.split(/\s+/).filter(Boolean);
@@ -631,8 +632,9 @@ async function writeNarration(
     model,
     [
       `Write ONE continuous narration in ${input.language} as JSON {"lines":["..."]}.`,
-      "Each array item is one spoken idea. English lines stay at or under 25 words. Chinese lines stay at or under 40 Chinese characters.",
-      "The lines together are a story: hook, problem, solution, how it works, proof, then the close. Do not return one long paragraph.",
+      "Return 7 to 9 lines, not one line per fact and not one long paragraph. Together they should land near 60 to 70 seconds when spoken.",
+      "Each array item is one spoken sentence. English lines stay at or under 25 words. Chinese lines stay at or under 40 Chinese characters.",
+      "Order the story hook, problem, what the product does, how, one proof, then the close. Use at most one case study. Do not paste a page title or a line that contains a vertical bar.",
       "Use a connector only where a person would. At most one line in three may start with one, never the same connector twice in a row, and never on the hook or the close.",
       "Each line follows from the previous one by cause, contrast, or example.",
       zh ? "Close with 了解 BRAND，请访问 domain。" : "Close with Learn more about BRAND at domain.",
