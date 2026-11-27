@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomTabs } from "@/components/app/bottom-tabs";
 import { MobileNav } from "@/components/app/mobile-nav";
-import { BrandLockup } from "@/components/brand-lockup";
+import { HeaderLockup } from "@/components/brand-lockup";
 import { LanguageMenu } from "@/components/marketing/language-menu";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
@@ -90,7 +90,7 @@ export function AppShell({
     >
       <aside className="hidden min-h-screen w-[220px] flex-col bg-[#1E3A8A] text-white md:flex">
         <Link href={`/${locale}/dashboard`} className="inline-flex px-4 py-4">
-          <BrandLockup tone="dark" className="h-7 w-auto" />
+          <HeaderLockup tone="dark" />
         </Link>
         <nav className="flex flex-1 flex-col gap-0.5 px-2" aria-label="Account">
           {items.map((item) => (
@@ -122,7 +122,7 @@ export function AppShell({
         <header className="relative sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 py-2 md:px-4">
           <div className="flex min-w-0 items-center gap-3">
             <Link href={`/${locale}/dashboard`} className="inline-flex shrink-0 md:hidden">
-              <BrandLockup tone="light" className="h-7 w-auto" />
+              <HeaderLockup tone="light" />
             </Link>
             <p className="hidden truncate text-sm text-slate-500 md:block">{section === "admin" ? dictionary.admin.kicker : name}</p>
           </div>

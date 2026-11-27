@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LOGO_ALT } from "@/lib/brand";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LOCALES, ogLocale, type Locale } from "@/lib/locales";
 import { publicPath, type PrivateSection, type PublicPage } from "@/lib/seo/pages";
@@ -48,7 +49,7 @@ export function publicMetadata(locale: Locale, page: PublicPage): Metadata {
     url: OG_IMAGE_PATH,
     width: 1200,
     height: 630,
-    alt: `${SITE_NAME}, a XOOCITY Member`,
+    alt: LOGO_ALT,
   };
   return {
     title: { absolute: copy.title },

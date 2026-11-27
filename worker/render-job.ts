@@ -73,7 +73,7 @@ export async function renderJob(jobId: string) {
     const tierMax = maxVideoSeconds(charge?.tier);
     const bounds = durationWindow(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
-    const xoomotionLogo = await readFile(path.join(process.cwd(), "public", "brand", "logo.png"));
+    const xoomotionLogo = await readFile(path.join(process.cwd(), "public", "brand", "xoomotion-logo-horizontal-dark.svg"));
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;

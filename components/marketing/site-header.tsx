@@ -1,4 +1,4 @@
-import { BrandLockup } from "@/components/brand-lockup";
+import { HeaderLockup } from "@/components/brand-lockup";
 import { LanguageMenu } from "@/components/marketing/language-menu";
 import { PhoneMenu } from "@/components/marketing/phone-menu";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
     <header className="sticky top-0 z-20 border-b border-[#D6E2F5] bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 md:px-6 md:py-3">
         <a href={`/${locale}`} className="inline-flex shrink-0 items-center">
-          <BrandLockup tone="light" className="h-7 w-auto sm:h-8 md:h-10" />
+          <HeaderLockup tone="light" />
         </a>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex" aria-label="Primary">
           {links.slice(0, 5).map(([href, label]) => (
