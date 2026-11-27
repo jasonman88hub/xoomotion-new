@@ -51,6 +51,7 @@ test("old music ids map onto the new beds and random stays inside the tier", () 
 test("music ducks under narration with sidechaincompress", () => {
   const filter = narrationMusicFilter();
   assert.ok(filter.includes("sidechaincompress"));
+  assert.ok(filter.includes("duration=longest"));
   assert.ok(filter.includes(`attack=${musicDuck.attackMs}`));
   assert.ok(filter.includes(`release=${musicDuck.releaseMs}`));
   assert.ok(filter.includes(`${musicDuck.bedGainDb}dB`));

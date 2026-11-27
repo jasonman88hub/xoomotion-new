@@ -69,7 +69,7 @@ export function narrationMusicFilter(fadeOutStartSec = 0) {
     `[1:a]volume=${bedGainDb}dB[bed]`,
     `[0:a]volume=${voiceGainDb}dB,asplit=2[voice][sc]`,
     `[bed][sc]sidechaincompress=threshold=${threshold}:ratio=${ratio}:attack=${attackMs}:release=${releaseMs}:makeup=1:level_sc=1[ducked]`,
-    `[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[mix]`,
+    `[voice][ducked]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[mix]`,
   ].join(";");
 }
 
