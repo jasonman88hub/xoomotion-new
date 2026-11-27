@@ -71,7 +71,7 @@ async function LoginForm({
           <a className="text-sm text-[#2563EB] underline" href={`/${locale}/forgot`}>
             {dictionary.auth.forgotLink}
           </a>
-          <Button type="submit">{dictionary.auth.loginCta}</Button>
+          <Button type="submit" className="h-12 text-base">{dictionary.auth.loginCta}</Button>
         </form>
         {showcase ? null : (
           <form action="/api/auth/magic" method="post" className="grid gap-3 rounded-3xl border border-border bg-card p-4">

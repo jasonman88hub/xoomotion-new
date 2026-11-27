@@ -83,6 +83,12 @@ async function Settings({
         {dictionary.office.memberSince.replace("{date}", formatWhen(user.createdAt, locale))}
       </p>
       {query.saved ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.office.saved}</p> : null}
+      <form action="/api/auth/logout" method="post" className="mt-4 md:hidden">
+        <input type="hidden" name="locale" value={locale} />
+        <button type="submit" className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-[#BFDBFE] text-sm font-semibold text-[#1D4ED8]">
+          {dictionary.office.logout}
+        </button>
+      </form>
       <form action="/api/account" method="post" className="mt-8 grid max-w-lg gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
         <input type="hidden" name="locale" value={locale} />
         <Label htmlFor="name">{dictionary.auth.name}</Label>

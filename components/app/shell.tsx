@@ -79,7 +79,7 @@ export function AppShell({
 
   return (
     <div
-      className="min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]"
+      className="min-h-screen overflow-x-hidden md:grid md:grid-cols-[220px_minmax(0,1fr)]"
       style={{
         backgroundColor: "#F7FAFF",
         backgroundImage:

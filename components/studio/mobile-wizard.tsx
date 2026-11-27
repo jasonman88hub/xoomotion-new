@@ -88,6 +88,7 @@ export function MobileWizard({
   const [sourceUrl, setSourceUrl] = useState(url);
   const [fileName, setFileName] = useState("");
   const [blocked, setBlocked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const musicId: MusicChoice = "random";
   const stepNames = [ui.source, ui.style, ui.voice, ui.confirm];
 
@@ -109,9 +110,13 @@ export function MobileWizard({
       action={preview ? undefined : "/api/jobs"}
       method="post"
       encType="multipart/form-data"
-      className="grid gap-3 pb-4"
+      className="grid gap-3 pb-36"
       onSubmit={(event) => {
-        if (preview || step < 3) event.preventDefault();
+        if (preview || step < 3) {
+          event.preventDefault();
+          return;
+        }
+        setSubmitting(true);
       }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -126,11 +131,18 @@ export function MobileWizard({
           <i key={name} className={index <= step ? "h-1 flex-1 rounded-full bg-[#2563EB]" : "h-1 flex-1 rounded-full bg-[#DBE7FB]"} />
         ))}
       </div>
-      <p className="text-sm font-semibold text-[#1D4ED8]">
-        {step + 1} / 4 · {stepNames[step]}
-      </p>
+      <div className="flex items-center gap-2">
+        {step > 0 ? (
+          <button type="button" onClick={() => setStep((value) => Math.max(0, value - 1))} className="min-h-11 rounded-full px-3 text-sm font-semibold text-[#1D4ED8]">
+            {ui.back}
+          </button>
+        ) : null}
+        <p className="text-sm font-semibold text-[#1D4ED8]">
+          {step + 1} / 4 · {stepNames[step]}
+        </p>
+      </div>
 
-      <section className={step === 0 ? "grid gap-3" : "hidden"}>
+      <section className={step === 0 ? "grid gap-3" : "pointer-events-none grid h-0 gap-3 overflow-hidden opacity-0"}>
         {(["website", "ppt", "doc"] as const).map((item) => {
           const on = tab === item;
           return (
@@ -297,20 +309,22 @@ export function MobileWizard({
 
       {blocked ? <p className="text-sm text-rose-700">{tab === "website" ? urlLabel : fileLabel}</p> : null}
 
-      {step < 3 ? (
-        <button type="button" onClick={next} className="sticky bottom-20 z-10 h-14 rounded-2xl bg-[#2563EB] text-base font-semibold text-white">
-          {ui.continue}
-        </button>
-      ) : (
-        <div className="sticky bottom-20 z-10 grid gap-2">
-          <button type="submit" className="h-14 rounded-2xl bg-[#2563EB] text-base font-semibold text-white">
-            {flow.generate}
+      <div className="fixed inset-x-0 z-20 border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-3" style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}>
+        {step < 3 ? (
+          <button type="button" onClick={next} className="h-14 w-full rounded-2xl bg-[#2563EB] text-base font-semibold text-white">
+            {ui.continue}
           </button>
-          <button type="submit" className="h-12 text-sm font-semibold text-[#1D4ED8]">
-            {flow.edit}
-          </button>
-        </div>
-      )}
+        ) : (
+          <div className="grid gap-1">
+            <button type="submit" disabled={submitting} className="h-14 w-full rounded-2xl bg-[#2563EB] text-base font-semibold text-white disabled:opacity-60">
+              {submitting ? ui.working : flow.generate}
+            </button>
+            <button type="submit" disabled={submitting} className="h-11 w-full text-sm font-semibold text-[#1D4ED8] disabled:opacity-60">
+              {flow.edit}
+            </button>
+          </div>
+        )}
+      </div>
     </form>
   );
 }

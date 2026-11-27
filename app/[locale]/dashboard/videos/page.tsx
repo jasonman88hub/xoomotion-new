@@ -43,7 +43,7 @@ async function Videos({ params }: { params: Promise<{ locale: string }> }) {
           <h1 className="font-display text-4xl font-semibold text-slate-900">{dictionary.office.videosTitle}</h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">{dictionary.office.videosIntro}</p>
         </div>
-        <Button asChild>
+        <Button asChild className="h-12">
           <a href={`/${locale}/dashboard/new`}>{dictionary.office.newVideo}</a>
         </Button>
       </div>

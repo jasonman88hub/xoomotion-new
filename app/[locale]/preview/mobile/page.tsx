@@ -60,6 +60,11 @@ async function Preview({
 
   return (
     <AppShell locale={locale} section="customer" name={name} email="alex@northline.example" isAdmin={false}>
+      <p className="mb-3 rounded-2xl border border-[#BFDBFE] bg-white p-3 text-sm text-slate-700">
+        <a className="font-semibold text-[#1D4ED8]" href={`/${locale}/login?next=/${locale}/dashboard`}>
+          {dictionary.auth.loginCta}
+        </a>
+      </p>
       {screen === "home" ? <HomePreview locale={locale} name={name} /> : null}
       {screen === "create" ? (
         <MobileWizard

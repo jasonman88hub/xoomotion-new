@@ -161,7 +161,7 @@ async function Job({
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-4xl font-semibold text-slate-900">{job.title}</h1>
+          <h1 className="min-w-0 break-words font-display text-3xl font-semibold text-slate-900">{job.title}</h1>
           <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? dictionary.app.status.draft ?? job.status} />
         </div>
       )}
@@ -223,7 +223,7 @@ async function Job({
                 <p className="text-sm font-medium text-slate-800">
                   {file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
                 </p>
-                <video className="mt-2 w-full max-w-md rounded-lg bg-[#0F172A]" controls poster={output.poster ?? undefined} src={file.href} />
+                <video className="mt-2 w-full max-w-full rounded-lg bg-[#0F172A]" controls poster={output.poster ?? undefined} src={file.href} />
               </article>
             ))}
           </div>

@@ -41,12 +41,12 @@ export function VideoCard({
   const languages = formatJobLanguages(job.languages, dictionary.start.videoLanguageNames);
   return (
     <article className="grid gap-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5">
-      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block w-40 max-w-full overflow-hidden rounded-lg bg-[#EFF6FF]">
+      <a href={`/${locale}/dashboard/jobs/${job.id}`} className="block w-full max-w-full overflow-hidden rounded-lg bg-[#EFF6FF] sm:w-40">
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={poster} alt="" className="aspect-video w-40 max-w-full object-cover" />
         ) : (
-          <div className="grid aspect-video w-40 max-w-full place-items-center text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase">
+          <div className="grid aspect-video w-full max-w-full place-items-center text-xs font-semibold tracking-[0.16em] text-[#2563EB] uppercase sm:w-40">
             {job.sourceType === "upload" ? dictionary.office.sourceFile : dictionary.office.sourceUrl}
           </div>
         )}
