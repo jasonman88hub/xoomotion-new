@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { StatusBadge } from "@/components/admin/record-cards";
 import { NotConfigured } from "@/components/app/not-configured";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -154,7 +155,11 @@ async function Leads({
                       <p className="text-xs text-slate-400">{row.reference}</p>
                     </td>
                     <td className="px-4 py-3">{isInquiryTopic(row.topic) ? topicCopy(copy, row.topic) : row.topic}</td>
-                    <td className="px-4 py-3">{inquiryStatusLabel(row.status)}</td>
+                    <td className="px-4 py-3 align-middle">
+                      <StatusBadge tone={row.status === "closed" ? "muted" : row.status === "replied" ? "ok" : "new"}>
+                        {inquiryStatusLabel(row.status)}
+                      </StatusBadge>
+                    </td>
                     <td className="px-4 py-3">
                       <a className="font-medium text-[#2563EB]" href={`/${locale}/admin/inquiries/${row.id}`}>
                         {copy.view}
@@ -187,25 +192,29 @@ async function Leads({
                 </tr>
               ) : (
                 leads.map((row) => (
-                  <tr key={row.id} className="border-b border-[#F1F5F9] align-top last:border-0">
+                  <tr key={row.id} className="border-b border-[#F1F5F9] align-middle last:border-0">
                     <td className="px-4 py-3 whitespace-nowrap">{row.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
                     <td className="px-4 py-3">
                       <p className="font-medium text-slate-900">{row.name}</p>
                       <p className="text-xs text-slate-500">{row.email}</p>
-                      {row.reference ? <p className="text-xs text-slate-400">{row.reference}</p> : null}
+                      {row.reference ? <p className="font-mono text-xs text-slate-400">{row.reference}</p> : null}
                     </td>
                     <td className="px-4 py-3">
                       <p>{isInquiryTopic(row.topic) ? topicCopy(copy, row.topic) : row.topic || "—"}</p>
-                      <p className="text-xs text-slate-500">{parseCooperation(row.cooperation).map(typeLabel).join(", ")}</p>
+                      <p className="text-xs text-slate-500">{parseCooperation(row.cooperation).map(typeLabel).join(", ") || "—"}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p>{isLeadStatus(row.status) ? leadStatusLabel(row.status) : row.status}</p>
-                      <p className="text-xs text-slate-500">
-                        {copy.mailConfirm}: {row.confirmSent ? copy.sentYes : copy.sentNo}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {copy.mailNotify}: {row.notifySent ? copy.sentYes : copy.sentNo}
-                      </p>
+                      <div className="flex flex-col items-start gap-1">
+                        <StatusBadge tone={isLeadStatus(row.status) && row.status === "handled" ? "ok" : "new"}>
+                          {isLeadStatus(row.status) ? leadStatusLabel(row.status) : row.status}
+                        </StatusBadge>
+                        <StatusBadge tone={row.confirmSent ? "ok" : "bad"}>
+                          {copy.mailConfirm}: {row.confirmSent ? copy.sentYes : copy.sentNo}
+                        </StatusBadge>
+                        <StatusBadge tone={row.notifySent ? "ok" : "bad"}>
+                          {copy.mailNotify}: {row.notifySent ? copy.sentYes : copy.sentNo}
+                        </StatusBadge>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <a className="font-medium text-[#2563EB]" href={`/${locale}/admin/leads/${row.id}`}>
