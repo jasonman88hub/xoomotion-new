@@ -73,7 +73,7 @@ test("logged-in phone dashboard walks the real routes", async ({ page }) => {
   await page.goto(`${base}/zh-CN/dashboard`);
   await expect(page.getByRole("link", { name: "首页" })).toBeVisible();
   await expect(page.getByRole("link", { name: "制作" })).toBeVisible();
-  await expect(page.locator("article").getByText("剩余条数")).toBeVisible();
+  await expect(page.getByText("剩余条数", { exact: true }).first()).toBeVisible();
   const zhOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(zhOverflow).toBeLessThanOrEqual(1);
   await page.getByRole("link", { name: "制作" }).click();
