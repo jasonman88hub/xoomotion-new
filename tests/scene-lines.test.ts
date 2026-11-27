@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scriptRuleFailure } from "@/lib/script/beats";
+import { dropUnsourcedFileNames } from "@/lib/script/pipeline";
 import { lintNarration } from "@/lib/script/narration-lint";
 import { salvageNarration, shapeSceneLines } from "@/lib/script/scene-lines";
 import type { VideoScript } from "@/lib/script/types";
@@ -88,5 +89,12 @@ test("a file name on the page can be spoken, and an upload name cannot", () => {
       { url: "https://www.xooer.com/", title: "X", description: "A brand page.", headings: [] },
     ),
     "The narration speaks a file name.",
+  );
+  assert.deepEqual(
+    dropUnsourcedFileNames(
+      ["页面提到 llms.txt。", "不要打开 seed-deck.pptx。", "免费审计，无需信用卡。"],
+      "See llms.txt on the site.",
+    ),
+    ["页面提到 llms.txt。", "免费审计，无需信用卡。"],
   );
 });

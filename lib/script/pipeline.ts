@@ -465,7 +465,7 @@ export async function runScriptPipeline(input: DraftInput, key: string, model: s
   );
   let lines = shapeSceneLines(written.lines, input.language);
   if (written.problems.length > 0) lines = salvageNarration(lines, written.problems);
-  lines = applyClose(lines, input);
+  lines = applyClose(dropUnsourcedFileNames(lines, source), input);
   if (scriptSeconds(lines) < band.targetMin) {
     const longer = extendNarration(input.outline, input.language, lines, input.maxSeconds ?? 60);
     if (scriptSeconds(longer) < band.targetMin) {
@@ -566,6 +566,14 @@ function orderFacts(facts: Fact[]) {
     if (first) ordered.unshift(first);
   }
   return [...ordered, ...ending];
+}
+
+export function dropUnsourcedFileNames(lines: string[], source: string) {
+  const hay = source.toLowerCase();
+  return lines.filter((line) => {
+    const fileName = line.match(/\S*\.(?:pptx|docx|pdf|ppt|doc|txt)\b/i)?.[0];
+    return !fileName || hay.includes(fileName.toLowerCase());
+  });
 }
 
 function applyClose(lines: string[], input: DraftInput) {
