@@ -1,7 +1,8 @@
 import { isShowcaseMode } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
-import { applyGuardrail, buildModelMessages, fallbackAnswer, injectionSignal, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
 import { packLanguageNote } from "@/lib/support/articles";
+import { directVisitorAnswer } from "@/lib/support/direct";
+import { applyGuardrail, buildModelMessages, fallbackAnswer, injectionSignal, pack9Overclaims, supportSystemPrompt } from "@/lib/support/guard";
 import { chatIssue, pagePath } from "@/lib/support/inquiry";
 import { completeSupport, type ModelUsage } from "@/lib/support/openai";
 import { citationsFor, ensureConversation, excerptsFor, recentMessages, retrieveArticles, saveMessage } from "@/lib/support/store";
@@ -34,13 +35,17 @@ export async function answerVisitor(input: {
     return { ok: false, error: "config" };
   }
   const articles = await retrieveArticles(locale, message, 5);
-  const citations = citationsFor(locale, articles);
+  const direct = directVisitorAnswer(locale, message);
+  const citations = direct ? [] : citationsFor(locale, articles);
   const showcase = isShowcaseMode();
   const injection = injectionSignal(message);
   let text = fallbackAnswer(locale);
   let unsure = true;
   let usage: ModelUsage = { promptTokens: 0, completionTokens: 0, model: "" };
-  if (articles.length > 0) {
+  if (direct) {
+    text = direct.text;
+    unsure = false;
+  } else if (articles.length > 0) {
     try {
       const history = await recentMessages(conversationId, 8);
       const prior = history.slice(0, -1);

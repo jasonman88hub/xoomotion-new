@@ -72,8 +72,9 @@ export function rankArticles<T extends RankedArticle>(articles: T[], query: stri
 }
 
 export function citationHref(locale: string, sourcePath: string) {
-  if (!sourcePath) return `/${locale}`;
-  if (sourcePath.startsWith("/llms")) return sourcePath;
+  const origin = "https://xoomotion.com";
+  if (!sourcePath) return `${origin}/${locale}`;
+  if (sourcePath.startsWith("/llms")) return `${origin}${sourcePath}`;
   const path = sourcePath.startsWith("/") ? sourcePath : `/${sourcePath}`;
-  return `/${locale}${path}`;
+  return `${origin}/${locale}${path}`;
 }

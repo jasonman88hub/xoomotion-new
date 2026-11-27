@@ -34,7 +34,7 @@ export const KB_GAPS = [
   },
   {
     id: "visitor-refund",
-    text: "Visitors have no self-serve refund or paid-order cancel. The implemented refund paths are described. A promise to refund a visitor is not seeded.",
+    text: "Refund requests are case by case via the contact form. The knowledge base states only that a failed payment adds no credits and a failed render returns the credit. Stripe refunds, partial refunds, and credit clawback are not described.",
   },
   {
     id: "legacy-office",
@@ -50,6 +50,6 @@ export const KB_GAPS = [
   },
   {
     id: "support-hours",
-    text: "No support hours, phone number, live-agent SLA, or enterprise plan is defined. Not seeded.",
+    text: "The contact and lookup pages say we reply within 1 business day. Phone, live-agent hours, and an enterprise plan are not defined.",
   },
 ] as const;

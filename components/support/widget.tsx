@@ -27,8 +27,8 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
   const raise = job ? "job" : dashboard ? "tabs" : "none";
   if (admin) return null;
 
-  async function send() {
-    const message = text.trim();
+  async function send(preset?: string) {
+    const message = (preset ?? text).trim();
     if (!message || pending) return;
     setError("");
     setPending(true);
@@ -47,17 +47,14 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
     }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = "";
-    let assembled = "";
-    let citations: Citation[] = [];
-    let unsure = false;
+    const live = { buffer: "", text: "", citations: [] as Citation[], unsure: false };
     setMessages((current) => [...current, { role: "assistant", text: "", citations: [], unsure: false }]);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
+      live.buffer += decoder.decode(value, { stream: true });
+      const lines = live.buffer.split("\n");
+      live.buffer = lines.pop() ?? "";
       for (const line of lines) {
         const trimmed = line.trim();
         if (!trimmed.startsWith("data:")) continue;
@@ -70,12 +67,14 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
         };
         if (event.type === "meta") {
           if (event.conversationId) setConversationId(event.conversationId);
-          citations = event.citations ?? [];
-          unsure = Boolean(event.unsure);
+          live.citations = event.citations ?? [];
+          live.unsure = Boolean(event.unsure);
         }
         if (event.type === "delta" && event.text) {
-          assembled += event.text;
-          const snapshot = assembled;
+          live.text += event.text;
+          const snapshot = live.text;
+          const citations = live.citations;
+          const unsure = live.unsure;
           setMessages((current) => {
             const next = [...current];
             const last = next.at(-1);
@@ -86,7 +85,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
       }
     }
     setPending(false);
-    if (unsure) setLeave(true);
+    if (live.unsure) setLeave(true);
   }
 
   return (
@@ -119,15 +118,6 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
                       )
                     : message.text}
                 </p>
-                {message.citations.length > 0 ? (
-                  <ul className="mt-1 text-[13px] font-normal text-[#2563EB]">
-                    {message.citations.map((citation) => (
-                      <li key={citation.href}>
-                        <a href={citation.href}>{citation.title}</a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </article>
             ))}
             {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
@@ -137,6 +127,18 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               </div>
             ) : null}
           </div>
+          <nav className="flex flex-wrap gap-2 border-t border-[#EEE] px-3 py-2" data-testid="support-suggestions" aria-label={copy.title}>
+            {copy.suggestions.map((question) => (
+              <button
+                key={question}
+                type="button"
+                className="rounded-[12px] border border-[#EEE] px-2 py-1 text-start text-[13px] font-normal text-[#171717]"
+                onClick={() => void send(question)}
+              >
+                {question}
+              </button>
+            ))}
+          </nav>
           <form
             className="flex gap-2 border-t border-[#EEE] p-3"
             onSubmit={(event) => {
