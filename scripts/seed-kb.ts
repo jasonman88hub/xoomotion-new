@@ -1,3 +1,4 @@
+// Point DATABASE_URL at a Neon preview branch. Do not run this against production.
 import { loadEnv } from "@/scripts/load-env";
 import { upsertManagedArticles } from "@/lib/support/store";
 
