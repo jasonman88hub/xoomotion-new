@@ -336,6 +336,8 @@ export const th: Dictionary = {
     passwordChangeMismatch: "รหัสผ่านใหม่กับที่ยืนยันไม่ตรงกัน",
     passwordChangeSame: "รหัสผ่านใหม่ต้องต่างจากรหัสปัจจุบัน",
     passwordChangeCurrent: "รหัสผ่านปัจจุบันไม่ถูกต้อง",
+    passwordChangeHome: "กลับหน้าแรก",
+    passwordChangeForgot: "ลืมรหัสผ่านปัจจุบัน?",
     errorInvalid: "ตรวจอีเมล และใช้รหัสผ่านอย่างน้อย 10 ตัวอักษร",
     errorExists: "อีเมลนี้มีบัญชีแล้ว เข้าสู่ระบบแทน",
     errorConfig: "ยังเปิดบัญชีไม่ได้ เพราะยังไม่ได้ตั้งค่าฐานข้อมูล",

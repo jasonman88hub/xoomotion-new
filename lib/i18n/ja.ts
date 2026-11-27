@@ -336,6 +336,8 @@ export const ja: Dictionary = {
     passwordChangeMismatch: "新しいパスワードと確認が一致しません。",
     passwordChangeSame: "新しいパスワードは現在のパスワードと別にしてください。",
     passwordChangeCurrent: "現在のパスワードが違います。",
+    passwordChangeHome: "ホームに戻る",
+    passwordChangeForgot: "現在のパスワードを忘れましたか？",
     errorInvalid: "メールを確認し、パスワードは10文字以上にしてください。",
     errorExists: "このメールはすでに登録されています。ログインしてください。",
     errorConfig: "アカウントはまだ使えません。データベースが未設定です。",

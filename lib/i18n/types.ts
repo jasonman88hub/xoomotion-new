@@ -161,6 +161,8 @@ export type Dictionary = {
     passwordChangeMismatch: string;
     passwordChangeSame: string;
     passwordChangeCurrent: string;
+    passwordChangeHome: string;
+    passwordChangeForgot: string;
     errorInvalid: string;
     errorExists: string;
     errorConfig: string;

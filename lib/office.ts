@@ -70,10 +70,15 @@ export function formatWhen(date: Date, locale: string) {
   }).format(date);
 }
 
+function redirectIfPasswordChange(locale: Locale, user: { mustChangePassword: boolean } | null) {
+  if (user?.mustChangePassword) redirect(`/${locale}/account/password`);
+}
+
 export async function requireCustomer(locale: Locale, nextPath: string) {
   if (!isDatabaseConfigured()) return { configured: false as const, user: null };
   const user = await currentUser();
   if (!user) redirect(`/${locale}/login?next=${encodeURIComponent(nextPath)}`);
+  redirectIfPasswordChange(locale, user);
   return { configured: true as const, user };
 }
 
@@ -82,6 +87,7 @@ export async function requireAdmin(locale: Locale) {
   const user = await currentUser();
   const denial = adminDenial(user);
   if (denial === "login" || !user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/admin`)}`);
+  redirectIfPasswordChange(locale, user);
   if (denial === "dashboard") redirect(`/${locale}/dashboard`);
   return { configured: true as const, user };
 }
@@ -91,6 +97,7 @@ export async function requireSuperAdmin(locale: Locale) {
   const user = await currentUser();
   const denial = superAdminDenial(user);
   if (denial === "login" || !user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/admin`)}`);
+  redirectIfPasswordChange(locale, user);
   if (denial === "admin") redirect(`/${locale}/admin`);
   if (denial === "dashboard") redirect(`/${locale}/dashboard`);
   return { configured: true as const, user };

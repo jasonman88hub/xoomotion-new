@@ -13,19 +13,42 @@ export function passwordChangeIssue(input: { current: string; next: string; conf
   return null;
 }
 
+function normalizePath(pathname: string) {
+  const bare = pathname.split("?")[0]?.split("#")[0] ?? "";
+  if (bare.length > 1 && bare.endsWith("/")) return bare.slice(0, -1);
+  return bare;
+}
+
+function matchesPath(pathname: string, base: string) {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+/** Customer dashboard, account, and admin. Public pages are not in this list. */
+const GATED_SECTIONS = ["dashboard", "admin", "account"] as const;
+
 export function isPasswordChangeExempt(pathname: string, locale: string) {
-  if (pathname === `/${locale}/account/password`) return true;
-  if (pathname === `/${locale}/forgot` || pathname === `/${locale}/reset`) return true;
-  if (pathname === "/api/auth/logout" || pathname.startsWith("/api/auth/logout/")) return true;
-  if (pathname === "/api/account/password") return true;
-  if (pathname === "/api/auth/forgot" || pathname === "/api/auth/reset") return true;
+  const path = normalizePath(pathname);
+  if (path === `/${locale}/account/password`) return true;
+  if (matchesPath(path, `/${locale}/forgot`) || matchesPath(path, `/${locale}/reset`)) return true;
+  if (matchesPath(path, "/api/auth/logout")) return true;
+  if (matchesPath(path, "/api/account/password")) return true;
+  if (matchesPath(path, "/api/auth/forgot") || matchesPath(path, "/api/auth/reset")) return true;
   return false;
 }
 
-/** Where to send a signed-in user who still has to replace an assigned password. */
+function isGatedPath(pathname: string, locale: string) {
+  const path = normalizePath(pathname);
+  return GATED_SECTIONS.some((section) => matchesPath(path, `/${locale}/${section}`));
+}
+
+/**
+ * Where to send a signed-in user who still has to replace an assigned password.
+ * Public pages stay where they are. Only the dashboard, account, and admin are gated.
+ */
 export function passwordChangeDestination(pathname: string, locale: string, mustChange: boolean) {
   if (!mustChange || !isLocale(locale)) return null;
-  if (isPasswordChangeExempt(pathname, locale)) return null;
+  const path = normalizePath(pathname);
+  if (isPasswordChangeExempt(path, locale) || !isGatedPath(path, locale)) return null;
   return `/${locale}/account/password`;
 }
 

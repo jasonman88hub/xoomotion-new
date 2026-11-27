@@ -16,6 +16,14 @@ export function sessionCookieOptions(expiresAt: Date) {
   };
 }
 
+/** Expire the session cookie with the same path and flags it was set with. */
+export function expiredSessionCookieOptions() {
+  return {
+    ...sessionCookieOptions(new Date(0)),
+    maxAge: 0,
+  };
+}
+
 export function hashPassword(password: string) {
   return bcrypt.hashSync(password, 10);
 }
@@ -56,7 +64,7 @@ export async function destroySession() {
       await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
     }
   }
-  jar.delete(SESSION_COOKIE);
+  jar.set(SESSION_COOKIE, "", expiredSessionCookieOptions());
 }
 
 export async function currentUser() {

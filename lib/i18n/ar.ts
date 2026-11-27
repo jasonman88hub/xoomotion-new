@@ -292,6 +292,8 @@ export const ar: Dictionary = {
     passwordChangeMismatch: "كلمة المرور الجديدة والتأكيد غير متطابقين.",
     passwordChangeSame: "يجب أن تختلف كلمة المرور الجديدة عن الحالية.",
     passwordChangeCurrent: "كلمة المرور الحالية غير صحيحة.",
+    passwordChangeHome: "العودة إلى الرئيسية",
+    passwordChangeForgot: "هل نسيت كلمة المرور الحالية؟",
     errorInvalid: "تحقق من البريد واستخدم كلمة مرور من 10 أحرف على الأقل.",
     errorExists: "هناك حساب بهذا البريد. ادخل بدلًا من إنشاء حساب جديد.",
     errorConfig: "الحسابات غير متاحة بعد. قاعدة البيانات غير مضبوطة.",

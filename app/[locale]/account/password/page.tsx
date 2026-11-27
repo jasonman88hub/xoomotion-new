@@ -102,12 +102,20 @@ async function PasswordForm({
           />
           <Button type="submit">{copy.passwordChangeCta}</Button>
         </form>
-        <form action="/api/auth/logout" method="post">
-          <input type="hidden" name="locale" value={locale} />
-          <button type="submit" className="text-sm text-[#2563EB] underline">
-            {dictionary.office.logout}
-          </button>
-        </form>
+        <div className="grid gap-3">
+          <form action="/api/auth/logout" method="post">
+            <input type="hidden" name="locale" value={locale} />
+            <Button type="submit" variant="outline" className="w-full">
+              {dictionary.office.logout}
+            </Button>
+          </form>
+          <a className="text-sm text-[#2563EB] underline" href={`/${locale}`}>
+            {copy.passwordChangeHome}
+          </a>
+          <a className="text-sm text-[#2563EB] underline" href={`/${locale}/forgot`}>
+            {copy.passwordChangeForgot}
+          </a>
+        </div>
       </main>
     </>
   );

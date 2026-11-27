@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { destroySession, SESSION_COOKIE } from "@/lib/auth";
+import { destroySession, expiredSessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { absolute, localeFromForm } from "@/lib/redirects";
 
 export async function POST(request: Request) {
@@ -7,6 +7,6 @@ export async function POST(request: Request) {
   const locale = localeFromForm(form.get("locale"));
   await destroySession();
   const response = NextResponse.redirect(absolute(`/${locale}`, request), 303);
-  response.cookies.delete(SESSION_COOKIE);
+  response.cookies.set(SESSION_COOKIE, "", expiredSessionCookieOptions());
   return response;
 }
