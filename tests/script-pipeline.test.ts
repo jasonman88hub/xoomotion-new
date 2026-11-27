@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { faithfulProof, keepGroundedFacts, outsideQuote, refuseFailedScript, scriptProblems, speakabilityIssues } from "@/lib/script/pipeline";
+import { extendNarration, faithfulProof, keepGroundedFacts, outsideQuote, refuseFailedScript, scriptProblems, speakabilityIssues } from "@/lib/script/pipeline";
 
 const glued = [
   "XOOER（数尔）是跨境 GEO 平台：衡量并提升品牌在 ChatGPT、Gemini、Perplexity.",
@@ -86,4 +86,22 @@ test("proof lines keep 14 days, 周浦, and the page's industry wording", () => 
   assert.match(spoken, /Zhoupu/);
   assert.match(spoken, /15 days/);
   assert.doesNotMatch(spoken, /a page/i);
+});
+
+test("a short narration grows from an unused sentence and does not restate a line", () => {
+  const outline = {
+    url: "https://www.example.com/",
+    title: "Harbour",
+    description: "",
+    headings: [],
+    capture: [
+      "The audit is free, with no credit card.",
+      "Hong Kong clerks file a separate dawn log before the noon bell rings today.",
+    ],
+  };
+  const lines = ["The audit is free, with no credit card."];
+  const longer = extendNarration(outline, "en", lines, 60);
+  assert.equal(longer.filter((line) => line === lines[0]).length, 1);
+  assert.ok(longer.some((line) => /Hong Kong clerks file/.test(line)));
+  assert.ok(longer.length > lines.length);
 });

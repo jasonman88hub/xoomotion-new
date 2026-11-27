@@ -1,5 +1,5 @@
-import { outlineSufficiency } from "@/lib/script/sufficiency";
-import type { PageOutline } from "@/lib/script/types";
+import { generatorSupport } from "@/lib/script/pipeline";
+import type { PageOutline, VideoLanguage } from "@/lib/script/types";
 import { BlockedUrlError } from "@/lib/url-guard";
 
 /** Extra same-site pages after the landing page. */
@@ -11,6 +11,7 @@ const preferred = [
   { pattern: /pric|plan|billing|quote|定价|价格|方案|收费|料金|요금|precio|preço|цена/i, score: 50 },
   { pattern: /feature|product|platform|solution|capabilit|产品|功能|平台|サービス|기능|producto|продукт/i, score: 40 },
   { pattern: /about|company|story|who-we|团队|关于|会社|회사|empresa|компании/i, score: 30 },
+  { pattern: /case|customer|客户|案例|事例/i, score: 25 },
 ];
 
 const utility = /login|log-in|sign[\s-]?in|sign[\s-]?up|signup|register|account|cart|checkout|privacy|terms|cookie|legal/i;
@@ -81,16 +82,18 @@ export type SiteRead = {
 
 /**
  * Read the landing page, then up to three same-site nav links, and stop when
- * the fact sheet can fill the tier. Pages that are blocked are skipped.
+ * the script generator can fill the tier. Pages that are blocked are skipped.
  */
 export async function collectSitePages(input: {
   startUrl: string;
   maxSeconds?: number;
+  language?: VideoLanguage;
   read: (url: string) => Promise<SiteRead>;
   pause?: () => Promise<void>;
   allow?: (url: string) => Promise<void>;
 }) {
   const maxSeconds = input.maxSeconds ?? 60;
+  const language = input.language ?? "en";
   const pause = input.pause ?? (async () => undefined);
   const allow = input.allow ?? (async () => undefined);
   const visited: string[] = [];
@@ -116,7 +119,7 @@ export async function collectSitePages(input: {
 
   await visit(input.startUrl, true);
   for (const url of queue) {
-    if (outlineSufficiency(mergePageOutlines(outlines), maxSeconds).enough) break;
+    if (generatorSupport(mergePageOutlines(outlines), language, maxSeconds).enough) break;
     try {
       await visit(url, false);
     } catch (error) {

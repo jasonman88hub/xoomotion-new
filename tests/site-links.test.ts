@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { generatorSupport } from "@/lib/script/pipeline";
 import { outlineSufficiency } from "@/lib/script/sufficiency";
 import type { PageOutline } from "@/lib/script/types";
 import { BlockedUrlError } from "@/lib/url-guard";
@@ -25,19 +26,48 @@ test("nav links stay on the same site and prefer pricing, product, and about", (
   ]);
 });
 
-test("a long enough landing page does not follow links", async () => {
+test("a landing page can look rich and still be too thin for the generator, so browse follows a nav link", async () => {
+  const landing = richButThinOutline(home);
+  assert.equal(outlineSufficiency(landing, 60).enough, true);
+  assert.equal(generatorSupport(landing, "en", 60).enough, false);
   const calls: string[] = [];
-  const result = await collectSitePages({
+  await collectSitePages({
     startUrl: home,
     maxSeconds: 60,
+    language: "en",
+    pause: async () => undefined,
     read: async (url) => {
       calls.push(url);
-      return { blocked: false, outline: longOutline(url), links: [{ text: "Pricing", href: "/pricing" }] };
+      if (url === home) {
+        return {
+          blocked: false,
+          outline: landing,
+          links: [
+            { text: "Pricing", href: "/pricing" },
+            { text: "Cases", href: "/cases" },
+          ],
+        };
+      }
+      return { blocked: false, outline: shortOutline(url, calls.length), links: [] };
+    },
+  });
+  assert.deepEqual(calls, [home, "https://www.example.com/pricing", "https://www.example.com/cases"]);
+});
+
+test("a page the generator can already fill does not follow links", async () => {
+  const landing = generatorReadyOutline(home);
+  assert.equal(generatorSupport(landing, "en", 60).enough, true);
+  const calls: string[] = [];
+  await collectSitePages({
+    startUrl: home,
+    maxSeconds: 60,
+    language: "en",
+    read: async (url) => {
+      calls.push(url);
+      return { blocked: false, outline: landing, links: [{ text: "Pricing", href: "/pricing" }] };
     },
   });
   assert.deepEqual(calls, [home]);
-  assert.equal(result.visited.length, 1);
-  assert.equal(outlineSufficiency(result.outline, 60).enough, true);
 });
 
 test("thin pages follow at most three links and skip a block page", async () => {
@@ -103,18 +133,40 @@ function shortOutline(url: string, n: number): PageOutline {
   };
 }
 
-function longOutline(url: string): PageOutline {
-  const capture = [
-    "Ships leave the stone harbour every weekday morning before the market bell rings.",
-    "A printed ticket includes one reserved seat, a route map, and the return stub.",
-    "Hotels on the far shore hold a few rooms for passengers who miss the last boat.",
-    "The pier cafe starts coffee service an hour before the first departure.",
-    "Children under five travel on an adult lap and do not need a separate fare.",
-    "A posted storm warning cancels only the evening crossing, not the dawn run.",
-    "Bicycles roll aboard on the lower deck and stay lashed until the ramp drops.",
-    "The white lighthouse at the channel mouth marks the turn into open water.",
-    "Winter timetables remove the midnight sailing and keep the noon departure.",
-    "Crews practice rescue drills on the first Monday of every calm month.",
-  ];
-  return { url, title: "Harbour ferry", description: "Boats, tickets, and rooms across the bay.", headings: ["Crossings"], capture };
+function wordToken(index: number) {
+  return `q${index.toString(36)}mnv`;
+}
+
+/** Many distinct sentences, so the old fact sheet clears 60s, but only one generator beat. */
+function richButThinOutline(url: string): PageOutline {
+  const filler = Array.from({ length: 28 }, (_, index) =>
+    Array.from({ length: 16 }, (_, offset) => wordToken(index * 16 + offset)).join(" "),
+  );
+  return {
+    url,
+    title: "Harbour",
+    description: "Bay",
+    headings: ["Crossings"],
+    capture: ["One click to your own site and 18+ channels, every URL tracked.", ...filler],
+  };
+}
+
+/** Long real sentences the generator can speak, so browse does not need another page. */
+function generatorReadyOutline(url: string): PageOutline {
+  const line = (label: string, start: number) =>
+    `${label} ${Array.from({ length: 26 }, (_, index) => wordToken(start + index)).join(" ")} today.`;
+  return {
+    url,
+    title: "Harbour",
+    description: "Bay crossings and tickets.",
+    headings: ["Schedule"],
+    capture: [
+      line("Hong Kong clerks file", 1000),
+      line("The Content desk writes", 1100),
+      line("A Strategy meeting sets", 1200),
+      line("Monitors record", 1300),
+      line("Distribution of tickets covers", 1400),
+      line("The Audit book lists", 1500),
+    ],
+  };
 }

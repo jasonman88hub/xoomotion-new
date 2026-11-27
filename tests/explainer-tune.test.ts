@@ -30,6 +30,25 @@ test("a Cloudflare block page is recognized and a normal page is not", () => {
   assert.equal(isBlockPage("Shop factory-direct products globally."), false);
 });
 
+test("HeyGen spoke the XOOER zh script faster than the old estimate", () => {
+  const lines = [
+    "让 AI 主动推荐你的品牌，而不是你的对手。",
+    "零点击时代，越来越多的搜索在 AI 的回答里就结束了，用户根本不会点进你的网站。",
+    "免费审计，无需信用卡。",
+    "问 ChatGPT、Perplexity、豆包，XOOER 检测你在 10 大 AI 平台的可见度。",
+    "AI 自建站是为被 AI 引用而生的新一代 GEO 原生官网。",
+    "用自助平台，自主掌控、成本更低。交给我们专家团队全程托管，省心省力、结果确定。",
+    "一键发到自有站点与 18+ 外部渠道，URL 全程留痕。",
+    "上海某新材料厂家，14 天，从 AI 世界查无此人到全国前三。",
+    "深耕上海周浦的升学辅导机构，15 天，从 AI 世界查无此人到周浦口碑第一。",
+    "了解 XOOER 数尔，xooer dot com。",
+  ];
+  const speech = lines.reduce((sum, line) => sum + estimateNarrationSeconds(line), 0);
+  assert.ok(speech > 52 && speech < 53.4, `speech estimate ${speech}`);
+  const english = estimateNarrationSeconds("When you ask ChatGPT what the best option is, the measured answer stays on the page.");
+  assert.ok(english < 16 / 2.6, `english words should count a faster HeyGen pace, got ${english}`);
+});
+
 test("browser actions wait about two seconds with small jitter", () => {
   assert.equal(browserActionDelayMs(2000, () => 0.5), 2000);
   assert.ok(browserActionDelayMs(2000, () => 0) < 2000);
@@ -86,7 +105,7 @@ test("an English explainer is a hook, a problem, benefits, and a spoken domain",
       {
         title: "Long",
         language: "en" as const,
-        scenes: [{ id: "s", narration: "word ".repeat(180), caption: "c", zoom: true }],
+        scenes: [{ id: "s", narration: "word ".repeat(230), caption: "c", zoom: true }],
         endCard: { headline: "h", url: "https://example.com", contact: "a@example.com", logoText: "X" },
       },
     ],

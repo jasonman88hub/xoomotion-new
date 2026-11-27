@@ -454,7 +454,7 @@ function coverageRank(fact: Fact) {
   return 8;
 }
 
-function selectFacts(facts: Fact[], _maxSeconds: number) {
+function selectFacts(facts: Fact[]) {
   const proof = pickProofs(facts);
   const rest = facts
     .filter((fact) => !proof.includes(fact))
@@ -485,14 +485,18 @@ function pickProofs(facts: Fact[]) {
 
 export async function runScriptPipeline(input: DraftInput, key: string, model: string): Promise<ModelDraft> {
   const usage: ScriptUsage = { calls: 0, promptTokens: 0, completionTokens: 0, ms: 0 };
+  const support = generatorSupport(input.outline, input.language, input.maxSeconds ?? 60);
+  if (!support.enough) {
+    throw new ScriptTooThinError(Math.round(support.seconds), support.lines, support.lines, usage);
+  }
   const source = sourceText(input.outline);
   const facts = await extractFacts(input, key, model, usage);
   const grounded = keepGroundedFacts(facts, source);
   if (grounded.length === 0) throw new ScriptRejectedError(["No fact had a quote copied from the source."]);
   const band = durationBand(input.maxSeconds ?? 60);
   const covered = supplementFacts(orderFacts(grounded), source);
-  let ordered = selectFacts(covered, input.maxSeconds ?? 60);
-  if (achievableSeconds(ordered) < band.targetMin) ordered = selectFacts(addContext(ordered, source, input.maxSeconds ?? 60), input.maxSeconds ?? 60);
+  let ordered = selectFacts(covered);
+  if (achievableSeconds(ordered) < band.targetMin) ordered = selectFacts(addContext(ordered, source, input.maxSeconds ?? 60));
   const longPage = source.length > 2500;
   if (!longPage && achievableSeconds(ordered) < band.targetMin - 8) {
     throw new ScriptTooThinError(
@@ -606,10 +610,47 @@ function finish(input: DraftInput, lines: string[], model: string, usage: Script
   } as ModelDraft;
 }
 
+/** How long a grounded script from this page can run. Browse and the generator share this. */
+export function generatorSupport(outline: DraftInput["outline"], language: DraftInput["language"], maxSeconds = 60) {
+  const lines = groundedNarration(outline, language, maxSeconds);
+  const seconds = scriptSeconds(lines);
+  const floor = durationBand(maxSeconds).targetMin;
+  return { seconds, floor, enough: seconds >= floor, lines };
+}
+
+/**
+ * One longer pass from source sentences the current lines do not already say.
+ * Returns the original lines when nothing unused is left.
+ */
+export function extendNarration(
+  outline: DraftInput["outline"],
+  language: DraftInput["language"],
+  lines: string[],
+  maxSeconds = 60,
+) {
+  const band = durationBand(maxSeconds);
+  const source = sourceText(outline);
+  const next = [...lines];
+  const sentences = source
+    .split(/\n+|(?<=[。！？])|(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.length > 24);
+  for (const sentence of sentences) {
+    if (scriptSeconds(next) >= band.targetMin) break;
+    const spoken = spokenFromQuote(sentence, language);
+    const key = compact(spoken).slice(0, 28);
+    const covered = compact(next.join(" "));
+    if (key.length < 12 || covered.includes(key)) continue;
+    next.push(spoken);
+  }
+  if (next.length === lines.length) return lines;
+  return applyClose(next, { sourceType: "url", language, outline, maxSeconds });
+}
+
 /** Narration the website pipeline speaks after grounding, without a model call. */
 export function groundedNarration(outline: DraftInput["outline"], language: DraftInput["language"], maxSeconds = 60) {
   const source = sourceText(outline);
-  const facts = selectFacts(supplementFacts([], source), maxSeconds);
+  const facts = selectFacts(supplementFacts([], source));
   const lines = groupFacts(facts).map((group) => spokenFromQuote(group.map((fact) => fact.quote).join(" "), language));
   return applyClose(lines, { sourceType: "url", language, outline, style: "professional", maxSeconds });
 }
