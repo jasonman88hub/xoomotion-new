@@ -14,6 +14,43 @@ import { citationHref, rankArticles } from "@/lib/support/text";
 const FORBIDDEN = [/coupon/i, /credits expire/i, /transfer credits/i, /commercial license/i, /delete your account/i, /payment method types/i];
 const REFUND_MECHANICS = [/partial stripe/i, /proportional/i, /administrator can refund/i, /clawback/i, /taken back/i, /按比例/, /管理员/, /管理員/];
 const TRANSLATION_CLAIM = [/generated translation/i, /生成译文/, /生成譯文/, /生成訳/, /생성된 번역/, /traducción generada/i, /tradução gerada/i, /คำแปลที่สร้าง/, /bản dịch được tạo/, /ترجمة مول/, /созданным переводом/, /skapad översättning/i];
+const INTERNAL = [
+  /checked by its bytes/i,
+  /not executed/i,
+  /\b401\b/,
+  /\b403\b/,
+  /challenge page/i,
+  /página de desafío/i,
+  /página de desafio/i,
+  /renderer targets/i,
+  /renderer rejects/i,
+  /renderizador/i,
+  /the server allows/i,
+  /queued again/i,
+  /marked used/i,
+  /password is typed/i,
+  /\bSSRF\b/i,
+  /字节/,
+  /位元組/,
+  /バイト/,
+  /바이트/,
+  /挑战页/,
+  /挑戰頁/,
+  /チャレンジ/,
+  /챌린지/,
+  /渲染器/,
+  /レンダラー/,
+  /렌더러/,
+  /ตัวเรนเดอร์/,
+  /bộ kết xuất/,
+  /المصيّر/,
+  /рендерер/,
+  /renderaren/i,
+  /视为拦截/,
+  /視為封鎖/,
+  /滚动 24/,
+  /滾動 24/,
+];
 const END_CARD: Record<(typeof LOCALES)[number], string> = {
   en: "end card",
   "zh-CN": "片尾",
@@ -52,9 +89,12 @@ test("knowledge base uses site facts and leaves unconfirmed policies out", () =>
   assert.match(body("refunds"), /failed render returns the credit/i);
   assert.match(body("credits"), /No free trial right now/);
   assert.match(body("overview"), /Launching soon/);
+  assert.match(body("files"), /public URL/);
   assert.match(body("files"), /\.pptx/);
-  assert.match(body("files"), /\.ppt and \.doc are refused/);
-  assert.match(body("files"), /No password is typed/);
+  assert.match(body("files"), /50 slides/);
+  assert.match(body("files"), /20 pages/);
+  assert.match(body("files"), /\.ppt and \.doc files are not accepted/);
+  assert.match(body("files"), /uses no credit/);
   assert.match(body("music"), /CC0 1\.0/);
   assert.match(body("duration"), /70 seconds/);
   assert.match(body("duration"), /120 seconds/);
@@ -206,7 +246,10 @@ test("every locale states the same length, upload, edit, and refund facts", () =
     assert.match(copy.replyWithin, /1/, locale);
     const ranked = rankArticles(articles, copy.suggestions[0] ?? "", 3, locale);
     assert.equal(ranked.some((article) => article.slug === "duration" || article.slug === "pricing"), true, locale);
+    const joined = articles.map((article) => `${article.title}\n${article.body}`).join("\n");
+    for (const pattern of INTERNAL) assert.equal(pattern.test(joined), false, `${locale} ${pattern}`);
   }
+  for (const pattern of INTERNAL) assert.equal(pattern.test(policy), false, String(pattern));
   assert.equal(prompt.includes("account-deletion"), true);
 });
 
@@ -234,9 +277,17 @@ test("fixed answers and absolute links", () => {
   assert.match(length?.text ?? "", /60/);
   assert.match(length?.text ?? "", /片尾/);
   const uploads = directVisitorAnswer("en", "What are the upload limits for PowerPoint, PDF, and Word?");
-  assert.match(uploads?.text ?? "", /50 slides/);
-  assert.match(uploads?.text ?? "", /20 pages/);
-  assert.match(uploads?.text ?? "", /\.ppt and \.doc are refused/);
+  const plainUploads = directVisitorAnswer("en", "What are the upload limits?");
+  assert.match(plainUploads?.text ?? "", /public URL/);
+  assert.match(plainUploads?.text ?? "", /50 slides/);
+  assert.match(plainUploads?.text ?? "", /20 pages/);
+  assert.match(plainUploads?.text ?? "", /not accepted/);
+  assert.match(plainUploads?.text ?? "", /no credit/);
+  const zhUploads = directVisitorAnswer("zh-CN", "上传有什么限制？");
+  assert.match(zhUploads?.text ?? "", /公开网址/);
+  assert.match(zhUploads?.text ?? "", /50/);
+  assert.match(zhUploads?.text ?? "", /20/);
+  assert.equal(/401|403|字节|渲染器/.test(zhUploads?.text ?? ""), false);
   const edit = directVisitorAnswer("zh-CN", "我能修改脚本或旁白吗？");
   assert.match(edit?.text ?? "", /SRT/);
   assert.equal(/生成译文/.test(edit?.text ?? ""), false);
