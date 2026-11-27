@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { scriptRuleFailure } from "@/lib/script/beats";
 import { lintNarration } from "@/lib/script/narration-lint";
 import { salvageNarration, shapeSceneLines } from "@/lib/script/scene-lines";
+import type { VideoScript } from "@/lib/script/types";
 
 const enRefusal =
   'Line 6 has a clause that does not map to the source ("For example"). Drop the spin. Line 4 is 42 English words. Keep it to one idea, about 25 words. Line 6 is 33 English words. Keep it to one idea, about 25 words. Line 7 is not spoken narration: headline.';
@@ -70,4 +72,21 @@ test("the v4 refusals are split or dropped instead of failing the script", () =>
   assert.ok(zhSaved.some((line) => /dot com/.test(line)));
   assert.equal(enRefusal.includes("For example"), true);
   assert.equal(zhRefusal.includes("344 Chinese characters"), true);
+});
+
+test("a file name on the page can be spoken, and an upload name cannot", () => {
+  const script = {
+    title: "XOOER",
+    language: "zh-CN" as const,
+    scenes: [{ id: "s", narration: "页面提到 llms.txt。", caption: "c", zoom: false }],
+    endCard: { headline: "X", url: "https://www.xooer.com/", contact: "a@b.c", logoText: "X" },
+  } satisfies VideoScript;
+  assert.equal(scriptRuleFailure(script, { url: "https://www.xooer.com/", title: "X", description: "See llms.txt", headings: [] }), null);
+  assert.equal(
+    scriptRuleFailure(
+      { ...script, scenes: [{ id: "s", narration: "Open seed-deck.pptx today.", caption: "c", zoom: false }] },
+      { url: "https://www.xooer.com/", title: "X", description: "A brand page.", headings: [] },
+    ),
+    "The narration speaks a file name.",
+  );
 });
