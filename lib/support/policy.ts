@@ -11,11 +11,11 @@ const en = {
   },
   credits: {
     title: "Credits and drafts",
-    body: "A new account is stored with 0 credits. Creating an account does not add a credit. Drafting a script does not use a credit. A credit is used when a render starts. One credit renders one video. Before an account has paid, drafting is limited to 5 drafts in each rolling 24 hours. After the account has credits or a paid order, the limit is 30 drafts in each rolling 24 hours. Buying credits and starting a render require a confirmed email address. Drafting is allowed before that confirmation.",
+    body: "A new account starts with 0 credits. Creating an account does not add a credit. Drafting a script does not use a credit. A credit is used when you start the video. One credit makes one video. Before you have paid, you can draft 5 times in any 24 hours. After you have credits or a paid order, you can draft 30 times in any 24 hours. Buying credits and starting a video need a confirmed email address. You can draft before the email is confirmed.",
   },
   regen: {
     title: "One free re-generate",
-    body: "The $24.90 and $59.90 packs include one free re-generate for a job. The server allows it only when the video is finished or the render failed, the free re-generate has not been used, and the credit spent on that render was a $24.90 or $59.90 credit. The same job is queued again. The script is not rewritten. That button does not send a new music track, voice, or caption choice, so those stay as already saved. The free re-generate is then marked used. A finished $9.90 video does not get a free re-generate. Rendering a $9.90 video again spends one credit.",
+    body: "The $24.90 and $59.90 packs include one free re-generate for a video, after it finishes or if it fails. You can use it once, and only if that video used a $24.90 or $59.90 credit. The script is not rewritten. The music, voice, and captions stay as you chose them. A finished $9.90 video does not get a free re-generate. Making a $9.90 video again spends one credit.",
   },
   refunds: {
     title: "Refunds",
@@ -23,7 +23,7 @@ const en = {
   },
   files: {
     title: "Uploads and website addresses",
-    body: "A website source must be a public http or https URL. Addresses the server treats as blocked are refused. An upload must be a .pptx of at most 50 slides and 50 MB, a .pdf of at most 20 pages and 20 MB, or a .docx of at most 20 pages and 20 MB. The file is checked by its bytes and read as text. It is not executed. .ppt and .doc are refused. A URL that answers 401 or 403, or a challenge page, is opened again in a browser. No password is typed. If there is still not enough text for the video length, the draft stops and no credit is used.",
+    body: "A website must be a public URL. You can upload a PowerPoint (.pptx) of up to 50 slides and 50 MB, a PDF of up to 20 pages and 20 MB, or a Word file (.docx) of up to 20 pages and 20 MB. Older .ppt and .doc files are not accepted. A private or login-only page shows an error and uses no credit. If the source has too little text, the draft stops and no credit is used.",
   },
   music: {
     title: "Music and voices",
@@ -31,7 +31,7 @@ const en = {
   },
   duration: {
     title: "Video length",
-    body: "For a $9.90 or $24.90 credit, the renderer targets 60 to 70 seconds including the end card and rejects a script over 70 seconds. A script over 70 seconds needs a $59.90 credit. For a $59.90 credit, the renderer targets 90 to 120 seconds including the end card and rejects a script over 120 seconds. The pricing page uses the same 60–70 and 90–120 ranges.",
+    body: "A $9.90 or $24.90 video is 60 to 70 seconds, including the end card. A script over 70 seconds needs a $59.90 credit. A $59.90 video is 90 to 120 seconds, including the end card. A script over 120 seconds is too long to make. The pricing page uses the same 60–70 and 90–120 ranges.",
   },
 } satisfies Record<PolicyKey, Block>;
 
@@ -42,11 +42,11 @@ const zhCN: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "额度和草稿",
-    body: "新账户保存时额度是 0。注册不会加上额度。起草脚本不使用额度。开始渲染时才使用一条额度。一条额度渲染一条视频。账户尚未付款时，每滚动 24 小时最多起草 5 次。账户已有额度或已有已付款订单后，每滚动 24 小时最多 30 次。购买额度和开始渲染需要已确认的邮箱。确认之前仍可以起草。",
+    body: "新账户一开始额度是 0。注册不会加上额度。起草脚本不使用额度。开始做视频时才使用一条额度。一条额度做一条视频。还没付款时，任意 24 小时内最多起草 5 次。已有额度或已有已付款订单后，任意 24 小时内最多 30 次。购买额度和开始做视频需要已确认的邮箱。确认之前仍可以起草。",
   },
   regen: {
     title: "一次免费重做",
-    body: "$24.90 和 $59.90 的额度包包含一次免费重做。服务器只在视频已完成或渲染失败、这次免费重做还没用过、并且这次渲染扣的是 $24.90 或 $59.90 额度时才允许。同一条任务会再次排队。脚本不会重写。这个按钮不会提交新的音乐、声音或字幕选择，所以它们保持已保存的值。免费重做随后被标记为已使用。已完成的 $9.90 视频没有免费重做。再次渲染 $9.90 视频会再使用一条额度。",
+    body: "$24.90 和 $59.90 的额度包含一次免费重做。视频完成后，或这次没做成时，可以用这一次。只能用一次，而且这次用的必须是 $24.90 或 $59.90 额度。脚本不会重写。音乐、声音和字幕保持你已经选好的内容。已完成的 $9.90 视频没有免费重做。再次做 $9.90 视频会再使用一条额度。",
   },
   refunds: {
     title: "退款",
@@ -54,7 +54,7 @@ const zhCN: Record<PolicyKey, Block> = {
   },
   files: {
     title: "上传和网址",
-    body: "网站来源必须是公开的 http 或 https 网址。服务器视为拦截的地址会被拒绝。上传必须是最多 50 页幻灯片、50 MB 的 .pptx，最多 20 页、20 MB 的 .pdf，或最多 20 页、20 MB 的 .docx。文件会按字节检查，并作为文本读取。它不会被执行。.ppt 和 .doc 会被拒绝。返回 401 或 403 的网址，或挑战页，会再用浏览器打开。不会输入密码。如果文本仍然不够视频长度，草稿会停止，并且不使用额度。",
+    body: "网站必须是公开网址。可以上传最多 50 页幻灯片、50 MB 的 PowerPoint（.pptx），最多 20 页、20 MB 的 PDF，或最多 20 页、20 MB 的 Word（.docx）。不接受旧版 .ppt 和 .doc。不公开或需要登录的页面会显示错误，并且不使用额度。如果来源里的文字太少，草稿会停止，并且不使用额度。",
   },
   music: {
     title: "音乐和声音",
@@ -62,7 +62,7 @@ const zhCN: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "视频时长",
-    body: "视频时长：使用 $9.90 或 $24.90 额度时，渲染器的目标是含片尾的 60 到 70 秒，超过 70 秒的脚本会被拒绝。超过 70 秒需要 $59.90 额度。使用 $59.90 额度时，目标是含片尾的 90 到 120 秒，超过 120 秒会被拒绝。价格页使用同样的 60–70 秒和 90–120 秒。",
+    body: "视频时长：$9.90 和 $24.90 的视频是 60 到 70 秒，含片尾。超过 70 秒需要 $59.90 额度。$59.90 的视频是 90 到 120 秒，含片尾。超过 120 秒就太长，做不了。价格页使用同样的 60–70 秒和 90–120 秒。",
   },
 };
 
@@ -73,11 +73,11 @@ const zhTW: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "額度與草稿",
-    body: "新帳戶儲存時額度是 0。註冊不會加上額度。起草腳本不使用額度。開始渲染時才使用一條額度。一條額度渲染一條影片。帳戶尚未付款時，每滾動 24 小時最多起草 5 次。帳戶已有額度或已有已付款訂單後，每滾動 24 小時最多 30 次。購買額度和開始渲染需要已確認的電子郵件。確認之前仍可以起草。",
+    body: "新帳戶一開始額度是 0。註冊不會加上額度。起草腳本不使用額度。開始做影片時才使用一條額度。一條額度做一條影片。還沒付款時，任意 24 小時內最多起草 5 次。已有額度或已有已付款訂單後，任意 24 小時內最多 30 次。購買額度和開始做影片需要已確認的電子郵件。確認之前仍可以起草。",
   },
   regen: {
     title: "一次免費重做",
-    body: "$24.90 和 $59.90 的額度包包含一次免費重做。伺服器只在影片已完成或渲染失敗、這次免費重做還沒用過，而且這次渲染扣的是 $24.90 或 $59.90 額度時才允許。同一條任務會再次排隊。腳本不會重寫。這個按鈕不會送出新的音樂、聲音或字幕選擇，所以它們維持已儲存的值。免費重做隨後被標記為已使用。已完成的 $9.90 影片沒有免費重做。再次渲染 $9.90 影片會再使用一條額度。",
+    body: "$24.90 和 $59.90 的額度包含一次免費重做。影片完成後，或這次沒做成時，可以用這一次。只能用一次，而且這次用的必須是 $24.90 或 $59.90 額度。腳本不會重寫。音樂、聲音和字幕保持你已經選好的內容。已完成的 $9.90 影片沒有免費重做。再次做 $9.90 影片會再使用一條額度。",
   },
   refunds: {
     title: "退款",
@@ -85,7 +85,7 @@ const zhTW: Record<PolicyKey, Block> = {
   },
   files: {
     title: "上傳和網址",
-    body: "網站來源必須是公開的 http 或 https 網址。伺服器視為封鎖的位址會被拒絕。上傳必須是最多 50 張投影片、50 MB 的 .pptx，最多 20 頁、20 MB 的 .pdf，或最多 20 頁、20 MB 的 .docx。檔案會按位元組檢查，並作為文字讀取。它不會被執行。.ppt 和 .doc 會被拒絕。回傳 401 或 403 的網址，或挑戰頁，會再用瀏覽器開啟。不會輸入密碼。如果文字仍然不夠影片長度，草稿會停止，並且不使用額度。",
+    body: "網站必須是公開網址。可以上傳最多 50 張投影片、50 MB 的 PowerPoint（.pptx），最多 20 頁、20 MB 的 PDF，或最多 20 頁、20 MB 的 Word（.docx）。不接受舊版 .ppt 和 .doc。不公開或需要登入的頁面會顯示錯誤，並且不使用額度。如果來源裡的文字太少，草稿會停止，並且不使用額度。",
   },
   music: {
     title: "音樂和聲音",
@@ -93,7 +93,7 @@ const zhTW: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "影片時長",
-    body: "影片時長：使用 $9.90 或 $24.90 額度時，渲染器的目標是含片尾的 60 到 70 秒，超過 70 秒的腳本會被拒絕。超過 70 秒需要 $59.90 額度。使用 $59.90 額度時，目標是含片尾的 90 到 120 秒，超過 120 秒會被拒絕。價格頁使用同樣的 60–70 秒和 90–120 秒。",
+    body: "影片時長：$9.90 和 $24.90 的影片是 60 到 70 秒，含片尾。超過 70 秒需要 $59.90 額度。$59.90 的影片是 90 到 120 秒，含片尾。超過 120 秒就太長，做不了。價格頁使用同樣的 60–70 秒和 90–120 秒。",
   },
 };
 
@@ -104,11 +104,11 @@ const ja: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "クレジットと下書き",
-    body: "新しいアカウントのクレジットは 0 です。登録してもクレジットは追加されません。台本の下書きはクレジットを使いません。レンダーを開始したときに 1 クレジットを使います。1 クレジットで 1 本の動画です。支払い前のアカウントは、転がる 24 時間ごとに下書き 5 件までです。クレジットがあるか、支払い済みの注文があると、24 時間ごとに 30 件までです。クレジットの購入とレンダーの開始には確認済みのメールが必要です。確認前でも下書きはできます。",
+    body: "新しいアカウントのクレジットは 0 です。登録してもクレジットは追加されません。台本の下書きはクレジットを使いません。動画を始めるときに 1 クレジットを使います。1 クレジットで 1 本の動画です。支払い前は、どの 24 時間でも下書き 5 件までです。クレジットがあるか、支払い済みの注文があると、24 時間ごとに 30 件までです。クレジットの購入と動画の開始には確認済みのメールが必要です。確認前でも下書きはできます。",
   },
   regen: {
     title: "無料の作り直し 1 回",
-    body: "$24.90 と $59.90 のパックには、1 本につき無料の作り直しが 1 回あります。サーバーは、動画が完成しているかレンダーが失敗し、その無料作り直しが未使用で、そのレンダーに使ったクレジットが $24.90 または $59.90 のときだけ許可します。同じジョブが再度キューに入ります。台本は書き直されません。そのボタンは新しい音楽、声、字幕の選択を送らないので、保存済みの値が残ります。その後、無料作り直しは使用済みになります。完成した $9.90 の動画に無料作り直しはありません。再度レンダーすると 1 クレジットを使います。",
+    body: "$24.90 と $59.90 のパックには、1 本につき無料の作り直しが 1 回あります。動画が完成したあと、または失敗したときに使えます。使えるのは 1 回だけで、その動画に使ったクレジットが $24.90 または $59.90 のときだけです。台本は書き直されません。音楽、声、字幕は選んだままです。完成した $9.90 の動画に無料作り直しはありません。もう一度作ると 1 クレジットを使います。",
   },
   refunds: {
     title: "返金",
@@ -116,7 +116,7 @@ const ja: Record<PolicyKey, Block> = {
   },
   files: {
     title: "アップロードと URL",
-    body: "ウェブサイトの素材は公開された http または https の URL である必要があります。サーバーがブロックしたアドレスは拒否されます。アップロードは、スライド 50 枚・50 MB までの .pptx、20 ページ・20 MB までの .pdf、または 20 ページ・20 MB までの .docx です。バイトを検査し、テキストとして読みます。実行はしません。.ppt と .doc は拒否されます。401 または 403 を返す URL やチャレンジページは、ブラウザでもう一度開きます。パスワードは入力しません。動画の長さに足りる文章がなければ、下書きは止まり、クレジットは使いません。",
+    body: "ウェブサイトは公開された URL である必要があります。アップロードできるのは、50 枚・50 MB までの PowerPoint（.pptx）、20 ページ・20 MB までの PDF、20 ページ・20 MB までの Word（.docx）です。古い .ppt と .doc は使えません。非公開またはログインが必要なページはエラーになり、クレジットは使いません。文章が少なすぎる場合、下書きは止まり、クレジットは使いません。",
   },
   music: {
     title: "音楽と声",
@@ -124,7 +124,7 @@ const ja: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "動画の長さ",
-    body: "$9.90 または $24.90 のクレジットでは、レンダラーはエンドカードを含めて 60 から 70 秒を目標にし、70 秒を超える台本を拒否します。70 秒を超えるには $59.90 のクレジットが必要です。$59.90 では、エンドカードを含めて 90 から 120 秒を目標にし、120 秒を超える台本を拒否します。料金ページも同じ 60〜70 秒と 90〜120 秒です。",
+    body: "$9.90 または $24.90 の動画は、エンドカードを含めて 60 から 70 秒です。70 秒を超える台本には $59.90 のクレジットが必要です。$59.90 の動画は、エンドカードを含めて 90 から 120 秒です。120 秒を超える台本は長すぎて作れません。料金ページも同じ 60〜70 秒と 90〜120 秒です。",
   },
 };
 
@@ -135,11 +135,11 @@ const ko: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "크레딧과 초안",
-    body: "새 계정의 크레딧은 0입니다. 가입해도 크레딧이 더해지지 않습니다. 대본 초안은 크레딧을 쓰지 않습니다. 렌더를 시작할 때 크레딧 1개가 쓰입니다. 크레딧 1개로 영상 1개입니다. 결제 전 계정은 굴러가는 24시간마다 초안 5개까지입니다. 크레딧이 있거나 결제된 주문이 있으면 24시간마다 30개까지입니다. 크레딧 구매와 렌더 시작에는 확인된 이메일이 필요합니다. 확인 전에도 초안은 만들 수 있습니다.",
+    body: "새 계정의 크레딧은 0입니다. 가입해도 크레딧이 더해지지 않습니다. 대본 초안은 크레딧을 쓰지 않습니다. 영상을 시작할 때 크레딧 1개가 쓰입니다. 크레딧 1개로 영상 1개입니다. 결제 전에는 아무 24시간 동안 초안 5개까지입니다. 크레딧이 있거나 결제된 주문이 있으면 24시간마다 30개까지입니다. 크레딧 구매와 영상 시작에는 확인된 이메일이 필요합니다. 확인 전에도 초안은 만들 수 있습니다.",
   },
   regen: {
     title: "무료 다시 만들기 한 번",
-    body: "$24.90과 $59.90 팩에는 작업당 무료 다시 만들기가 한 번 있습니다. 서버는 영상이 끝났거나 렌더가 실패했고, 그 무료 다시 만들기를 아직 쓰지 않았고, 그 렌더에 쓴 크레딧이 $24.90 또는 $59.90일 때만 허용합니다. 같은 작업이 다시 대기열에 들어갑니다. 대본은 다시 쓰지 않습니다. 그 버튼은 새 음악, 목소리, 자막 선택을 보내지 않으므로 저장된 값이 남습니다. 그다음 무료 다시 만들기는 사용됨으로 표시됩니다.  끝난 $9.90 영상에는 무료 다시 만들기가 없습니다. 다시 렌더하면 크레딧 1개를 씁니다.",
+    body: "$24.90과 $59.90 팩에는 영상당 무료 다시 만들기가 한 번 있습니다. 영상이 끝난 뒤나 실패했을 때 쓸 수 있습니다. 한 번만 쓸 수 있고, 그때 쓴 크레딧이 $24.90 또는 $59.90일 때만입니다. 대본은 다시 쓰지 않습니다. 음악, 목소리, 자막은 이미 고른 그대로입니다. 끝난 $9.90 영상에는 무료 다시 만들기가 없습니다. 다시 만들면 크레딧 1개를 씁니다.",
   },
   refunds: {
     title: "환불",
@@ -147,7 +147,7 @@ const ko: Record<PolicyKey, Block> = {
   },
   files: {
     title: "업로드와 주소",
-    body: "웹사이트 소스는 공개된 http 또는 https 주소여야 합니다. 서버가 차단한 주소는 거절됩니다. 업로드는 슬라이드 50장·50 MB 이하의 .pptx, 20페이지·20 MB 이하의 .pdf, 또는 20페이지·20 MB 이하의 .docx여야 합니다. 바이트를 검사하고 텍스트로 읽습니다. 실행하지 않습니다. .ppt와 .doc은 거절됩니다. 401 또는 403을 반환하는 주소나 챌린지 페이지는 브라우저로 다시 엽니다. 비밀번호는 입력하지 않습니다. 영상 길이에 필요한 글이 여전히 없으면 초안은 멈추고 크레딧은 쓰지 않습니다.",
+    body: "웹사이트는 공개 주소여야 합니다. PowerPoint(.pptx)는 슬라이드 50장·50 MB까지, PDF는 20페이지·20 MB까지, Word(.docx)는 20페이지·20 MB까지 올릴 수 있습니다. 예전 .ppt와 .doc은 받을 수 없습니다. 비공개이거나 로그인이 필요한 페이지는 오류가 나고 크레딧을 쓰지 않습니다. 글이 너무 적으면 초안이 멈추고 크레딧을 쓰지 않습니다.",
   },
   music: {
     title: "음악과 목소리",
@@ -155,7 +155,7 @@ const ko: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "영상 길이",
-    body: "$9.90 또는 $24.90 크레딧에서 렌더러는 엔드 카드를 포함해 60초에서 70초를 목표로 하고, 70초를 넘는 대본은 거절합니다. 70초를 넘으면 $59.90 크레딧이 필요합니다. $59.90은 엔드 카드를 포함해 90초에서 120초를 목표로 하고, 120초를 넘는 대본은 거절합니다. 가격 페이지도 같은 60–70초와 90–120초입니다.",
+    body: "$9.90 또는 $24.90 영상은 엔드 카드를 포함해 60초에서 70초입니다. 70초를 넘으면 $59.90 크레딧이 필요합니다. $59.90 영상은 엔드 카드를 포함해 90초에서 120초입니다. 120초를 넘는 대본은 너무 길어 만들 수 없습니다. 가격 페이지도 같은 60–70초와 90–120초입니다.",
   },
 };
 
@@ -166,11 +166,11 @@ const es: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "Créditos y borradores",
-    body: "Una cuenta nueva se guarda con 0 créditos. Crear una cuenta no añade un crédito. Redactar un guion no usa un crédito. Un crédito se usa cuando empieza un render. Un crédito renderiza un vídeo. Antes de que la cuenta haya pagado, el límite es de 5 borradores en cada periodo móvil de 24 horas. Cuando la cuenta tiene créditos o un pedido pagado, el límite es de 30 borradores en cada periodo de 24 horas. Comprar créditos y empezar un render exigen un correo confirmado. Se puede redactar antes de esa confirmación.",
+    body: "Una cuenta nueva empieza con 0 créditos. Crear una cuenta no añade un crédito. Redactar un guion no usa un crédito. Un crédito se usa cuando empiezas el vídeo. Un crédito hace un vídeo. Antes de pagar, puedes hacer 5 borradores en cualquier periodo de 24 horas. Cuando tienes créditos o un pedido pagado, el límite es de 30 borradores en 24 horas. Comprar créditos y empezar un vídeo exigen un correo confirmado. Puedes redactar antes de esa confirmación.",
   },
   regen: {
     title: "Una regeneración gratis",
-    body: "Los paquetes de $24.90 y $59.90 incluyen una regeneración gratis por trabajo. El servidor la permite solo si el vídeo está terminado o el render falló, la regeneración gratis no se ha usado y el crédito gastado en ese render era de $24.90 o $59.90. El mismo trabajo vuelve a la cola. El guion no se reescribe. Ese botón no envía una música, una voz ni una opción de subtítulos nuevas, así que se quedan como ya estaban guardadas. Después la regeneración gratis queda marcada como usada. Un vídeo de $9.90 terminado no tiene regeneración gratis. Renderizar un vídeo de $9.90 otra vez gasta un crédito.",
+    body: "Los paquetes de $24.90 y $59.90 incluyen una regeneración gratis por vídeo, cuando termina o si falla. Puedes usarla una vez, y solo si ese vídeo usó un crédito de $24.90 o $59.90. El guion no se reescribe. La música, la voz y los subtítulos se quedan como ya los elegiste. Un vídeo de $9.90 terminado no tiene regeneración gratis. Hacer de nuevo un vídeo de $9.90 gasta un crédito.",
   },
   refunds: {
     title: "Reembolsos",
@@ -178,7 +178,7 @@ const es: Record<PolicyKey, Block> = {
   },
   files: {
     title: "Subidas y direcciones web",
-    body: "Una fuente web tiene que ser una URL http o https pública. Las direcciones que el servidor trata como bloqueadas se rechazan. Una subida tiene que ser un .pptx de como máximo 50 diapositivas y 50 MB, un .pdf de como máximo 20 páginas y 20 MB, o un .docx de como máximo 20 páginas y 20 MB. El archivo se comprueba por sus bytes y se lee como texto. No se ejecuta. .ppt y .doc se rechazan. Una URL que responde 401 o 403, o una página de desafío, se abre otra vez en un navegador. No se escribe ninguna contraseña. Si todavía no hay texto suficiente para la duración, el borrador se detiene y no se usa un crédito.",
+    body: "El sitio web debe ser una URL pública. Puedes subir un PowerPoint (.pptx) de hasta 50 diapositivas y 50 MB, un PDF de hasta 20 páginas y 20 MB, o un Word (.docx) de hasta 20 páginas y 20 MB. Los archivos .ppt y .doc antiguos no se aceptan. Una página privada o que pide inicio de sesión muestra un error y no usa un crédito. Si el origen tiene muy poco texto, el borrador se detiene y no se usa un crédito.",
   },
   music: {
     title: "Música y voces",
@@ -186,7 +186,7 @@ const es: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Duración del vídeo",
-    body: "Con un crédito de $9.90 o $24.90, el renderizador apunta a 60 a 70 segundos, tarjeta final incluida, y rechaza un guion de más de 70 segundos. Un guion de más de 70 segundos necesita un crédito de $59.90. Con un crédito de $59.90, apunta a 90 a 120 segundos, tarjeta final incluida, y rechaza un guion de más de 120 segundos. La página de precios usa los mismos rangos de 60 a 70 y de 90 a 120 segundos.",
+    body: "Un vídeo de $9.90 o $24.90 dura de 60 a 70 segundos, tarjeta final incluida. Un guion de más de 70 segundos necesita un crédito de $59.90. Un vídeo de $59.90 dura de 90 a 120 segundos, tarjeta final incluida. Un guion de más de 120 segundos es demasiado largo. La página de precios usa los mismos rangos de 60 a 70 y de 90 a 120 segundos.",
   },
 };
 
@@ -197,11 +197,11 @@ const pt: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "Créditos e rascunhos",
-    body: "Uma conta nova fica guardada com 0 créditos. Criar uma conta não acrescenta um crédito. Redigir um guião não usa um crédito. Um crédito é usado quando um render começa. Um crédito renderiza um vídeo. Antes de a conta ter pago, o limite é de 5 rascunhos em cada período móvel de 24 horas. Depois de a conta ter créditos ou uma encomenda paga, o limite é de 30 rascunhos em cada período de 24 horas. Comprar créditos e começar um render exigem um email confirmado. O rascunho é permitido antes dessa confirmação.",
+    body: "Uma conta nova começa com 0 créditos. Criar uma conta não acrescenta um crédito. Redigir um guião não usa um crédito. Um crédito é usado quando começa o vídeo. Um crédito faz um vídeo. Antes de pagar, pode fazer 5 rascunhos em qualquer período de 24 horas. Depois de ter créditos ou uma encomenda paga, o limite é de 30 rascunhos em 24 horas. Comprar créditos e começar um vídeo exigem um email confirmado. Pode redigir antes dessa confirmação.",
   },
   regen: {
     title: "Uma recriação grátis",
-    body: "Os pacotes de $24.90 e $59.90 incluem uma recriação grátis por trabalho. O servidor só a permite quando o vídeo está concluído ou o render falhou, a recriação grátis ainda não foi usada e o crédito gasto nesse render era de $24.90 ou $59.90. O mesmo trabalho volta à fila. O guião não é reescrito. Esse botão não envia uma nova música, voz ou escolha de legendas, por isso ficam como já estavam guardadas. A recriação grátis fica então marcada como usada. Um vídeo de $9.90 concluído não tem recriação grátis. Renderizar um vídeo de $9.90 outra vez gasta um crédito.",
+    body: "Os pacotes de $24.90 e $59.90 incluem uma recriação grátis por vídeo, quando termina ou se falhar. Pode usá-la uma vez, e só se esse vídeo usou um crédito de $24.90 ou $59.90. O guião não é reescrito. A música, a voz e as legendas ficam como já escolheu. Um vídeo de $9.90 concluído não tem recriação grátis. Fazer de novo um vídeo de $9.90 gasta um crédito.",
   },
   refunds: {
     title: "Reembolsos",
@@ -209,7 +209,7 @@ const pt: Record<PolicyKey, Block> = {
   },
   files: {
     title: "Carregamentos e endereços",
-    body: "Uma fonte de site tem de ser um URL http ou https público. Endereços que o servidor trata como bloqueados são recusados. Um carregamento tem de ser um .pptx com no máximo 50 diapositivos e 50 MB, um .pdf com no máximo 20 páginas e 20 MB, ou um .docx com no máximo 20 páginas e 20 MB. O ficheiro é verificado pelos bytes e lido como texto. Não é executado. .ppt e .doc são recusados. Um URL que responde 401 ou 403, ou uma página de desafio, é aberto outra vez num navegador. Nenhuma palavra-passe é escrita. Se ainda não houver texto suficiente para a duração, o rascunho pára e não é usado um crédito.",
+    body: "O site tem de ser um URL público. Pode enviar um PowerPoint (.pptx) até 50 diapositivos e 50 MB, um PDF até 20 páginas e 20 MB, ou um Word (.docx) até 20 páginas e 20 MB. Ficheiros .ppt e .doc antigos não são aceites. Uma página privada ou que pede início de sessão mostra um erro e não usa um crédito. Se a origem tiver pouco texto, o rascunho pára e não é usado um crédito.",
   },
   music: {
     title: "Música e vozes",
@@ -217,7 +217,7 @@ const pt: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Duração do vídeo",
-    body: "Com um crédito de $9.90 ou $24.90, o renderizador aponta para 60 a 70 segundos, cartão final incluído, e rejeita um guião acima de 70 segundos. Um guião acima de 70 segundos precisa de um crédito de $59.90. Com um crédito de $59.90, aponta para 90 a 120 segundos, cartão final incluído, e rejeita um guião acima de 120 segundos. A página de preços usa os mesmos intervalos de 60 a 70 e de 90 a 120 segundos.",
+    body: "Um vídeo de $9.90 ou $24.90 dura de 60 a 70 segundos, cartão final incluído. Um guião acima de 70 segundos precisa de um crédito de $59.90. Um vídeo de $59.90 dura de 90 a 120 segundos, cartão final incluído. Um guião acima de 120 segundos é longo demais. A página de preços usa os mesmos intervalos de 60 a 70 e de 90 a 120 segundos.",
   },
 };
 
@@ -228,11 +228,11 @@ const th: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "เครดิตและฉบับร่าง",
-    body: "บัญชีใหม่ถูกบันทึกด้วยเครดิต 0 การสร้างบัญชีไม่ได้เพิ่มเครดิต การร่างสคริปต์ไม่ใช้เครดิต เครดิตถูกใช้เมื่อเริ่มเรนเดอร์ หนึ่งเครดิตเรนเดอร์หนึ่งวิดีโอ ก่อนบัญชีชำระเงิน การร่างจำกัดที่ 5 ฉบับในทุก 24 ชั่วโมงที่เลื่อนไป หลังบัญชีมีเครดิตหรือมีคำสั่งซื้อที่ชำระแล้ว จำกัดที่ 30 ฉบับในทุก 24 ชั่วโมง การซื้อเครดิตและการเริ่มเรนเดอร์ต้องใช้อีเมลที่ยืนยันแล้ว ร่างได้ก่อนการยืนยันนั้น",
+    body: "บัญชีใหม่เริ่มด้วยเครดิต 0 การสร้างบัญชีไม่ได้เพิ่มเครดิต การร่างสคริปต์ไม่ใช้เครดิต เครดิตถูกใช้เมื่อเริ่มทำวิดีโอ หนึ่งเครดิตทำหนึ่งวิดีโอ ก่อนชำระเงิน ร่างได้ 5 ครั้งในทุก 24 ชั่วโมง หลังมีเครดิตหรือมีคำสั่งซื้อที่ชำระแล้ว ร่างได้ 30 ครั้งในทุก 24 ชั่วโมง การซื้อเครดิตและการเริ่มทำวิดีโอต้องใช้อีเมลที่ยืนยันแล้ว ร่างได้ก่อนการยืนยันนั้น",
   },
   regen: {
     title: "สร้างใหม่ฟรีหนึ่งครั้ง",
-    body: "แพ็ก $24.90 และ $59.90 รวมการสร้างใหม่ฟรีหนึ่งครั้งต่องาน เซิร์ฟเวอร์อนุญาตเฉพาะเมื่องานเสร็จหรือเรนเดอร์ล้มเหลว การสร้างใหม่ฟรียังไม่ถูกใช้ และเครดิตที่ใช้ในเรนเดอร์นั้นเป็นเครดิต $24.90 หรือ $59.90 งานเดิมเข้าคิวอีกครั้ง สคริปต์ไม่ถูกเขียนใหม่ ปุ่มนั้นไม่ส่งเพลง เสียง หรือตัวเลือกคำบรรยายใหม่ ดังนั้นค่าที่บันทึกไว้จึงคงอยู่ จากนั้นการสร้างใหม่ฟรีถูกทำเครื่องหมายว่าใช้แล้ว วิดีโอ $9.90 ที่เสร็จแล้วไม่มีการสร้างใหม่ฟรี การเรนเดอร์ $9.90 อีกครั้งใช้หนึ่งเครดิต",
+    body: "แพ็ก $24.90 และ $59.90 รวมการสร้างใหม่ฟรีหนึ่งครั้งต่อวิดีโอ หลังทำเสร็จหรือถ้าทำไม่สำเร็จ ใช้ได้ครั้งเดียว และต้องเป็นเครดิต $24.90 หรือ $59.90 สคริปต์ไม่ถูกเขียนใหม่ เพลง เสียง และคำบรรยายคงเป็นค่าที่คุณเลือกไว้แล้ว วิดีโอ $9.90 ที่เสร็จแล้วไม่มีการสร้างใหม่ฟรี การทำวิดีโอ $9.90 อีกครั้งใช้หนึ่งเครดิต",
   },
   refunds: {
     title: "การคืนเงิน",
@@ -240,7 +240,7 @@ const th: Record<PolicyKey, Block> = {
   },
   files: {
     title: "การอัปโหลดและที่อยู่เว็บ",
-    body: "แหล่งเว็บไซต์ต้องเป็น URL http หรือ https สาธารณะ ที่อยู่ที่เซิร์ฟเวอร์ถือว่าถูกบล็อกจะถูกปฏิเสธ การอัปโหลดต้องเป็น .pptx ไม่เกิน 50 สไลด์และ 50 MB, .pdf ไม่เกิน 20 หน้าและ 20 MB หรือ .docx ไม่เกิน 20 หน้าและ 20 MB ไฟล์ถูกตรวจจากไบต์และอ่านเป็นข้อความ ไม่ถูกเรียกใช้งาน .ppt และ .doc ถูกปฏิเสธ URL ที่ตอบ 401 หรือ 403 หรือหน้าท้าทาย จะถูกเปิดอีกครั้งในเบราว์เซอร์ ไม่มีการพิมพ์รหัสผ่าน ถ้าข้อความยังไม่พอสำหรับความยาววิดีโอ ฉบับร่างจะหยุดและไม่ใช้เครดิต",
+    body: "เว็บไซต์ต้องเป็นที่อยู่สาธารณะ อัปโหลดได้คือ PowerPoint (.pptx) ไม่เกิน 50 สไลด์และ 50 MB, PDF ไม่เกิน 20 หน้าและ 20 MB หรือ Word (.docx) ไม่เกิน 20 หน้าและ 20 MB ไม่รับไฟล์ .ppt และ .doc รุ่นเก่า หน้าเว็บส่วนตัวหรือที่ต้องเข้าสู่ระบบจะขึ้นข้อผิดพลาด และไม่ใช้เครดิต ถ้าข้อความน้อยเกินไป ฉบับร่างจะหยุดและไม่ใช้เครดิต",
   },
   music: {
     title: "เพลงและเสียง",
@@ -248,7 +248,7 @@ const th: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "ความยาววิดีโอ",
-    body: "สำหรับเครดิต $9.90 หรือ $24.90 ตัวเรนเดอร์เล็ง 60 ถึง 70 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 70 วินาที สคริปต์ที่เกิน 70 วินาทีต้องใช้เครดิต $59.90 สำหรับเครดิต $59.90 เล็ง 90 ถึง 120 วินาทีรวมการ์ดท้าย และปฏิเสธสคริปต์ที่เกิน 120 วินาที หน้าราคาใช้ช่วงเดียวกัน คือ 60–70 วินาทีและ 90–120 วินาที",
+    body: "วิดีโอ $9.90 หรือ $24.90 ยาว 60 ถึง 70 วินาที รวมการ์ดท้าย สคริปต์ที่เกิน 70 วินาทีต้องใช้เครดิต $59.90 วิดีโอ $59.90 ยาว 90 ถึง 120 วินาที รวมการ์ดท้าย สคริปต์ที่เกิน 120 วินาทียาวเกินไป หน้าราคาใช้ช่วงเดียวกัน คือ 60–70 วินาทีและ 90–120 วินาที",
   },
 };
 
@@ -259,11 +259,11 @@ const vi: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "Tín dụng và bản nháp",
-    body: "Tài khoản mới được lưu với 0 tín dụng. Tạo tài khoản không cộng thêm tín dụng. Soạn kịch bản không dùng tín dụng. Một tín dụng được dùng khi bắt đầu kết xuất. Một tín dụng kết xuất một video. Trước khi tài khoản đã thanh toán, giới hạn là 5 bản nháp trong mỗi 24 giờ cuốn chiếu. Sau khi tài khoản có tín dụng hoặc một đơn đã thanh toán, giới hạn là 30 bản nháp trong mỗi 24 giờ. Mua tín dụng và bắt đầu kết xuất cần email đã xác nhận. Vẫn soạn nháp được trước khi xác nhận.",
+    body: "Tài khoản mới bắt đầu với 0 tín dụng. Tạo tài khoản không cộng thêm tín dụng. Soạn kịch bản không dùng tín dụng. Một tín dụng được dùng khi bạn bắt đầu video. Một tín dụng làm một video. Trước khi thanh toán, bạn soạn được 5 bản nháp trong bất kỳ 24 giờ nào. Sau khi có tín dụng hoặc một đơn đã thanh toán, giới hạn là 30 bản nháp trong 24 giờ. Mua tín dụng và bắt đầu video cần email đã xác nhận. Vẫn soạn nháp được trước khi xác nhận.",
   },
   regen: {
     title: "Một lần tạo lại miễn phí",
-    body: "Gói $24.90 và $59.90 gồm một lần tạo lại miễn phí cho một công việc. Máy chủ chỉ cho phép khi video đã xong hoặc lần kết xuất thất bại, lần tạo lại miễn phí chưa được dùng, và tín dụng đã dùng cho lần kết xuất đó là tín dụng $24.90 hoặc $59.90. Cùng một công việc được xếp hàng lại. Kịch bản không được viết lại. Nút đó không gửi lựa chọn nhạc, giọng hoặc phụ đề mới, nên các giá trị đã lưu được giữ. Lần tạo lại miễn phí sau đó được đánh dấu đã dùng. Video $9.90 đã xong không có lần tạo lại miễn phí. Kết xuất lại video $9.90 sẽ dùng một tín dụng.",
+    body: "Gói $24.90 và $59.90 gồm một lần tạo lại miễn phí cho một video, sau khi xong hoặc nếu lần đó thất bại. Bạn dùng được một lần, và chỉ khi video đó đã dùng tín dụng $24.90 hoặc $59.90. Kịch bản không được viết lại. Nhạc, giọng và phụ đề giữ nguyên lựa chọn của bạn. Video $9.90 đã xong không có lần tạo lại miễn phí. Làm lại video $9.90 sẽ dùng một tín dụng.",
   },
   refunds: {
     title: "Hoàn tiền",
@@ -271,7 +271,7 @@ const vi: Record<PolicyKey, Block> = {
   },
   files: {
     title: "Tải lên và địa chỉ web",
-    body: "Nguồn website phải là URL http hoặc https công khai. Địa chỉ mà máy chủ coi là bị chặn sẽ bị từ chối. Tệp tải lên phải là .pptx tối đa 50 trang chiếu và 50 MB, .pdf tối đa 20 trang và 20 MB, hoặc .docx tối đa 20 trang và 20 MB. Tệp được kiểm tra theo byte và đọc như chữ. Nó không được chạy. .ppt và .doc bị từ chối. URL trả về 401 hoặc 403, hoặc trang thử thách, được mở lại trong trình duyệt. Không nhập mật khẩu. Nếu chữ vẫn không đủ cho độ dài video, bản nháp dừng và không dùng tín dụng.",
+    body: "Website phải là địa chỉ công khai. Bạn có thể tải lên PowerPoint (.pptx) tối đa 50 trang chiếu và 50 MB, PDF tối đa 20 trang và 20 MB, hoặc Word (.docx) tối đa 20 trang và 20 MB. Không nhận file .ppt và .doc cũ. Trang riêng hoặc trang phải đăng nhập sẽ báo lỗi và không dùng tín dụng. Nếu nguồn có quá ít chữ, bản nháp dừng và không dùng tín dụng.",
   },
   music: {
     title: "Nhạc và giọng",
@@ -279,7 +279,7 @@ const vi: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Độ dài video",
-    body: "Với tín dụng $9.90 hoặc $24.90, bộ kết xuất nhắm 60 đến 70 giây kể cả thẻ cuối và từ chối kịch bản quá 70 giây. Kịch bản quá 70 giây cần tín dụng $59.90. Với tín dụng $59.90, bộ kết xuất nhắm 90 đến 120 giây kể cả thẻ cuối và từ chối kịch bản quá 120 giây. Trang giá dùng cùng các khoảng 60–70 giây và 90–120 giây.",
+    body: "Video $9.90 hoặc $24.90 dài 60 đến 70 giây, kể cả thẻ cuối. Kịch bản quá 70 giây cần tín dụng $59.90. Video $59.90 dài 90 đến 120 giây, kể cả thẻ cuối. Kịch bản quá 120 giây là quá dài. Trang giá dùng cùng các khoảng 60–70 giây và 90–120 giây.",
   },
 };
 
@@ -290,11 +290,11 @@ const ar: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "الأرصدة والمسودات",
-    body: "يُحفظ الحساب الجديد برصيد 0. إنشاء الحساب لا يضيف رصيدًا. صياغة النص لا تستخدم رصيدًا. يُستخدم رصيد عند بدء التصيير. رصيد واحد يصيّر فيديو واحدًا. قبل أن يدفع الحساب، الحد هو 5 مسودات في كل 24 ساعة متحركة. بعد أن يملك الحساب أرصدة أو طلبًا مدفوعًا، الحد هو 30 مسودة في كل 24 ساعة. شراء الأرصدة وبدء التصيير يتطلبان بريدًا مؤكدًا. المسودة مسموحة قبل ذلك التأكيد.",
+    body: "يبدأ الحساب الجديد برصيد 0. إنشاء الحساب لا يضيف رصيدًا. صياغة النص لا تستخدم رصيدًا. يُستخدم رصيد عندما تبدأ الفيديو. رصيد واحد يصنع فيديو واحدًا. قبل الدفع، يمكنك عمل 5 مسودات في أي 24 ساعة. بعد أن تملك أرصدة أو طلبًا مدفوعًا، الحد هو 30 مسودة في 24 ساعة. شراء الأرصدة وبدء الفيديو يتطلبان بريدًا مؤكدًا. المسودة مسموحة قبل ذلك التأكيد.",
   },
   regen: {
     title: "إعادة توليد مجانية واحدة",
-    body: "باقتا 24.90 و59.90 دولارًا تشملان إعادة توليد مجانية واحدة لكل مهمة. يسمح الخادم بها فقط عندما يكون الفيديو منتهيًا أو فشل التصيير، ولم تُستخدم الإعادة المجانية، وكان الرصيد المصروف على ذلك التصيير من باقة 24.90 أو 59.90 دولارًا. تُعاد المهمة نفسها إلى قائمة الانتظار. لا يُعاد كتابة النص. ذلك الزر لا يرسل موسيقى أو صوتًا أو خيار ترجمة جديدًا، فتبقى القيم المحفوظة. ثم تُعلَّم الإعادة المجانية كمستخدمة. فيديو 9.90 دولارًا المنتهي لا يحصل على إعادة مجانية. تصيير فيديو 9.90 دولارًا مرة أخرى يصرف رصيدًا واحدًا.",
+    body: "باقتا 24.90 و59.90 دولارًا تشملان إعادة توليد مجانية واحدة لكل فيديو، بعد انتهائه أو إذا فشل. يمكن استخدامها مرة واحدة، وفقط إذا كان الرصيد المستخدم من باقة 24.90 أو 59.90 دولارًا. لا يُعاد كتابة النص. تبقى الموسيقى والصوت والترجمات كما اخترتها. فيديو 9.90 دولارًا المنتهي لا يحصل على إعادة مجانية. صنع فيديو 9.90 دولارًا مرة أخرى يصرف رصيدًا واحدًا.",
   },
   refunds: {
     title: "الاسترداد",
@@ -302,7 +302,7 @@ const ar: Record<PolicyKey, Block> = {
   },
   files: {
     title: "الرفع وعناوين المواقع",
-    body: "مصدر الموقع يجب أن يكون عنوان http أو https عامًا. العناوين التي يعدّها الخادم محظورة تُرفض. الملف المرفوع يجب أن يكون pptx. بحد 50 شريحة و50 ميغابايت، أو pdf. بحد 20 صفحة و20 ميغابايت، أو docx. بحد 20 صفحة و20 ميغابايت. يُفحص الملف من بايتاته ويُقرأ كنص. لا يُنفَّذ. ppt. و doc. مرفوضان. العنوان الذي يجيب 401 أو 403، أو صفحة تحدٍ، يُفتح مرة أخرى في متصفح. لا تُكتب كلمة مرور. إذا بقي النص غير كافٍ لطول الفيديو تتوقف المسودة ولا يُستخدم رصيد.",
+    body: "يجب أن يكون الموقع عنوانًا عامًا. يمكن رفع PowerPoint (.pptx) حتى 50 شريحة و50 ميغابايت، أو PDF حتى 20 صفحة و20 ميغابايت، أو Word (.docx) حتى 20 صفحة و20 ميغابايت. لا تُقبل ملفات .ppt و.doc القديمة. الصفحة الخاصة أو التي تطلب تسجيل الدخول تعرض خطأ ولا تستخدم رصيدًا. إذا كان النص قليلًا جدًا تتوقف المسودة ولا يُستخدم رصيد.",
   },
   music: {
     title: "الموسيقى والأصوات",
@@ -310,7 +310,7 @@ const ar: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "طول الفيديو",
-    body: "مع رصيد 9.90 أو 24.90 دولارًا يستهدف المصيّر 60 إلى 70 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 70 ثانية. النص الأطول من 70 ثانية يحتاج رصيد 59.90 دولارًا. مع رصيد 59.90 دولارًا يستهدف 90 إلى 120 ثانية بما في ذلك بطاقة النهاية ويرفض نصًا أطول من 120 ثانية. صفحة الأسعار تستخدم نفس المدى: 60–70 ثانية و90–120 ثانية.",
+    body: "فيديو 9.90 أو 24.90 دولارًا مدته 60 إلى 70 ثانية بما في ذلك بطاقة النهاية. النص الأطول من 70 ثانية يحتاج رصيد 59.90 دولارًا. فيديو 59.90 دولارًا مدته 90 إلى 120 ثانية بما في ذلك بطاقة النهاية. النص الأطول من 120 ثانية أطول من اللازم. صفحة الأسعار تستخدم نفس المدى: 60–70 ثانية و90–120 ثانية.",
   },
 };
 
@@ -321,11 +321,11 @@ const ru: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "Кредиты и черновики",
-    body: "Новый аккаунт сохраняется с 0 кредитов. Создание аккаунта не добавляет кредит. Черновик сценария кредит не тратит. Кредит списывается, когда начинается рендер. Один кредит делает одно видео. До оплаты аккаунта лимит — 5 черновиков за каждые скользящие 24 часа. Когда у аккаунта есть кредиты или оплаченный заказ, лимит — 30 черновиков за каждые 24 часа. Покупка кредитов и старт рендера требуют подтверждённой почты. Черновик можно сделать до подтверждения.",
+    body: "Новый аккаунт начинается с 0 кредитов. Создание аккаунта не добавляет кредит. Черновик сценария кредит не тратит. Кредит списывается, когда вы начинаете видео. Один кредит делает одно видео. До оплаты можно сделать 5 черновиков за любые 24 часа. Когда есть кредиты или оплаченный заказ, лимит — 30 черновиков за 24 часа. Покупка кредитов и старт видео требуют подтверждённой почты. Черновик можно сделать до подтверждения.",
   },
   regen: {
     title: "Одна бесплатная пересборка",
-    body: "Пакеты за $24.90 и $59.90 включают одну бесплатную пересборку на задачу. Сервер разрешает её, только если видео готово или рендер не удался, бесплатная пересборка ещё не использована и кредит за тот рендер был кредитом за $24.90 или $59.90. Та же задача снова ставится в очередь. Сценарий не переписывается. Эта кнопка не отправляет новый трек, голос или выбор субтитров, поэтому остаются уже сохранённые значения. Затем бесплатная пересборка помечается использованной. Готовое видео за $9.90 бесплатной пересборки не получает. Повторный рендер видео за $9.90 тратит один кредит.",
+    body: "Пакеты за $24.90 и $59.90 включают одну бесплатную пересборку на видео, после того как оно готово или если оно не получилось. Её можно использовать один раз, и только если это видео потратило кредит за $24.90 или $59.90. Сценарий не переписывается. Музыка, голос и субтитры остаются такими, как вы выбрали. Готовое видео за $9.90 бесплатной пересборки не получает. Сделать видео за $9.90 ещё раз тратит один кредит.",
   },
   refunds: {
     title: "Возвраты",
@@ -333,7 +333,7 @@ const ru: Record<PolicyKey, Block> = {
   },
   files: {
     title: "Загрузки и адреса сайтов",
-    body: "Источник-сайт должен быть публичным адресом http или https. Адреса, которые сервер считает заблокированными, отклоняются. Загрузка должна быть .pptx не более 50 слайдов и 50 МБ, .pdf не более 20 страниц и 20 МБ или .docx не более 20 страниц и 20 МБ. Файл проверяется по байтам и читается как текст. Он не выполняется. .ppt и .doc отклоняются. Адрес с ответом 401 или 403 либо страница проверки открывается ещё раз в браузере. Пароль не вводится. Если текста всё ещё мало для длины видео, черновик останавливается и кредит не тратится.",
+    body: "Сайт должен быть публичным адресом. Можно загрузить PowerPoint (.pptx) до 50 слайдов и 50 МБ, PDF до 20 страниц и 20 МБ или Word (.docx) до 20 страниц и 20 МБ. Старые файлы .ppt и .doc не принимаются. Закрытая страница или страница со входом показывает ошибку и не тратит кредит. Если текста слишком мало, черновик останавливается и кредит не тратится.",
   },
   music: {
     title: "Музыка и голоса",
@@ -341,7 +341,7 @@ const ru: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Длина видео",
-    body: "Для кредита $9.90 или $24.90 рендерер целится в 60–70 секунд вместе с конечной карточкой и отклоняет сценарий длиннее 70 секунд. Сценарий длиннее 70 секунд требует кредит $59.90. Для кредита $59.90 цель — 90–120 секунд вместе с конечной карточкой, сценарий длиннее 120 секунд отклоняется. Страница цен использует те же диапазоны: 60–70 и 90–120 секунд.",
+    body: "Видео за $9.90 или $24.90 длится 60–70 секунд вместе с конечной карточкой. Сценарий длиннее 70 секунд требует кредит $59.90. Видео за $59.90 длится 90–120 секунд вместе с конечной карточкой. Сценарий длиннее 120 секунд слишком длинный. Страница цен использует те же диапазоны: 60–70 и 90–120 секунд.",
   },
 };
 
@@ -352,11 +352,11 @@ const sv: Record<PolicyKey, Block> = {
   },
   credits: {
     title: "Krediter och utkast",
-    body: "Ett nytt konto sparas med 0 krediter. Att skapa ett konto lägger inte till en kredit. Att skriva ett manus använder ingen kredit. En kredit används när en rendering startar. En kredit renderar en video. Innan kontot har betalat är gränsen 5 utkast under varje rullande 24 timmar. När kontot har krediter eller en betald order är gränsen 30 utkast under varje 24 timmar. Att köpa krediter och starta en rendering kräver en bekräftad e-post. Utkast är tillåtet före den bekräftelsen.",
+    body: "Ett nytt konto börjar med 0 krediter. Att skapa ett konto lägger inte till en kredit. Att skriva ett manusutkast använder ingen kredit. En kredit används när du startar videon. En kredit gör en video. Innan du har betalat kan du göra 5 utkast under valfria 24 timmar. När kontot har krediter eller en betald beställning är gränsen 30 utkast under 24 timmar. Att köpa krediter och starta en video kräver en bekräftad e-postadress. Du kan skriva utkast innan adressen är bekräftad.",
   },
   regen: {
     title: "En gratis omgenerering",
-    body: "Paketen för $24.90 och $59.90 innehåller en gratis omgenerering per jobb. Servern tillåter den bara när videon är klar eller renderingen misslyckades, den gratis omgenereringen inte har använts och krediten som spenderades på den renderingen var en $24.90- eller $59.90-kredit. Samma jobb köas igen. Manuset skrivs inte om. Knappen skickar inte nytt musikspår, ny röst eller nytt textval, så de värden som redan sparats står kvar. Sedan markeras den gratis omgenereringen som använd. En färdig $9.90-video får ingen gratis omgenerering. Att rendera en $9.90-video igen spenderar en kredit.",
+    body: "Paketen för $24.90 och $59.90 innehåller en gratis omgenerering per video, efter att den är klar eller om den misslyckas. Du kan använda den en gång, och bara om den videon använde en kredit för $24.90 eller $59.90. Manuset skrivs inte om. Musik, röst och undertexter stannar som du redan valt. En färdig $9.90-video får ingen gratis omgenerering. Att göra en $9.90-video igen spenderar en kredit.",
   },
   refunds: {
     title: "Återbetalningar",
@@ -364,7 +364,7 @@ const sv: Record<PolicyKey, Block> = {
   },
   files: {
     title: "Uppladdningar och webbadresser",
-    body: "En webbkälla måste vara en offentlig http- eller https-adress. Adresser som servern behandlar som blockerade avvisas. En uppladdning måste vara en .pptx med högst 50 bilder och 50 MB, en .pdf med högst 20 sidor och 20 MB, eller en .docx med högst 20 sidor och 20 MB. Filen kontrolleras på sina byte och läses som text. Den körs inte. .ppt och .doc avvisas. En adress som svarar 401 eller 403, eller en utmaningssida, öppnas igen i en webbläsare. Inget lösenord skrivs. Om det fortfarande finns för lite text för videons längd stoppas utkastet och ingen kredit används.",
+    body: "Webbplatsen måste vara en offentlig adress. Du kan ladda upp en PowerPoint (.pptx) med högst 50 bilder och 50 MB, en PDF med högst 20 sidor och 20 MB, eller en Word-fil (.docx) med högst 20 sidor och 20 MB. Äldre .ppt- och .doc-filer tas inte emot. En privat sida eller en sida som kräver inloggning visar ett fel och använder ingen kredit. Om källan har för lite text stoppas utkastet och ingen kredit används.",
   },
   music: {
     title: "Musik och röster",
@@ -372,7 +372,7 @@ const sv: Record<PolicyKey, Block> = {
   },
   duration: {
     title: "Videons längd",
-    body: "För en kredit på $9.90 eller $24.90 siktar renderaren på 60 till 70 sekunder inklusive slutkortet och avvisar ett manus över 70 sekunder. Ett manus över 70 sekunder behöver en kredit på $59.90. För en kredit på $59.90 siktar renderaren på 90 till 120 sekunder inklusive slutkortet och avvisar ett manus över 120 sekunder. Prissidan använder samma intervall, 60–70 och 90–120 sekunder.",
+    body: "En video för $9.90 eller $24.90 är 60 till 70 sekunder inklusive slutkortet. Ett manus över 70 sekunder behöver en kredit på $59.90. En video för $59.90 är 90 till 120 sekunder inklusive slutkortet. Ett manus över 120 sekunder är för långt. Prissidan använder samma intervall, 60–70 och 90–120 sekunder.",
   },
 };
 
