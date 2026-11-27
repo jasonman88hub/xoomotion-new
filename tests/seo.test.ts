@@ -189,6 +189,13 @@ test("llms files state the product, prices, and languages without a personal nam
     }
     assert.match(full, /Who operates XOOMOTION/);
     assert.match(brief, /\/llms-full\.txt/);
+    assert.match(brief, /60–70/);
+    assert.match(brief, /90–120/);
+    assert.match(brief, /Word file \(\.docx\)/);
+    assert.match(brief, /one aspect ratio/i);
+    assert.doesNotMatch(brief, /customer edits narration/i);
+    assert.doesNotMatch(brief, /at most 60/);
+    assert.doesNotMatch(brief, /twitter\.com/);
     assert.match(brief, new RegExp(`${ORIGIN}/ja`));
     assert.match(brief, new RegExp(`${ORIGIN}/th/faq`));
   } finally {
@@ -277,7 +284,8 @@ function assertJsonLd(locale: Locale, page: PublicPage) {
   assert.equal(parent.url, "https://www.xoocity.com");
   const logo = organization.logo as { url?: string };
   assert.equal(logo.url, `${ORIGIN}/brand/logo.png`);
-  assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length > 0);
+  assert.deepEqual(organization.sameAs, ["https://www.xoocity.com"]);
+  assert.doesNotMatch(serialized, /twitter\.com|facebook\.com|instagram\.com|linkedin\.com|youtube\.com|x\.com/i);
   assert.equal("email" in organization, false);
   assert.equal("founder" in organization, false);
   const offerPrices = new Set<string>();

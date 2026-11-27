@@ -3,16 +3,45 @@ import { isShowcaseMode } from "@/lib/env";
 import { isLocale, LOCALE_COOKIE, pickLocale } from "@/lib/locales";
 import { showcaseBlocksApi } from "@/lib/showcase-api";
 
+/** First path segments that exist under /[locale]. /admin, /api, and assets stay put. */
+const LOCALE_ROUTE_ROOTS = new Set([
+  "account",
+  "checkout",
+  "dashboard",
+  "faq",
+  "forgot",
+  "how",
+  "login",
+  "magic",
+  "preview",
+  "pricing",
+  "privacy",
+  "reset",
+  "signup",
+  "start",
+  "terms",
+]);
+
+function preferredLocale(request: NextRequest) {
+  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+  return saved && isLocale(saved) ? saved : pickLocale(request.headers.get("accept-language"));
+}
+
+function redirectToLocale(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  const { pathname } = url;
+  url.pathname = pathname === "/" ? `/${preferredLocale(request)}` : `/${preferredLocale(request)}${pathname}`;
+  return NextResponse.redirect(url);
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (showcaseBlocksApi(pathname, isShowcaseMode())) {
     return NextResponse.json({ error: "coming_soon" }, { status: 503 });
   }
-  if (pathname === "/") {
-    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-    const locale = saved && isLocale(saved) ? saved : pickLocale(request.headers.get("accept-language"));
-    return NextResponse.redirect(new URL(`/${locale}`, request.url));
-  }
+  if (pathname === "/") return redirectToLocale(request);
+  const root = pathname.split("/").filter(Boolean)[0] ?? "";
+  if (LOCALE_ROUTE_ROOTS.has(root)) return redirectToLocale(request);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
   const segment = pathname.split("/")[1] ?? "";

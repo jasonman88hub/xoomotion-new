@@ -10,14 +10,12 @@ export const PARENT_URL = "https://www.xoocity.com";
 export const XOOCITY_URL = PARENT_URL;
 export const LOGO_PATH = "/brand/logo.png";
 export const OG_IMAGE_PATH = "/brand/og.png";
-/** Public profiles of the operating company. XOOMOTION does not publish separate accounts. */
-export const SAME_AS = [
-  "https://www.xoocity.com",
-  "https://www.linkedin.com/company/xoocity",
-  "https://twitter.com/xoocity",
-  "https://www.facebook.com/xoocity",
-  "https://www.instagram.com/xoocity",
-] as const;
+/**
+ * Identity URL only. Social profiles stay out of sameAs until XOOMOTION has
+ * official accounts. twitter.com/xoocity is suspended, and unrelated
+ * @XOOMotion profiles are not this product.
+ */
+export const SAME_AS = ["https://www.xoocity.com"] as const;
 
 export function siteUrlFrom(env: {
   SITE_URL?: string;

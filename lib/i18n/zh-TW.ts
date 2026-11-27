@@ -28,12 +28,12 @@ export const zhTW: Dictionary = {
     eyebrow: "XOOCITY 成員",
     title: "給企業的多語言 AI解說影片。",
     subtitle:
-      "貼上網站或網址，或上傳簡報。XOOMOTION 撰寫腳本、錄製 AI 配音並完成動畫。下一步再選成片語言。",
+      "貼上網站網址，或上傳 PowerPoint、PDF 或 Word。XOOMOTION 撰寫腳本、錄製 AI 配音並完成動畫。下一步再選成片語言。",
     urlLabel: "網站網址",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "用這個網址起草",
-    uploadCta: "上傳 PPT 或 PDF",
-    note: "{pack1} 起 · 渲染前可改腳本 · 附 SRT 字幕",
+    uploadCta: "上傳 PowerPoint、PDF 或 Word",
+    note: "{pack1} 起 · 確認音樂和人聲 · 附 SRT 字幕",
   },
   how: {
     eyebrow: "如何運作",
@@ -41,15 +41,15 @@ export const zhTW: Dictionary = {
     steps: [
       {
         title: "提供網站或簡報",
-        body: "貼一個公開網址，或上傳 PPT、PPTX、PDF。我們讀取標題、小標題和投影片，畫面仍是你的產品。",
+        body: "貼一個公開網站網址，或上傳 PowerPoint（.pptx）、PDF 或 Word（.docx）。我們讀取標題、小標題和頁面，畫面仍是你的產品。不接受舊的 .ppt 和 .doc。",
       },
       {
-        title: "改腳本",
-        body: "AI 按場景起草旁白、字幕，以及要突出的位置。花掉額度之前，每一句都能改。",
+        title: "確認音樂和人聲",
+        body: "試聽音樂和人聲，勾選要搭配的一組。字幕文字預設打開，可以關掉。SRT 字幕檔仍會附上。不能改腳本或旁白。",
       },
       {
         title: "渲染 AI 配音成片",
-        body: "我們截取真實頁面、配音，加上字幕、推近和 SRT。$9.90 只出你選的一種畫幅，最長 60 秒，片尾寫著 Made with XOOMOTION。$24.90 和 $59.90 同時給出 16:9 和 9:16，沒有浮水印。$59.90 最長 90 秒。",
+        body: "我們截取真實頁面、配音，加上字幕、推近和 SRT。$9.90 只出你選的一種畫幅，為 60–70 秒，片尾寫著 Made with XOOMOTION。$24.90 和 $59.90 同時給出 16:9 和 9:16，沒有浮水印。$59.90 為 90–120 秒。",
       },
     ],
   },
@@ -57,13 +57,13 @@ export const zhTW: Dictionary = {
     { value: "16:9 + 9:16", label: "$24.90 和 $59.90 同時交付" },
     { value: "12", label: "種配音語言" },
     { value: "{pack1}", label: "做出第一支" },
-    { value: "你", label: "先改完腳本再渲染" },
+    { value: "你", label: "勾選音樂和人聲" },
   ],
   flow: {
     url: "網址",
     script: "腳本",
     video: "成片",
-    caption: "貼上連結。改完旁白。按額度包出片。",
+    caption: "貼上連結。確認音樂和人聲。按額度包出片。",
   },
   demo: {
     eyebrow: "示範",
@@ -85,7 +85,7 @@ export const zhTW: Dictionary = {
       },
       {
         title: "也接受簡報",
-        body: "來源是檔案時，PPT、PPTX 和 PDF 的每一頁都會變成畫面。",
+        body: "來源是檔案時，PowerPoint（.pptx）、PDF 和 Word（.docx）的每一頁都會變成畫面。",
       },
       {
         title: "多語言AI影片",
@@ -93,7 +93,7 @@ export const zhTW: Dictionary = {
       },
       {
         title: "兩種畫幅",
-        body: "每支影片都包含 1920×1080 和 1080×1920，各自取景，而不是事後裁一刀。",
+        body: "$9.90 只出你選的一種畫幅。$24.90 和 $59.90 同時給出 1920×1080 和 1080×1920，各自取景。",
       },
       {
         title: "AI 配音",
@@ -111,10 +111,10 @@ export const zhTW: Dictionary = {
   },
   studio: {
     sectionTitle: "三種方式開始一支影片",
-    sectionIntro: "可以是網站、PowerPoint，或 Word / PDF。購買之前你可以改腳本。",
+    sectionIntro: "可以是網站、PowerPoint，或 Word / PDF。購買前確認音樂和人聲。",
     guideLink: "說明 / 指南",
     guideTitle: "怎樣做出一支好影片",
-    guideIntro: "每種來源的簡短說明。一支額度是一支影片。時長和畫幅跟額度包走。渲染前可以改腳本。",
+    guideIntro: "每種來源的簡短說明。一支額度是一支影片。時長和畫幅跟額度包走。渲染前確認音樂和人聲。不能改腳本或旁白。",
     sample: "下載範例檔",
     estimate: "大約 {seconds} 秒 · 購買前 {credits} 支額度",
     continueStyle: "繼續選擇風格",
@@ -139,7 +139,7 @@ export const zhTW: Dictionary = {
     steps: ["來源", "腳本和場景", "風格", "預覽並購買", "渲染並下載"],
     tabs: { website: "網站", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
-      website: "公開的 http 或 https 頁面。一種語言，最長 60 秒。",
+      website: "公開的 http 或 https 頁面。一種語言。",
       ppt: "PPTX，最多 50 頁、50 MB。把旁白寫在演講者備註裡。",
       doc: "DOCX，最多 20 頁、20 MB。用標題劃分場景。",
     },
@@ -152,7 +152,7 @@ export const zhTW: Dictionary = {
       website: {
         title: "網站轉影片",
         value: "把一個正在使用的頁面變成有旁白的解說。",
-        steps: ["貼上網址", "修改場景", "按額度包出畫幅"],
+        steps: ["貼上網址", "確認音樂和人聲", "按額度包出畫幅"],
         example: "例如：一支 50 秒的產品頁導覽。",
         cta: "從網站開始",
       },
@@ -166,7 +166,7 @@ export const zhTW: Dictionary = {
       doc: {
         title: "Word 轉影片",
         value: "文件裡的標題會變成影片的場景。",
-        steps: ["上傳 DOCX", "修改旁白", "聽起來對了再渲染"],
+        steps: ["上傳 DOCX", "確認音樂和人聲", "聽起來對了再渲染"],
         example: "例如：一頁簡報變成一支短片。",
         cta: "從文件開始",
       },
@@ -235,18 +235,18 @@ export const zhTW: Dictionary = {
     videos: "{count} 支影片",
     videoOne: "1 支影片",
     oneLanguage: "每支影片一種語言",
-    bothFormats: "每支影片都含 16:9 和 9:16",
+    bothFormats: "$24.90 和 $59.90 同時含 16:9 和 9:16",
     endCard: "片尾含網址和聯絡方式",
     includes: {
       pack1: "專業風格，英語或簡體中文，男女聲，2 首背景音樂",
       pack3: "3 種旁白風格",
-      pack6: "8 支影片，90 秒，3 種風格，6 首背景音樂，4 種聲音可試聽，全部 12 種語言",
+      pack6: "8 支影片，90–120 秒，3 種風格，6 首背景音樂，4 種聲音可試聽，全部 12 種語言",
     },
     names: { pack1: "1 支影片", pack3: "3 支影片", pack6: "8 支影片" },
     blurbs: {
       pack1: "需要的時候，做一支解說。",
       pack3: "夠一次發布，再加兩支後續。",
-      pack6: "六支影片，每支最長 90 秒，含全部語言。",
+      pack6: "六支影片，每支為 90–120 秒，含全部語言。",
     },
   },
   faq: {
@@ -267,7 +267,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "腳本可以改嗎？",
-        a: "可以。草稿按場景分開。改旁白或字幕，再開始製作。額度在你開始時扣除，起草時不扣。成片含片尾不超過 60 秒。",
+        a: "可以。確認這一步列出額度包含的音樂和人聲，每條都能試聽。勾選要搭配的一組，字幕文字預設打開。SRT 仍會附上。不能改腳本或旁白。額度在生成時扣除，起草時不扣。$9.90 和 $24.90 含片尾 60–70 秒。$59.90 含片尾 90–120 秒。",
       },
       {
         q: "片尾上有什麼？",
@@ -279,7 +279,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "可以上傳哪些檔案？",
-        a: "PPT、PPTX 和 PDF。特別大的檔案可能無法上傳。上傳成功後，我們就用這份簡報。",
+        a: "公開網站網址、PowerPoint（.pptx）、PDF 或 Word（.docx）。不接受舊的 .ppt 和 .doc。特別大的檔案可能無法上傳。",
       },
       {
         q: "渲染要多久？",
@@ -287,7 +287,7 @@ export const zhTW: Dictionary = {
       },
       {
         q: "怎麼付款？",
-        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。8 支 {pack6}，大約每支 {each6}。每支最長 60 秒，含 16:9 和 9:16。",
+        a: "一次性付款，美元計價，沒有訂閱。1 支 {pack1}。3 支 {pack3}，大約每支 {each3}。8 支 {pack6}，大約每支 {each6}。$9.90 和 $24.90 每支 60–70 秒，$59.90 每支 90–120 秒。$9.90 一種畫幅。$24.90 和 $59.90 含 16:9 和 9:16。",
       },
       {
         q: "旁白風格怎麼算？",
@@ -318,9 +318,9 @@ export const zhTW: Dictionary = {
     termsTitle: "服務條款",
     privacyTitle: "隱私政策",
     terms: [
-      "XOOMOTION 把公開的網站網址，或 PPT、PPTX、PDF 簡報，做成有旁白的解說影片。每支最長 60 秒，並同時提供橫式 16:9 與直式 9:16。",
+      "XOOMOTION 把公開網站網址、PowerPoint（.pptx）、PDF 或 Word（.docx）做成有旁白的解說影片。不接受舊的 .ppt 和 .doc。$9.90 和 $24.90 為 60–70 秒，$59.90 為 90–120 秒。$9.90 一種畫幅，$24.90 和 $59.90 含 16:9 和 9:16。",
       "額度是一次性購買，以美元計價，沒有訂閱。開始渲染時才會使用一支額度。起草腳本不使用額度。",
-      "渲染前你可以檢視並修改腳本。你要為提交的網頁或檔案負責，並確保你有權把這些內容做成影片。",
+      "渲染前你確認音樂、人聲和字幕。不能改腳本或旁白。你要為提交的網頁或檔案負責，並確保你有權把這些內容做成影片。",
       "價格以定價區顯示的金額為準。付款由 Stripe 處理。",
     ],
     privacy: [
@@ -332,9 +332,9 @@ export const zhTW: Dictionary = {
   },
   pages: {
     homeCrumb: "首頁",
-    how: { title: "如何製作 AI解說影片", description: "三步完成多語言解說：提供網站或簡報，修改腳本，再渲染有 AI 配音的 16:9 與 9:16 成片。", ogTitle: "用網址或簡報製作 AI解說影片", crumb: "如何運作", intro: "這是網站轉影片的流程。你先改腳本，再花一支額度，得到兩種畫幅，最長 60 秒。" },
-    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，8 支 $59.90。每支含 16:9 和 9:16。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "$9.90 起 · 一次付清 · 附 SRT 字幕" },
-    faq: { title: "常見問題：多語言AI影片", description: "關於 XOOMOTION 的語言、腳本修改、網站截取、上傳、渲染時間和額度包價格。", ogTitle: "多語言 AI 影片工具的常見問題", crumb: "常見問題", intro: "購買額度包之前，先看這幾件實事。" },
+    how: { title: "如何製作 AI解說影片", description: "三步完成解說：提供網站網址、PowerPoint、PDF 或 Word，確認音樂和人聲，再渲染。$9.90 和 $24.90 為 60–70 秒，$59.90 為 90–120 秒。", ogTitle: "用網址或簡報製作 AI解說影片", crumb: "如何運作", intro: "這是網站轉影片的流程。先確認音樂和人聲。一支額度出一支影片。$9.90 一種畫幅、60–70 秒。$24.90 和 $59.90 含兩種畫幅。$59.90 為 90–120 秒。" },
+    pricing: { title: "AI影片生成價格", description: "XOOMOTION 一次性額度包：1 支 $9.90，3 支 $24.90，8 支 $59.90。$9.90 一種畫幅。$24.90 和 $59.90 含 16:9 和 9:16。$9.90 和 $24.90 為 60–70 秒，$59.90 為 90–120 秒。", ogTitle: "額度包 $9.90 起，沒有訂閱", crumb: "價格", intro: "$9.90 起 · 一次付清 · 附 SRT 字幕" },
+    faq: { title: "常見問題：多語言AI影片", description: "關於 XOOMOTION 的語言、音樂、人聲、字幕、網站截取、上傳、渲染時間和額度包價格。", ogTitle: "多語言 AI 影片工具的常見問題", crumb: "常見問題", intro: "購買額度包之前，先看這幾件實事。" },
   },
   auth: {
     loginTitle: "登入",
@@ -426,9 +426,9 @@ export const zhTW: Dictionary = {
   },
   start: {
     title: "開始一支影片",
-    intro: "我們根據頁面或簡報起草腳本。渲染之前，每一句都可以改。",
+    intro: "我們根據頁面或簡報起草腳本。渲染前確認音樂、人聲和字幕。不能改腳本或旁白。",
     urlLabel: "網站網址",
-    fileLabel: "PPT、PPTX 或 PDF",
+    fileLabel: "PowerPoint（.pptx）、PDF 或 Word（.docx）",
     languages: "影片語言",
     languageHint: "這是成片的語言，跟網站介面語言無關。每支影片一種語言。$9.90 和 $24.90 含片尾 60–70 秒。$59.90 含片尾 90–120 秒。",
     videoLanguageNames: {
@@ -448,9 +448,9 @@ export const zhTW: Dictionary = {
     submit: "起草腳本",
     needAccount: "請先註冊或登入。你填的網址會留在這一頁。",
     errorUrl: "這個網址讀不了。請用公開的 http 或 https 連結。",
-    errorFile: "這個檔案讀不了。請上傳 PPT、PPTX 或 PDF。",
+    errorFile: "這個檔案讀不了。請上傳 PowerPoint（.pptx）、PDF 或 Word（.docx）。",
     errorSize: "檔案太大，無法上傳。",
-    errorType: "請上傳 PPT、PPTX 或 PDF。",
+    errorType: "請上傳 PowerPoint（.pptx）、PDF 或 Word（.docx）。",
     errorGeneric: "草稿沒能開始。請稍後再試。",
   },
   job: {
@@ -473,8 +473,8 @@ export const zhTW: Dictionary = {
     back: "影片",
     provider: "起草方式",
     noCredits: "這個帳戶沒有剩餘支數。購買額度包後再回來渲染。",
-    duration: "預計時長 {seconds} 秒，上限 60 秒",
-    tooLong: "這份腳本大約 {seconds} 秒。請縮短旁白，讓成片含片尾不超過 60 秒。",
+    duration: "預計時長 {seconds} 秒，含片尾",
+    tooLong: "這份腳本大約 {seconds} 秒。這份草稿超過額度包上限。$9.90 和 $24.90 為 60–70 秒，$59.90 為 90–120 秒，均含片尾。不能改旁白。",
   },
   checkout: {
     successTitle: "已收到付款",

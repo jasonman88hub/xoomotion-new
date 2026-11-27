@@ -33,8 +33,8 @@ export const vi: Dictionary = {
     urlLabel: "URL website",
     urlPlaceholder: "https://yourproduct.com",
     urlCta: "Soạn từ URL này",
-    uploadCta: "Tải PPT hoặc PDF",
-    note: "Từ {pack1} · sửa kịch bản trước · kèm SRT",
+    uploadCta: "Tải PowerPoint, PDF hoặc Word",
+    note: "Từ {pack1} · xác nhận nhạc và giọng · kèm SRT",
   },
   how: {
     eyebrow: "Cách làm",
@@ -42,15 +42,15 @@ export const vi: Dictionary = {
     steps: [
       {
         title: "Đưa nguồn",
-        body: "Dán URL công khai hoặc tải PPT, PPTX, PDF. Chúng tôi đọc tiêu đề, đề mục và slide — không lấy kho footage có sẵn.",
+        body: "Dán URL website công khai hoặc tải PowerPoint (.pptx), PDF hoặc Word (.docx). Không nhận .ppt và .doc cũ. Chúng tôi đọc tiêu đề, đề mục và trang.",
       },
       {
-        title: "Sửa kịch bản",
-        body: "Bản nháp đến từng cảnh: lời dẫn, chữ trên màn hình, và chỗ cần nhấn. Sửa bất kỳ dòng nào trước khi dùng credit.",
+        title: "Xác nhận nhạc và giọng",
+        body: "Nghe một bản nhạc và một giọng, chọn cặp, và để chữ trên màn hình trừ khi bạn tắt. File SRT luôn có. Không nhạc, giọng và phụ đề hay lời dẫn.",
       },
       {
         title: "Xuất video lồng tiếng AI",
-        body: "Chúng tôi chụp trang thật, đọc kịch bản và thêm phụ đề, zoom cùng file SRT. $9.90 giao khung bạn chọn, tối đa 60 giây, với thẻ Made with XOOMOTION. $24.90 và $59.90 giao 16:9 và 9:16, không watermark. $59.90 tới 90 giây.",
+        body: "Chúng tôi chụp trang thật, đọc kịch bản và thêm phụ đề, zoom cùng file SRT. $9.90 giao khung bạn chọn, 60–70 giây, với thẻ Made with XOOMOTION. $24.90 và $59.90 giao 16:9 và 9:16, không watermark. $59.90 tới 90–120 giây.",
       },
     ],
   },
@@ -64,7 +64,7 @@ export const vi: Dictionary = {
     url: "URL",
     script: "Kịch bản",
     video: "Video",
-    caption: "Dán liên kết. Sửa kịch bản. Xuất theo gói của bạn.",
+    caption: "Dán liên kết. Xác nhận nhạc và giọng. Xuất theo gói của bạn.",
   },
   demo: {
     eyebrow: "Mẫu",
@@ -81,7 +81,7 @@ export const vi: Dictionary = {
     title: "Trình tạo video AI cho video demo sản phẩm và video thuyết minh SaaS.",
     items: [
       { title: "Website thành video", body: "Chúng tôi mở URL và chụp đúng phần kịch bản chỉ tới. Đây là video thuyết minh cho SME đã có website hoặc slide." },
-      { title: "Slide cũng được", body: "Khi nguồn là file, từng trang PPT, PPTX và PDF thành khung hình." },
+      { title: "Slide cũng được", body: "Khi nguồn là file, từng trang PowerPoint (.pptx), PDF và Word (.docx) thành khung hình." },
       { title: "Video AI đa ngôn ngữ", body: "Chọn ngôn ngữ video trên từng job. Không đi theo ngôn ngữ của trang này. Mỗi video một ngôn ngữ." },
       { title: "Cả hai tỷ lệ", body: "Mỗi video có 1920×1080 và 1080×1920, dựng khung riêng chứ không cắt tạm sau đó." },
       { title: "Phụ đề, nhấn, zoom", body: "Mỗi cảnh có thể gọi một đề mục, giữ phụ đề, và zoom chậm vào." },
@@ -97,7 +97,7 @@ export const vi: Dictionary = {
     sectionIntro: "Bring a website, a PowerPoint, or a Word or PDF document.",
     guideLink: "Help / Guide",
     guideTitle: "How to get a good video",
-    guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn sửa kịch bản trước.",
+    guideIntro: "Câu trả lời ngắn cho từng nguồn. Một credit là một video. Độ dài và khung hình theo gói. Bạn xác nhận nhạc và giọng trước. Bạn không nhạc, giọng và phụ đề.",
     sample: "Download a sample",
     estimate: "About {seconds}s · {credits} credit before you buy",
     continueStyle: "Continue to style",
@@ -117,12 +117,12 @@ export const vi: Dictionary = {
     thinBody: "Video {need} giây cần nhiều ý để nói hơn. Nếu mỗi ý chỉ nói một lần, nguồn này chỉ đủ khoảng {have} giây. Không được lặp lại hoặc bịa thêm.",
     thinAsk: "Thêm ghi chú người nói, thêm trang hoặc slide, tài liệu dài hơn, hoặc URL website, rồi gửi lại. Chưa dùng credit.",
     tourTitle: "First video",
-    tourBody: "Pick a source, edit the scenes, choose a style, then render. You can draft before you buy.",
+    tourBody: "Pick a source, confirm the music and voice, then render. You can draft before you buy.",
     tourDismiss: "Got it",
     steps: ["Source", "Script & scenes", "Style", "Preview & purchase", "Render & download"],
     tabs: { website: "Website", ppt: "PowerPoint/PDF", doc: "Word" },
     limits: {
-      website: "A public http or https page. One language, up to 60 seconds.",
+      website: "A public http or https page. One language.",
       ppt: "PPTX up to 50 slides and 50 MB. Put the narration in speaker notes.",
       doc: "DOCX up to 20 pages and 20 MB. Use headings for each scene.",
     },
@@ -179,7 +179,7 @@ export const vi: Dictionary = {
     bestValue: "Đủ mọi tính năng",
     checklist: {
       pack1: [
-        "1 video, tối đa 60 giây",
+        "1 video, 60–70 giây",
         "1 phong cách: Chuyên nghiệp",
         "2 bản nhạc nền",
         "2 giọng: nam hoặc nữ",
@@ -189,7 +189,7 @@ export const vi: Dictionary = {
         "SRT subtitle file with every video",
         "End card: Made with XOOMOTION",],
       pack3: [
-        "3 video, tối đa 60 giây mỗi video (~$8.30/video)",
+        "3 video, 60–70 giây mỗi video (~$8.30/video)",
         "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
         "4 bản nhạc nền",
         "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
@@ -200,7 +200,7 @@ export const vi: Dictionary = {
         "One free re-generate, no credit",
         "No XOOMOTION end card",],
       pack6: [
-        "8 video, tối đa 90 giây mỗi video (~$7.49/video)",
+        "8 video, 90–120 giây mỗi video (~$7.49/video)",
         "3 phong cách: Chuyên nghiệp, Thân thiện, Kể chuyện",
         "6 bản nhạc nền",
         "4 giọng: nam trẻ, nữ trẻ, nam trầm, nữ trưởng thành, có mẫu trước khi làm",
@@ -218,14 +218,14 @@ export const vi: Dictionary = {
     videos: "{count} video",
     videoOne: "1 video",
     oneLanguage: "Một ngôn ngữ mỗi video",
-    bothFormats: "16:9 và 9:16 trên mọi video",
+    bothFormats: "16:9 và 9:16 ở gói $24.90 và $59.90",
     endCard: "Thẻ kết có URL và liên hệ",
     includes: { pack1: "Chuyên nghiệp, Anh hoặc Trung giản thể, giọng nam nữ, Tech", pack3: "3 cách kể", pack6: "3 cách kể + 3 nhạc nền" },
     names: { pack1: "1 video", pack3: "3 video", pack6: "8 video" },
     blurbs: {
       pack1: "Một video thuyết minh, khi bạn cần.",
       pack3: "Đủ cho buổi ra mắt và hai video theo sau.",
-      pack6: "8 video, tối đa 90 giây, đủ 12 ngôn ngữ.",
+      pack6: "8 video, 90–120 giây, đủ 12 ngôn ngữ.",
     },
   },
   faq: {
@@ -245,22 +245,22 @@ export const vi: Dictionary = {
         a: "Có. Chúng tôi mở URL, cuộn tới đề mục của từng cảnh rồi chụp. Slide hiện từng trang. Hình là sản phẩm của bạn, không phải footage kho.",
       },
       {
-        q: "Tôi sửa kịch bản được không?",
-        a: "Được. Bản nháp theo từng cảnh. Sửa lời dẫn hoặc phụ đề rồi mới bắt đầu video. Credit bị trừ khi bạn bắt đầu, không phải lúc tạo nháp. Video hoàn chỉnh, gồm thẻ kết, phải trong 60 giây.",
+        q: "Tôi nghe nhạc và giọng được không?",
+        a: "Được. Ở bước xác nhận bạn nghe một đoạn, chọn cặp và chọn có đốt chữ lên hình không. SRT vẫn kèm theo. Không nhạc, giọng và phụ đề hay lời dẫn. Credit trừ khi tạo, không phải lúc nháp. Video $9.90 và $24.90 dài 60–70 giây kể cả thẻ kết. Video $59.90 dài 90–120 giây.",
       },
       { q: "Thẻ kết có gì?", a: "Một dòng tiêu đề, URL, một dòng liên hệ, và chữ XOOMOTION." },
       {
         q: "Hai tỷ lệ khung hình hoạt động thế nào?",
         a: "Mỗi cảnh được dựng hai lần: một cho 16:9 và một cho 9:16. Cả hai file nằm ở trang tải khi video xong.",
       },
-      { q: "Tải lên được file nào?", a: "PPT, PPTX và PDF. File quá lớn có thể không lên được. File được nhận chính là bộ slide chúng tôi dùng." },
+      { q: "Tải lên được file nào?", a: "URL website công khai, PowerPoint (.pptx), PDF hoặc Word (.docx). Không nhận .ppt và .doc cũ. File quá lớn có thể không lên được." },
       {
         q: "Xuất video mất bao lâu?",
         a: "Một video ngắn thường vài phút. Việc chạy nền, bạn có thể rời đi và quay lại khi file sẵn sàng.",
       },
       {
         q: "Thanh toán ra sao?",
-        a: "Trả một lần, bằng USD. Không có thuê bao. 1 video là {pack1}. 3 video là {pack3}, khoảng {each3} mỗi video. 8 video là {pack6}, khoảng {each6} mỗi video. Mỗi video tối đa 60 giây và có cả 16:9 lẫn 9:16.",
+        a: "Trả một lần, bằng USD. Không có thuê bao. 1 video là {pack1}. 3 video là {pack3}, khoảng {each3} mỗi video. 8 video là {pack6}, khoảng {each6} mỗi video. Video $9.90 và $24.90 dài 60–70 giây. Video $59.90 dài 90–120 giây. $9.90 là một khung. $24.90 và $59.90 có cả 16:9 và 9:16.",
       },
       {
         q: "Các kiểu lời dẫn tính thế nào?",
@@ -290,9 +290,9 @@ export const vi: Dictionary = {
     termsTitle: "Điều khoản",
     privacyTitle: "Quyền riêng tư",
     terms: [
-      "XOOMOTION biến URL trang web công khai, hoặc tệp PPT, PPTX, PDF, thành video thuyết minh có lời thoại. Mỗi video dài tối đa 60 giây và gồm cả 16:9 và 9:16.",
+      "XOOMOTION biến URL trang web công khai, hoặc tệp PowerPoint (.pptx), PDF hoặc Word (.docx), thành video thuyết minh có lời thoại. Video $9.90 và $24.90 dài 60–70 giây. Video $59.90 dài 90–120 giây. $9.90 là một khung hình. $24.90 và $59.90 có cả 16:9 và 9:16.",
       "Tín dụng mua một lần bằng đô la Mỹ. Không có gói đăng ký. Tín dụng được dùng khi bạn bắt đầu kết xuất. Soạn thảo kịch bản không dùng tín dụng.",
-      "Bạn xem và sửa kịch bản trước khi kết xuất. Bạn chịu trách nhiệm về trang hoặc tệp đã gửi và về quyền dùng nội dung đó trong video.",
+      "Trước khi kết xuất bạn xác nhận nhạc, giọng và chữ trên màn hình. Không nhạc, giọng và phụ đề hay lời dẫn. Bạn chịu trách nhiệm về trang hoặc tệp đã gửi và về quyền dùng nội dung đó trong video.",
       "Giá là số tiền hiển thị ở mục giá. Thẻ được Stripe xử lý.",
     ],
     privacy: [
@@ -304,9 +304,9 @@ export const vi: Dictionary = {
   },
   pages: {
     homeCrumb: "Trang chủ",
-    how: { title: "Cách tạo video thuyết minh AI", description: "Đưa website hoặc slide, sửa kịch bản, rồi xuất video lồng tiếng AI ở cả 16:9 và 9:16.", ogTitle: "Tạo video thuyết minh AI từ URL hoặc slide", crumb: "Cách làm", intro: "Đây là quy trình website thành video. Bạn sửa kịch bản trước, rồi dùng một credit để có cả hai khung. Tối đa 60 giây." },
-    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 8 video $59.90. Mỗi video có cả 16:9 và 9:16.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Từ $9.90 · trả một lần · kèm SRT" },
-    faq: { title: "Câu hỏi thường gặp: video AI đa ngôn ngữ", description: "Câu trả lời về ngôn ngữ, sửa kịch bản, chụp website, tải file, thời gian render và giá credit.", ogTitle: "Câu hỏi về công cụ video AI đa ngôn ngữ", crumb: "Câu hỏi thường gặp", intro: "Những câu trả lời thực tế trước khi mua credit." },
+    how: { title: "Cách tạo video thuyết minh AI", description: "Đưa URL, PowerPoint, PDF hoặc Word, xác nhận nhạc và giọng, rồi xuất. $9.90 và $24.90 dài 60–70 giây. $59.90 dài 90–120 giây.", ogTitle: "Tạo video thuyết minh AI từ URL hoặc slide", crumb: "Cách làm", intro: "Đây là quy trình website thành video. Bạn xác nhận nhạc và giọng. $9.90 là một khung, 60–70 giây. $24.90 và $59.90 có cả hai khung. $59.90 dài 90–120 giây." },
+    pricing: { title: "Giá trình tạo video AI", description: "Gói credit trả một lần: 1 video $9.90, 3 video $24.90, 8 video $59.90. $9.90 là một khung. $24.90 và $59.90 có cả 16:9 và 9:16. $9.90 và $24.90 dài 60–70 giây. $59.90 dài 90–120 giây.", ogTitle: "Credit từ $9.90, không thuê bao", crumb: "Giá", intro: "Từ $9.90 · trả một lần · kèm SRT" },
+    faq: { title: "Câu hỏi thường gặp: video AI đa ngôn ngữ", description: "Câu trả lời về ngôn ngữ, nhạc, giọng và phụ đề, chụp website, tải file, thời gian render và giá credit.", ogTitle: "Câu hỏi về công cụ video AI đa ngôn ngữ", crumb: "Câu hỏi thường gặp", intro: "Những câu trả lời thực tế trước khi mua credit." },
   },
   auth: {
     loginTitle: "Đăng nhập",
@@ -398,11 +398,11 @@ export const vi: Dictionary = {
   },
   start: {
     title: "Bắt đầu một video",
-    intro: "Chúng tôi soạn kịch bản từ trang hoặc slide. Bạn sửa từng dòng trước khi xuất.",
+    intro: "Chúng tôi soạn kịch bản từ trang hoặc slide. Không sửa kịch bản hay lời dẫn. Bạn xác nhận nhạc, giọng và phụ đề.",
     urlLabel: "URL website",
-    fileLabel: "PPT, PPTX hoặc PDF",
+    fileLabel: "PowerPoint (.pptx), PDF hoặc Word (.docx)",
     languages: "Ngôn ngữ video",
-    languageHint: "Đây là ngôn ngữ của video, không đi theo ngôn ngữ trang này. Mỗi video một ngôn ngữ và phải xong trong 60 giây, kể cả thẻ kết.",
+    languageHint: "Đây là ngôn ngữ của video, không đi theo ngôn ngữ trang này. Mỗi video một ngôn ngữ và phải xong trong 60–70 giây với $9.90 và $24.90, hoặc 90–120 giây với $59.90, kể cả thẻ kết.",
     videoLanguageNames: {
       en: "Tiếng Anh",
       "zh-CN": "Tiếng Trung giản thể",
@@ -420,9 +420,9 @@ export const vi: Dictionary = {
     submit: "Soạn kịch bản",
     needAccount: "Tạo tài khoản hoặc đăng nhập. URL bạn nhập vẫn nằm trên trang này.",
     errorUrl: "Không đọc được URL đó. Dùng liên kết http hoặc https công khai.",
-    errorFile: "Không đọc được file đó. Tải PPT, PPTX hoặc PDF.",
+    errorFile: "Không đọc được file đó. Tải PowerPoint (.pptx), PDF hoặc Word (.docx).",
     errorSize: "File quá lớn, không tải lên được.",
-    errorType: "Hãy tải PPT, PPTX hoặc PDF.",
+    errorType: "Hãy tải PowerPoint (.pptx), PDF hoặc Word (.docx).",
     errorGeneric: "Không bắt đầu được bản nháp. Thử lại sau một lúc.",
   },
   job: {
@@ -445,8 +445,8 @@ export const vi: Dictionary = {
     back: "Video",
     provider: "Soạn bằng",
     noCredits: "Tài khoản này không còn credit video. Mua một gói rồi quay lại để xuất.",
-    duration: "Ước tính {seconds} giây trên 60 giây",
-    tooLong: "Kịch bản này khoảng {seconds} giây. Rút lời dẫn để video, kể cả thẻ kết, nằm trong 60 giây.",
+    duration: "Ước tính {seconds} giây kể cả thẻ kết",
+    tooLong: "Kịch bản này khoảng {seconds} giây. Rút lời dẫn để video, kể cả thẻ kết, nằm trong 60–70 hoặc 90–120 giây theo gói.",
   },
   checkout: {
     successTitle: "Đã nhận thanh toán",

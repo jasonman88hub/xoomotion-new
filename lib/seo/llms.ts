@@ -26,8 +26,12 @@ function pageLines() {
 function priceLines() {
   return pricing.plans.map((plan) => {
     const each = formatMoney(plan.perVideoAmount);
-    const seconds = plan.id === "pack6" ? 90 : 60;
-    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). One language. 16:9 and 9:16. ${seconds} seconds maximum, including the end card.`;
+    const shape =
+      plan.id === "pack1"
+        ? "One aspect ratio: the customer picks 16:9 or 9:16."
+        : "Both 16:9 and 9:16.";
+    const length = plan.id === "pack6" ? "90–120 seconds" : "60–70 seconds";
+    return `- ${plan.videos} video pack: ${formatMoney(plan.unitAmount)} USD one time (${each} per video). One language. ${shape} ${length}, including the end card.`;
   });
 }
 
@@ -36,10 +40,10 @@ export function buildLlmsTxt() {
     `# ${SITE_NAME}`,
     "",
     `> ${SITE_NAME} is a multilingual AI video tool and a ${PARENT_NAME} Member.`,
-    "> It turns a website, deck, or URL into a polished explainer video with a script, AI voiceover, and animation.",
+    "> It turns a public website URL, a PowerPoint (.pptx), a PDF, or a Word file (.docx) into a polished explainer video with an AI voiceover and animation.",
     `> ${LANGUAGE_LINE}`,
-    "> Every video includes landscape 16:9 (1920×1080) and vertical 9:16 (1080×1920).",
-    "> $9.90 and $24.90 videos are at most 60 seconds. $59.90 videos are at most 90 seconds, including the end card.",
+    "> $9.90 delivers one aspect ratio: the customer picks 16:9 or 9:16. $24.90 and $59.90 deliver both 16:9 (1920×1080) and 9:16 (1080×1920).",
+    "> $9.90 and $24.90 videos run 60–70 seconds. $59.90 videos run 90–120 seconds, including the end card.",
     "> Credits are one-time packs. There is no subscription.",
     "",
     ...pageLines(),
@@ -50,9 +54,9 @@ export function buildLlmsTxt() {
     "",
     "## How a video is made",
     "",
-    "1. The customer pastes a public URL or uploads a PPT, PPTX, or PDF.",
-    "2. XOOMOTION drafts a scene-by-scene script. The customer edits narration and captions before spending a credit.",
-    "3. The video captures the real pages, adds voice-over, captions, a highlight, a zoom, and an end card, then delivers both 16:9 and 9:16.",
+    "1. The customer pastes a public website URL or uploads a PowerPoint (.pptx), a PDF, or a Word file (.docx). Legacy .ppt and .doc files are not accepted.",
+    "2. XOOMOTION drafts the script. The customer does not edit the script or the narration. They preview and choose the music, the voice, and whether subtitles are burned in. An SRT file is included.",
+    "3. The video captures the real pages, adds voice-over, captions, a highlight, a zoom, and an end card. $9.90 delivers the one aspect the customer picked. $24.90 and $59.90 deliver both 16:9 and 9:16.",
     "",
     "## Names used for this product",
     "",
@@ -97,7 +101,10 @@ export function buildLlmsFullTxt() {
     "",
     dictionary.hero.subtitle,
     "",
-    "Formats: 1920×1080 and 1080×1920, framed separately.",
+    "Sources: a public website URL, PowerPoint (.pptx), PDF, or Word (.docx). Legacy .ppt and .doc files are not accepted.",
+    "Formats: $9.90 is one of 1920×1080 or 1080×1920. $24.90 and $59.90 include both, framed separately.",
+    "Length: $9.90 and $24.90 run 60–70 seconds. $59.90 runs 90–120 seconds, including the end card.",
+    "The customer previews music, voice, and subtitles. They do not edit the script or the narration.",
     "Narration styles: Professional, Friendly, and Storytelling. One credit each.",
     "Background music on the largest pack: tech, warm, corporate, or none. Music does not add a credit of its own.",
     "Payments are one-time, in USD, processed by Stripe. There is no subscription.",

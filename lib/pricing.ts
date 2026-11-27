@@ -5,7 +5,10 @@
 export const MAX_VIDEO_SECONDS = 60;
 export const MAX_VIDEO_SECONDS_PACK6 = 90;
 
-/** $59.90 videos may run to 90 seconds. $9.90 and $24.90 stay at 60. */
+/**
+ * Tier key for durationBand, not the finished-file cap.
+ * $9.90 and $24.90 target 60–70 seconds. $59.90 (90) targets 90–120 seconds.
+ */
 export function maxVideoSeconds(tier: string | null | undefined) {
   return tier === "pack6" ? MAX_VIDEO_SECONDS_PACK6 : MAX_VIDEO_SECONDS;
 }
