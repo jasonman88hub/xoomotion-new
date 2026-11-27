@@ -227,3 +227,241 @@ summary::-webkit-details-marker {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(0.7); opacity: 0.55; }
 }
+
+/* Desktop customer chrome keeps the faint grid. The phone shell clears it. */
+.app-canvas {
+  background-color: #f7faff;
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Phone dashboard only. Desktop (md and up) is untouched. */
+@media (max-width: 767px) {
+  .phone-app.app-canvas {
+    background: #fafafa;
+    background-image: none;
+  }
+
+  .phone-app[data-locale="zh-CN"],
+  .phone-app[data-locale="zh-TW"] {
+    font-family: "PingFang SC", "PingFang TC", "Noto Sans SC", "Noto Sans TC", var(--font-sc), var(--font-tc), sans-serif;
+    font-weight: 400;
+  }
+
+  .phone-app > div > header {
+    border-bottom-color: #eee;
+    background: #fafafa;
+  }
+
+  .phone-app .app-dense {
+    padding-top: 1.25rem;
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #171717;
+  }
+
+  .phone-app .app-dense h1 {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em !important;
+    color: #171717 !important;
+  }
+
+  .phone-app .app-dense h2 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.015em !important;
+    color: #171717 !important;
+  }
+
+  .phone-app .app-dense h3 {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+  }
+
+  .phone-app .app-dense .text-5xl,
+  .phone-app .app-dense .text-4xl,
+  .phone-app .app-dense .text-3xl {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em !important;
+    color: #171717 !important;
+  }
+
+  .phone-app .app-dense .text-2xl {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+  }
+
+  .phone-app .app-dense .text-xl,
+  .phone-app .app-dense .text-lg {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+  }
+
+  .phone-app .app-dense p,
+  .phone-app .app-dense li,
+  .phone-app .app-dense dd {
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .phone-app .app-dense .text-sm,
+  .phone-app .app-dense .text-xs,
+  .phone-app .app-dense .text-slate-500,
+  .phone-app .app-dense .text-slate-600 {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.55 !important;
+    color: #737373 !important;
+  }
+
+  .phone-app .app-dense .text-base,
+  .phone-app .app-dense .text-slate-900,
+  .phone-app .app-dense .font-medium.text-slate-900,
+  .phone-app .app-dense .font-semibold.text-slate-900 {
+    color: #171717 !important;
+  }
+
+  .phone-app .app-dense .text-\[10px\],
+  .phone-app .app-dense .uppercase {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em !important;
+    color: #8a8a8a !important;
+  }
+
+  .phone-app .app-dense label,
+  .phone-app .app-dense .font-medium,
+  .phone-app .app-dense .font-semibold {
+    font-weight: 500 !important;
+  }
+
+  .phone-app .app-dense h1,
+  .phone-app .app-dense h2,
+  .phone-app .app-dense .font-bold,
+  .phone-app .app-dense .font-extrabold {
+    font-weight: 600 !important;
+  }
+
+  .phone-app[data-locale="zh-CN"] .app-dense,
+  .phone-app[data-locale="zh-TW"] .app-dense,
+  .phone-app[data-locale="zh-CN"] .app-dense p,
+  .phone-app[data-locale="zh-TW"] .app-dense p {
+    font-weight: 400 !important;
+  }
+
+  .phone-app[data-locale="zh-CN"] .app-dense h1,
+  .phone-app[data-locale="zh-CN"] .app-dense h2,
+  .phone-app[data-locale="zh-TW"] .app-dense h1,
+  .phone-app[data-locale="zh-TW"] .app-dense h2 {
+    font-weight: 500 !important;
+  }
+
+  .phone-app .app-dense article,
+  .phone-app .app-dense section.rounded-2xl,
+  .phone-app .app-dense section.rounded-xl,
+  .phone-app .app-dense aside,
+  .phone-app .app-dense nav.rounded-2xl,
+  .phone-app .app-dense form.rounded-2xl,
+  .phone-app .app-dense div.rounded-2xl.border,
+  .phone-app .app-dense div.rounded-2xl.border-2,
+  .phone-app .app-dense div.rounded-xl.border {
+    border: 1px solid #eee !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .phone-app .app-dense .border-2 {
+    border-width: 1px !important;
+    border-color: #171717 !important;
+  }
+
+  .phone-app .app-dense .rounded-2xl,
+  .phone-app .app-dense .rounded-xl {
+    border-radius: 12px !important;
+  }
+
+  .phone-app .app-dense .bg-\[\#EFF6FF\],
+  .phone-app .app-dense .bg-\[\#F7FAFF\],
+  .phone-app .app-dense .bg-\[\#DBE7FB\],
+  .phone-app .app-dense .bg-slate-50,
+  .phone-app .app-dense .bg-emerald-50,
+  .phone-app .app-dense .bg-amber-50,
+  .phone-app .app-dense .bg-rose-50 {
+    background: #fafafa !important;
+  }
+
+  .phone-app .app-dense .bg-\[\#2563EB\]:not(button):not(a),
+  .phone-app .app-dense .bg-\[\#1D4ED8\]:not(button):not(a) {
+    background: #171717 !important;
+    color: #fff !important;
+  }
+
+  .phone-app .app-dense a.bg-\[\#2563EB\],
+  .phone-app .app-dense button.bg-\[\#2563EB\],
+  .phone-app .app-dense button.w-full {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px !important;
+    height: 48px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .phone-app .app-dense a.bg-\[\#2563EB\],
+  .phone-app .app-dense button.bg-\[\#2563EB\] {
+    color: #fff !important;
+    background: #2563eb !important;
+  }
+
+  .phone-app .app-dense .rounded-full.border {
+    background: #fff !important;
+    border-color: #eee !important;
+    color: #737373 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+  }
+
+  .phone-app .app-dense ol span.rounded-full {
+    width: 22px !important;
+    height: 22px !important;
+    background: #fff !important;
+    color: #171717 !important;
+    border: 1px solid #171717 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+  }
+
+  .phone-app .app-dense ol span.rounded-full svg {
+    color: #171717 !important;
+  }
+
+  .phone-app .app-dense .text-\[\#2563EB\],
+  .phone-app .app-dense .text-\[\#1D4ED8\] {
+    color: #404040 !important;
+  }
+
+  .phone-app .app-dense svg {
+    stroke-width: 1.5;
+  }
+}

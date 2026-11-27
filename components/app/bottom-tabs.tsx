@@ -4,7 +4,7 @@ import { mobileCopy } from "@/lib/mobile-copy";
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
       <path d={d} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -37,7 +37,7 @@ export function BottomTabs({
     { href: `/${locale}/dashboard/settings`, label: labels.account, icon: icons.account, on: path.startsWith("/dashboard/settings") },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label={labels.account}>
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#EEE] bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label={labels.account}>
       <ul className="grid grid-cols-4">
         {items.map((item) => (
           <li key={item.href}>
@@ -45,8 +45,8 @@ export function BottomTabs({
               href={item.href}
               className={
                 item.on
-                  ? "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#2563EB]"
-                  : "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500"
+                  ? "flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] font-medium tracking-tight text-[#2563EB]"
+                  : "flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] font-medium tracking-tight text-[#8A8A8A]"
               }
             >
               <Icon d={item.icon} />
