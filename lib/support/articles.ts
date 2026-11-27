@@ -17,6 +17,7 @@ const FAQ_SLUGS = [
   "faq-payments",
   "faq-styles",
   "faq-operator",
+  "faq-custom",
 ] as const;
 
 const KEYWORDS: Record<string, string> = {
@@ -35,6 +36,7 @@ const KEYWORDS: Record<string, string> = {
   terms: "terms legal 条款 條款",
   privacy: "privacy data card stripe 隐私 隱私",
   operator: "company contact hong kong xoocity hello 公司 联络",
+  "faq-custom": "bulk custom longer than 2 minutes 120 quote 大量 超过 定制 超過 客製 本数 2分 대량 2분 más minutos mais phút hơn มากกว่า أكثر дольше längre",
 };
 
 export type KbDraft = RankedArticle & { keywords: string };

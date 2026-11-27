@@ -4,6 +4,7 @@ import { FileText, Globe, Presentation } from "lucide-react";
 import { DemoPlayer } from "@/components/marketing/demo-player";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { SiteFooter } from "@/components/marketing/site-footer";
+import { OpenLeadButton } from "@/components/support/open-lead";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
 import { formatMoney, pricing, withUsdPrices, type PlanId } from "@/lib/pricing";
 import { jsonLdFor } from "@/lib/seo/schema";
+import { answerParts } from "@/lib/support/links";
 
 const palePattern = {
   backgroundColor: "#F7FAFF",
@@ -289,7 +291,18 @@ export function FaqSection({ locale, showHeading = true }: { locale: Locale; sho
                   <span className="text-[#2563EB] group-open:rotate-45">+</span>
                 </span>
               </summary>
-              <p className="pt-3 text-sm leading-6 text-slate-600">{withUsdPrices(item.a, locale)}</p>
+              <p className="pt-3 text-sm leading-6 text-slate-600">
+                {answerParts(withUsdPrices(item.a, locale)).map((part, partIndex) =>
+                  part.kind === "link" ? (
+                    <a key={partIndex} href={part.href} className="text-[#2563EB] underline">
+                      {part.text}
+                    </a>
+                  ) : (
+                    <span key={partIndex}>{part.text}</span>
+                  ),
+                )}
+              </p>
+              {item.contact ? <OpenLeadButton label={dictionary.support.leaveMessage} /> : null}
             </details>
           ))}
         </div>

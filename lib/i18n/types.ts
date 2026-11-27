@@ -117,7 +117,7 @@ export type Dictionary = {
     names: { pack1: string; pack3: string; pack6: string };
     blurbs: { pack1: string; pack3: string; pack6: string };
   };
-  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
+  faq: { eyebrow: string; title: string; items: { q: string; a: string; contact?: boolean }[] };
   footer: {
     blurb: string;
     member: string;

@@ -29,11 +29,13 @@ export function LeadForm({
   copy,
   page,
   onBack,
+  initialCooperation = [],
 }: {
   locale: Locale;
   copy: SupportCopy;
   page: string;
   onBack?: () => void;
+  initialCooperation?: CooperationType[];
 }) {
   const formId = useId();
   const [fax, setFax] = useState("");
@@ -43,7 +45,7 @@ export function LeadForm({
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
-  const [picked, setPicked] = useState<CooperationType[]>([]);
+  const [picked, setPicked] = useState<CooperationType[]>(initialCooperation);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sent, setSent] = useState<SentLead | null>(null);
   const [pending, setPending] = useState(false);

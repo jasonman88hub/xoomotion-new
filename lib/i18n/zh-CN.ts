@@ -298,6 +298,11 @@ export const zhCN: Dictionary = {
         q: "XOOMOTION 是谁在做？",
         a: "XOOMOTION 是 XOOCITY 成员，由香港 XOOCITY Meta Technology Ltd. 出品。",
       },
+      {
+        q: "如果需要大量视频，或者超过 2 分钟的视频，可以联系你们定制吗？",
+        a: "套餐内的视频最长 2 分钟。$9.90 和 $24.90 是 60–70 秒。$59.90 是 90–120 秒。如果需要大量视频，或超过 2 分钟的视频，请联系我们获取定制报价：https://xoomotion.com/zh-CN/contact",
+        contact: true,
+      },
     ],
   },
   footer: {

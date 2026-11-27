@@ -271,6 +271,11 @@ export const ja: Dictionary = {
         q: "XOOMOTIONは誰が運営していますか？",
         a: "XOOMOTIONはXOOCITYメンバーであり、香港のXOOCITY Meta Technology Ltd.の製品です。",
       },
+      {
+        q: "本数が多い場合や、2分を超える動画は作れますか？",
+        a: "パックの動画は最長2分です。$9.90 と $24.90 は60〜70秒です。$59.90 は90〜120秒です。本数が多い場合や、2分を超える動画は、カスタム見積もりをご連絡ください：https://xoomotion.com/ja/contact",
+        contact: true,
+      },
     ],
   },
   footer: {

@@ -271,6 +271,11 @@ export const vi: Dictionary = {
         q: "Ai vận hành XOOMOTION?",
         a: "XOOMOTION là thành viên XOOCITY, sản phẩm của XOOCITY Meta Technology Ltd. tại Hồng Kông.",
       },
+      {
+        q: "Có làm số lượng lớn, hoặc video dài hơn 2 phút không?",
+        a: "Các gói phủ video tối đa 2 phút. Video $9.90 hoặc $24.90 dài 60–70 giây. Video $59.90 dài 90–120 giây. Nếu cần số lượng lớn, hoặc video dài hơn 2 phút, hãy liên hệ để nhận báo giá riêng: https://xoomotion.com/vi/contact",
+        contact: true,
+      },
     ],
   },
   footer: {

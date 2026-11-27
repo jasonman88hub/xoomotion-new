@@ -28,7 +28,7 @@ test("every locale stores every dictionary key and a real translation", () => {
     assert.match(dictionary.hero.note, /\{pack1\}/);
     assert.match(dictionary.faq.items[8]?.a ?? "", /\{pack1\}/);
     assert.match(dictionary.faq.items[8]?.a ?? "", /\{pack6\}/);
-    assert.equal(dictionary.faq.items.length, 11);
+    assert.equal(dictionary.faq.items.length, 12);
     assert.equal(dictionary.nav.language.length > 0, true);
     if (locale !== "en") {
       assert.notEqual(dictionary.hero.title, en.hero.title);

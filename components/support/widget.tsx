@@ -1,16 +1,18 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { InquiryForm } from "@/components/support/inquiry-form";
 import { LeadForm } from "@/components/support/lead-form";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
+import { directVisitorAnswer } from "@/lib/support/direct";
+import type { CooperationType } from "@/lib/support/lead";
 import { answerParts } from "@/lib/support/links";
 import { anchorIsVisible, anchorMessageIndex, scrollTopFor, stickModeAfterUserScroll, stickModeOnSend, type StickMode } from "@/lib/support/scroll";
 
 type Citation = { title: string; href: string };
-type Bubble = { role: "user" | "assistant"; text: string; citations: Citation[]; unsure: boolean };
+type Bubble = { role: "user" | "assistant"; text: string; citations: Citation[]; unsure: boolean; offerLead?: boolean };
 
 export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: boolean }) {
   const pathname = usePathname() || `/${locale}`;
@@ -24,6 +26,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
   const [conversationId, setConversationId] = useState("");
   const [leave, setLeave] = useState(false);
   const [leadOpen, setLeadOpen] = useState(false);
+  const [leadCoop, setLeadCoop] = useState<CooperationType | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<StickMode>("pin-start");
   const programmaticTop = useRef<number | null>(null);
@@ -32,6 +35,17 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
   const job = pathname.includes(`/${locale}/dashboard/jobs/`);
   const raise = job ? "job" : dashboard ? "tabs" : "none";
   const anchor = anchorMessageIndex(messages.map((message) => message.role));
+
+  useEffect(() => {
+    function onOpen(event: Event) {
+      const detail = (event as CustomEvent<{ cooperation?: CooperationType }>).detail;
+      setOpen(true);
+      setLeadOpen(true);
+      setLeadCoop(detail?.cooperation ?? null);
+    }
+    window.addEventListener("xoomotion:open-lead", onOpen);
+    return () => window.removeEventListener("xoomotion:open-lead", onOpen);
+  }, []);
 
   useLayoutEffect(() => {
     const el = logRef.current;
@@ -70,6 +84,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
     if (!message || pending) return;
     stickRef.current = stickModeOnSend();
     setLeadOpen(false);
+    const offerLead = directVisitorAnswer(locale, message)?.topics.includes("custom") ?? false;
     setError("");
     setPending(true);
     setText("");
@@ -88,7 +103,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     const live = { buffer: "", text: "", citations: [] as Citation[], unsure: false };
-    setMessages((current) => [...current, { role: "assistant", text: "", citations: [], unsure: false }]);
+    setMessages((current) => [...current, { role: "assistant", text: "", citations: [], unsure: false, offerLead }]);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -118,7 +133,7 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
           setMessages((current) => {
             const next = [...current];
             const last = next.at(-1);
-            if (last?.role === "assistant") next[next.length - 1] = { ...last, text: snapshot, citations, unsure };
+            if (last?.role === "assistant") next[next.length - 1] = { ...last, text: snapshot, citations, unsure, offerLead: last.offerLead };
             return next;
           });
         }
@@ -142,7 +157,10 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
               data-testid="support-lead"
               className="support-leave"
               aria-pressed={leadOpen}
-              onClick={() => setLeadOpen((value) => !value)}
+              onClick={() => {
+                setLeadCoop(null);
+                setLeadOpen((value) => !value);
+              }}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                 <path d="M5 6.5h14v9H8l-3 2.5v-11.5Z" strokeLinejoin="round" />
@@ -156,7 +174,13 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
           </header>
           <div className={leadOpen ? "support-log support-log-form" : "support-log"} data-testid="support-log" ref={logRef} onScroll={onLogScroll}>
             {leadOpen ? (
-              <LeadForm locale={locale} copy={copy} page={pathname} onBack={() => setLeadOpen(false)} />
+              <LeadForm
+                locale={locale}
+                copy={copy}
+                page={pathname}
+                initialCooperation={leadCoop ? [leadCoop] : []}
+                onBack={() => setLeadOpen(false)}
+              />
             ) : (
               <>
                 {showcase ? <p className="mb-3 text-[15px] font-normal text-[#404040]">{common.comingSoonBody}</p> : null}
@@ -175,6 +199,19 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
                           )
                         : message.text}
                     </p>
+                    {message.offerLead ? (
+                      <button
+                        type="button"
+                        data-testid="support-custom-lead"
+                        className="mt-2 h-10 rounded-[12px] bg-[#2563EB] px-3 text-[15px] font-normal text-white"
+                        onClick={() => {
+                          setLeadCoop("enterprise");
+                          setLeadOpen(true);
+                        }}
+                      >
+                        {copy.leaveMessage}
+                      </button>
+                    ) : null}
                   </article>
                 ))}
                 {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
