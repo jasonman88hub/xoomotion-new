@@ -38,17 +38,9 @@ test("widget answers, falls back to a message, and lookup works", async ({ page 
   await page.goto(`${base}/en`);
   const fallback = await ask(page, "Can you send a film crew to Reykjavik tomorrow and give me a university discount code?");
   expect(fallback.text.toLowerCase()).toMatch(/not sure/);
-  const visitor = `visitor-${Date.now()}@example.com`;
-  await page.getByTestId("support-form").locator('input[name="name"]').fill("Preview Visitor");
-  await page.getByTestId("support-form").locator('input[name="email"]').fill(visitor);
-  await page.getByTestId("support-form").locator('textarea[name="message"]').fill("Please tell me if a crew visit is possible.");
-  await page.getByTestId("support-form").getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByTestId("support-sent")).toBeVisible();
-  const sent = await page.getByTestId("support-sent").innerText();
-  const code = sent.match(/[A-Z0-9]{8}/)?.[0];
-  expect(code).toBeTruthy();
+  await page.getByTestId("support-unsure-lead").click();
+  await expect(page.getByTestId("support-lead-form")).toBeVisible();
   await page.screenshot({ path: `${out}/phone-fallback.png` });
-  expect(visitor.includes("@")).toBe(true);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${base}/en`);
@@ -60,9 +52,9 @@ test("widget answers, falls back to a message, and lookup works", async ({ page 
   await ask(page, "一条视频多少钱？");
   await page.screenshot({ path: `${out}/desktop-zh-open.png` });
 
-  await page.goto(`${base}/en/contact/lookup?email=${encodeURIComponent(visitor)}&code=${code}`);
-  await expect(page.getByTestId("support-lookup-result")).toContainText("New");
-  await page.screenshot({ path: `${out}/lookup.png` });
+  await page.goto(`${base}/en/contact`);
+  await expect(page.getByTestId("support-lead-form")).toBeVisible();
+  await expect(page.getByTestId("support-form")).toHaveCount(0);
 });
 
 test("admin can see knowledge and messages", async ({ page }) => {

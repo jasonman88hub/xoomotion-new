@@ -361,10 +361,14 @@ model SupportLead {
   page        String   @default("")
   userAgent   String   @default("")
   ipHash       String   @default("")
+  topic        String   @default("")
+  reference    String?  @unique
   status       String   @default("new")
+  internalNote String   @default("")
   confirmSent  Boolean  @default(false)
   notifySent   Boolean  @default(false)
   createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([status, createdAt])
   @@index([email])

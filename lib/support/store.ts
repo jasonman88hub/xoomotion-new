@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { isLocale, type Locale } from "@/lib/locales";
 import { allKbArticles } from "@/lib/support/articles";
 import { referenceFromBytes, type InquiryStatus, type InquiryTopic } from "@/lib/support/inquiry";
+import { isLeadStatus, type LeadStatus } from "@/lib/support/lead";
 import { citationHref, rankArticles, type RankedArticle } from "@/lib/support/text";
 
 type Db = PrismaClient;
@@ -137,6 +138,7 @@ export async function createLead(input: {
   company: string;
   phone: string;
   cooperation: string[];
+  topic: InquiryTopic;
   message: string;
   consent: boolean;
   locale: string;
@@ -144,22 +146,47 @@ export async function createLead(input: {
   userAgent: string;
   ipHash: string;
 }) {
-  return required().supportLead.create({
-    data: {
-      name: input.name,
-      email: input.email,
-      company: input.company,
-      phone: input.phone,
-      cooperation: JSON.stringify(input.cooperation),
-      message: input.message,
-      consent: input.consent,
-      locale: input.locale,
-      page: input.page,
-      userAgent: input.userAgent,
-      ipHash: input.ipHash,
-      status: "new",
-    },
+  const prisma = required();
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const reference = referenceFromBytes(randomBytes(8));
+    try {
+      return await prisma.supportLead.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          company: input.company,
+          phone: input.phone,
+          cooperation: JSON.stringify(input.cooperation),
+          topic: input.topic,
+          message: input.message,
+          consent: input.consent,
+          locale: input.locale,
+          page: input.page,
+          userAgent: input.userAgent,
+          ipHash: input.ipHash,
+          reference,
+          status: "new",
+        },
+      });
+    } catch (error) {
+      if (attempt === 4 || !isUniqueError(error)) throw error;
+    }
+  }
+  throw new Error("Could not store the message");
+}
+
+export async function findLead(email: string, reference: string) {
+  const prisma = getPrisma();
+  if (!prisma) return null;
+  return prisma.supportLead.findFirst({
+    where: { email, reference },
+    select: { reference: true, status: true, message: true, createdAt: true, locale: true },
   });
+}
+
+export async function updateLead(id: string, data: { status: LeadStatus; internalNote: string }) {
+  if (!isLeadStatus(data.status)) throw new Error("invalid status");
+  return required().supportLead.update({ where: { id }, data });
 }
 
 export async function markLeadMail(id: string, flags: { confirmSent: boolean; notifySent: boolean }) {

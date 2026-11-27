@@ -3,7 +3,7 @@ import type { SupportCopy } from "@/lib/i18n/support-copy";
 import { emailOrigin } from "@/lib/email-links";
 import { readEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
-import { COMPANY_MAX, NAME_MAX, pagePath } from "@/lib/support/inquiry";
+import { COMPANY_MAX, isInquiryTopic, NAME_MAX, pagePath, type InquiryTopic } from "@/lib/support/inquiry";
 import { renderLeadConfirmation, renderLeadNotification, type LeadMailFields } from "@/lib/support/lead-mail";
 
 export const LEAD_MESSAGE_MAX = 4000;
@@ -20,7 +20,7 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type LeadIssue = "honeypot" | "email" | "required" | "long" | "locale" | "cooperation" | "consent";
+export type LeadIssue = "honeypot" | "email" | "required" | "long" | "locale" | "cooperation" | "consent" | "topic";
 
 export type LeadDraft = {
   name: string;
@@ -28,6 +28,7 @@ export type LeadDraft = {
   company: string;
   phone: string;
   cooperation: string[];
+  topic: string;
   message: string;
   consent: boolean;
   locale: string;
@@ -41,6 +42,7 @@ export type LeadSave = {
   company: string;
   phone: string;
   cooperation: CooperationType[];
+  topic: InquiryTopic;
   message: string;
   consent: true;
   locale: Locale;
@@ -58,7 +60,7 @@ export type LeadDelivery = {
   replyTo: string;
 };
 
-export type SavedLead = { id: string; createdAt: Date };
+export type SavedLead = { id: string; createdAt: Date; reference: string };
 
 export function isCooperationType(value: string): value is CooperationType {
   return (COOPERATION_TYPES as readonly string[]).includes(value);
@@ -66,6 +68,40 @@ export function isCooperationType(value: string): value is CooperationType {
 
 export function isLeadStatus(value: string): value is LeadStatus {
   return value === "new" || value === "handled";
+}
+
+export function topicCopy(copy: SupportCopy, topic: InquiryTopic): string {
+  switch (topic) {
+    case "pricing":
+      return copy.topicPricing;
+    case "product":
+      return copy.topicProduct;
+    case "account":
+      return copy.topicAccount;
+    case "other":
+      return copy.topicOther;
+    default: {
+      const exhaustive: never = topic;
+      return exhaustive;
+    }
+  }
+}
+
+export function topicLabelEn(topic: InquiryTopic): string {
+  switch (topic) {
+    case "pricing":
+      return "Pricing";
+    case "product":
+      return "Product";
+    case "account":
+      return "Account";
+    case "other":
+      return "Something else";
+    default: {
+      const exhaustive: never = topic;
+      return exhaustive;
+    }
+  }
 }
 
 export function cooperationLabelEn(type: CooperationType): string {
@@ -149,6 +185,7 @@ export function leadIssue(input: LeadDraft): LeadIssue | null {
   if (input.phone.trim().length > LEAD_PHONE_MAX || input.message.trim().length > LEAD_MESSAGE_MAX) return "long";
   const types = input.cooperation.map((value) => value.trim()).filter(Boolean);
   if (types.length === 0 || types.some((type) => !isCooperationType(type))) return "cooperation";
+  if (!isInquiryTopic(input.topic)) return "topic";
   if (!input.consent) return "consent";
   return null;
 }
@@ -161,6 +198,7 @@ export function draftFromBody(body: Record<string, unknown> | null): LeadDraft {
     company: String(body?.company ?? ""),
     phone: String(body?.phone ?? ""),
     cooperation,
+    topic: String(body?.topic ?? ""),
     message: String(body?.message ?? ""),
     consent: body?.consent === true,
     locale: String(body?.locale ?? ""),
@@ -179,7 +217,7 @@ export async function acceptLead(
     recipient: () => string;
     origin?: string;
   },
-): Promise<{ status: number; body: { ok: true; ignored?: true } | { error: string } }> {
+): Promise<{ status: number; body: { ok: true; ignored?: true; reference?: string } | { error: string } }> {
   if (!context.rateOk) return { status: 429, body: { error: "rate" } };
   const draft = draftFromBody(body);
   const issue = leadIssue(draft);
@@ -187,6 +225,7 @@ export async function acceptLead(
   if (issue === "email") return { status: 400, body: { error: "email" } };
   if (issue === "long") return { status: 400, body: { error: "long" } };
   if (issue === "cooperation") return { status: 400, body: { error: "cooperation" } };
+  if (issue === "topic") return { status: 400, body: { error: "topic" } };
   if (issue === "consent") return { status: 400, body: { error: "consent" } };
   if (issue) return { status: 400, body: { error: "required" } };
   const types = uniqueTypes(draft.cooperation).filter(isCooperationType);
@@ -196,6 +235,7 @@ export async function acceptLead(
     company: draft.company.trim().slice(0, COMPANY_MAX),
     phone: draft.phone.trim().slice(0, LEAD_PHONE_MAX),
     cooperation: types,
+    topic: draft.topic as InquiryTopic,
     message: draft.message.trim(),
     consent: true,
     locale: draft.locale as Locale,
@@ -214,6 +254,7 @@ export async function acceptLead(
   const fields: LeadMailFields = {
     ...row,
     id: saved.id,
+    reference: saved.reference,
     createdAt: saved.createdAt,
     origin: deps.origin ?? emailOrigin(),
   };
@@ -234,7 +275,7 @@ export async function acceptLead(
   } catch (error) {
     console.error("lead mail status failed", error instanceof Error ? error.message : "error");
   }
-  return { status: 200, body: { ok: true } };
+  return { status: 200, body: { ok: true, reference: saved.reference } };
 }
 
 async function deliverSafely(

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       recipient: leadNotifyRecipient,
       save: async (row) => {
         const saved = await createLead(row);
-        return { id: saved.id, createdAt: saved.createdAt };
+        return { id: saved.id, createdAt: saved.createdAt, reference: saved.reference ?? "" };
       },
       deliver: async (mail) => {
         const sent = await sendEmail({

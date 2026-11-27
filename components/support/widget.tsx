@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { InquiryForm } from "@/components/support/inquiry-form";
 import { LeadForm } from "@/components/support/lead-form";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
@@ -216,9 +215,17 @@ export function SupportWidget({ locale, showcase }: { locale: Locale; showcase: 
                 ))}
                 {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
                 {leave ? (
-                  <div className="mt-3 border-t border-[#EEE] pt-3">
-                    <InquiryForm locale={locale} copy={copy} page={pathname} conversationId={conversationId} />
-                  </div>
+                  <button
+                    type="button"
+                    data-testid="support-unsure-lead"
+                    className="mt-3 h-10 rounded-[12px] bg-[#2563EB] px-3 text-[15px] font-normal text-white"
+                    onClick={() => {
+                      setLeadCoop(null);
+                      setLeadOpen(true);
+                    }}
+                  >
+                    {copy.leaveMessage}
+                  </button>
                 ) : null}
               </>
             )}

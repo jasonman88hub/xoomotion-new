@@ -8,7 +8,8 @@ import { headers } from "next/headers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { LOOKUP_IP_LIMIT, LOOKUP_WINDOW_MS, lookupPair } from "@/lib/support/inquiry";
-import { findInquiry, isStatus } from "@/lib/support/store";
+import { isLeadStatus } from "@/lib/support/lead";
+import { findInquiry, findLead, isStatus } from "@/lib/support/store";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
@@ -45,14 +46,22 @@ async function Lookup({
   const headerList = await headers();
   const pair = lookupPair(query.email ?? "", query.code ?? "");
   let limited = false;
-  let row: Awaited<ReturnType<typeof findInquiry>> = null;
+  let message = "";
+  let statusLabel = "";
   if (pair) {
     const allowed = await consumeRate(`support:lookup:${clientIp((name) => headerList.get(name))}`, LOOKUP_IP_LIMIT, LOOKUP_WINDOW_MS);
     limited = !allowed;
-    if (allowed) row = await findInquiry(pair.email, pair.reference);
+    if (allowed) {
+      const lead = await findLead(pair.email, pair.reference);
+      const inquiry = lead ? null : await findInquiry(pair.email, pair.reference);
+      const row = lead ?? inquiry;
+      message = row?.message ?? "";
+      if (lead && isLeadStatus(lead.status)) statusLabel = lead.status === "handled" ? copy.statusHandled : copy.statusNew;
+      else if (inquiry && isStatus(inquiry.status)) {
+        statusLabel = inquiry.status === "replied" ? copy.statusReplied : inquiry.status === "closed" ? copy.statusClosed : copy.statusNew;
+      }
+    }
   }
-  const status = row && isStatus(row.status) ? row.status : null;
-  const statusLabel = status === "new" ? copy.statusNew : status === "replied" ? copy.statusReplied : status === "closed" ? copy.statusClosed : "";
   return (
     <>
       <SiteHeader locale={locale} path="/contact/lookup" />
@@ -74,13 +83,13 @@ async function Lookup({
           </button>
         </form>
         {limited ? <p className="mt-4 text-[15px] text-[#B91C1C]">{copy.errorRate}</p> : null}
-        {pair && !limited && !row ? <p className="mt-4 text-[15px]">{copy.lookupMissing}</p> : null}
-        {row && statusLabel ? (
+        {pair && !limited && !statusLabel ? <p className="mt-4 text-[15px]">{copy.lookupMissing}</p> : null}
+        {statusLabel ? (
           <article className="mt-4 rounded-[12px] border border-[#EEE] bg-white p-4" data-testid="support-lookup-result">
             <p className="text-[15px]">
               {copy.statusLabel}: {statusLabel}
             </p>
-            <p className="mt-2 text-[15px] text-slate-600">{row.message}</p>
+            <p className="mt-2 text-[15px] text-slate-600">{message}</p>
           </article>
         ) : null}
       </main>

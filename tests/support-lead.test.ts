@@ -11,6 +11,7 @@ const good = {
   company: "Analytical Engines",
   phone: "+44 20 7946 0000",
   cooperation: ["buy", "api"],
+  topic: "product",
   message: "We want an API integration for our catalog.",
   consent: true,
   locale: "zh-CN",
@@ -26,7 +27,7 @@ function deps(saved: LeadSave[], mails: LeadDelivery[], recorded: { confirmSent:
     recipient: () => "owner@xoomotion.test",
     save: async (row: LeadSave) => {
       saved.push(row);
-      return { id: "lead_ref_1", createdAt: savedAt };
+      return { id: "lead_ref_1", createdAt: savedAt, reference: "AB12CD34" };
     },
     deliver: async (mail: LeadDelivery) => {
       mails.push(mail);
@@ -45,7 +46,8 @@ test("lead API saves the lead and still succeeds when notification mail fails", 
   const recorded: { confirmSent: boolean; notifySent: boolean }[] = [];
   const result = await acceptLead(good, { ip: "203.0.113.10", userAgent: "TestAgent/1", rateOk: true }, deps(saved, mails, recorded));
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body, { ok: true });
+  assert.deepEqual(result.body, { ok: true, reference: "AB12CD34" });
+  assert.equal(saved[0]?.topic, "product");
   assert.equal(saved.length, 1);
   assert.equal(mails.length, 2);
   const confirm = mails[0];
@@ -74,7 +76,7 @@ test("a rate limit blocks both emails", async () => {
   const result = await acceptLead(good, { ip: "203.0.113.10", userAgent: "", rateOk: false }, {
     origin: "https://xoomotion.com",
     recipient: () => "owner@xoomotion.test",
-    save: async () => ({ id: "x", createdAt: savedAt }),
+    save: async () => ({ id: "x", createdAt: savedAt, reference: "AB12CD34" }),
     deliver: async () => {
       mailed += 1;
       return true;
@@ -90,7 +92,7 @@ test("lead API rejects a missing email and does not save", async () => {
   const result = await acceptLead({ ...good, email: "" }, { ip: "203.0.113.10", userAgent: "", rateOk: true }, {
     save: async () => {
       saved += 1;
-      return { id: "x", createdAt: savedAt };
+      return { id: "x", createdAt: savedAt, reference: "AB12CD34" };
     },
     recipient: () => "owner@xoomotion.test",
     deliver: async () => true,
@@ -108,7 +110,7 @@ test("lead API honeypot pretends to succeed and does not save", async () => {
   const result = await acceptLead({ ...good, fax: "https://spam.example" }, { ip: "203.0.113.10", userAgent: "", rateOk: true }, {
     save: async () => {
       saved += 1;
-      return { id: "x", createdAt: savedAt };
+      return { id: "x", createdAt: savedAt, reference: "AB12CD34" };
     },
     recipient: () => "owner@xoomotion.test",
     deliver: async () => {
@@ -127,6 +129,8 @@ test("lead API honeypot pretends to succeed and does not save", async () => {
 test("lead emails escape input and stay in the visitor locale", () => {
   const fields = {
     id: "lead_<id>",
+    reference: "AB12CD34",
+    topic: "product" as const,
     createdAt: savedAt,
     name: "Ada <script>",
     email: "ada@example.com",
@@ -147,7 +151,8 @@ test("lead emails escape input and stay in the visitor locale", () => {
   assert.equal(zh.html.includes("<script>"), false);
   assert.match(zh.html, /xoomotion-logo-horizontal\.png/);
   assert.match(zh.text, /2026-11-27 19:08 UTC/);
-  assert.match(zh.text, /lead_<id>/);
+  assert.match(zh.text, /AB12CD34/);
+  assert.match(zh.text, /产品/);
   assert.match(en.subject, /We received your XOOMOTION message/);
   assert.match(en.html, /will reply within 1 business day/);
   assert.match(en.html, /Ada &lt;b&gt;/);
