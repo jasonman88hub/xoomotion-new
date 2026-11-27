@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "SupportLead" ADD COLUMN IF NOT EXISTS "topic" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "SupportLead" ADD COLUMN IF NOT EXISTS "reference" TEXT;
+ALTER TABLE "SupportLead" ADD COLUMN IF NOT EXISTS "internalNote" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "SupportLead" ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+-- CreateIndex
+CREATE UNIQUE INDEX IF NOT EXISTS "SupportLead_reference_key" ON "SupportLead"("reference");

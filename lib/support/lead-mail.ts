@@ -1,7 +1,8 @@
 import { LOGO_ALT } from "@/lib/brand";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/locales";
-import { cooperationCopy, cooperationLabelEn, leadSubject, type CooperationType } from "@/lib/support/lead";
+import { cooperationCopy, cooperationLabelEn, leadSubject, topicCopy, topicLabelEn, type CooperationType } from "@/lib/support/lead";
+import type { InquiryTopic } from "@/lib/support/inquiry";
 
 const LOGO = "https://xoomotion.com/brand/xoomotion-logo-horizontal.png";
 const LOGO_DARK = "https://xoomotion.com/brand/xoomotion-logo-horizontal-dark.png";
@@ -14,6 +15,8 @@ export type LeadMailFields = {
   company: string;
   phone: string;
   cooperation: CooperationType[];
+  topic: InquiryTopic;
+  reference: string;
   message: string;
   locale: Locale;
   page: string;
@@ -34,6 +37,7 @@ type MailCopy = {
   company: string;
   email: string;
   phone: string;
+  topic: string;
   cooperation: string;
   needs: string;
   submitted: string;
@@ -50,6 +54,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Company",
     email: "Email",
     phone: "Phone",
+    topic: "Topic",
     cooperation: "Cooperation",
     needs: "Needs",
     submitted: "Submitted",
@@ -64,6 +69,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "公司",
     email: "邮箱",
     phone: "电话",
+    topic: "主题",
     cooperation: "合作类型",
     needs: "需求说明",
     submitted: "提交时间",
@@ -78,6 +84,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "公司",
     email: "信箱",
     phone: "電話",
+    topic: "主題",
     cooperation: "合作類型",
     needs: "需求說明",
     submitted: "送出時間",
@@ -92,6 +99,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "会社",
     email: "メール",
     phone: "電話",
+    topic: "件名",
     cooperation: "協力の種類",
     needs: "ご要望",
     submitted: "送信日時",
@@ -106,6 +114,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "회사",
     email: "이메일",
     phone: "전화",
+    topic: "주제",
     cooperation: "협력 유형",
     needs: "요청 내용",
     submitted: "제출 시각",
@@ -120,6 +129,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Empresa",
     email: "Correo",
     phone: "Teléfono",
+    topic: "Tema",
     cooperation: "Colaboración",
     needs: "Necesidades",
     submitted: "Enviado",
@@ -134,6 +144,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Empresa",
     email: "Email",
     phone: "Telefone",
+    topic: "Assunto",
     cooperation: "Cooperação",
     needs: "Necessidades",
     submitted: "Enviado",
@@ -148,6 +159,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "บริษัท",
     email: "อีเมล",
     phone: "โทรศัพท์",
+    topic: "หัวข้อ",
     cooperation: "ความร่วมมือ",
     needs: "ความต้องการ",
     submitted: "ส่งเมื่อ",
@@ -162,6 +174,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Công ty",
     email: "Email",
     phone: "Điện thoại",
+    topic: "Chủ đề",
     cooperation: "Hợp tác",
     needs: "Nhu cầu",
     submitted: "Đã gửi",
@@ -176,6 +189,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "الشركة",
     email: "البريد",
     phone: "الهاتف",
+    topic: "الموضوع",
     cooperation: "التعاون",
     needs: "الاحتياجات",
     submitted: "وقت الإرسال",
@@ -190,6 +204,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Компания",
     email: "Почта",
     phone: "Телефон",
+    topic: "Тема",
     cooperation: "Сотрудничество",
     needs: "Задача",
     submitted: "Отправлено",
@@ -204,6 +219,7 @@ const copy: Record<Locale, MailCopy> = {
     company: "Företag",
     email: "E-post",
     phone: "Telefon",
+    topic: "Ämne",
     cooperation: "Samarbete",
     needs: "Behov",
     submitted: "Skickat",
@@ -227,7 +243,7 @@ export function leadMailCopy(locale: Locale) {
 
 export function renderLeadConfirmation(input: LeadMailFields): RenderedLeadMail {
   const labels = copy[input.locale];
-  const rows = fieldRows(input, labels, localizedTypes(input));
+  const rows = fieldRows(input, labels, localizedTypes(input), topicCopy(getDictionary(input.locale).support, input.topic));
   return layout({
     locale: input.locale,
     subject: labels.subject,
@@ -241,9 +257,9 @@ export function renderLeadConfirmation(input: LeadMailFields): RenderedLeadMail 
 export function renderLeadNotification(input: LeadMailFields): RenderedLeadMail {
   const labels = copy.en;
   const pageHref = input.page ? `${input.origin}${input.page}` : "";
-  const adminHref = `${input.origin}/en/admin/leads`;
+  const adminHref = `${input.origin}/en/admin/leads/${input.id}`;
   const rows = [
-    ...fieldRows(input, labels, input.cooperation.map((type) => cooperationLabelEn(type))),
+    ...fieldRows(input, labels, input.cooperation.map((type) => cooperationLabelEn(type)), topicLabelEn(input.topic)),
     { label: owner.locale, value: input.locale },
     { label: owner.page, value: pageHref || "—" },
   ];
@@ -263,16 +279,17 @@ function localizedTypes(input: LeadMailFields) {
   return input.cooperation.map((type) => cooperationCopy(dictionary, type));
 }
 
-function fieldRows(input: LeadMailFields, labels: MailCopy, types: string[]) {
+function fieldRows(input: LeadMailFields, labels: MailCopy, types: string[], topic: string) {
   return [
     { label: labels.name, value: input.name },
     { label: labels.company, value: input.company || "—" },
     { label: labels.email, value: input.email },
     { label: labels.phone, value: input.phone || "—" },
+    { label: labels.topic, value: topic },
     { label: labels.cooperation, value: types.join("; ") },
     { label: labels.needs, value: input.message },
     { label: labels.submitted, value: submittedStamp(input.createdAt) },
-    { label: labels.reference, value: input.id },
+    { label: labels.reference, value: input.reference },
   ];
 }
 

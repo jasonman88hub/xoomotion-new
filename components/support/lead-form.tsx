@@ -4,7 +4,8 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { fill } from "@/lib/i18n/fill";
 import type { SupportCopy } from "@/lib/i18n/support-copy";
 import type { Locale } from "@/lib/locales";
-import { COOPERATION_TYPES, cooperationCopy, LEAD_MESSAGE_MAX, LEAD_PHONE_MAX, type CooperationType } from "@/lib/support/lead";
+import { INQUIRY_TOPICS, type InquiryTopic } from "@/lib/support/inquiry";
+import { COOPERATION_TYPES, cooperationCopy, LEAD_MESSAGE_MAX, LEAD_PHONE_MAX, topicCopy, type CooperationType } from "@/lib/support/lead";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,6 +14,7 @@ type FieldErrors = {
   email?: string;
   phone?: string;
   cooperation?: string;
+  topic?: string;
   message?: string;
   consent?: string;
   form?: string;
@@ -22,6 +24,7 @@ type SentLead = {
   name: string;
   email: string;
   cooperation: CooperationType[];
+  reference: string;
 };
 
 export function LeadForm({
@@ -30,12 +33,14 @@ export function LeadForm({
   page,
   onBack,
   initialCooperation = [],
+  hideIntro = false,
 }: {
   locale: Locale;
   copy: SupportCopy;
   page: string;
   onBack?: () => void;
   initialCooperation?: CooperationType[];
+  hideIntro?: boolean;
 }) {
   const formId = useId();
   const [fax, setFax] = useState("");
@@ -46,6 +51,7 @@ export function LeadForm({
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [picked, setPicked] = useState<CooperationType[]>(initialCooperation);
+  const [topic, setTopic] = useState<InquiryTopic | "">("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sent, setSent] = useState<SentLead | null>(null);
   const [pending, setPending] = useState(false);
@@ -58,12 +64,12 @@ export function LeadForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = validate(
-      { name, email, phone, message, consent, cooperation: picked },
+      { name, email, phone, message, consent, cooperation: picked, topic },
       copy,
     );
     setErrors(next);
     if (Object.values(next).some(Boolean)) {
-      const order = ["name", "email", "phone", "cooperation", "message", "consent"] as const;
+      const order = ["name", "email", "phone", "topic", "cooperation", "message", "consent"] as const;
       const first = order.find((key) => next[key]);
       if (first) document.getElementById(`${formId}-${first}`)?.focus();
       return;
@@ -80,18 +86,19 @@ export function LeadForm({
         company,
         phone,
         cooperation: picked,
+        topic,
         message,
         consent,
         fax,
       }),
     });
     setPending(false);
-    const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-    if (!response.ok || !body?.ok) {
+    const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; reference?: string } | null;
+    if (!response.ok || !body?.ok || !body.reference) {
       setErrors(serverErrors(copy, body?.error));
       return;
     }
-    setSent({ name: name.trim(), email: email.trim(), cooperation: picked });
+    setSent({ name: name.trim(), email: email.trim(), cooperation: picked, reference: body.reference });
   }
 
   if (sent) {
@@ -108,7 +115,13 @@ export function LeadForm({
           <p className="text-[15px] font-normal text-[#171717]">{sent.name}</p>
           <p className="text-[13px] font-normal text-[#404040]">{sent.email}</p>
           <p className="text-[13px] font-normal text-[#404040]">{sent.cooperation.map((type) => cooperationCopy(copy, type)).join(" · ")}</p>
+          <p className="text-[13px] font-normal text-[#171717]">
+            {copy.reference}: {sent.reference}
+          </p>
         </div>
+        <a className="text-[15px] text-[#2563EB]" href={`/${locale}/contact/lookup`}>
+          {copy.lookupLink}
+        </a>
         {onBack ? (
           <button type="button" className="support-lead-back" onClick={onBack}>
             {copy.leadBack}
@@ -120,14 +133,16 @@ export function LeadForm({
 
   return (
     <form onSubmit={onSubmit} className="support-lead-form" data-testid="support-lead-form" noValidate>
-      <div className="lead-top">
-        <p className="text-[13px] font-normal leading-5 text-[#404040]">{copy.leadIntro}</p>
-        {onBack ? (
-          <button type="button" className="support-lead-back" data-testid="support-lead-back" onClick={onBack}>
-            {copy.leadBack}
-          </button>
-        ) : null}
-      </div>
+      {hideIntro && !onBack ? null : (
+        <div className="lead-top">
+          {hideIntro ? <span /> : <p className="text-[13px] font-normal leading-5 text-[#404040]">{copy.leadIntro}</p>}
+          {onBack ? (
+            <button type="button" className="support-lead-back" data-testid="support-lead-back" onClick={onBack}>
+              {copy.leadBack}
+            </button>
+          ) : null}
+        </div>
+      )}
       <div className="lead-grid">
         <Field id={`${formId}-name`} label={copy.name} required error={errors.name}>
           <input
@@ -191,6 +206,28 @@ export function LeadForm({
           />
         </Field>
       </div>
+      <Field id={`${formId}-topic`} label={copy.topic} required error={errors.topic}>
+        <select
+          id={`${formId}-topic`}
+          name="topic"
+          value={topic}
+          aria-invalid={Boolean(errors.topic)}
+          aria-describedby={errors.topic ? `${formId}-topic-error` : undefined}
+          className={boxClass(Boolean(errors.topic))}
+          onChange={(event) => {
+            const value = event.target.value;
+            setTopic(value === "pricing" || value === "product" || value === "account" || value === "other" ? value : "");
+            setErrors((current) => ({ ...current, topic: undefined }));
+          }}
+        >
+          <option value="">—</option>
+          {INQUIRY_TOPICS.map((item) => (
+            <option key={item} value={item}>
+              {topicCopy(copy, item)}
+            </option>
+          ))}
+        </select>
+      </Field>
       <fieldset className="grid gap-1.5" aria-describedby={errors.cooperation ? `${formId}-cooperation-error` : undefined}>
         <legend className="text-[13px] font-normal text-[#171717]">
           {copy.cooperation}
@@ -341,13 +378,14 @@ function boxClass(invalid: boolean) {
 }
 
 function validate(
-  input: { name: string; email: string; phone: string; message: string; consent: boolean; cooperation: CooperationType[] },
+  input: { name: string; email: string; phone: string; message: string; consent: boolean; cooperation: CooperationType[]; topic: InquiryTopic | "" },
   copy: SupportCopy,
 ): FieldErrors {
   const errors: FieldErrors = {};
   if (!input.name.trim()) errors.name = copy.errorRequired;
   if (!input.email.trim() || !EMAIL.test(input.email.trim().toLowerCase())) errors.email = copy.errorEmail;
   if (input.phone.trim().length > LEAD_PHONE_MAX) errors.phone = copy.errorLong;
+  if (!input.topic) errors.topic = copy.errorRequired;
   if (input.cooperation.length === 0) errors.cooperation = copy.errorCooperation;
   if (!input.message.trim()) errors.message = copy.errorRequired;
   else if (input.message.trim().length > LEAD_MESSAGE_MAX) errors.message = copy.errorLong;
@@ -361,6 +399,8 @@ function serverErrors(copy: SupportCopy, code: string | undefined): FieldErrors 
       return { email: copy.errorEmail };
     case "cooperation":
       return { cooperation: copy.errorCooperation };
+    case "topic":
+      return { topic: copy.errorRequired };
     case "consent":
       return { consent: copy.errorConsent };
     case "long":
