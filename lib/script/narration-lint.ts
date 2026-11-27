@@ -310,6 +310,16 @@ function vagueOpener(line: string, source: string) {
   return !mapsToSource(line, source);
 }
 
+/** Transitions are not claims. They must not be scored as spin. */
+function isSpokenGlue(clause: string) {
+  const bare = clause
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  return /^(for example|so|next|then|also|likewise|more importantly|比如|所以|接下来|然后|同样|更重要的是|关键是)$/.test(bare);
+}
+
 function mapsToSource(clause: string, source: string) {
   const number = clause.match(/\d+/)?.[0];
   if (number && source.includes(number)) return true;
@@ -334,6 +344,7 @@ function unmappedClause(line: string, index: number, source: string) {
   const clauses = line.split(/[，,；;]/).map((clause) => clause.trim()).filter((clause) => clause.length > 8);
   const notes: string[] = [];
   for (const clause of clauses) {
+    if (isSpokenGlue(clause)) continue;
     if (mapsToSource(clause, source)) continue;
     notes.push(`Line ${index + 1} has a clause that does not map to the source ("${clip(clause)}"). Drop the spin.`);
   }

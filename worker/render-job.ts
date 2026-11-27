@@ -159,11 +159,13 @@ export async function renderJob(jobId: string) {
             ...lineRole(scene.narration, index),
           })), bounds.capSec));
           if (drop.size === 0) break;
+          console.log(`Fit ${job.id} ${version.language} dropped ${drop.size} lines`);
           scenes = scenes.filter((_, index) => !drop.has(index));
           spoken = await speakScenes(scenes, version.language);
           continue;
         }
         if (projected < bounds.floorSec && !extended) {
+          console.log(`Fit ${job.id} ${version.language} extended`);
           if (!lengthen()) break;
           spoken = await speakScenes(scenes, version.language);
           continue;
