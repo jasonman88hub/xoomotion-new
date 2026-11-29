@@ -37,6 +37,10 @@ test("tsx keepNames extraction reads a local page in Chromium", { timeout: 60_00
     });
     const extracted = await extractLoadedPage(page);
     assert.equal(extracted.title, "XOOER local");
+    assert.equal(extracted.siteName, "XOOER");
+    assert.equal(extracted.themeColor, "#0f766e");
+    assert.equal(extracted.logos.some((logo) => logo.rel === "header" && logo.href.includes("xooer-logo.png")), true);
+    assert.equal(extracted.logos.some((logo) => logo.rel.includes("apple-touch")), true);
     assert.equal(extracted.description, "A cross-border GEO platform for AI recommendations.");
     assert.deepEqual(extracted.headings, ["XOOER", "Morning visibility"]);
     assert.ok(extracted.nav.includes("Product"));

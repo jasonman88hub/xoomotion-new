@@ -84,7 +84,7 @@ export async function uploadRenderedObject(jobId: string, name: string, filePath
       Key: key,
       Body: createReadStream(filePath),
       ContentLength: info.size,
-      ContentType: "video/mp4",
+      ContentType: contentTypeFor(name),
     }),
   );
   return { uploaded: true as const, key };
@@ -98,7 +98,7 @@ export async function renderedDownloadUrl(jobId: string, name: string, download:
   const command = new GetObjectCommand({
     Bucket: config.bucket,
     Key: key,
-    ResponseContentType: "video/mp4",
+    ResponseContentType: contentTypeFor(name),
     ResponseContentDisposition: `${download ? "attachment" : "inline"}; filename="${name}"`,
   });
   return getSignedUrl(r2Client(config), command, { expiresIn: SIGNED_URL_SECONDS });
@@ -107,6 +107,9 @@ export async function renderedDownloadUrl(jobId: string, name: string, download:
 export function contentTypeFor(name: string) {
   const lower = name.toLowerCase();
   if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".svg")) return "image/svg+xml";
+  if (lower.endsWith(".srt")) return "application/x-subrip";
   if (lower.endsWith(".pdf")) return "application/pdf";
   if (lower.endsWith(".pptx")) {
     return "application/vnd.openxmlformats-officedocument.presentationml.presentation";

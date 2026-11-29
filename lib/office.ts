@@ -1,3 +1,4 @@
+import { isCoverFormat } from "@/lib/cover";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/env";
@@ -33,7 +34,13 @@ export function parseOutput(raw: string | null, jobId: string) {
       format: file.format,
       href: file.href ?? `/api/jobs/${jobId}/download?file=${encodeURIComponent(file.name)}`,
     }));
-    return { poster: parsed.poster ?? null, files };
+    const named = typeof parsed.poster === "string" ? parsed.poster : "";
+    const posterFile =
+      files.find((file) => file.name === named) ??
+      files.find((file) => file.format === "cover-16:9") ??
+      files.find((file) => isCoverFormat(file.format));
+    const poster = posterFile?.href ?? (named.startsWith("/") || named.startsWith("http") ? named : null);
+    return { poster, files };
   } catch {
     return { poster: null, files: [] };
   }

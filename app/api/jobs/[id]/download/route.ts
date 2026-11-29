@@ -9,7 +9,7 @@ import { absolute } from "@/lib/redirects";
 import { recordEvent } from "@/lib/events";
 import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
-import { isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
+import { contentTypeFor, isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
 
 export async function GET(
   request: Request,
@@ -46,7 +46,7 @@ export async function GET(
   const full = path.join(jobDir(job.id), name);
   const info = await stat(full);
   const headers = new Headers({
-    "content-type": name.endsWith(".srt") ? "application/x-subrip" : "video/mp4",
+    "content-type": contentTypeFor(name),
     "accept-ranges": "bytes",
     "content-disposition": `${download ? "attachment" : "inline"}; filename="${name}"`,
   });

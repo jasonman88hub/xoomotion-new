@@ -28,7 +28,7 @@ export async function browseJob(jobId: string): Promise<{ failed: boolean; messa
       language: primaryJobLanguage(job.languages),
     });
     console.log(`Read ${page.visited.join(" -> ")}`);
-    await completeBrowsingJob(job.id, page.outline, page.screenshots);
+    await completeBrowsingJob(job.id, page.outline, page.screenshots, page.brand);
     return { failed: false, message: "" };
   } catch (error) {
     const message =

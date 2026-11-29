@@ -3,7 +3,10 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { NotConfigured } from "@/components/app/not-configured";
 import { StatusPill } from "@/components/app/status-pill";
+import { CoverForm } from "@/components/studio/cover-form";
 import { Button } from "@/components/ui/button";
+import { isCoverFormat, isPlayableFormat } from "@/lib/cover";
+import { downloadLabel, publishCopy } from "@/lib/publish-flow";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { describeJob, sourceDomain } from "@/lib/insights";
 import { sourceKind } from "@/lib/sources/kind";
@@ -57,6 +60,7 @@ async function JobDetail({ params }: { params: Promise<{ locale: string; id: str
     siblingDrafts: siblings,
   });
   const output = parseOutput(job.outputJson, job.id);
+  const flow = publishCopy(locale);
   const started = renderEvent?.createdAt ?? job.createdAt;
   const ended = job.status === "done" || job.status === "failed" ? job.updatedAt : null;
   const duration = ended ? Math.max(0, ended.getTime() - started.getTime()) : null;
@@ -113,16 +117,34 @@ async function JobDetail({ params }: { params: Promise<{ locale: string; id: str
           <pre className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{insight.script}</pre>
         </section>
       ) : null}
+      {output.poster ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={output.poster} alt="" className="mt-4 aspect-video w-full max-w-xl rounded-lg object-cover" />
+      ) : null}
       <section className="mt-4 grid gap-3 sm:grid-cols-2">
-        {output.files.map((file) => (
+        {output.files.filter((file) => isPlayableFormat(file.format)).map((file) => (
           <article key={file.name} className="rounded-xl border border-[#E2E8F0] bg-white p-3">
-            <video src={file.href} controls className="max-w-md rounded-lg" />
+            <video src={file.href} controls poster={output.poster ?? undefined} className="max-w-md rounded-lg" />
             <a className="mt-2 inline-block text-sm font-medium text-[#2563EB]" href={`${file.href}${file.href.includes("?") ? "&" : "?"}download=1`}>
-              {copy.redownload} · {file.name}
+              {copy.redownload} · {downloadLabel(file.format, flow)}
+            </a>
+          </article>
+        ))}
+        {output.files.filter((file) => isCoverFormat(file.format) || file.format === "srt").map((file) => (
+          <article key={file.name} className="rounded-xl border border-[#E2E8F0] bg-white p-3">
+            {isCoverFormat(file.format) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={file.href} alt="" className="max-w-md rounded-lg" />
+            ) : null}
+            <a className="mt-2 inline-block text-sm font-medium text-[#2563EB]" href={`${file.href}${file.href.includes("?") ? "&" : "?"}download=1`}>
+              {copy.redownload} · {downloadLabel(file.format, flow)}
             </a>
           </article>
         ))}
       </section>
+      {job.status === "queued" || job.status === "rendering" ? null : (
+        <CoverForm locale={locale} jobId={job.id} next={back} copy={flow} />
+      )}
     </>
   );
 }

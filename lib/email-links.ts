@@ -284,6 +284,9 @@ function fileLabel(format: string) {
   if (format === "16:9") return "16:9";
   if (format === "9:16") return "9:16";
   if (format === "srt") return "SRT";
+  if (format === "cover-16:9") return "Cover 16:9";
+  if (format === "cover-9:16") return "Cover 9:16";
+  if (format === "thumbnail") return "Thumbnail";
   return format;
 }
 

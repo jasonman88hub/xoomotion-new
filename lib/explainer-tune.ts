@@ -1,3 +1,5 @@
+import { COVER_HOLD_SEC } from "@/lib/cover";
+
 /**
  * Tuned explainer parameters. Change these together: the render, the music mix,
  * and the PR notes all read from here.
@@ -13,7 +15,8 @@ export const explainerTune = {
   kenBurnsZoom: 0.04,
   /** Vertical drift in pixels, a slow scroll rather than a hard cut. */
   kenBurnsDriftPx: 28,
-  openCardSec: 2,
+  /** Opening cover hold. Counted inside the tier length. */
+  openCardSec: COVER_HOLD_SEC,
   endCardSec: 2.6,
   /** Centered XOOMOTION mark after the spoken close. The music fade still ends with this card. */
   logoEndCardSec: 2,

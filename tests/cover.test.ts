@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import JSZip from "jszip";
+import sharp from "sharp";
+import {
+  COVER_HOLD_SEC,
+  COVER_SIZES,
+  brandWord,
+  coverDomain,
+  coverFileName,
+  coverLines,
+  pickLogoHint,
+  scrubCoverText,
+  writeCoverMeta,
+  type LogoHint,
+} from "@/lib/cover";
+import { coverSvg, dominantColor, renderCoverPng, renderCoverSet } from "@/lib/cover-png";
+import { imageTargets, logoFromPptx, resolveZipPath } from "@/lib/document-logo";
+import { durationWindow } from "@/lib/delivery-qa";
+import { explainerTune } from "@/lib/explainer-tune";
+import { sceneAudioStarts } from "@/lib/script/caption-sync";
+import { playbackSeconds } from "@/lib/script/fit-timing";
+import { concatCrossfade, encodeHold, probeDuration } from "@/worker/encode";
+import { run } from "@/worker/exec";
+
+const hints = {
+  icon: { rel: "icon", href: "https://cdn.example/favicon.ico", sizes: "32x32" },
+  apple: { rel: "apple-touch-icon", href: "https://cdn.example/apple-touch-icon.png", sizes: "180x180" },
+  og: { rel: "og:image", href: "https://cdn.example/og.jpg", sizes: "" },
+  header: { rel: "header", href: "https://cdn.example/brand/logo.png", sizes: "" },
+} satisfies Record<string, LogoHint>;
+
+test("a logo is chosen from the page, and a missing logo falls back to a wordmark", () => {
+  assert.equal(pickLogoHint([hints.icon, hints.og, hints.apple, hints.header])?.href, hints.header.href);
+  assert.equal(pickLogoHint([hints.icon, hints.og, hints.apple])?.href, hints.apple.href);
+  assert.equal(pickLogoHint([hints.og, hints.icon])?.href, hints.icon.href);
+  assert.equal(pickLogoHint([hints.og])?.href, hints.og.href);
+  assert.equal(pickLogoHint([]), null);
+  assert.equal(pickLogoHint([{ rel: "icon", href: "/favicon.ico", sizes: "32x32" }]), null);
+  assert.equal(brandWord("XOOER | Cross-border visibility"), "XOOER");
+  assert.equal(brandWord("XOOBAY"), "XOOBAY");
+  const fallback = coverLines({ title: "XOOBAY | Global wholesale", url: "https://www.xoobay.com/shop" });
+  assert.equal(fallback.brand, "XOOBAY");
+  assert.equal(fallback.domain, "xoobay.com");
+  assert.equal(fallback.title, "Global wholesale");
+});
+
+test("cover text drops prices and every other number", () => {
+  assert.equal(scrubCoverText("Save $9.90 in 14 days"), "Save in days");
+  assert.equal(coverDomain("https://www.xooer.com/pricing"), "xooer.com");
+  assert.equal(coverDomain("notes.docx"), "");
+  assert.equal(coverDomain("https://10.0.0.8/"), "");
+  const lines = coverLines({
+    brand: "XOOER",
+    title: "Plans from $24.90 and 10 channels",
+    url: "https://www.xooer.com/",
+  });
+  const svg = coverSvg({
+    width: 320,
+    height: 180,
+    lines,
+    accent: "#0f766e",
+    brandTop: 80,
+    titleTop: 120,
+    domainTop: 160,
+    wordmarkSize: 28,
+  });
+  const texts = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
+  assert.ok(texts.some((text) => text.includes("XOOER")));
+  assert.ok(texts.some((text) => text.includes("xooer.com")));
+  for (const text of texts) assert.doesNotMatch(text, /\d/);
+  assert.equal(texts.join(" ").includes("24"), false);
+});
+
+test("a slide logo is read from the first slide package", async () => {
+  const mark = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#0f766e" } }).png().toBuffer();
+  const banner = await sharp({ create: { width: 800, height: 200, channels: 3, background: "#111111" } }).png().toBuffer();
+  const zip = new JSZip();
+  zip.file(
+    "ppt/slides/_rels/slide1.xml.rels",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/banner.png"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/>
+</Relationships>`,
+  );
+  zip.file("ppt/media/banner.png", banner);
+  zip.file("ppt/media/logo.png", mark);
+  const rels = "ppt/slides/_rels/slide1.xml.rels";
+  assert.deepEqual(imageTargets(await zip.file(rels)!.async("text")), ["../media/banner.png", "../media/logo.png"]);
+  assert.equal(resolveZipPath(rels, "../media/logo.png"), "ppt/media/logo.png");
+  const found = await logoFromPptx(await zip.generateAsync({ type: "nodebuffer" }));
+  assert.ok(found);
+  const meta = await sharp(found).metadata();
+  assert.equal(meta.width, 64);
+  assert.equal(meta.height, 64);
+  const color = await dominantColor(found);
+  assert.equal(color, "#0f766e");
+});
+
+test("a cover exists for each delivered aspect and the thumbnail", async () => {
+  const logo = await sharp({
+    create: { width: 120, height: 120, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([
+      {
+        input: await sharp({ create: { width: 72, height: 72, channels: 4, background: { r: 220, g: 38, b: 38, alpha: 1 } } }).png().toBuffer(),
+        left: 24,
+        top: 24,
+      },
+    ])
+    .png()
+    .toBuffer();
+  const pages = await renderCoverSet({
+    aspects: ["16:9", "9:16"],
+    language: "en",
+    brand: "XOOER",
+    title: "See how a brand gets recommended",
+    url: "https://www.xooer.com/",
+    logo,
+    accent: "#0f766e",
+  });
+  assert.deepEqual(
+    pages.map((page) => page.format),
+    ["16:9", "9:16", "thumbnail"],
+  );
+  for (const page of pages) {
+    const size = COVER_SIZES[page.format];
+    const meta = await sharp(page.png).metadata();
+    assert.equal(meta.width, size.width);
+    assert.equal(meta.height, size.height);
+    assert.equal(coverFileName(page.format, "en").includes(".."), false);
+  }
+  const wordmark = await renderCoverPng({
+    width: COVER_SIZES["16:9"].width,
+    height: COVER_SIZES["16:9"].height,
+    brand: "XOOBAY",
+    title: "Factory goods, shipped worldwide",
+    url: "https://www.xoobay.com/",
+  });
+  const wordMeta = await sharp(wordmark).metadata();
+  assert.equal(wordMeta.width, 1920);
+  assert.equal(wordMeta.height, 1080);
+  const withLogo = pages.find((page) => page.format === "16:9")!.png;
+  const logoRed = await regionMean(withLogo, 760, 70, 400, 280);
+  const plainRed = await regionMean(wordmark, 760, 70, 400, 280);
+  assert.ok(logoRed > plainRed + 15, `logo region ${logoRed} vs wordmark ${plainRed}`);
+  const kept = writeCoverMeta(JSON.stringify({ pages: ["jobs/1/page-1.png"], professional: "jobs/1/professional.png" }), {
+    sourceLogo: "jobs/1/source-logo.png",
+  });
+  const parsed = JSON.parse(kept) as { pages: string[]; sourceLogo: string };
+  assert.deepEqual(parsed.pages, ["jobs/1/page-1.png"]);
+  assert.equal(parsed.sourceLogo, "jobs/1/source-logo.png");
+
+  const artifactDir = "/opt/cursor/artifacts";
+  await mkdir(artifactDir, { recursive: true });
+  const portrait = pages.find((page) => page.format === "9:16")!.png;
+  const thumb = pages.find((page) => page.format === "thumbnail")!.png;
+  const xoobayThumb = await renderCoverPng({
+    width: COVER_SIZES.thumbnail.width,
+    height: COVER_SIZES.thumbnail.height,
+    brand: "XOOBAY",
+    title: "Factory goods, shipped worldwide",
+    url: "https://www.xoobay.com/",
+  });
+  await writeFile(path.join(artifactDir, "cover-xooer-16x9.png"), withLogo);
+  await writeFile(path.join(artifactDir, "cover-xooer-9x16.png"), portrait);
+  await writeFile(path.join(artifactDir, "cover-xoobay-16x9.png"), wordmark);
+  await writeFile(path.join(artifactDir, "cover-xoobay-thumb.png"), xoobayThumb);
+  assert.equal((await sharp(thumb).metadata()).width, 1280);
+});
+
+test("the opening frame is the cover and subtitles start after it", async () => {
+  assert.equal(explainerTune.openCardSec, COVER_HOLD_SEC);
+  assert.equal(explainerTune.loudnessLufs, -14);
+  const starts = sceneAudioStarts(explainerTune.openCardSec, explainerTune.transitionSec, [4.2, 5.1]);
+  assert.equal(starts[0], COVER_HOLD_SEC - explainerTune.transitionSec);
+  const shifted = { start: (starts[0] ?? 0) + 0.2, end: (starts[0] ?? 0) + 1.4 };
+  assert.equal(Math.round(shifted.start * 10) / 10, 0.8);
+  assert.ok(shifted.end > shifted.start);
+
+  const pack = durationWindow("pack1");
+  const seconds = playbackSeconds(54, 6, explainerTune.scenePauseSec, explainerTune.transitionSec);
+  assert.ok(seconds >= pack.floorSec && seconds <= pack.capSec, `pack1 cut ${seconds}`);
+  const long = durationWindow("pack6");
+  const longSeconds = playbackSeconds(84, 8, explainerTune.scenePauseSec, explainerTune.transitionSec);
+  assert.ok(longSeconds >= long.floorSec && longSeconds <= long.capSec, `pack6 cut ${longSeconds}`);
+  assert.equal(
+    playbackSeconds(0, 1, 0, 0),
+    explainerTune.openCardSec + explainerTune.endCardSec + explainerTune.logoEndCardSec,
+  );
+
+  const dir = await mkdtemp(path.join(os.tmpdir(), "cover-open-"));
+  try {
+    const cover = path.join(dir, "cover.png");
+    const scene = path.join(dir, "scene.png");
+    await writeFile(cover, await sharp({ create: { width: 320, height: 180, channels: 3, background: "#ff0000" } }).png().toBuffer());
+    await writeFile(scene, await sharp({ create: { width: 320, height: 180, channels: 3, background: "#0000ff" } }).png().toBuffer());
+    const coverClip = path.join(dir, "cover.mp4");
+    const sceneClip = path.join(dir, "scene.mp4");
+    const full = path.join(dir, "full.mp4");
+    await encodeHold({ imagePath: cover, outputPath: coverClip, width: 320, height: 180, seconds: COVER_HOLD_SEC });
+    await encodeHold({ imagePath: scene, outputPath: sceneClip, width: 320, height: 180, seconds: 1 });
+    await concatCrossfade([coverClip, sceneClip], full, explainerTune.transitionSec);
+    const duration = await probeDuration(full);
+    assert.ok(duration > 1.3 && duration < 2.1, `opening duration ${duration}`);
+    const frame = path.join(dir, "frame.png");
+    await run("ffmpeg", ["-y", "-ss", "0.04", "-i", full, "-frames:v", "1", frame]);
+    const stats = await sharp(frame).stats();
+    assert.ok(stats.channels[0]!.mean > stats.channels[2]!.mean + 40, "opening frame is the cover");
+    const later = path.join(dir, "later.png");
+    await run("ffmpeg", ["-y", "-ss", "1.35", "-i", full, "-frames:v", "1", later]);
+    const after = await sharp(later).stats();
+    assert.ok(after.channels[2]!.mean > after.channels[0]!.mean, "the picture after the cover is the scene");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+async function regionMean(bytes: Buffer, left: number, top: number, width: number, height: number) {
+  const { data, info } = await sharp(bytes).extract({ left, top, width, height }).raw().toBuffer({ resolveWithObject: true });
+  let sum = 0;
+  const step = info.channels;
+  for (let index = 0; index < data.length; index += step) sum += data[index] ?? 0;
+  return sum / (data.length / step);
+}

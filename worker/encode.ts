@@ -316,6 +316,57 @@ function ffprobe() {
   return readEnv("FFPROBE_PATH") ?? "ffprobe";
 }
 
+/**
+ * Replace the opening cover and keep the rest of the picture.
+ * The original audio is copied, so integrated loudness stays where the mix left it.
+ */
+export async function swapOpeningCover(input: {
+  videoPath: string;
+  imagePath: string;
+  outputPath: string;
+  width: number;
+  height: number;
+  coverSec: number;
+}) {
+  const duration = await probeDuration(input.videoPath);
+  const cover = Math.min(input.coverSec, Math.max(0.5, duration - 0.35));
+  const fade = Math.min(0.2, cover / 3);
+  const restStart = Math.max(0, cover - fade);
+  await run(ffmpeg(), [
+    "-y",
+    ...memoryArgs(),
+    "-loop",
+    "1",
+    "-i",
+    input.imagePath,
+    "-i",
+    input.videoPath,
+    "-filter_complex",
+    [
+      `[0:v]scale=${input.width}:${input.height}:force_original_aspect_ratio=increase,crop=${input.width}:${input.height},fps=${fps},format=yuv420p,trim=duration=${cover.toFixed(3)},setpts=PTS-STARTPTS[cover]`,
+      `[1:v]trim=start=${restStart.toFixed(3)},setpts=PTS-STARTPTS,fps=${fps},format=yuv420p[rest]`,
+      `[cover][rest]xfade=transition=fade:duration=${fade.toFixed(3)}:offset=${Math.max(0, cover - fade).toFixed(3)}[v]`,
+    ].join(";"),
+    "-map",
+    "[v]",
+    "-map",
+    "1:a",
+    "-t",
+    duration.toFixed(3),
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "copy",
+    "-movflags",
+    "+faststart",
+    input.outputPath,
+  ]);
+}
+
 export function clipName(dir: string, language: string, format: string, index: number) {
   return path.join(dir, `${language}-${format.replace(":", "x")}-${index}.mp4`);
 }

@@ -51,9 +51,8 @@ export function narrationChars(script: StoredScript) {
 }
 
 /**
- * Finished-file length: slowed speech, a pause between scenes, the open card,
- * the text end card, and the logo card, minus the three joins that are not
- * padded (open, end, and logo).
+ * Finished-file length: slowed speech, a pause between scenes, the opening cover,
+ * the text end card, and the logo card, minus the joins that are not padded.
  */
 export function projectedCutSeconds(speechSeconds: number, sceneCount: number) {
   const gaps = Math.max(0, sceneCount - 1);

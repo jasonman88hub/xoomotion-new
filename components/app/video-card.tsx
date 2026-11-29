@@ -2,6 +2,7 @@ import { JobThumb } from "@/components/app/job-thumb";
 import { StatusPill } from "@/components/app/status-pill";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { Locale } from "@/lib/locales";
+import { downloadLabel, publishCopy } from "@/lib/publish-flow";
 import { formatJobLanguages, formatWhen, parseOutput, type OutputFile } from "@/lib/office";
 import { SourceMark } from "@/components/studio/source-mark";
 import { sourceKind } from "@/lib/sources/kind";
@@ -29,6 +30,7 @@ export function VideoCard({
   };
 }) {
   const output = parseOutput(job.outputJson, job.id);
+  const flow = publishCopy(locale);
   const style = job.style === "friendly" || job.style === "storytelling" ? job.style : "professional";
   const poster = output.poster ?? `/api/jobs/${job.id}/preview?style=${style}`;
   const styleName =
@@ -77,18 +79,18 @@ export function VideoCard({
             <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${Math.max(job.progress, 6)}%` }} />
           </div>
         ) : null}
-        <DownloadLinks dictionary={dictionary} files={output.files} />
+        <DownloadLinks files={output.files} labelFor={(format) => downloadLabel(format, flow)} />
       </div>
     </article>
   );
 }
 
 export function DownloadLinks({
-  dictionary,
   files,
+  labelFor,
 }: {
-  dictionary: Dictionary;
   files: OutputFile[];
+  labelFor: (format: string) => string;
 }) {
   if (files.length === 0) return null;
   return (
@@ -96,10 +98,10 @@ export function DownloadLinks({
       {files.map((file) => (
         <a
           key={file.name}
-          href={file.href}
+          href={`${file.href}${file.href.includes("?") ? "&" : "?"}download=1`}
           className="rounded-full border border-[#BFDBFE] px-3 py-1.5 text-xs font-medium text-[#1D4ED8]"
         >
-          {file.format === "srt" ? "SRT" : file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
+          {labelFor(file.format)}
         </a>
       ))}
     </div>

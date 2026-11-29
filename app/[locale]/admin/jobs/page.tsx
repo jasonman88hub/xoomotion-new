@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { musicDisplayTitle } from "@/lib/music";
-import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
+import { displayName, formatJobLanguages, formatWhen, parseOutput, requireAdmin } from "@/lib/office";
 import { getPrisma } from "@/lib/prisma";
 
 export default function AdminJobsPage({
@@ -74,7 +74,8 @@ async function Jobs({
           jobs.map((job) => (
             <article key={job.id} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <AdminThumb jobId={job.id} outputJson={job.outputJson} />
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill status={job.status} label={dictionary.app.status[job.status] ?? job.status} />
                     <span className="text-xs text-slate-500">{job.progress}%</span>
@@ -140,6 +141,15 @@ async function Jobs({
         )}
       </div>
     </>
+  );
+}
+
+function AdminThumb({ jobId, outputJson }: { jobId: string; outputJson: string | null }) {
+  const poster = parseOutput(outputJson, jobId).poster;
+  if (!poster) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={poster} alt="" className="h-20 w-36 rounded-lg object-cover" />
   );
 }
 

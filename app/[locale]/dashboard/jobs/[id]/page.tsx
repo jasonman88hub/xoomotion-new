@@ -6,6 +6,9 @@ import { NotConfigured } from "@/components/app/not-configured";
 import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
+import { CoverForm } from "@/components/studio/cover-form";
+import { isPlayableFormat } from "@/lib/cover";
+import { downloadLabel } from "@/lib/publish-flow";
 import { VerifyBanner } from "@/components/auth/verify-banner";
 import { ConfirmPair } from "@/components/studio/confirm-pair";
 import { ThinSourcePrompt } from "@/components/studio/thin-source-prompt";
@@ -159,6 +162,7 @@ async function Job({
             thumbnail={`/api/jobs/${job.id}/preview?style=${job.style ?? "professional"}`}
             copy={pair}
           />
+          <CoverForm locale={locale} jobId={job.id} next={`/${locale}/dashboard/jobs/${job.id}`} copy={flow} />
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -181,6 +185,7 @@ async function Job({
           <AddToHome locale={locale} />
         </div>
       ) : null}
+      {query.error === "cover" ? <p className="mt-4 text-sm text-rose-700">{flow.coverError}</p> : null}
       {!freeInternal && (query.error === "credits" || (script && access.total < 1 && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing"))) ? (
         <form action="/api/checkout" method="post" className="mt-4">
           <input type="hidden" name="locale" value={locale} />
@@ -219,20 +224,22 @@ async function Job({
       {confirming || output.files.length === 0 ? null : (
         <section className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-4">
           <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.office.downloads}</h2>
+          {output.poster ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={output.poster} alt="" className="mt-4 aspect-video w-full max-w-xl rounded-lg object-cover" />
+          ) : null}
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            {output.files.filter((file) => file.format !== "srt").map((file) => (
+            {output.files.filter((file) => isPlayableFormat(file.format)).map((file) => (
               <article key={file.name}>
-                <p className="text-sm font-medium text-slate-800">
-                  {file.format === "16:9" ? dictionary.job.landscape : dictionary.job.portrait}
-                </p>
+                <p className="text-sm font-medium text-slate-800">{downloadLabel(file.format, flow)}</p>
                 <video className="mt-2 w-full max-w-full rounded-lg bg-[#0F172A]" controls poster={output.poster ?? undefined} src={file.href} />
               </article>
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {output.files.map((file) => (
-              <a key={file.name} href={file.href} className="rounded-full bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white">
-                {file.format === "16:9" ? flow.landscape : file.format === "9:16" ? flow.portrait : flow.subtitles}
+              <a key={file.name} href={`${file.href}${file.href.includes("?") ? "&" : "?"}download=1`} className="rounded-full bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white">
+                {downloadLabel(file.format, flow)}
               </a>
             ))}
             <a href={`/${locale}/dashboard/new`} className="rounded-full border border-[#BFDBFE] bg-white px-5 py-3 text-sm font-semibold text-[#1D4ED8]">
@@ -240,7 +247,8 @@ async function Job({
             </a>
             <CopyLink url={`${siteUrl()}/${locale}/dashboard/jobs/${job.id}`} label={flow.copy} copied={flow.copied} />
           </div>
-          <DownloadLinks dictionary={dictionary} files={output.files} />
+          <DownloadLinks files={output.files} labelFor={(format) => downloadLabel(format, flow)} />
+          <CoverForm locale={locale} jobId={job.id} next={`/${locale}/dashboard/jobs/${job.id}`} copy={flow} />
           {(job.status === "done" || job.status === "failed") && !job.freeRegenUsed ? (
             <form action={`/api/jobs/${job.id}/render`} method="post" className="mt-4">
               <input type="hidden" name="locale" value={locale} />

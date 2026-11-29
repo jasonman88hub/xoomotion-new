@@ -25,6 +25,7 @@ import { musicTier } from "@/lib/music";
 import { pairForRender } from "@/lib/pair";
 import { scriptInLanguage } from "@/lib/script/translate";
 import { allocateCredits, accessFromBalances, creditBalances, DEFAULT_STYLE, highestTier, languageAllowed, languageTier, primaryJobLanguage, requiredTier } from "@/lib/tiers";
+import { writeCoverMeta, type CapturedBrand } from "@/lib/cover";
 import { contentTypeFor, outputObjectKey, putStoredObject } from "@/lib/storage";
 import type { SlideDraft } from "@/lib/sources/script";
 
@@ -182,7 +183,12 @@ export async function createBrowsingJob(input: {
 }
 
 /** Writes the script for a job the worker has claimed (`reading`). A second worker loses the update. */
-export async function completeBrowsingJob(jobId: string, outline: PageOutline, screenshots: Buffer[] = []) {
+export async function completeBrowsingJob(
+  jobId: string,
+  outline: PageOutline,
+  screenshots: Buffer[] = [],
+  brand: CapturedBrand | null = null,
+) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
   const job = await prisma.job.findUnique({ where: { id: jobId } });
@@ -224,6 +230,17 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
   }
   if (pages[0]) previews.page = pages[0];
   if (pages.length > 0) previews.pages = pages;
+  let previewJsonOut = JSON.stringify(previews);
+  if (brand?.logo?.length) {
+    const key = outputObjectKey(job.id, "source-logo.png");
+    await putStoredObject(key, brand.logo, "image/png");
+    previewJsonOut = writeCoverMeta(previewJsonOut, { sourceLogo: key });
+  }
+  previewJsonOut = writeCoverMeta(previewJsonOut, {
+    ...(brand?.color ? { brandColor: brand.color } : {}),
+    ...(brand?.name ? { brandName: brand.name } : {}),
+    ...(brand?.domain ? { coverDomain: brand.domain } : {}),
+  });
   const saved = await prisma.job.updateMany({
     where: { id: job.id, status: "reading" },
     data: {
@@ -233,7 +250,7 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
       internal: length.ok ? length.internal : false,
       scriptJson: JSON.stringify({ ...variants.professional, sourceText: sourceText(outline) }),
       variantsJson: JSON.stringify(variants),
-      previewJson: JSON.stringify(previews),
+      previewJson: previewJsonOut,
       progress: 0,
       error: null,
     },
@@ -364,6 +381,7 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
                 sourceType: job.sourceType,
                 sourceUrl: job.sourceUrl,
                 sourceFile: job.sourceFile,
+                previewJson: job.previewJson,
                 languages: job.languages,
                 voice: job.voice,
                 musicId: job.musicId,

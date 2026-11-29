@@ -14,6 +14,14 @@ export type PublishCopy = {
   landscape: string;
   portrait: string;
   subtitles: string;
+  coverWide: string;
+  coverTall: string;
+  thumbnail: string;
+  replaceCover: string;
+  coverLogo: string;
+  coverImage: string;
+  coverHint: string;
+  coverError: string;
   another: string;
   copy: string;
   copied: string;
@@ -36,6 +44,14 @@ const en: PublishCopy = {
   landscape: "Download landscape",
   portrait: "Download portrait",
   subtitles: "Download subtitles",
+  coverWide: "Download cover",
+  coverTall: "Download vertical cover",
+  thumbnail: "Download thumbnail",
+  replaceCover: "Update the cover",
+  coverLogo: "Logo",
+  coverImage: "Cover image",
+  coverHint: "Upload a logo or a finished cover. Only the cover is rebuilt.",
+  coverError: "The cover was not updated. Use a PNG, JPG, or SVG under 2 MB.",
   another: "Make another",
   copy: "Copy the link",
   copied: "Link copied",
@@ -58,6 +74,14 @@ const zh: PublishCopy = {
   landscape: "下载横版",
   portrait: "下载竖版",
   subtitles: "下载字幕",
+  coverWide: "下载封面",
+  coverTall: "下载竖版封面",
+  thumbnail: "下载缩略图",
+  replaceCover: "更新封面",
+  coverLogo: "标志",
+  coverImage: "封面图",
+  coverHint: "上传标志或一张封面图。只重做封面。",
+  coverError: "封面没有更新。请用 2 MB 以内的 PNG、JPG 或 SVG。",
   another: "再做一条",
   copy: "复制分享链接",
   copied: "链接已复制",
@@ -84,6 +108,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "下載橫式",
     portrait: "下載直式",
     subtitles: "下載字幕",
+    coverWide: "下載封面",
+    coverTall: "下載直式封面",
+    thumbnail: "下載縮圖",
+    replaceCover: "更新封面",
+    coverLogo: "標誌",
+    coverImage: "封面圖",
+    coverHint: "上傳標誌或一張封面圖。只重做封面。",
+    coverError: "封面沒有更新。請用 2 MB 以內的 PNG、JPG 或 SVG。",
     another: "再做一條",
     copy: "複製分享連結",
     copied: "連結已複製",
@@ -106,6 +138,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "横をダウンロード",
     portrait: "縦をダウンロード",
     subtitles: "字幕をダウンロード",
+    coverWide: "カバーをダウンロード",
+    coverTall: "縦カバーをダウンロード",
+    thumbnail: "サムネイルをダウンロード",
+    replaceCover: "カバーを更新",
+    coverLogo: "ロゴ",
+    coverImage: "カバー画像",
+    coverHint: "ロゴかカバー画像をアップロードします。カバーだけ作り直します。",
+    coverError: "カバーは更新されませんでした。2 MB 以内の PNG、JPG、SVG を使ってください。",
     another: "もう1本作る",
     copy: "リンクをコピー",
     copied: "コピーしました",
@@ -128,6 +168,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "가로 받기",
     portrait: "세로 받기",
     subtitles: "자막 받기",
+    coverWide: "커버 받기",
+    coverTall: "세로 커버 받기",
+    thumbnail: "썸네일 받기",
+    replaceCover: "커버 업데이트",
+    coverLogo: "로고",
+    coverImage: "커버 이미지",
+    coverHint: "로고 또는 커버 이미지를 올리면 커버만 다시 만듭니다.",
+    coverError: "커버를 바꾸지 못했습니다. 2MB 이하의 PNG, JPG, SVG를 사용해 주세요.",
     another: "하나 더 만들기",
     copy: "링크 복사",
     copied: "복사했습니다",
@@ -147,6 +195,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "Descargar horizontal",
     portrait: "Descargar vertical",
     subtitles: "Descargar subtítulos",
+    coverWide: "Descargar portada",
+    coverTall: "Descargar portada vertical",
+    thumbnail: "Descargar miniatura",
+    replaceCover: "Actualizar la portada",
+    coverLogo: "Logo",
+    coverImage: "Imagen de portada",
+    coverHint: "Sube un logo o una portada. Solo se vuelve a crear la portada.",
+    coverError: "La portada no se actualizó. Usa un PNG, JPG o SVG de menos de 2 MB.",
     another: "Hacer otro",
     copy: "Copiar el enlace",
     copied: "Enlace copiado",
@@ -166,6 +222,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "Descarregar horizontal",
     portrait: "Descarregar vertical",
     subtitles: "Descarregar legendas",
+    coverWide: "Descarregar capa",
+    coverTall: "Descarregar capa vertical",
+    thumbnail: "Descarregar miniatura",
+    replaceCover: "Atualizar a capa",
+    coverLogo: "Logótipo",
+    coverImage: "Imagem de capa",
+    coverHint: "Envie um logótipo ou uma capa. Só a capa é refeita.",
+    coverError: "A capa não foi atualizada. Use um PNG, JPG ou SVG até 2 MB.",
     another: "Fazer outro",
     copy: "Copiar a ligação",
     copied: "Ligação copiada",
@@ -185,6 +249,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "Скачать горизонтальный",
     portrait: "Скачать вертикальный",
     subtitles: "Скачать субтитры",
+    coverWide: "Скачать обложку",
+    coverTall: "Скачать вертикальную обложку",
+    thumbnail: "Скачать миниатюру",
+    replaceCover: "Обновить обложку",
+    coverLogo: "Логотип",
+    coverImage: "Изображение обложки",
+    coverHint: "Загрузите логотип или готовую обложку. Пересобирается только обложка.",
+    coverError: "Обложка не обновлена. Нужен PNG, JPG или SVG до 2 МБ.",
     another: "Сделать ещё",
     copy: "Скопировать ссылку",
     copied: "Ссылка скопирована",
@@ -204,6 +276,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "Ladda ner liggande",
     portrait: "Ladda ner stående",
     subtitles: "Ladda ner undertexter",
+    coverWide: "Ladda ner omslag",
+    coverTall: "Ladda ner stående omslag",
+    thumbnail: "Ladda ner miniatyr",
+    replaceCover: "Uppdatera omslaget",
+    coverLogo: "Logotyp",
+    coverImage: "Omslagsbild",
+    coverHint: "Ladda upp en logotyp eller ett färdigt omslag. Bara omslaget byggs om.",
+    coverError: "Omslaget uppdaterades inte. Använd PNG, JPG eller SVG under 2 MB.",
     another: "Gör en till",
     copy: "Kopiera länken",
     copied: "Länken är kopierad",
@@ -223,6 +303,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "ดาวน์โหลดแนวนอน",
     portrait: "ดาวน์โหลดแนวตั้ง",
     subtitles: "ดาวน์โหลดคำบรรยาย",
+    coverWide: "ดาวน์โหลดหน้าปก",
+    coverTall: "ดาวน์โหลดหน้าปกแนวตั้ง",
+    thumbnail: "ดาวน์โหลดรูปขนาดย่อ",
+    replaceCover: "อัปเดตหน้าปก",
+    coverLogo: "โลโก้",
+    coverImage: "รูปหน้าปก",
+    coverHint: "อัปโหลดโลโก้หรือรูปหน้าปก ระบบจะทำเฉพาะหน้าปกใหม่",
+    coverError: "อัปเดตหน้าปกไม่สำเร็จ ใช้ไฟล์ PNG, JPG หรือ SVG ที่ไม่เกิน 2 MB",
     another: "ทำอีกอัน",
     copy: "คัดลอกลิงก์",
     copied: "คัดลอกแล้ว",
@@ -242,6 +330,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "Tải khung ngang",
     portrait: "Tải khung dọc",
     subtitles: "Tải phụ đề",
+    coverWide: "Tải ảnh bìa",
+    coverTall: "Tải ảnh bìa dọc",
+    thumbnail: "Tải ảnh thu nhỏ",
+    replaceCover: "Cập nhật ảnh bìa",
+    coverLogo: "Logo",
+    coverImage: "Ảnh bìa",
+    coverHint: "Tải logo hoặc ảnh bìa. Chỉ ảnh bìa được làm lại.",
+    coverError: "Chưa cập nhật được ảnh bìa. Dùng PNG, JPG hoặc SVG dưới 2 MB.",
     another: "Làm thêm một video",
     copy: "Sao chép liên kết",
     copied: "Đã sao chép",
@@ -261,6 +357,14 @@ const locales: Record<string, PublishCopy> = {
     landscape: "تنزيل الأفقي",
     portrait: "تنزيل العمودي",
     subtitles: "تنزيل الترجمة",
+    coverWide: "تنزيل الغلاف",
+    coverTall: "تنزيل الغلاف العمودي",
+    thumbnail: "تنزيل الصورة المصغرة",
+    replaceCover: "تحديث الغلاف",
+    coverLogo: "الشعار",
+    coverImage: "صورة الغلاف",
+    coverHint: "ارفع شعارًا أو صورة غلاف. يُعاد بناء الغلاف فقط.",
+    coverError: "لم يُحدَّث الغلاف. استخدم PNG أو JPG أو SVG أقل من 2 ميغابايت.",
     another: "اصنع آخر",
     copy: "انسخ الرابط",
     copied: "تم نسخ الرابط",
@@ -270,6 +374,16 @@ const locales: Record<string, PublishCopy> = {
 
 export function publishCopy(locale: string) {
   return locales[locale] ?? en;
+}
+
+export function downloadLabel(format: string, copy: PublishCopy) {
+  if (format === "16:9") return copy.landscape;
+  if (format === "9:16") return copy.portrait;
+  if (format === "srt") return copy.subtitles;
+  if (format === "cover-16:9") return copy.coverWide;
+  if (format === "cover-9:16") return copy.coverTall;
+  if (format === "thumbnail") return copy.thumbnail;
+  return format;
 }
 
 export function renderEtaMinutes(progress: number, targetSeconds?: number | null) {

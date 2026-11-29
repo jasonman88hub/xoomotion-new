@@ -6,7 +6,9 @@ import { MAX_VIDEO_SECONDS } from "@/lib/pricing";
 import { outlineFromExtracted } from "@/lib/script/outline";
 import type { PageOutline, VideoLanguage } from "@/lib/script/types";
 import { assertPublicHttpUrl, browserRequestAllowed } from "@/lib/url-guard";
+import { brandWord, coverDomain, hexColor, type CapturedBrand } from "@/lib/cover";
 import { installEvaluateNameShim, launchBrowser } from "@/worker/browser";
+import { fetchBestLogo } from "@/worker/page-logo";
 import { isNavigationTimeout } from "@/worker/pace";
 import { collectSitePages, type NavLink } from "@/worker/site-links";
 
@@ -43,10 +45,12 @@ export async function readPageWithChromium(
   url: string,
   pause: (ms: number) => Promise<void> = sleep,
   options?: { maxSeconds?: number; language?: VideoLanguage },
-): Promise<{ outline: PageOutline; screenshots: Buffer[]; visited: string[] }> {
+): Promise<{ outline: PageOutline; screenshots: Buffer[]; visited: string[]; brand: CapturedBrand | null }> {
   await assertPublicHttpUrl(url);
   const browser = await launchBrowser();
   const screenshots: Buffer[] = [];
+  let brand: CapturedBrand | null = null;
+  let landing = true;
   try {
     const site = await collectSitePages({
       startUrl: url,
@@ -54,9 +58,15 @@ export async function readPageWithChromium(
       language: options?.language ?? "en",
       pause: () => pause(browserActionDelayMs()),
       allow: (target) => assertPublicHttpUrl(target).then(() => undefined),
-      read: (target) => readSitePage(browser, url, target, pause, screenshots),
+      read: async (target) => {
+        const captureLogo = landing;
+        landing = false;
+        const pass = await readSitePage(browser, url, target, pause, screenshots, captureLogo);
+        if (captureLogo && pass.brand) brand = pass.brand;
+        return { blocked: pass.blocked, outline: pass.outline, links: pass.links };
+      },
     });
-    return { outline: site.outline, screenshots, visited: site.visited };
+    return { outline: site.outline, screenshots, visited: site.visited, brand };
   } finally {
     await browser.close();
   }
@@ -68,21 +78,30 @@ async function readSitePage(
   target: string,
   pause: (ms: number) => Promise<void>,
   screenshots: Buffer[],
+  captureLogo: boolean,
 ) {
-  let pass = await readWithNavigationRetry((timeoutMs) => readPass(browser, target, pause, timeoutMs), pause);
+  let pass = await readWithNavigationRetry((timeoutMs) => readPass(browser, target, pause, timeoutMs, captureLogo), pause);
   if (pass.blocked && target === startUrl) {
     await pause(browserActionDelayMs() * explainerTune.browserRetryDelays);
-    pass = await readPass(browser, target, pause, 30_000);
+    pass = await readPass(browser, target, pause, 30_000, captureLogo);
   }
   if (pass.blocked || isBlockedCapture(pass.text)) {
-    return { blocked: true, outline: null, links: [] as NavLink[] };
+    return { blocked: true, outline: null, links: [] as NavLink[], brand: null };
   }
   const outline = outlineFromExtracted({ ...pass.extracted, url: pass.finalUrl });
   if (target === startUrl && outline.headings.length === 0 && outline.title === pass.finalUrl) {
     throw new Error(`Could not read ${target}`);
   }
   screenshots.push(...pass.screenshots);
-  return { blocked: false, outline, links: pass.extracted.links };
+  const brand = captureLogo
+    ? {
+        logo: pass.logo,
+        color: hexColor(pass.extracted.themeColor),
+        name: brandWord(pass.extracted.siteName || pass.extracted.title || ""),
+        domain: coverDomain(pass.finalUrl),
+      }
+    : null;
+  return { blocked: false, outline, links: pass.extracted.links, brand };
 }
 
 export async function readWithNavigationRetry<T>(
@@ -103,10 +122,11 @@ async function readPass(
   url: string,
   pause: (ms: number) => Promise<void>,
   timeoutMs: number,
+  captureLogo: boolean,
 ) {
   const page = await openWorkerPage(browser);
   try {
-    return await walkPage(page, url, pause, timeoutMs);
+    return await walkPage(page, url, pause, timeoutMs, captureLogo);
   } finally {
     await page.close();
   }
@@ -132,7 +152,7 @@ async function preparePage(page: Page) {
   });
 }
 
-async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<void>, timeoutMs: number) {
+async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<void>, timeoutMs: number, captureLogo: boolean) {
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   await page
     .waitForFunction(
@@ -149,7 +169,7 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
   const extracted = await extractLoadedPage(page);
   const text = `${extracted.title}\n${extracted.text}`;
   if (isBlockedCapture(text)) {
-    return { blocked: true, text, extracted, finalUrl, screenshots: [] as Buffer[] };
+    return { blocked: true, text, extracted, finalUrl, screenshots: [] as Buffer[], logo: null as Buffer | null };
   }
   const screenshots: Buffer[] = [];
   for (const stop of scrollStops) {
@@ -160,11 +180,12 @@ async function walkPage(page: Page, url: string, pause: (ms: number) => Promise<
     await pause(browserActionDelayMs());
     const slice = await page.evaluate(() => document.body?.innerText ?? "");
     if (isBlockedCapture(slice)) {
-      return { blocked: true, text: slice, extracted, finalUrl, screenshots };
+      return { blocked: true, text: slice, extracted, finalUrl, screenshots, logo: null as Buffer | null };
     }
     screenshots.push(Buffer.from(await page.screenshot({ type: "png" })));
   }
-  return { blocked: false, text, extracted, finalUrl, screenshots };
+  const logo = captureLogo ? await fetchBestLogo(page, extracted.logos) : null;
+  return { blocked: false, text, extracted, finalUrl, screenshots, logo };
 }
 
 export async function extractLoadedPage(page: Page) {
@@ -208,7 +229,45 @@ export async function extractLoadedPage(page: Page) {
       }))
       .filter((link) => link.href.length > 1)
       .slice(0, 32);
-    return { title: document.title ?? "", description, headings, text, nav, sections, footer, links };
+    const absolute = (href: string | null | undefined) => {
+      if (!href) return "";
+      try {
+        return new URL(href, document.baseURI).href;
+      } catch {
+        return "";
+      }
+    };
+    const logos = Array.from(document.querySelectorAll("link[rel]"))
+      .map((node) => ({
+        rel: (node.getAttribute("rel") ?? "").toLowerCase(),
+        href: node instanceof HTMLLinkElement ? node.href : absolute(node.getAttribute("href")),
+        sizes: node.getAttribute("sizes") ?? "",
+      }))
+      .filter((item) => /icon|apple-touch/.test(item.rel) && item.href.length > 1);
+    const og = document.querySelector('meta[property="og:image"]')?.getAttribute("content");
+    if (og) logos.push({ rel: "og:image", href: absolute(og), sizes: "" });
+    const headerImg = document.querySelector("header img, img.logo, img[alt*='logo' i], a[class*='logo' i] img");
+    if (headerImg instanceof HTMLImageElement && headerImg.src) {
+      logos.push({ rel: "header", href: headerImg.currentSrc || headerImg.src, sizes: "" });
+    }
+    const themeColor = document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? "";
+    const siteName =
+      document.querySelector('meta[property="og:site_name"]')?.getAttribute("content") ??
+      document.querySelector("meta[name='application-name']")?.getAttribute("content") ??
+      "";
+    return {
+      title: document.title ?? "",
+      description,
+      headings,
+      text,
+      nav,
+      sections,
+      footer,
+      links,
+      logos: logos.filter((item) => item.href.length > 1).slice(0, 8),
+      themeColor: clean(themeColor),
+      siteName: clean(siteName),
+    };
   });
 }
 

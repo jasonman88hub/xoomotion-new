@@ -191,7 +191,9 @@ function outputAspects(raw: string | null) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw) as { files?: { format?: string; name?: string }[] };
-    const formats = (parsed.files ?? []).map((file) => file.format || file.name || "").filter(Boolean);
+    const formats = (parsed.files ?? [])
+      .map((file) => file.format || "")
+      .filter((format) => format === "16:9" || format === "9:16" || format === "srt");
     return [...new Set(formats)];
   } catch {
     return [];

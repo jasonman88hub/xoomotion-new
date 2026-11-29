@@ -24,6 +24,9 @@ import { deckFrames } from "@/worker/deck";
 import { appendSilence, concatCrossfade, concatInSegments, encodeCaptionedStill, encodeHold, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
+import { coverFileName, coverOutputFormat } from "@/lib/cover";
+import { renderCoverSet } from "@/lib/cover-png";
+import { loadCoverSource } from "@/lib/cover-source";
 import { captionOverlayPng, endCardPng, frameScene, logoEndCardPng } from "@/worker/frames";
 import { captionLiftFor, stampLogo } from "@/worker/logo";
 import { kokoroEndpoint, synthesize, type SpeechWord } from "@/worker/tts";
@@ -82,12 +85,13 @@ export async function renderJob(jobId: string) {
       : durationWindow(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
     const xoomotionLogo = await readFile(path.join(process.cwd(), "public", "brand", "xoomotion-logo-horizontal-dark.svg"));
-    const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
+    const accountLogo = owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
+    const brandLogo = brandKitTier(charge?.tier) ? accountLogo : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
     const fit = scriptFitsLimit(script, scriptMax);
     if (!fit.ok && fit.seconds <= bounds.capSec) {
       throw new Error(
-        `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
+        `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the cover and the end card.`,
       );
     }
     const sourceOutline: PageOutline | null = script.sourceText
@@ -135,7 +139,17 @@ export async function renderJob(jobId: string) {
     const deckPath =
       job.sourceType === "upload" && job.sourceFile ? await ensureLocalFile(job.sourceFile, dir) : null;
     const slides = deckPath ? await deckFrames(deckPath, dir) : [];
-    const files: { name: string; language: string; format: Aspect | "srt" }[] = [];
+    const coverSource = await loadCoverSource({
+      previewJson: job.previewJson,
+      title: job.title,
+      sourceUrl: job.sourceUrl,
+      deckPath,
+      accountLogo,
+      accountColor: owner?.brandColor ?? null,
+    });
+    const files: { name: string; language: string; format: Aspect | "srt" | "cover-16:9" | "cover-9:16" | "thumbnail" }[] = [];
+    let posterName: string | null = null;
+    let emailThumb: Buffer | undefined;
     const deliveredLines: string[] = [];
     let ttsProvider: string | null = null;
     const total = script.versions.reduce((sum, version) => sum + version.scenes.length, 0) || 1;
@@ -241,7 +255,7 @@ export async function renderJob(jobId: string) {
       const projected = playbackSeconds(spoken.reduce((sum, item) => sum + item.seconds, 0), scenes.length, pauseSec, transitionSec);
       if (projected > bounds.capSec) {
         throw new Error(
-          `Narration runs about ${Math.ceil(projected)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
+          `Narration runs about ${Math.ceil(projected)}s. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the cover and the end card.`,
         );
       }
       if (projected < bounds.floorSec) {
@@ -251,19 +265,24 @@ export async function renderJob(jobId: string) {
       console.log(`Fit ${job.id} ${version.language} kept ${scenes.length} lines at speed ${speed}, pause ${pauseSec}s`);
       const speechSeconds = spoken.map((item) => item.seconds);
       spoken = await padScenePauses(spoken, (isLast) => (isLast ? 0 : pauseSec + transitionSec));
+      const coverPages = await renderCoverSet({
+        aspects: [...aspects],
+        language: version.language,
+        brand: coverSource.brand,
+        title: version.title,
+        headline: version.endCard.headline,
+        url: job.sourceUrl || version.endCard.url,
+        logo: coverSource.logo,
+        customImage: coverSource.customImage,
+        accent: coverSource.accent ?? accent,
+      });
+      const coverByAspect = new Map(coverPages.map((page) => [page.format, page.png]));
       for (const aspect of aspects) {
         const size = formats[aspect];
-        const openPng = await endCardPng({
-          size,
-          headline: version.title,
-          url: displayUrl(version.endCard.url),
-          contact: version.endCard.contact,
-          logoText: version.endCard.logoText,
-          language: version.language,
-          accent,
-        });
-        const openPath = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.png`);
-        await writeFile(openPath, brandLogo ? await stampLogo(openPng, brandLogo, size.width, size.height) : openPng);
+        const png = coverByAspect.get(aspect);
+        if (!png) throw new Error("The cover could not be drawn");
+        const openPath = path.join(dir, coverFileName(aspect, version.language));
+        await writeFile(openPath, png);
         const openClip = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.mp4`);
         await encodeHold({
           imagePath: openPath,
@@ -411,6 +430,16 @@ export async function renderJob(jobId: string) {
         await applySoundtrack(full, bedPath);
         files.push({ name, language: version.language, format: aspect });
       }
+      for (const page of coverPages) {
+        const name = coverFileName(page.format, version.language);
+        if (page.format === "thumbnail") {
+          await writeFile(path.join(dir, name), page.png);
+          if (!emailThumb) emailThumb = page.png;
+        }
+        files.push({ name, language: version.language, format: coverOutputFormat(page.format) });
+        if (!posterName && page.format === "16:9") posterName = name;
+        if (!posterName && page.format === "9:16") posterName = name;
+      }
       await writeFile(path.join(dir, srtName), buildSrt(cues));
       files.push({ name: srtName, language: version.language, format: "srt" });
     }
@@ -450,13 +479,14 @@ export async function renderJob(jobId: string) {
 
     // Only finish a job that is still ours. An admin cancel (which refunds the credit)
     // must not end with the customer holding both the refund and the video.
+    const outputJson = JSON.stringify({ files, poster: posterName, coverSec: explainerTune.openCardSec });
     const finished = await prisma.job.updateMany({
       where: { id: job.id, status: "rendering" },
         data: {
         status: "done",
         progress: 100,
         ttsProvider,
-        outputJson: JSON.stringify({ files }),
+        outputJson,
         error: null,
         regenPending: false,
       },
@@ -466,7 +496,7 @@ export async function renderJob(jobId: string) {
       return { dir, files: [], ttsProvider };
     }
     if (owner?.email) {
-      const thumbnailPng = await readPreviewPng(job.id, job.previewJson, narrationStyle);
+      const thumbnailPng = emailThumb ?? (await readPreviewPng(job.id, job.previewJson, narrationStyle));
       await sendVideoReadyEmail({
         to: owner.email,
         title: job.title,
@@ -480,7 +510,7 @@ export async function renderJob(jobId: string) {
       id: job.id,
       title: job.title,
       scriptJson: job.scriptJson,
-      outputJson: JSON.stringify({ files }),
+      outputJson,
     });
     return { dir, files, ttsProvider };
   } catch (error) {
