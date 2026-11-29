@@ -63,6 +63,7 @@ export function AppShell({
     music: { href: `/${locale}/admin/music`, label: dictionary.admin.music, match: "prefix" },
     insights: { href: `/${locale}/admin/insights`, label: dictionary.admin.insights, match: "prefix" },
     outreach: { href: `/${locale}/admin/outreach`, label: dictionary.admin.outreach, match: "prefix" },
+    social: { href: `/${locale}/admin/social`, label: dictionary.admin.social, match: "prefix" },
     kb: { href: `/${locale}/admin/kb`, label: dictionary.support.navKb, match: "prefix" },
     inquiries: { href: `/${locale}/admin/leads?tab=archive`, label: dictionary.support.archiveTab, match: "prefix" },
     leads: { href: `/${locale}/admin/leads`, label: dictionary.support.navLeads, match: "prefix" },

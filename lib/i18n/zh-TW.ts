@@ -615,6 +615,7 @@ export const zhTW: Dictionary = {
     jobs: "製作佇列",
     music: "音樂",
     outreach: "客戶開發",
+    social: "社群",
     kicker: "後台",
     title: "工作室現在的情況",
     revenueToday: "今日收入",

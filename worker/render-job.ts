@@ -30,6 +30,7 @@ import { synthesize, type SpeechWord } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
 import { readBrandLogo } from "@/lib/brand-store";
+import { recordFinishedVideoDraft } from "@/lib/social/video-draft";
 import { previewFileName } from "@/lib/style-preview";
 
 const formats = {
@@ -461,6 +462,12 @@ export async function renderJob(jobId: string) {
         thumbnailPng,
       }).catch(() => undefined);
     }
+    await recordFinishedVideoDraft({
+      id: job.id,
+      title: job.title,
+      scriptJson: job.scriptJson,
+      outputJson: JSON.stringify({ files }),
+    });
     return { dir, files, ttsProvider };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed";

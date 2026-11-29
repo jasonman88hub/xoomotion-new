@@ -634,6 +634,7 @@ export const en: Dictionary = {
     jobs: "Render queue",
     music: "Music",
     outreach: "Outreach",
+    social: "Social",
     kicker: "Admin",
     title: "How the studio is doing",
     revenueToday: "Revenue today",

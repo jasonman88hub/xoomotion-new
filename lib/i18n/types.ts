@@ -325,6 +325,7 @@ export type Dictionary = {
     jobs: string;
     music: string;
     outreach: string;
+    social: string;
     kicker: string;
     title: string;
     revenueToday: string;

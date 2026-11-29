@@ -615,6 +615,7 @@ export const zhCN: Dictionary = {
     jobs: "制作队列",
     music: "音乐",
     outreach: "客户开发",
+    social: "社媒",
     kicker: "后台",
     title: "工作室现在的情况",
     revenueToday: "今日收入",

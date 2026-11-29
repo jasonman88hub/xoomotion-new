@@ -19,6 +19,7 @@ function matchesPath(pathname: string, path: string) {
 export function isShowcaseApiAllowed(pathname: string) {
   if (matchesPath(pathname, "/api/locale")) return true;
   if (matchesPath(pathname, "/api/admin")) return true;
+  if (matchesPath(pathname, "/api/social/drafts")) return true;
   if (matchesPath(pathname, "/api/voices/sample")) return true;
   if (matchesPath(pathname, "/api/music/preview")) return true;
   if (matchesPath(pathname, "/api/support")) return true;

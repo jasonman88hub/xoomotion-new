@@ -1,5 +1,6 @@
 import { processOutreachTick } from "@/lib/outreach/process";
 import { getPrisma } from "@/lib/prisma";
+import { processSocialPublishTick } from "@/worker/social-publisher";
 import { assertEspeakFallbackDisabledInProduction } from "@/lib/voice-policy";
 import { loadEnv } from "@/scripts/load-env";
 import { browseJob } from "@/worker/browse-job";
@@ -58,6 +59,16 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function runSocialTick() {
+  try {
+    const social = await processSocialPublishTick();
+    if (social.outcome === "published") console.log(`Social sandbox published ${social.postId}`);
+    if (social.outcome === "failed") console.log(`Social sandbox refused ${social.postId}: ${social.reason}`);
+  } catch (error) {
+    console.error("Social publish tick failed", error instanceof Error ? error.message : error);
+  }
+}
+
 async function loop() {
   const prisma = getPrisma();
   if (!prisma) {
@@ -81,10 +92,12 @@ async function loop() {
         const tick = await processOutreachTick();
         if (tick.domains > 0) console.log(`Outreach crawled ${tick.domains} domain`);
         if (tick.sent > 0) console.log(`Outreach sent ${tick.sent}`);
+        await runSocialTick();
         if (once) return;
         if (tick.sent > 0 || tick.domains === 0) await new Promise((resolve) => setTimeout(resolve, pollMs));
       } catch (error) {
         console.error("Outreach tick failed", error instanceof Error ? error.message : error);
+        await runSocialTick();
         if (once) return;
         await new Promise((resolve) => setTimeout(resolve, pollMs));
       }

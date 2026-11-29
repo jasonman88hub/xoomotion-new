@@ -374,3 +374,128 @@ model SupportLead {
   @@index([email])
   @@index([createdAt])
 }
+
+/// Pilot brand for social scheduling. Phase 1 seeds XOOER only.
+model SocialBrand {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  name      String
+  pilot     Boolean         @default(false)
+  createdAt DateTime        @default(now())
+  channels  SocialChannel[]
+  posts     SocialPost[]
+}
+
+/// Connected-account placeholder. Phase 1 stores handles only, never tokens.
+model SocialChannel {
+  id            String             @id @default(cuid())
+  brandId       String
+  brand         SocialBrand        @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  platform      String
+  handle        String             @default("")
+  label         String
+  externalUrl   String             @default("")
+  externalId    String             @default("")
+  authState     String             @default("not_authorized")
+  accountStatus String             @default("not_authorized")
+  publishMode   String             @default("standard")
+  paused        Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  targets       SocialPostTarget[]
+
+  @@unique([brandId, platform])
+  @@index([brandId])
+}
+
+model SocialPost {
+  id                  String             @id @default(cuid())
+  brandId             String
+  brand               SocialBrand        @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  status              String             @default("draft")
+  title               String
+  body                String             @default("")
+  proposedScheduledAt DateTime?
+  scheduledAt         DateTime?
+  contentHash         String?
+  jobId               String?
+  createdByKind       String
+  createdById         String
+  error               String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  targets             SocialPostTarget[]
+  media               SocialMedia[]
+  approvals           SocialApproval[]
+  audits              SocialAuditLog[]
+
+  @@index([brandId, status])
+  @@index([status, scheduledAt])
+  @@index([jobId])
+}
+
+model SocialPostTarget {
+  id          String        @id @default(cuid())
+  postId      String
+  channelId   String
+  optionsJson String        @default("{}")
+  post        SocialPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  channel     SocialChannel @relation(fields: [channelId], references: [id], onDelete: Restrict)
+
+  @@unique([postId, channelId])
+  @@index([channelId])
+}
+
+model SocialMedia {
+  id       String     @id @default(cuid())
+  postId   String
+  r2Key    String
+  checksum String
+  aspect   String
+  post     SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+/// Append-only. A post cannot become scheduled, publishing, or published without one of these rows.
+model SocialApproval {
+  id             String     @id @default(cuid())
+  postId         String
+  post           SocialPost @relation(fields: [postId], references: [id], onDelete: Restrict)
+  approverUserId String
+  contentHash    String
+  scheduledAt    DateTime
+  twoFactorAt    DateTime
+  createdAt      DateTime   @default(now())
+
+  @@index([postId, createdAt])
+}
+
+/// Append-only audit of draft, approval, and sandbox publish attempts.
+model SocialAuditLog {
+  id          String      @id @default(cuid())
+  postId      String?
+  post        SocialPost? @relation(fields: [postId], references: [id], onDelete: Restrict)
+  actorKind   String
+  actorId     String
+  action      String
+  fromStatus  String      @default("")
+  toStatus    String      @default("")
+  contentHash String      @default("")
+  ip          String      @default("")
+  userAgent   String      @default("")
+  detail      String      @default("")
+  createdAt   DateTime    @default(now())
+
+  @@index([postId, createdAt])
+  @@index([createdAt])
+}
+
+/// Named bot credential. The only scope this build accepts is social:draft.
+model SocialBotToken {
+  id        String    @id @default(cuid())
+  name      String
+  tokenHash String    @unique
+  scope     String    @default("social:draft")
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}
