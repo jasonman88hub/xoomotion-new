@@ -46,6 +46,7 @@ function asChannel(row: {
   accountStatus: string;
   publishMode: string;
   paused: boolean;
+  kind?: string;
 }): SocialChannel {
   return {
     id: row.id,
@@ -59,6 +60,7 @@ function asChannel(row: {
     accountStatus: row.accountStatus === "needs_fb_page" ? "needs_fb_page" : "not_authorized",
     publishMode: row.publishMode === "inbox" ? "inbox" : "standard",
     paused: row.paused,
+    kind: row.kind === "manual" ? "manual" : "api",
   };
 }
 
@@ -78,7 +80,7 @@ function asPost(row: {
   createdAt: Date;
   updatedAt: Date;
   media: { r2Key: string; checksum: string; aspect: string }[];
-  targets: { channelId: string; optionsJson: string }[];
+  targets: { channelId: string; optionsJson: string; status?: string; publishedUrl?: string }[];
 }): SocialPost {
   if (!isSocialStatus(row.status)) throw new Error("Unknown social post status");
   const createdByKind = row.createdByKind;
@@ -99,7 +101,12 @@ function asPost(row: {
     createdById: row.createdById,
     error: row.error,
     media: row.media.map((item) => ({ r2Key: item.r2Key, checksum: item.checksum, aspect: asAspect(item.aspect) })),
-    targets: row.targets.map((item) => ({ channelId: item.channelId, options: optionsFrom(item.optionsJson) })),
+    targets: row.targets.map((item) => ({
+      channelId: item.channelId,
+      options: optionsFrom(item.optionsJson),
+      status: item.status === "awaiting_manual_publish" || item.status === "platform_draft_created" || item.status === "sandbox_delivered" || item.status === "published" || item.status === "skipped" ? item.status : "pending",
+      publishedUrl: item.publishedUrl ?? "",
+    })),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -128,6 +135,8 @@ async function replaceChildren(db: SocialDb, post: SocialPost) {
         postId: post.id,
         channelId: target.channelId,
         optionsJson: JSON.stringify(target.options),
+        status: target.status ?? "pending",
+        publishedUrl: target.publishedUrl ?? "",
       })),
     });
   }
@@ -220,7 +229,7 @@ export function createPrismaSocialStore(prisma: PrismaClient): SocialStore {
     },
     async dueScheduledIds(now) {
       const rows = await prisma.socialPost.findMany({
-        where: { status: "scheduled", scheduledAt: { lte: now } },
+        where: { status: "scheduled", scheduledAt: { lte: now }, targets: { some: { status: "pending" } } },
         orderBy: { scheduledAt: "asc" },
         take: 5,
         select: { id: true },

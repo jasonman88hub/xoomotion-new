@@ -17,8 +17,27 @@ export const SOCIAL_PLATFORMS = [
   "facebook",
   "wordpress",
   "xooer_news",
+  "xiaohongshu",
+  "douyin",
+  "wechat_channels",
+  "bilibili",
+  "weibo",
+  "zhihu",
+  "toutiao",
+  "kuaishou",
+  "wechat_oa",
 ] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+
+export const TARGET_STATUSES = [
+  "pending",
+  "awaiting_manual_publish",
+  "platform_draft_created",
+  "sandbox_delivered",
+  "published",
+  "skipped",
+] as const;
+export type TargetStatus = (typeof TARGET_STATUSES)[number];
 
 export const PILOT_BRAND_SLUG = "xooer";
 export const DRAFT_SCOPE = "social:draft";
@@ -50,6 +69,7 @@ export type SocialChannel = {
   accountStatus: "not_authorized" | "needs_fb_page";
   publishMode: "standard" | "inbox";
   paused: boolean;
+  kind: "api" | "manual";
 };
 
 export type SocialMedia = {
@@ -61,7 +81,17 @@ export type SocialMedia = {
 export type SocialTarget = {
   channelId: string;
   options: Record<string, string>;
+  status?: TargetStatus;
+  publishedUrl?: string;
 };
+
+export function targetStatus(target: SocialTarget): TargetStatus {
+  return target.status ?? "pending";
+}
+
+export function targetNeedsTick(target: SocialTarget) {
+  return targetStatus(target) === "pending";
+}
 
 export type SocialPost = {
   id: string;
@@ -134,7 +164,10 @@ export type SocialError =
   | "tiktok_inbox_only"
   | "missing_media"
   | "missing_body"
-  | "missing_title";
+  | "missing_title"
+  | "missing_published_url"
+  | "x_disabled"
+  | "manual_channel";
 
 export function isSocialStatus(value: string): value is SocialStatus {
   return (SOCIAL_STATUSES as readonly string[]).includes(value);

@@ -16,7 +16,7 @@ export type BotDraftResult = { status: number; body: { error?: SocialError | "un
 
 export type AdminSocialResult = { status: 403 } | { status: 200; redirect: string } | { status: 503; redirect: string };
 
-const REFUSED = new Set(["approve", "publish", "schedule", "request_approval"]);
+const REFUSED = new Set(["approve", "publish", "schedule", "request_approval", "record_published_url"]);
 
 export function socialContext(input: { ip?: string; userAgent?: string; now?: Date; verifier?: TwoFactorVerifier } = {}): SocialContext & {
   verifier: TwoFactorVerifier;
@@ -52,11 +52,15 @@ export async function handleBotDrafts(
   if (payload.status !== undefined && payload.status !== "draft") return { status: 403, body: { error: "forbidden" } };
   if (REFUSED.has(action)) {
     const postId = typeof payload.postId === "string" ? payload.postId : undefined;
-    if (postId && (action === "approve" || action === "request_approval")) {
+    if (postId && (action === "approve" || action === "request_approval" || action === "record_published_url")) {
       const result = await applySocialAction(
         store,
         actor,
-        action === "approve" ? { type: "approve", postId, proof: null } : { type: "request_approval", postId },
+        action === "approve"
+          ? { type: "approve", postId, proof: null }
+          : action === "record_published_url"
+            ? { type: "record_published_url", postId, channelId: String(payload.channelId ?? ""), publishedUrl: String(payload.publishedUrl ?? ""), proof: null }
+            : { type: "request_approval", postId },
         ctx,
       );
       return { status: 403, body: { error: result.ok ? "forbidden" : result.error, postId } };
@@ -118,6 +122,22 @@ export async function handleAdminSocial(
     const proof = await ctx.verifier.freshProof(user.id, ctx.now);
     const result = await applySocialAction(store, actor, { type: "approve", postId, proof }, ctx);
     return { status: 200, redirect: withNotice(next, result.ok ? "scheduled" : result.error) };
+  }
+  if (action === "record_published_url") {
+    const proof = await ctx.verifier.freshProof(user.id, ctx.now);
+    const result = await applySocialAction(
+      store,
+      actor,
+      {
+        type: "record_published_url",
+        postId,
+        channelId: String(form.get("channelId") ?? ""),
+        publishedUrl: String(form.get("publishedUrl") ?? ""),
+        proof,
+      },
+      ctx,
+    );
+    return { status: 200, redirect: withNotice(next, result.ok ? "url_saved" : result.error) };
   }
   return { status: 200, redirect: withNotice(next, "invalid") };
 }

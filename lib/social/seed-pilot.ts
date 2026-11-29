@@ -1,11 +1,12 @@
 import { applySocialAction } from "@/lib/social/engine";
 import type { SocialStore } from "@/lib/social/store";
-import { XOOER_BRAND, XOOER_CHANNELS, XOOER_FIXTURE_ACTOR, XOOER_SAMPLE_POSTS } from "@/lib/social/xooer";
+import { XOOER_BRAND, XOOER_CHANNELS, XOOER_FIXTURE_ACTOR, XOOER_MANUAL_CHANNELS, XOOER_SAMPLE_POSTS } from "@/lib/social/xooer";
 
 /** Inserts the XOOER pilot brand, paused placeholders, and two sample drafts. No tokens. */
 export async function seedXooerPilot(store: SocialStore, now = new Date()) {
   await store.saveBrand(XOOER_BRAND);
   for (const channel of XOOER_CHANNELS) await store.saveChannel(channel);
+  for (const channel of XOOER_MANUAL_CHANNELS) await store.saveChannel(channel);
   const ctx = {
     now,
     runtime: { publishEnabled: false, sandbox: true },

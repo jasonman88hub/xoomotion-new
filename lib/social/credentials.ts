@@ -18,6 +18,15 @@ export const PLATFORM_CREDENTIAL_ENV = {
   linkedin: ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET", "LINKEDIN_REDIRECT_URI"],
   wordpress: ["WORDPRESS_BASE_URL", "WORDPRESS_USERNAME", "WORDPRESS_APP_PASSWORD"],
   xooer_news: [],
+  xiaohongshu: [],
+  douyin: [],
+  wechat_channels: [],
+  bilibili: [],
+  weibo: [],
+  zhihu: [],
+  toutiao: [],
+  kuaishou: [],
+  wechat_oa: ["WECHAT_OA_APPID", "WECHAT_OA_SECRET"],
 } as const satisfies Record<SocialPlatform, readonly string[]>;
 
 /**
@@ -32,6 +41,7 @@ export const LATER_DEVELOPER_APPS = [
   "X developer app",
   "LinkedIn developer app (Community Management for the XOOER GEO LAB company page)",
   "WordPress application password (generic adapter, not attached to XOOER)",
+  "WeChat Official Account (draft box only)",
 ] as const;
 
 export function credentialConfigured(name: string) {

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { CopyText } from "@/components/social/copy-text";
 import { Button } from "@/components/ui/button";
+import { platformLabel } from "@/lib/social/labels";
+import { buildPublishPack } from "@/lib/social/publish-pack";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -84,8 +87,8 @@ export function ChannelBoard({ page }: { page: ReadyPage }) {
           <article key={channel.id} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-medium text-slate-900">{channel.label}</h3>
-                <p className="text-sm text-slate-600">{channel.handle}</p>
+                <h3 className="font-medium text-slate-900">{platformLabel(channel.platform)}</h3>
+                <p className="text-sm text-slate-600">{channel.handle || (channel.kind === "manual" ? "Manual" : "API")}</p>
               </div>
               <StatusPill tone={channel.accountStatus === "needs_fb_page" ? "warn" : "muted"}>{accountLabel(channel)}</StatusPill>
             </div>
@@ -110,6 +113,81 @@ export function ChannelBoard({ page }: { page: ReadyPage }) {
           </article>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function ManualQueue({ locale, posts, channels }: { locale: string; posts: SocialPost[]; channels: SocialChannel[] }) {
+  const rows = posts.flatMap((post) =>
+    post.targets
+      .filter((target) => target.status === "awaiting_manual_publish" || target.status === "platform_draft_created")
+      .map((target) => ({
+        post,
+        target,
+        channel: channels.find((item) => item.id === target.channelId),
+      })),
+  );
+  return (
+    <section className="mt-8">
+      <h2 className="font-display text-xl font-semibold text-slate-900">待人工发布</h2>
+      <p className="mt-1 text-sm text-slate-600">Waiting for a person to publish. The worker does not call a platform for these channels.</p>
+      {rows.length === 0 ? <p className="mt-3 text-sm text-slate-600">The queue is empty.</p> : null}
+      <ul className="mt-3 grid gap-3">
+        {rows.map(({ post, target, channel }) => (
+          <li key={`${post.id}-${target.channelId}`} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
+            <p className="font-medium text-slate-900">{post.title}</p>
+            <p className="text-sm text-slate-600">{channel ? platformLabel(channel.platform) : target.channelId}</p>
+            <p className="mt-1 text-xs text-slate-500">{target.status === "platform_draft_created" ? "Draft box created" : "Awaiting a person"}</p>
+            <Link href={`/${locale}/admin/social/posts/${post.id}`} className="mt-2 inline-block text-sm text-[#1D4ED8] underline">
+              Open the publish pack
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function PublishPackPanel({ locale, post, approved }: { locale: string; post: SocialPost; approved: boolean }) {
+  const pack = buildPublishPack(post, approved && post.contentHash ? [{ contentHash: post.contentHash }] : []);
+  const waiting = post.targets.filter((target) => target.status === "awaiting_manual_publish" || target.status === "platform_draft_created");
+  if (pack.locked) {
+    return <p className="mt-4 text-sm text-slate-600">The publish pack stays locked until a superadmin approves with two-factor.</p>;
+  }
+  return (
+    <section className="mt-6 max-w-3xl rounded-2xl border border-[#E2E8F0] bg-white p-4">
+      <h2 className="font-medium text-slate-900">Publish pack</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <CopyText label="Copy caption" value={pack.caption} />
+        <CopyText label="Copy hashtags" value={pack.hashtags} />
+      </div>
+      <ul className="mt-3 space-y-1 text-sm">
+        {pack.downloads.length === 0 ? <li className="text-slate-500">No video or cover is attached.</li> : null}
+        {pack.downloads.map((item) => (
+          <li key={item.label}>
+            {item.href ? (
+              <a className="text-[#1D4ED8] underline" href={item.href}>
+                {item.label}
+              </a>
+            ) : (
+              <span className="text-slate-600">{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {waiting.map((target) => (
+        <form key={target.channelId} method="post" action="/api/admin/social" className="mt-4 grid gap-2 border-t border-[#E2E8F0] pt-3">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={`/${locale}/admin/social/posts/${post.id}`} />
+          <input type="hidden" name="postId" value={post.id} />
+          <input type="hidden" name="channelId" value={target.channelId} />
+          <Label htmlFor={`publishedUrl-${target.channelId}`}>Public URL</Label>
+          <Input id={`publishedUrl-${target.channelId}`} name="publishedUrl" type="url" required placeholder="https://" />
+          <Button type="submit" name="action" value="record_published_url" size="sm" className="w-fit">
+            Mark published
+          </Button>
+        </form>
+      ))}
     </section>
   );
 }
@@ -442,6 +520,12 @@ function noticeText(code: string | undefined) {
       return "The post is not in the right state for that action.";
     case "unavailable":
       return "XOOER is not available in this database.";
+    case "url_saved":
+      return "The public URL was saved on that target.";
+    case "missing_published_url":
+      return "Paste a public http or https URL before marking the target published.";
+    case "approval_required":
+      return "That target cannot be marked published without an approval record.";
     default:
       return null;
   }

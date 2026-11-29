@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import { NotConfigured } from "@/components/app/not-configured";
-import { DraftEditor, SocialEmpty, SocialFrame, SocialNotice } from "@/components/social/social-panels";
+import { DraftEditor, PublishPackPanel, SocialEmpty, SocialFrame, SocialNotice } from "@/components/social/social-panels";
 import { isLocale, type Locale } from "@/lib/locales";
 import { requireSuperAdmin } from "@/lib/office";
 import { loadSocialPost } from "@/lib/social/page-data";
@@ -46,7 +46,12 @@ async function PostPage({
       <SocialNotice code={query.notice} />
       {loaded.page.state !== "ready" ? <SocialEmpty state={loaded.page.state} /> : null}
       {loaded.page.state === "ready" && !loaded.post ? <p className="mt-4 text-sm text-slate-600">That draft is not in the XOOER calendar.</p> : null}
-      {loaded.page.state === "ready" && loaded.post ? <DraftEditor locale={locale} post={loaded.post} channels={loaded.page.channels} /> : null}
+      {loaded.page.state === "ready" && loaded.post ? (
+        <>
+          <PublishPackPanel locale={locale} post={loaded.post} approved={loaded.approvals > 0} />
+          <DraftEditor locale={locale} post={loaded.post} channels={loaded.page.channels} />
+        </>
+      ) : null}
     </SocialFrame>
   );
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { buildCommand, createSandboxTransport, type SandboxReceipt, type SocialTransport } from "@/lib/social/adapters";
+import { buildCommand, createSandboxTransport, type PublishCommand, type SandboxReceipt, type SocialTransport } from "@/lib/social/adapters";
 import { contentHash, sameDraftContent } from "@/lib/social/hash";
 import { publishGate, type SocialRuntime } from "@/lib/social/runtime";
 import type { SocialCommit, SocialStore } from "@/lib/social/store";
@@ -16,6 +16,7 @@ import {
   type SocialStatus,
   type SocialTarget,
 } from "@/lib/social/types";
+import { createSandboxWechatDraftClient, pushWechatDraft, type WechatDraftClient } from "@/lib/social/wechat-oa";
 
 export type DraftFields = {
   title: string;
@@ -30,7 +31,8 @@ export type SocialAction =
   | ({ type: "create"; id?: string; brandId: string } & DraftFields)
   | ({ type: "edit"; postId: string } & DraftFields)
   | { type: "request_approval"; postId: string }
-  | { type: "approve"; postId: string; proof: TwoFactorProof | null };
+  | { type: "approve"; postId: string; proof: TwoFactorProof | null }
+  | { type: "record_published_url"; postId: string; channelId: string; publishedUrl: string; proof: TwoFactorProof | null };
 
 export type SocialContext = {
   now: Date;
@@ -38,6 +40,7 @@ export type SocialContext = {
   allowlist: readonly string[] | null;
   ip: string;
   userAgent: string;
+  wechatDrafts?: boolean;
 };
 
 export type ApplyResult = { ok: true; postId: string; status: SocialStatus } | { ok: false; error: SocialError; postId?: string };
@@ -47,7 +50,9 @@ export type PublishTickResult =
   | { outcome: "skipped"; reason: "kill_switch" | "live_disabled" }
   | { outcome: "blocked"; postId: string; reason: SocialError }
   | { outcome: "failed"; postId: string; reason: SocialError }
-  | { outcome: "published"; postId: string; receipts: SandboxReceipt[] };
+  | { outcome: "published"; postId: string; receipts: SandboxReceipt[] }
+  | { outcome: "queued_manual"; postId: string }
+  | { outcome: "draft_box"; postId: string };
 
 const REVERTIBLE: readonly SocialStatus[] = ["pending_approval", "scheduled", "failed"];
 
@@ -152,6 +157,8 @@ export async function applySocialAction(
       return requestApproval(store, actor, action.postId, ctx);
     case "approve":
       return approvePost(store, actor, action.postId, action.proof, ctx);
+    case "record_published_url":
+      return recordPublishedUrl(store, actor, action, ctx);
     default: {
       const exhaustive: never = action;
       return exhaustive;
@@ -180,7 +187,7 @@ async function createDraft(store: SocialStore, actor: SocialActor, action: Extra
     createdById: who.actorId,
     error: null,
     media: action.media,
-    targets: action.targets,
+    targets: freshTargets(action.targets),
     createdAt: stamp(ctx.now),
     updatedAt: stamp(ctx.now),
   };
@@ -221,7 +228,7 @@ async function editDraft(store: SocialStore, actor: SocialActor, action: Extract
     body: action.body,
     proposedScheduledAt: action.proposedScheduledAt,
     media: action.media,
-    targets: action.targets,
+    targets: freshTargets(action.targets),
   };
   if (sameDraftContent(post, nextFields)) return { ok: true, postId: post.id, status: post.status };
   if (post.status === "publishing" || post.status === "published") {
@@ -372,14 +379,67 @@ async function approvePost(
   return { ok: true, postId, status: "scheduled" };
 }
 
-function channelsFor(post: SocialPost, channels: SocialChannel[]) {
-  return post.targets.map((target) => channels.find((channel) => channel.id === target.channelId) ?? null);
+function freshTargets(targets: SocialTarget[]): SocialTarget[] {
+  return targets.map((target) => ({
+    channelId: target.channelId,
+    options: target.options,
+    status: "pending",
+    publishedUrl: "",
+  }));
+}
+
+function publicUrl(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+type PublishStep =
+  | { kind: "manual"; target: SocialTarget }
+  | { kind: "wechat"; target: SocialTarget; r2Key: string }
+  | { kind: "skip"; target: SocialTarget }
+  | { kind: "sandbox"; target: SocialTarget; command: PublishCommand };
+
+function planTargets(post: SocialPost, channels: SocialChannel[], draftsOn: boolean): { ok: true; steps: PublishStep[] } | { ok: false; error: SocialError } {
+  if (post.targets.length === 0) return { ok: false, error: "no_channel" };
+  const steps: PublishStep[] = [];
+  for (const target of post.targets) {
+    const channel = channels.find((item) => item.id === target.channelId);
+    if (!channel) return { ok: false, error: "no_channel" };
+    if (channel.platform === "x") {
+      steps.push({ kind: "skip", target });
+      continue;
+    }
+    if (channel.platform === "wechat_oa" && draftsOn) {
+      const r2Key = post.media[0]?.r2Key;
+      if (!r2Key) return { ok: false, error: "missing_media" };
+      steps.push({ kind: "wechat", target, r2Key });
+      continue;
+    }
+    if (channel.kind === "manual") {
+      steps.push({ kind: "manual", target });
+      continue;
+    }
+    if (channel.paused) return { ok: false, error: "channel_paused" };
+    if (channel.accountStatus === "needs_fb_page") return { ok: false, error: "needs_fb_page" };
+    const built = buildCommand(post, channel);
+    if (!built.ok) return { ok: false, error: built.error };
+    steps.push({ kind: "sandbox", target, command: built.command });
+  }
+  return { ok: true, steps };
 }
 
 export async function publishDue(
   store: SocialStore,
   ctx: SocialContext,
   transport: SocialTransport = createSandboxTransport(),
+  wechat?: WechatDraftClient,
 ): Promise<PublishTickResult> {
   const gate = publishGate(ctx.runtime);
   if (!gate.ok) return { outcome: "skipped", reason: gate.reason };
@@ -403,51 +463,125 @@ export async function publishDue(
     await failPost(store, actor, ctx, post, reason);
     return { outcome: "failed", postId: post.id, reason };
   }
-  const selected = channelsFor(post, channels);
-  if (post.targets.length === 0 || selected.some((channel) => !channel)) {
-    await failPost(store, actor, ctx, post, "no_channel");
-    return { outcome: "failed", postId: post.id, reason: "no_channel" };
+  const plan = planTargets(post, channels, ctx.wechatDrafts === true);
+  if (!plan.ok) {
+    await failPost(store, actor, ctx, post, plan.error);
+    return { outcome: "failed", postId: post.id, reason: plan.error };
   }
-  const ready = selected.filter((channel): channel is SocialChannel => channel !== null);
-  if (ready.some((channel) => channel.accountStatus === "needs_fb_page")) {
-    await failPost(store, actor, ctx, post, "needs_fb_page");
-    return { outcome: "failed", postId: post.id, reason: "needs_fb_page" };
-  }
-  if (ready.some((channel) => channel.paused)) {
-    await failPost(store, actor, ctx, post, "channel_paused");
-    return { outcome: "failed", postId: post.id, reason: "channel_paused" };
-  }
-  const commands = [];
-  for (const channel of ready) {
-    const built = buildCommand(post, channel);
-    if (!built.ok) {
-      await failPost(store, actor, ctx, post, built.error);
-      return { outcome: "failed", postId: post.id, reason: built.error };
-    }
-    commands.push(built.command);
-  }
-  const claimed = await store.claimScheduled(post.id, post.contentHash);
-  if (!claimed) return { outcome: "blocked", postId: post.id, reason: "approval_required" };
+  const client = ctx.wechatDrafts === true ? (wechat ?? createSandboxWechatDraftClient()) : null;
+  const nextTargets: SocialTarget[] = [];
+  const receipts: SandboxReceipt[] = [];
   try {
-    const receipts: SandboxReceipt[] = [];
-    for (const command of commands) receipts.push(await transport.deliver(command));
-    const published: SocialPost = { ...post, status: "published", error: null, updatedAt: stamp(ctx.now) };
-    await write(store, {
-      post: { op: "update", value: published },
-      audit: auditRow(actor, ctx, {
-        postId: post.id,
-        action: "sandbox_published",
-        fromStatus: "publishing",
-        toStatus: "published",
-        contentHash: post.contentHash,
-        detail: receipts.map((receipt) => receipt.externalId).join(", "),
-      }),
-    });
-    return { outcome: "published", postId: post.id, receipts };
+    for (const step of plan.steps) {
+      switch (step.kind) {
+        case "manual":
+          nextTargets.push({ ...step.target, status: "awaiting_manual_publish", publishedUrl: step.target.publishedUrl ?? "" });
+          break;
+        case "skip":
+          nextTargets.push({ ...step.target, status: "skipped", publishedUrl: "" });
+          break;
+        case "wechat": {
+          if (!client) {
+            await failPost(store, actor, ctx, post, "manual_channel");
+            return { outcome: "failed", postId: post.id, reason: "manual_channel" };
+          }
+          await pushWechatDraft(client, { title: post.title, body: post.body, r2Key: step.r2Key });
+          nextTargets.push({ ...step.target, status: "platform_draft_created", publishedUrl: "" });
+          break;
+        }
+        case "sandbox":
+          receipts.push(await transport.deliver(step.command));
+          nextTargets.push({ ...step.target, status: "sandbox_delivered", publishedUrl: "" });
+          break;
+        default: {
+          const exhaustive: never = step;
+          return exhaustive;
+        }
+      }
+    }
   } catch {
-    await failPost(store, actor, ctx, { ...post, status: "publishing" }, "invalid");
+    await failPost(store, actor, ctx, post, "invalid");
     return { outcome: "failed", postId: post.id, reason: "invalid" };
   }
+  const delivered = nextTargets.some((target) => target.status === "sandbox_delivered");
+  const waiting = nextTargets.some((target) => target.status === "awaiting_manual_publish" || target.status === "platform_draft_created");
+  const onlySkipped = nextTargets.every((target) => target.status === "skipped");
+  const status: SocialStatus = delivered && !waiting ? "published" : post.status;
+  const saved: SocialPost = { ...post, status, targets: nextTargets, error: null, updatedAt: stamp(ctx.now) };
+  await write(store, {
+    post: { op: "update", value: saved },
+    audit: auditRow(actor, ctx, {
+      postId: post.id,
+      action: delivered ? "sandbox_published" : waiting ? "manual_queued" : "publish_skipped",
+      fromStatus: "scheduled",
+      toStatus: status,
+      contentHash: post.contentHash,
+      detail: receipts.map((receipt) => receipt.externalId).join(", ") || (waiting ? "Waiting for a person to publish" : "X is disabled"),
+    }),
+  });
+  if (onlySkipped) return { outcome: "blocked", postId: post.id, reason: "x_disabled" };
+  if (delivered && !waiting) return { outcome: "published", postId: post.id, receipts };
+  if (nextTargets.some((target) => target.status === "platform_draft_created")) return { outcome: "draft_box", postId: post.id };
+  return { outcome: "queued_manual", postId: post.id };
+}
+
+async function recordPublishedUrl(
+  store: SocialStore,
+  actor: SocialActor,
+  action: Extract<SocialAction, { type: "record_published_url" }>,
+  ctx: SocialContext,
+): Promise<ApplyResult> {
+  const post = await store.findPost(action.postId);
+  if (!post) return { ok: false, error: "not_found", postId: action.postId };
+  if (!isApprover(actor, ctx.allowlist) || actor.kind !== "human") {
+    await write(store, {
+      audit: auditRow(actor, ctx, {
+        postId: post.id,
+        action: "manual_publish_refused",
+        fromStatus: post.status,
+        toStatus: post.status,
+        contentHash: post.contentHash ?? "",
+        detail: actor.kind === "bot" ? "Bot tokens cannot mark a target published" : "Schedule refused",
+      }),
+    });
+    return { ok: false, error: "forbidden", postId: post.id };
+  }
+  if (!action.proof || !proofIsFresh(action.proof, actor.id, ctx.now)) {
+    const stale = action.proof !== null && action.proof.userId === actor.id;
+    return { ok: false, error: stale ? "stale_two_factor" : "missing_two_factor", postId: post.id };
+  }
+  const approvals = await store.listApprovals(post.id);
+  if (!post.contentHash || !approvals.some((row) => row.contentHash === post.contentHash)) {
+    return { ok: false, error: "approval_required", postId: post.id };
+  }
+  const url = publicUrl(action.publishedUrl);
+  if (!url) return { ok: false, error: "missing_published_url", postId: post.id };
+  const current = post.targets.find((target) => target.channelId === action.channelId);
+  if (!current) return { ok: false, error: "not_found", postId: post.id };
+  const currentStatus = current.status ?? "pending";
+  if (currentStatus !== "awaiting_manual_publish" && currentStatus !== "platform_draft_created") {
+    return { ok: false, error: "wrong_state", postId: post.id };
+  }
+  const targets = post.targets.map((target) =>
+    target.channelId === action.channelId ? { ...target, status: "published" as const, publishedUrl: url } : target,
+  );
+  const done = targets.every((target) => {
+    const status = target.status ?? "pending";
+    return status === "published" || status === "sandbox_delivered" || status === "skipped";
+  });
+  const next: SocialPost = { ...post, targets, status: done ? "published" : post.status, updatedAt: stamp(ctx.now) };
+  await write(store, {
+    post: { op: "update", value: next },
+    audit: auditRow(actor, ctx, {
+      postId: post.id,
+      action: "manual_published",
+      fromStatus: currentStatus,
+      toStatus: "published",
+      contentHash: post.contentHash,
+      detail: url,
+    }),
+  });
+  return { ok: true, postId: post.id, status: next.status };
 }
 
 async function failPost(store: SocialStore, actor: SocialActor, ctx: SocialContext, post: SocialPost, reason: SocialError) {

@@ -4,6 +4,7 @@ import { NotConfigured } from "@/components/app/not-configured";
 import {
   ChannelBoard,
   DraftEditor,
+  ManualQueue,
   PostList,
   SocialBanner,
   SocialCalendar,
@@ -55,6 +56,7 @@ async function Social({
         <>
           <SocialBanner page={page} />
           <ChannelBoard page={page} />
+          <ManualQueue locale={locale} posts={page.posts} channels={page.channels} />
           <SocialCalendar locale={locale} month={month} posts={page.posts} />
           <PostList locale={locale} posts={page.posts} channels={page.channels} />
           <h2 className="mt-8 font-display text-xl font-semibold text-slate-900">New draft</h2>

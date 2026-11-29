@@ -1,4 +1,5 @@
-import type { SocialActor, SocialBrand, SocialChannel } from "@/lib/social/types";
+import { PLATFORM_LABELS } from "@/lib/social/labels";
+import type { SocialActor, SocialBrand, SocialChannel, SocialPlatform } from "@/lib/social/types";
 
 export const XOOER_BRAND: SocialBrand = {
   id: "brand_xooer",
@@ -12,6 +13,7 @@ export const XOOER_CHANNELS: SocialChannel[] = [
   {
     id: "channel_xooer_youtube",
     brandId: XOOER_BRAND.id,
+    kind: "api",
     platform: "youtube",
     handle: "@XOOER_GEO",
     label: "YouTube",
@@ -25,6 +27,7 @@ export const XOOER_CHANNELS: SocialChannel[] = [
   {
     id: "channel_xooer_tiktok",
     brandId: XOOER_BRAND.id,
+    kind: "api",
     platform: "tiktok",
     handle: "@xooer_geo",
     label: "TikTok",
@@ -38,6 +41,7 @@ export const XOOER_CHANNELS: SocialChannel[] = [
   {
     id: "channel_xooer_instagram",
     brandId: XOOER_BRAND.id,
+    kind: "api",
     platform: "instagram",
     handle: "xooergeo",
     label: "Instagram",
@@ -51,6 +55,7 @@ export const XOOER_CHANNELS: SocialChannel[] = [
   {
     id: "channel_xooer_x",
     brandId: XOOER_BRAND.id,
+    kind: "api",
     platform: "x",
     handle: "@xooergeo",
     label: "X",
@@ -64,6 +69,7 @@ export const XOOER_CHANNELS: SocialChannel[] = [
   {
     id: "channel_xooer_linkedin",
     brandId: XOOER_BRAND.id,
+    kind: "api",
     platform: "linkedin",
     handle: "xooer",
     label: "XOOER GEO LAB",
@@ -75,6 +81,34 @@ export const XOOER_CHANNELS: SocialChannel[] = [
     paused: true,
   },
 ];
+
+const MANUAL_PLATFORMS = [
+  "xiaohongshu",
+  "douyin",
+  "wechat_channels",
+  "bilibili",
+  "weibo",
+  "zhihu",
+  "toutiao",
+  "kuaishou",
+  "wechat_oa",
+] as const satisfies readonly SocialPlatform[];
+
+/** China channels a person publishes. No tokens and no API calls. */
+export const XOOER_MANUAL_CHANNELS: SocialChannel[] = MANUAL_PLATFORMS.map((platform) => ({
+  id: `channel_xooer_${platform}`,
+  brandId: XOOER_BRAND.id,
+  kind: "manual",
+  platform,
+  handle: "",
+  label: PLATFORM_LABELS[platform].zh,
+  externalUrl: "",
+  externalId: "",
+  authState: "not_authorized",
+  accountStatus: "not_authorized",
+  publishMode: "standard",
+  paused: false,
+}));
 
 export const XOOER_NOT_ATTACHED = [
   {

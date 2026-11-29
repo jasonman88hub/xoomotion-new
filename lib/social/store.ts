@@ -1,11 +1,12 @@
-import type {
-  SocialApproval,
-  SocialAudit,
-  SocialBotToken,
-  SocialBrand,
-  SocialChannel,
-  SocialPost,
-  SocialStatus,
+import {
+  targetNeedsTick,
+  type SocialApproval,
+  type SocialAudit,
+  type SocialBotToken,
+  type SocialBrand,
+  type SocialChannel,
+  type SocialPost,
+  type SocialStatus,
 } from "@/lib/social/types";
 
 export type SocialCommit = {
@@ -78,7 +79,13 @@ export function createMemorySocialStore(): SocialStore {
     async dueScheduledIds(now) {
       const cutoff = now.toISOString();
       return [...posts.values()]
-        .filter((post) => post.status === "scheduled" && post.scheduledAt !== null && post.scheduledAt <= cutoff)
+        .filter(
+          (post) =>
+            post.status === "scheduled" &&
+            post.scheduledAt !== null &&
+            post.scheduledAt <= cutoff &&
+            post.targets.some((target) => targetNeedsTick(target)),
+        )
         .sort((left, right) => (left.scheduledAt ?? "").localeCompare(right.scheduledAt ?? ""))
         .map((post) => post.id);
     },

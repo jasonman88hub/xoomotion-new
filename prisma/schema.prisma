@@ -400,6 +400,7 @@ model SocialChannel {
   accountStatus String             @default("not_authorized")
   publishMode   String             @default("standard")
   paused        Boolean            @default(true)
+  kind          String             @default("api")
   createdAt     DateTime           @default(now())
   targets       SocialPostTarget[]
 
@@ -436,8 +437,10 @@ model SocialPost {
 model SocialPostTarget {
   id          String        @id @default(cuid())
   postId      String
-  channelId   String
-  optionsJson String        @default("{}")
+  channelId    String
+  optionsJson  String        @default("{}")
+  status       String        @default("pending")
+  publishedUrl String        @default("")
   post        SocialPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
   channel     SocialChannel @relation(fields: [channelId], references: [id], onDelete: Restrict)
 

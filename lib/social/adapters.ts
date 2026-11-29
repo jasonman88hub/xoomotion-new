@@ -14,6 +14,7 @@ export type PublishCommand = {
   body: string;
   handle: string;
   mode: "standard" | "inbox";
+  destination: "member" | "page" | "inbox" | "channel";
   mediaKeys: string[];
 };
 
@@ -64,6 +65,7 @@ export function buildCommand(
     body: post.body,
     handle: channel.handle,
     mode: channel.publishMode,
+    destination: "channel",
     mediaKeys,
   };
   switch (channel.platform) {
@@ -73,25 +75,34 @@ export function buildCommand(
     case "tiktok":
       if (channel.publishMode !== "inbox") return { ok: false, error: "tiktok_inbox_only" };
       if (mediaKeys.length === 0) return { ok: false, error: "missing_media" };
-      return { ok: true, command: { ...command, mode: "inbox" } };
+      return { ok: true, command: { ...command, mode: "inbox", destination: "inbox" } };
     case "instagram":
       if (channel.accountStatus === "needs_fb_page") return { ok: false, error: "needs_fb_page" };
       if (mediaKeys.length === 0) return { ok: false, error: "missing_media" };
       return { ok: true, command };
     case "x":
-      if (!post.body.trim()) return { ok: false, error: "missing_body" };
-      return { ok: true, command };
+      return { ok: false, error: "x_disabled" };
     case "linkedin":
       if (!post.body.trim()) return { ok: false, error: "missing_body" };
-      return { ok: true, command };
+      return { ok: true, command: { ...command, destination: "member" } };
     case "facebook":
       if (!post.body.trim() && mediaKeys.length === 0) return { ok: false, error: "missing_body" };
-      return { ok: true, command };
+      return { ok: true, command: { ...command, destination: "page" } };
     case "wordpress":
       if (!post.title.trim()) return { ok: false, error: "missing_title" };
       return { ok: true, command };
     case "xooer_news":
       return { ok: false, error: "reserved" };
+    case "xiaohongshu":
+    case "douyin":
+    case "wechat_channels":
+    case "bilibili":
+    case "weibo":
+    case "zhihu":
+    case "toutiao":
+    case "kuaishou":
+    case "wechat_oa":
+      return { ok: false, error: "manual_channel" };
     default: {
       const exhaustive: never = channel.platform;
       return exhaustive;
