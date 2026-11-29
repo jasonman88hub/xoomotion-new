@@ -25,7 +25,7 @@ export function composeExplainer(input: DraftInput): VideoScript {
   const serious = isSeriousSource(input.outline);
   const type = classifyCopy(input.outline).primary;
   const lines = fitLength(
-    renderLines({ outline: input.outline, style, name, host, type, language: input.language, serious }),
+    renderLines({ outline: input.outline, style, name, host, type, language: input.language, serious, maxSeconds }),
     maxSeconds,
   );
   const scenes = lines.map((narration, index, all) => ({
@@ -88,14 +88,17 @@ function renderLines(input: {
   type: CopyTypeId;
   language: VideoLanguage;
   serious: boolean;
+  maxSeconds: number;
 }) {
   const facts = collectFacts(input.outline, false).filter(
     (line) => ((wordCount(line) >= 4 && !/^how to\b/i.test(line)) || /\d/.test(line)),
   );
+  const long = durationBand(input.maxSeconds).allowedMax > 120;
+  const middleTake = long ? Math.min(48, Math.max(3, Math.round(durationBand(input.maxSeconds).targetMax / 12))) : 3;
   const hookSource = hookFact(input.type, facts) ?? facts[0] ?? input.name;
   const hook = hookLine(hookSource, input.style, input.name, input.serious);
   const used = [hook, hookSource];
-  const middle = facts.filter((fact) => !overlaps(fact, used)).slice(0, 3);
+  const middle = facts.filter((fact) => !overlaps(fact, used)).slice(0, middleTake);
   used.push(...middle);
   const turn = facts.find((fact) => isTurn(input.type, fact) && !overlaps(fact, used));
   if (turn) used.push(turn);

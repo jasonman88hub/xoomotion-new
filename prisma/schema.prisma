@@ -28,6 +28,7 @@ model User {
   emailVerified    Boolean        @default(true)
   logoKey          String?
   brandColor       String?
+  longVideoMinutes Int?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -179,6 +180,8 @@ model Job {
   ttsProvider   String?
   uiLocale         String   @default("en")
   failureEmailSent Boolean  @default(false)
+  targetSeconds    Int?
+  internal         Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

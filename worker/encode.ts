@@ -1,4 +1,5 @@
 import { explainerTune } from "@/lib/explainer-tune";
+import { LONG_SEGMENT_SCENES, segmentBounds } from "@/lib/long-video";
 import { narrationMusicFilter } from "@/worker/music";
 import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -255,6 +256,35 @@ async function fadePair(left: string, leftSeconds: number, right: string, transi
     ...videoAudioArgs(),
     output,
   ]);
+}
+
+/**
+ * Crossfade inside small groups, then join the groups with stream copy.
+ * A 15-minute 1080p graph does not fit in 2048MB.
+ */
+export async function concatInSegments(
+  clips: string[],
+  outputPath: string,
+  transitionSec: number,
+  segmentSize = LONG_SEGMENT_SCENES,
+) {
+  if (clips.length <= segmentSize) {
+    await concatCrossfade(clips, outputPath, transitionSec);
+    return;
+  }
+  const segments: string[] = [];
+  try {
+    for (const [index, bound] of segmentBounds(clips.length, segmentSize).entries()) {
+      const slice = clips.slice(bound.start, bound.end);
+      const segment = segmentPath(outputPath, `seg-${index}`);
+      await concatCrossfade(slice, segment, transitionSec);
+      segments.push(segment);
+      await Promise.all(slice.map((file) => unlink(file).catch(() => undefined)));
+    }
+    await concatClips(segments, outputPath);
+  } finally {
+    await Promise.all(segments.map((file) => unlink(file).catch(() => undefined)));
+  }
 }
 
 export async function concatClips(clips: string[], outputPath: string) {

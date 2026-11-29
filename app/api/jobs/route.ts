@@ -11,6 +11,7 @@ import { sourceText } from "@/lib/script/copy-type";
 import { sourceSufficiency } from "@/lib/script/sufficiency";
 import { isNarrationStyle, isVideoLanguage, type VideoLanguage } from "@/lib/script/types";
 import { getPrisma } from "@/lib/prisma";
+import { decideTargetSeconds, requestedSecondsFromMinutes } from "@/lib/long-video";
 import { accessFromBalances, creditBalances, highestTier, languageAllowed } from "@/lib/tiers";
 import { normalizeAspect } from "@/lib/perks";
 import { randomUUID } from "node:crypto";
@@ -44,6 +45,13 @@ export async function POST(request: Request) {
   const requestedStyle = String(form.get("style") ?? "");
   const style = isNarrationStyle(requestedStyle) && (access.styles || requestedStyle === "professional") ? requestedStyle : "professional";
   const back = (code: string) => NextResponse.redirect(absolute(`/${locale}/dashboard/new?tab=${tab}&error=${code}`, request), 303);
+  const length = decideTargetSeconds({
+    role: user.role,
+    grantMinutes: user.longVideoMinutes,
+    tierMaxSeconds: access.maxSeconds,
+    requestedSeconds: requestedSecondsFromMinutes(String(form.get("targetMinutes") ?? "")),
+  });
+  if (!length.ok) return back("length");
   const music = resolveMusicRequest({
     requested: String(form.get("music") ?? ""),
     tier: highestTier(balances) ?? "pack1",
@@ -70,7 +78,7 @@ export async function POST(request: Request) {
         return back(code);
       }
       const docx = filename.toLowerCase().endsWith(".docx");
-      const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
+      const check = sourceSufficiency(sourceText(outline), length.maxSeconds);
       if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, undefined, request);
       const job = await createDraftJob({
         userId: user.id,
@@ -85,7 +93,9 @@ export async function POST(request: Request) {
         slideCount: outline.slideCount,
         slides: outline.slides,
         scriptSource: docx ? "url" : "upload",
-        maxSeconds: access.maxSeconds,
+        maxSeconds: length.maxSeconds,
+        targetSeconds: length.targetSeconds,
+        internal: length.internal,
         aspect,
         style,
       });
@@ -121,11 +131,13 @@ export async function POST(request: Request) {
         uiLocale: locale,
         aspect,
         style,
+        targetSeconds: length.targetSeconds,
+        internal: length.internal,
       });
       await recordEvent({ type: "draft", userId: user.id, jobId: job.id, meta: { source: parsed.hostname, browser: true } });
       return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
     }
-    const check = sourceSufficiency(sourceText(outline), access.maxSeconds);
+    const check = sourceSufficiency(sourceText(outline), length.maxSeconds);
     if (!check.enough) return thinBack(locale, tab, check.seconds, check.floor, parsed.toString(), request);
     const job = await createDraftJob({
       userId: user.id,
@@ -136,7 +148,9 @@ export async function POST(request: Request) {
       musicId,
       uiLocale: locale,
       outline,
-      maxSeconds: access.maxSeconds,
+      maxSeconds: length.maxSeconds,
+      targetSeconds: length.targetSeconds,
+      internal: length.internal,
       aspect,
       style,
     });
@@ -144,7 +158,7 @@ export async function POST(request: Request) {
     return NextResponse.redirect(absolute(`/${locale}/dashboard/jobs/${job.id}`, request), 303);
   } catch (error) {
     if (error instanceof ScriptTooThinError) {
-      const need = access.maxSeconds >= 90 ? 90 : 60;
+      const need = length.maxSeconds > 120 ? length.maxSeconds : length.maxSeconds >= 90 ? 90 : 60;
       const pageUrl = tab === "website" ? String(form.get("url") ?? "") : undefined;
       return thinBack(locale, tab, Math.max(0, Math.round(error.seconds)), need, pageUrl, request);
     }

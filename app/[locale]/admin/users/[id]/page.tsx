@@ -11,6 +11,7 @@ import { activityTimeline, type TimelineKind } from "@/lib/insights";
 import { isLocale, type Locale } from "@/lib/locales";
 import { orderStatusLabel } from "@/lib/orders";
 import { displayName, formatJobLanguages, formatWhen, requireAdmin } from "@/lib/office";
+import { longVideoCopy } from "@/lib/long-video-copy";
 import { APP_ROLES, isAppRole, isSuperAdmin, roleLabel } from "@/lib/roles";
 import { formatMoney, getPlan } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
@@ -47,12 +48,17 @@ async function UserDetail({
   const prisma = getPrisma()!;
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) notFound();
-  const [orders, ledger, jobs, events, usageLedger] = await Promise.all([
+  const [orders, ledger, jobs, events, usageLedger, longAudits] = await Promise.all([
     prisma.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
     prisma.creditLedger.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 30 }),
     prisma.job.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } }),
     prisma.event.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" }, take: 80 }),
     prisma.creditLedger.findMany({ where: { userId: user.id }, select: { delta: true, reason: true } }),
+    prisma.event.findMany({
+      where: { userId: user.id, type: { in: ["long_video_grant", "long_video_revoke"] } },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+    }),
   ]);
   const usage = accountUsage({ credits: user.credits, orders, jobs, ledger: usageLedger });
   const total = usageTotal(usage);
@@ -193,6 +199,10 @@ async function UserDetail({
           </a>
         )}
       </section>
+
+      {superadmin ? (
+        <LongVideoGrant locale={locale} userId={user.id} minutes={user.longVideoMinutes} saved={query.saved === "long"} invalid={query.error === "long"} audits={longAudits} />
+      ) : null}
 
       {superadmin ? (
         <section className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5">
@@ -344,4 +354,75 @@ async function UserDetail({
       </section>
     </>
   );
+}
+
+function LongVideoGrant({
+  locale,
+  userId,
+  minutes,
+  saved,
+  invalid,
+  audits,
+}: {
+  locale: Locale;
+  userId: string;
+  minutes: number | null;
+  saved: boolean;
+  invalid: boolean;
+  audits: { id: string; type: string; meta: string; createdAt: Date }[];
+}) {
+  const copy = longVideoCopy(locale);
+  return (
+    <section className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+      <h2 className="font-display text-2xl font-semibold text-slate-900">{copy.title}</h2>
+      <p className="mt-2 max-w-2xl text-sm text-slate-600">{copy.intro}</p>
+      <p className="mt-3 text-sm text-slate-700">{minutes ? copy.on.replace("{minutes}", String(minutes)) : copy.off}</p>
+      {saved ? <p className="mt-3 text-sm text-[#1D4ED8]">{copy.saved}</p> : null}
+      {invalid ? <p className="mt-3 text-sm text-rose-700">{copy.invalid}</p> : null}
+      <form action="/api/admin/users/long-video" method="post" className="mt-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="userId" value={userId} />
+        <Input
+          name="minutes"
+          type="number"
+          min={1}
+          max={15}
+          step={1}
+          defaultValue={minutes ?? 15}
+          aria-label={copy.minutes}
+          className="h-10 w-28"
+        />
+        <Button type="submit" name="action" value="grant" size="sm">
+          {copy.save}
+        </Button>
+        <Button type="submit" name="action" value="revoke" size="sm" variant="outline">
+          {copy.remove}
+        </Button>
+      </form>
+      {audits.length > 0 ? (
+        <ul className="mt-4 grid gap-1 text-sm text-slate-600">
+          {audits.map((row) => (
+            <li key={row.id}>
+              {row.type === "long_video_revoke" ? copy.remove : copy.save}
+              {" · "}
+              {formatWhen(row.createdAt, locale)}
+              {" · "}
+              {auditChange(row.meta)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function auditChange(meta: string) {
+  try {
+    const parsed = JSON.parse(meta) as { minutes?: number | null; previous?: number | null };
+    const next = parsed.minutes == null ? "0" : String(parsed.minutes);
+    const previous = parsed.previous == null ? "0" : String(parsed.previous);
+    return `${previous} -> ${next}`;
+  } catch {
+    return "";
+  }
 }

@@ -83,6 +83,8 @@ A warm track needs a $24.90 or $59.90 credit. A corporate track needs a $59.90 c
 
 The draft targets that cap (`maxVideoSeconds` of the highest credit the account holds). A script estimated over 60 seconds can only be paid with a $59.90 credit. The script generator trims to stay under the cap. It does not pad a short script up to a floor.
 
+A superadmin can choose a target up to 15 minutes, and can grant that privilege to one account with a max of 15 minutes. Customer packs stay at 60–70 seconds, or 90–120 seconds on the $59.90 pack. See `docs/long-video.md`. A superadmin long video spends no credit and creates no order.
+
 The render measures the finished file and will not deliver it outside this window: 60–70 seconds for a $9.90 or $24.90 credit, and 90–120 seconds for a $59.90 credit. A file outside the window fails the job, returns the credit, emails the customer, and alerts an admin. The voice must be HeyGen. Loudness must be within 1 LU of -14 LUFS. A block or captcha frame is not delivered. A chosen music bed must be present. `none` is still an explicit customer choice.
 
 The $9.90 pack stores `female` or `male`. The $24.90 and $59.90 packs store `young-woman`, `young-man`, `deep-male`, or `mature-female`. At draft time the server resolves that choice to a HeyGen id and saves it on `Job.voice`. Names are `HEYGEN_VOICE_EN_FEMALE`, `HEYGEN_VOICE_EN_YOUNG_WOMAN`, and the same pattern for each language. Chinese can share `HEYGEN_VOICE_ZH_FEMALE` and the other suffixes. A language-only id such as `HEYGEN_VOICE_EN` is still accepted when the specific name is unset. The render uses the stored id.

@@ -1,4 +1,5 @@
 import { durationBand } from "@/lib/duration";
+import { LONG_SCENE_SECONDS } from "@/lib/long-video";
 import { brandName, classifyCopy, contentCallToAction, isFileTitle, sourceText, type CopyTypeId } from "@/lib/script/copy-type";
 import type { DraftInput, PageOutline, VideoLanguage, VideoScript } from "@/lib/script/types";
 
@@ -214,7 +215,7 @@ export function buildBeatPlan(input: DraftInput): BeatPlan[] {
       if (cta) close.facts.push(cta);
     }
   }
-  return buckets
+  const planned = buckets
     .filter((bucket) => bucket.facts.length > 0)
     .map((bucket) => {
       const seconds = Math.max(4, Math.round(bucket.def.seconds * scale));
@@ -228,6 +229,26 @@ export function buildBeatPlan(input: DraftInput): BeatPlan[] {
         facts: bucket.facts.slice(0, 3),
       };
     });
+  if (durationBand(input.maxSeconds ?? 60).allowedMax <= 120) return planned;
+  return planned.flatMap((beat) => splitLongBeat(beat, input.language));
+}
+
+/** A long target keeps the copy type and splits each beat into ~8s scenes with a word budget. */
+function splitLongBeat(beat: BeatPlan, language: VideoLanguage): BeatPlan[] {
+  const parts = Math.max(1, Math.round(beat.seconds / LONG_SCENE_SECONDS));
+  if (parts === 1) return [beat];
+  const seconds = Math.max(4, Math.round(beat.seconds / parts));
+  return Array.from({ length: parts }, (_, index) => {
+    const budget = budgetFor(language, seconds);
+    return {
+      id: `${beat.id}-${index + 1}`,
+      name: beat.name,
+      seconds,
+      unit: budget.unit,
+      budget: budget.count,
+      facts: beat.facts,
+    };
+  });
 }
 
 export function sourceCoverage(input: DraftInput) {

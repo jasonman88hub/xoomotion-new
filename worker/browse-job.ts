@@ -1,5 +1,6 @@
 import { notifyJobFailed } from "@/lib/job-mail";
 import { completeBrowsingJob } from "@/lib/jobs";
+import { storedScriptMax } from "@/lib/long-video";
 import { maxVideoSeconds } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { creditBalances, highestTier, primaryJobLanguage } from "@/lib/tiers";
@@ -14,7 +15,14 @@ export async function browseJob(jobId: string): Promise<{ failed: boolean; messa
   try {
     const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
-    const maxSeconds = maxVideoSeconds(highestTier(balances ?? { pack1: 0, pack3: 0, pack6: 0 }) ?? "pack1");
+    const tierMax = maxVideoSeconds(highestTier(balances ?? { pack1: 0, pack3: 0, pack6: 0 }) ?? "pack1");
+    const length = storedScriptMax({
+      role: owner?.role ?? "customer",
+      grantMinutes: owner?.longVideoMinutes,
+      tierMaxSeconds: tierMax,
+      targetSeconds: job.targetSeconds,
+    });
+    const maxSeconds = length.ok ? length.maxSeconds : tierMax;
     const page = await readPageWithChromium(job.sourceUrl, undefined, {
       maxSeconds,
       language: primaryJobLanguage(job.languages),

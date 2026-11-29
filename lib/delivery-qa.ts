@@ -37,6 +37,10 @@ export type DeliveryCheck = {
   /** Spoken lines, when the caller has them. A list of facts fails the gate. */
   narration?: string[];
   language?: string;
+  /** Customer delivery allows HeyGen only. An internal long job may also allow Kokoro. */
+  allowedVoices?: string[];
+  /** Set for a long-video target. Customer packs keep durationWindow(tier). */
+  window?: { floorSec: number; capSec: number };
 };
 
 export type QaFailure = {
@@ -46,14 +50,15 @@ export type QaFailure = {
 
 export function assessDelivery(input: DeliveryCheck): { ok: true } | { ok: false; failures: QaFailure[] } {
   const failures: QaFailure[] = [];
-  if (input.ttsProvider !== PREMIUM_TTS_PROVIDER) {
+  const allowedVoices = input.allowedVoices ?? [PREMIUM_TTS_PROVIDER];
+  if (!input.ttsProvider || !allowedVoices.includes(input.ttsProvider)) {
     const engine = input.ttsProvider?.trim() || "missing";
     failures.push({
       code: "voice",
       message: `Voice engine is ${engine}. Only the HeyGen voice can be delivered.`,
     });
   }
-  const window = durationWindow(input.tier);
+  const window = input.window ?? durationWindow(input.tier);
   if (input.outputs.length === 0) {
     failures.push({
       code: "duration",

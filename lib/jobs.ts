@@ -1,4 +1,5 @@
-import { estimateScriptSeconds, scriptFitsLimit, tierForDuration } from "@/lib/duration";
+import { durationBand, estimateScriptSeconds, scriptFitsLimit } from "@/lib/duration";
+import { planRenderCharge, storedScriptMax } from "@/lib/long-video";
 import { recordEvent } from "@/lib/events";
 import { planRenderRefund } from "@/lib/render-refund";
 import path from "node:path";
@@ -77,6 +78,8 @@ export async function createDraftJob(input: {
   /** Word documents use the website script (headings), not slide frames. */
   scriptSource?: "url" | "upload";
   maxSeconds?: number;
+  targetSeconds?: number | null;
+  internal?: boolean;
   aspect?: string;
   style?: NarrationStyle;
 }) {
@@ -121,6 +124,8 @@ export async function createDraftJob(input: {
       aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
       style: input.style && input.style !== "professional" ? input.style : "professional",
+      targetSeconds: input.targetSeconds ?? null,
+      internal: input.internal ?? false,
       status: "script_ready",
       scriptJson: JSON.stringify(variants[input.style ?? "professional"]),
       variantsJson: JSON.stringify(variants),
@@ -147,10 +152,12 @@ export async function createBrowsingJob(input: {
   sourceUrl: string;
   languages: VideoLanguage[];
   voice?: string;
-      musicId?: string | null;
+  musicId?: string | null;
   uiLocale?: string;
   aspect?: string;
   style?: NarrationStyle;
+  targetSeconds?: number | null;
+  internal?: boolean;
 }) {
   const prisma = getPrisma();
   if (!prisma) throw new Error("Database is not configured");
@@ -166,6 +173,8 @@ export async function createBrowsingJob(input: {
       aspect: input.aspect ?? "both",
       uiLocale: input.uiLocale ?? "en",
       style: input.style ?? "professional",
+      targetSeconds: input.targetSeconds ?? null,
+      internal: input.internal ?? false,
       status: "browsing",
       progress: 0,
     },
@@ -181,7 +190,14 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
   const languages = storedLanguages(job.languages);
   const owner = await prisma.user.findUnique({ where: { id: job.userId } });
   const balances = owner ? await creditBalances(prisma, owner.id, owner.credits) : null;
-  const maxSeconds = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
+  const tierMax = maxVideoSeconds(balances ? highestTier(balances) : "pack1");
+  const length = storedScriptMax({
+    role: owner?.role ?? "customer",
+    grantMinutes: owner?.longVideoMinutes,
+    tierMaxSeconds: tierMax,
+    targetSeconds: job.targetSeconds,
+  });
+  const maxSeconds = length.ok ? length.maxSeconds : tierMax;
   const language = primaryJobLanguage(job.languages);
   const check = generatorSupport(outline, language, maxSeconds);
   if (!check.enough) {
@@ -213,6 +229,8 @@ export async function completeBrowsingJob(jobId: string, outline: PageOutline, s
     data: {
       title: variants.professional.versions[0]?.title || outline.title || job.title,
       status: "script_ready",
+      targetSeconds: length.ok ? length.targetSeconds : null,
+      internal: length.ok ? length.internal : false,
       scriptJson: JSON.stringify({ ...variants.professional, sourceText: sourceText(outline) }),
       variantsJson: JSON.stringify(variants),
       previewJson: JSON.stringify(previews),
@@ -265,42 +283,63 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
     const balances = await creditBalances(tx, userId, user.credits);
     const music = job.musicId ?? "tech";
     const language = primaryJobLanguage(job.languages);
-    if (balances.pack6 < 1 && balances.pack3 < 1 && styles.some((style) => style !== DEFAULT_STYLE)) {
-      return { ok: false as const, reason: "tier" as const };
-    }
-    const minimumLanguage = languageTier(language);
-    if (minimumLanguage === "pack6" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
-    if (minimumLanguage === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
-      return { ok: false as const, reason: "tier" as const };
-    }
-    const neededMusic = musicTier(music);
-    if (neededMusic === "pack6" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
-    if (neededMusic === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
-      return { ok: false as const, reason: "tier" as const };
-    }
-    const requirements: Array<"pack1" | "pack3" | "pack6"> = [];
+    const tierMax = maxVideoSeconds(highestTier(balances) ?? "pack1");
+    const charges = [];
     for (const style of styles) {
       const script = variants[style];
-      const seconds = estimateScriptSeconds(script);
       const feature = requiredTier(style, music, language);
-      const tier = tierForDuration(seconds, feature);
-      if (!tier || !scriptFitsLimit(script, maxVideoSeconds(tier)).ok) {
-        return { ok: false as const, reason: "length" as const };
-      }
-      requirements.push(tier);
+      const charge = planRenderCharge({
+        role: user.role,
+        grantMinutes: user.longVideoMinutes,
+        tierMaxSeconds: tierMax,
+        scriptSeconds: estimateScriptSeconds(script),
+        featureTier: feature,
+        targetSeconds: job.targetSeconds,
+      });
+      if (charge.action === "reject") return { ok: false as const, reason: "length" as const };
+      const expanded = job.targetSeconds != null && job.targetSeconds > durationBand(tierMax).allowedMax;
+      const fitMax =
+        charge.action === "free" || expanded
+          ? job.targetSeconds && job.targetSeconds > 120
+            ? job.targetSeconds
+            : 90
+          : maxVideoSeconds(charge.tier);
+      if (!scriptFitsLimit(script, fitMax).ok) return { ok: false as const, reason: "length" as const };
+      charges.push(charge);
     }
-    const allocation = allocateCredits(balances, requirements);
+    const free = charges.every((charge) => charge.action === "free");
+    if (!free) {
+      if (balances.pack6 < 1 && balances.pack3 < 1 && styles.some((style) => style !== DEFAULT_STYLE)) {
+        return { ok: false as const, reason: "tier" as const };
+      }
+      const minimumLanguage = languageTier(language);
+      if (minimumLanguage === "pack6" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
+      if (minimumLanguage === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
+        return { ok: false as const, reason: "tier" as const };
+      }
+      const neededMusic = musicTier(music);
+      if (neededMusic === "pack6" && balances.pack6 < 1) return { ok: false as const, reason: "tier" as const };
+      if (neededMusic === "pack3" && balances.pack6 < 1 && balances.pack3 < 1) {
+        return { ok: false as const, reason: "tier" as const };
+      }
+    }
+    const requirements: Array<"pack1" | "pack3" | "pack6"> = charges.map((charge) =>
+      charge.action === "spend" ? charge.tier : "pack1",
+    );
+    const allocation = free ? { ok: true as const, spent: [] as Array<"pack1" | "pack3" | "pack6"> } : allocateCredits(balances, requirements);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     const claimed = await tx.job.updateMany({
       where: { id: job.id, userId, status: "choosing" },
       data: { status: "queued" },
     });
     if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
-    const spent = await tx.user.updateMany({
-      where: { id: userId, credits: { gte: styles.length } },
-      data: { credits: { decrement: styles.length } },
-    });
-    if (spent.count !== 1) throw new CreditSpendError();
+    if (!free) {
+      const spent = await tx.user.updateMany({
+        where: { id: userId, credits: { gte: styles.length } },
+        data: { credits: { decrement: styles.length } },
+      });
+      if (spent.count !== 1) throw new CreditSpendError();
+    }
     const ids: string[] = [];
     for (const [index, style] of styles.entries()) {
       const script = variants[style];
@@ -310,7 +349,9 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
         scriptJson: JSON.stringify(script),
         variantsJson: null,
         status: "queued",
-        creditCharged: true,
+        creditCharged: !free,
+        internal: free ? true : job.internal,
+        targetSeconds: job.targetSeconds,
         progress: 0,
         error: null,
       };
@@ -332,9 +373,11 @@ export async function purchaseStyles(jobId: string, userId: string, requested: s
               },
             });
       ids.push(saved.id);
-      await tx.creditLedger.create({
-        data: { userId, delta: -1, tier: allocation.spent[index], reason: "render", jobId: saved.id },
-      });
+      if (!free) {
+        await tx.creditLedger.create({
+          data: { userId, delta: -1, tier: allocation.spent[index], reason: "render", jobId: saved.id },
+        });
+      }
     }
     await recordEvent({ type: "render", userId, jobId: ids[0], meta: { count: styles.length } });
     return { ok: true as const, ids, count: styles.length };
@@ -394,12 +437,47 @@ export async function queueRender(
     const stored = readStoredScript(job.scriptJson);
     const seconds = stored ? estimateScriptSeconds(stored) : 0;
     const feature = requiredTier(job.style ?? DEFAULT_STYLE, musicId, primaryJobLanguage(job.languages));
-    const durationTier = stored ? tierForDuration(seconds, feature) : null;
-    if (!stored || !durationTier || !scriptFitsLimit(stored, maxVideoSeconds(durationTier)).ok) {
-      return { ok: false as const, reason: "length" as const };
-    }
+    const tierMax = maxVideoSeconds(highestTier(balances) ?? "pack1");
+    const charge = stored
+      ? planRenderCharge({
+          role: user.role,
+          grantMinutes: user.longVideoMinutes,
+          tierMaxSeconds: tierMax,
+          scriptSeconds: seconds,
+          featureTier: feature,
+          targetSeconds: job.targetSeconds,
+        })
+      : ({ action: "reject", reason: "length" } as const);
+    if (charge.action === "reject" || !stored) return { ok: false as const, reason: "length" as const };
+    const expanded = job.targetSeconds != null && job.targetSeconds > durationBand(tierMax).allowedMax;
+    const fitMax =
+      charge.action === "free" || expanded
+        ? job.targetSeconds && job.targetSeconds > 120
+          ? job.targetSeconds
+          : 90
+        : maxVideoSeconds(charge.tier);
+    if (!scriptFitsLimit(stored, fitMax).ok) return { ok: false as const, reason: "length" as const };
     if (job.status === "queued" || job.status === "rendering") {
       return { ok: true as const, job };
+    }
+    if (charge.action === "free") {
+      const claimed = await tx.job.updateMany({
+        where: { id: jobId, userId, status: job.status },
+        data: {
+          status: "queued",
+          creditCharged: false,
+          internal: true,
+          error: null,
+          progress: 0,
+          musicId,
+          voice,
+          burnCaptions,
+        },
+      });
+      if (claimed.count !== 1) return { ok: false as const, reason: "missing" as const };
+      const updated = await tx.job.findUniqueOrThrow({ where: { id: jobId } });
+      await recordEvent({ type: "render", userId, jobId, meta: { count: 1, internal: true } });
+      return { ok: true as const, job: updated };
     }
     if ((job.status === "done" || job.status === "failed") && !job.freeRegenUsed) {
       const spent = await tx.creditLedger.findFirst({
@@ -420,7 +498,7 @@ export async function queueRender(
       // credit, so the button on the job page spends one credit and queues again.
       if (job.status === "done") return { ok: false as const, reason: "tier" as const };
     }
-    const allocation = allocateCredits(balances, [durationTier]);
+    const allocation = allocateCredits(balances, [charge.tier]);
     if (!allocation.ok) return { ok: false as const, reason: "credits" as const };
     const claimed = await tx.job.updateMany({
       where: { id: jobId, userId, status: job.status },
@@ -433,7 +511,7 @@ export async function queueRender(
     });
     if (spent.count !== 1) throw new CreditSpendError();
     await tx.creditLedger.create({
-      data: { userId, delta: -1, tier: allocation.spent[0], reason: "render", jobId },
+      data: { userId, delta: -1, tier: charge.tier, reason: "render", jobId },
     });
     const updated = await tx.job.findUniqueOrThrow({ where: { id: jobId } });
     await recordEvent({ type: "render", userId, jobId, meta: { count: 1 } });

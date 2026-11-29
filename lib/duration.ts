@@ -69,8 +69,17 @@ export function estimateScriptSeconds(script: StoredScript) {
   return Math.max(0, ...perVersion);
 }
 
-/** 60s tiers run 60–70s. The $59.90 tier runs 90–120s. */
+/**
+ * 60s tiers run 60–70s. The $59.90 tier runs 90–120s.
+ * A target above 120s is the long-video privilege. The floor is 80 percent of the
+ * chosen length so the file cannot collapse into a customer pack.
+ */
 export function durationBand(maxSeconds = MAX_VIDEO_SECONDS) {
+  if (maxSeconds > 120) {
+    const cap = Math.min(900, Math.max(121, Math.round(maxSeconds)));
+    const floor = Math.max(121, Math.round(cap * 0.8));
+    return { tierSeconds: cap, targetMin: floor, targetMax: cap, allowedMax: cap };
+  }
   if (maxSeconds >= MAX_VIDEO_SECONDS_PACK6) {
     return { tierSeconds: 90, targetMin: 90, targetMax: 120, allowedMax: 120 };
   }

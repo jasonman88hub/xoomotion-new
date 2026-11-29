@@ -1,6 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { MISSING_NARRATION_MESSAGE } from "@/lib/delivery-qa";
 import { readEnv } from "@/lib/env";
+import { chunkSpeech, TTS_CHUNK_CHARS } from "@/lib/long-video";
+import { concatClips, probeDuration } from "@/worker/encode";
 import { explainerTune } from "@/lib/explainer-tune";
 import { speakForTts } from "@/lib/pronunciation";
 import type { VideoLanguage } from "@/lib/script/types";
@@ -31,10 +33,23 @@ export async function synthesize(input: {
   outputBase: string;
   voice?: string | null;
   speed?: number;
+  /** Internal long jobs try the free local Kokoro voice before the free HeyGen voice. */
+  preferLocal?: boolean;
 }) {
   assertEspeakFallbackDisabledInProduction();
   const spoken = { ...input, text: speakForTts(input.text) };
   if (!spoken.text.trim()) throw new Error(MISSING_NARRATION_MESSAGE);
+  const localVoice = input.preferLocal ? kokoroEndpoint() : null;
+  if (localVoice) {
+    const outputPath = `${spoken.outputBase}.wav`;
+    try {
+      await kokoroSpeak(spoken.text, outputPath, localVoice);
+      return { provider: "kokoro" as const, path: outputPath, words: [] as SpeechWord[] };
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Kokoro failed";
+      console.error(`Kokoro unavailable (${detail}). Using the free premium voice.`);
+    }
+  }
   const choice = resolveVoiceChoice(input.voice);
   const directVoiceId = input.voice && !choice ? input.voice : null;
   const allowMachineVoice = espeakFallbackAllowed(currentVoicePolicyEnv());
@@ -135,7 +150,56 @@ export function heygenSpeechBody(input: { text: string; language: VideoLanguage;
   };
 }
 
+export function kokoroEndpoint() {
+  const value = readEnv("KOKORO_ENDPOINT")?.trim();
+  if (!value || !/^https?:\/\//.test(value)) return null;
+  return value;
+}
+
 async function heygenSpeak(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string; speed?: number }) {
+  const parts = chunkSpeech(input.text, TTS_CHUNK_CHARS);
+  if (parts.length <= 1) return heygenSpeakOnce(input);
+  const files: string[] = [];
+  const words: SpeechWord[] = [];
+  let offset = 0;
+  for (const [index, text] of parts.entries()) {
+    const outputPath = `${input.outputPath}.part${index}.mp3`;
+    const partWords = await heygenSpeakOnce({ ...input, text, outputPath });
+    files.push(outputPath);
+    for (const word of partWords) words.push({ text: word.text, start: word.start + offset, end: word.end + offset });
+    offset += await probeDuration(outputPath);
+  }
+  await concatClips(files, input.outputPath);
+  return words;
+}
+
+async function kokoroSpeak(text: string, outputPath: string, endpoint: string) {
+  const parts = chunkSpeech(text, TTS_CHUNK_CHARS);
+  if (parts.length <= 1) {
+    await kokoroOnce(parts[0] ?? "", outputPath, endpoint);
+    return;
+  }
+  const files: string[] = [];
+  for (const [index, part] of parts.entries()) {
+    const file = `${outputPath}.part${index}.wav`;
+    await kokoroOnce(part, file, endpoint);
+    files.push(file);
+  }
+  await concatClips(files, outputPath);
+}
+
+async function kokoroOnce(text: string, outputPath: string, endpoint: string) {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "audio/wav, audio/mpeg, application/octet-stream" },
+    body: JSON.stringify({ text, voice: "af_heart", speed: 1 }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!response.ok) throw new Error(`Kokoro failed (${response.status})`);
+  await writeFile(outputPath, Buffer.from(await response.arrayBuffer()));
+}
+
+async function heygenSpeakOnce(input: { text: string; language: VideoLanguage; outputPath: string; voiceId: string; speed?: number }) {
   const key = readEnv("HEYGEN_API_KEY");
   if (!key) throw new Error("HEYGEN_API_KEY is not set");
   const response = await fetch("https://api.heygen.com/v3/models/audio/tts", {

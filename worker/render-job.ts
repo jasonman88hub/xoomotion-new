@@ -21,12 +21,12 @@ import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { captureSectionShots } from "@/worker/page-shots";
 import { deckFrames } from "@/worker/deck";
-import { appendSilence, concatCrossfade, encodeCaptionedStill, encodeHold, probeDuration } from "@/worker/encode";
+import { appendSilence, concatCrossfade, concatInSegments, encodeCaptionedStill, encodeHold, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
 import { captionOverlayPng, endCardPng, frameScene, logoEndCardPng } from "@/worker/frames";
 import { captionLiftFor, stampLogo } from "@/worker/logo";
-import { synthesize, type SpeechWord } from "@/worker/tts";
+import { kokoroEndpoint, synthesize, type SpeechWord } from "@/worker/tts";
 import { aspectsForJob, brandKitTier, type Aspect as PerkAspect } from "@/lib/perks";
 import { buildSrt } from "@/lib/srt";
 import { readBrandLogo } from "@/lib/brand-store";
@@ -48,7 +48,9 @@ export async function renderJob(jobId: string) {
   // Never spend TTS or render time on a job nobody paid for. Every legitimate path
   // into "queued" (purchaseStyles, queueRender) sets creditCharged in the same
   // transaction as the ledger debit.
-  if (!job.creditCharged) {
+  const owner = await prisma.user.findUnique({ where: { id: job.userId } });
+  const internal = job.internal && owner?.role === "superadmin";
+  if (!job.creditCharged && !internal) {
     const failed = await prisma.job.updateMany({
       where: { id: job.id, status: { in: ["queued", "rendering"] } },
       data: { status: "failed", error: "This video was not paid for.", progress: 0 },
@@ -72,14 +74,18 @@ export async function renderJob(jobId: string) {
       orderBy: { createdAt: "desc" },
     });
     const tierMax = maxVideoSeconds(charge?.tier);
-    const bounds = durationWindow(charge?.tier);
+    const target = job.targetSeconds ?? 0;
+    const expanded = target > durationBand(tierMax).allowedMax;
+    const scriptMax = expanded ? (target > 120 ? target : 90) : tierMax;
+    const bounds = expanded
+      ? { floorSec: durationBand(scriptMax).targetMin, capSec: durationBand(scriptMax).allowedMax }
+      : durationWindow(charge?.tier);
     const aspects = aspectsForJob(charge?.tier, job.aspect) ;
     const xoomotionLogo = await readFile(path.join(process.cwd(), "public", "brand", "xoomotion-logo-horizontal-dark.svg"));
-    const owner = await prisma.user.findUnique({ where: { id: job.userId } });
     const brandLogo = brandKitTier(charge?.tier) && owner?.logoKey ? await readBrandLogo(owner.logoKey) : null;
     const accent = brandKitTier(charge?.tier) ? owner?.brandColor ?? undefined : undefined;
-    const fit = scriptFitsLimit(script, tierMax);
-    if (!fit.ok && fit.seconds <= durationBand(tierMax).allowedMax) {
+    const fit = scriptFitsLimit(script, scriptMax);
+    if (!fit.ok && fit.seconds <= bounds.capSec) {
       throw new Error(
         `The script is too long. This video must be ${bounds.floorSec}-${bounds.capSec}s, including the end card.`,
       );
@@ -103,6 +109,7 @@ export async function renderJob(jobId: string) {
           outputBase: path.join(dir, `${language}-${index}-${spokenCache.size}`),
           voice: job.voice,
           speed,
+          preferLocal: internal,
         });
         const take = {
           narration: scene.narration,
@@ -146,7 +153,7 @@ export async function renderJob(jobId: string) {
           sourceOutline,
           version.language,
           scenes.map((scene) => scene.narration),
-          tierMax,
+          scriptMax,
           true,
         );
         if (longer.length === scenes.length && longer.every((line, index) => line === scenes[index]?.narration)) return false;
@@ -269,7 +276,7 @@ export async function renderJob(jobId: string) {
       }
       if (needsBrowser && !browser) browser = await launchBrowser();
       const sectionShots = new Map<Aspect, Buffer[]>();
-      if (needsBrowser && browser && job.sourceUrl) {
+      if (needsBrowser && browser && job.sourceUrl && !expanded) {
         for (const aspect of aspects) {
           const size = formats[aspect];
           const shots = await captureSectionShots(browser, job.sourceUrl, scenes.map((scene) => scene.narration), size);
@@ -390,7 +397,8 @@ export async function renderJob(jobId: string) {
         clips[aspect].push(logoClip);
         const name = `${aspect === "16:9" ? "landscape" : "portrait"}-${version.language}.mp4`;
         const full = path.join(dir, name);
-        await concatCrossfade(clips[aspect], full, transitionSec);
+        if (expanded) await concatInSegments(clips[aspect], full, transitionSec);
+        else await concatCrossfade(clips[aspect], full, transitionSec);
         const starts = sceneAudioStarts(explainerTune.openCardSec, transitionSec, spoken.map((item) => item.seconds));
         if (cues.length === 0) {
           scenes.forEach((scene, index) => {
@@ -425,6 +433,12 @@ export async function renderJob(jobId: string) {
       musicPresent: Boolean(bedPath),
       narration: deliveredLines,
       language: script.versions[0]?.language,
+      ...(expanded
+        ? {
+            window: bounds,
+            allowedVoices: internal && kokoroEndpoint() ? [PREMIUM_TTS_PROVIDER, "kokoro"] : [PREMIUM_TTS_PROVIDER],
+          }
+        : {}),
     });
     if (!qa.ok) throw new Error(qa.failures.map((failure) => failure.message).join(" "));
 

@@ -1,3 +1,5 @@
+import { estimateRenderMinutes } from "@/lib/long-video";
+
 export type PublishCopy = {
   steps: [string, string, string];
   start: string;
@@ -270,8 +272,9 @@ export function publishCopy(locale: string) {
   return locales[locale] ?? en;
 }
 
-export function renderEtaMinutes(progress: number) {
-  const remaining = (3 * (100 - Math.min(Math.max(progress, 0), 95))) / 100;
+export function renderEtaMinutes(progress: number, targetSeconds?: number | null) {
+  const total = targetSeconds && targetSeconds > 120 ? Math.max(3, estimateRenderMinutes(targetSeconds)) : 3;
+  const remaining = (total * (100 - Math.min(Math.max(progress, 0), 95))) / 100;
   return Math.max(1, Math.ceil(remaining));
 }
 

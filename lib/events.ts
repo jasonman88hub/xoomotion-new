@@ -10,6 +10,8 @@ export const EVENT_TYPES = [
   "render",
   "download",
   "refund",
+  "long_video_grant",
+  "long_video_revoke",
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];

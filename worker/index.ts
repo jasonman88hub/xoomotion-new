@@ -25,6 +25,7 @@ async function claimJob() {
     const rows = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT id FROM "Job"
       WHERE status = 'queued'
+         OR (status = 'rendering' AND "targetSeconds" > 120 AND "updatedAt" < NOW() - INTERVAL '20 minutes')
       ORDER BY "createdAt" ASC
       LIMIT 1
       FOR UPDATE SKIP LOCKED

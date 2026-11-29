@@ -66,6 +66,7 @@ async function Job({
   const rendering = job.status === "queued" || job.status === "rendering";
   const refreshing = readingPage || rendering;
   const confirming = Boolean(script) && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing");
+  const freeInternal = job.internal;
   const tier = highestTier(access.balances) ?? "pack1";
   const voiceKey = {
     female: "female",
@@ -152,7 +153,7 @@ async function Job({
             voices={voices}
             initialVoice={initialVoice}
             captionsOn={job.burnCaptions}
-            canGenerate={access.total > 0}
+            canGenerate={access.total > 0 || freeInternal}
             credits={access.total}
             randomLabel={dictionary.office.musicRandom}
             thumbnail={`/api/jobs/${job.id}/preview?style=${job.style ?? "professional"}`}
@@ -174,12 +175,13 @@ async function Job({
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EFF6FF]">
             <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${Math.max(job.progress, 8)}%` }} />
           </div>
-          <p className="mt-3 text-lg font-semibold text-slate-900">{flow.eta.replace("{minutes}", String(renderEtaMinutes(job.progress)))}</p>
+          <p className="mt-3 text-lg font-semibold text-slate-900">{dictionary.office.progress.replace("{progress}", String(job.progress))}</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900">{flow.eta.replace("{minutes}", String(renderEtaMinutes(job.progress, job.targetSeconds)))}</p>
           <p className="mt-2 text-sm text-slate-600">{flow.leave}</p>
           <AddToHome locale={locale} />
         </div>
       ) : null}
-      {query.error === "credits" || (script && access.total < 1 && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing")) ? (
+      {!freeInternal && (query.error === "credits" || (script && access.total < 1 && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing"))) ? (
         <form action="/api/checkout" method="post" className="mt-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="planId" value={requiredTier(job.style ?? "professional", job.musicId, primaryJobLanguage(job.languages))} />

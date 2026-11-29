@@ -1,4 +1,5 @@
-import { durationBand, estimateScriptSeconds } from "@/lib/duration";
+import { estimateScriptSeconds } from "@/lib/duration";
+import { admissionFloor } from "@/lib/long-video";
 import { sourceText } from "@/lib/script/copy-type";
 import type { PageOutline } from "@/lib/script/types";
 
@@ -49,9 +50,10 @@ export function maxNarrationSeconds(source: string) {
 /**
  * Pre-charge check. `maxSeconds` is the tier cap (60 for $9.90/$24.90, 90 for $59.90).
  * The floor is that tier's minimum spoken length.
+ * A long-video target still requires a normal 60s source. The writer scales from there.
  */
 export function sourceSufficiency(source: string, maxSeconds = 60): SourceSufficiency {
-  const floor = durationBand(maxSeconds).targetMin;
+  const floor = admissionFloor(maxSeconds);
   const facts = factSheet(source);
   const raw = facts.length === 0 ? 0 : maxNarrationSeconds(source);
   return { enough: raw >= floor, seconds: Math.round(raw), floor, factCount: facts.length };

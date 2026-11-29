@@ -1,5 +1,6 @@
 import { coherenceProblems, sanitizeNarration, splitNarration } from "@/lib/script/coherence";
 import { durationBand, estimateScriptSeconds } from "@/lib/duration";
+import { admissionFloor } from "@/lib/long-video";
 import { writeWithRepairs } from "@/lib/script/repair-pass";
 import { salvageNarration, shapeSceneLines } from "@/lib/script/scene-lines";
 import { brandName, classifyCopy, sourceText } from "@/lib/script/copy-type";
@@ -515,7 +516,7 @@ function finish(input: DraftInput, lines: string[], model: string, usage: Script
 export function generatorSupport(outline: DraftInput["outline"], language: DraftInput["language"], maxSeconds = 60) {
   const lines = groundedNarration(outline, language, maxSeconds);
   const seconds = scriptSeconds(lines);
-  const floor = durationBand(maxSeconds).targetMin;
+  const floor = admissionFloor(maxSeconds);
   return { seconds, floor, enough: seconds >= floor, lines };
 }
 

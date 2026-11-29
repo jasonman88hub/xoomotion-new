@@ -1,9 +1,10 @@
-import { estimateScriptSeconds } from "@/lib/duration";
+import { durationBand, estimateScriptSeconds } from "@/lib/duration";
 import { readEnv } from "@/lib/env";
+import { LONG_SCRIPT_MODEL } from "@/lib/long-video";
 import { scriptRuleFailure, sourceCoverage } from "@/lib/script/beats";
 import { thinScriptWarning } from "@/lib/script/compose";
 import { classifyCopy } from "@/lib/script/copy-type";
-import { draftWithOpenAI, ScriptUnderFloorError } from "@/lib/script/openai";
+import { draftWithOpenAI, scriptModel, ScriptUnderFloorError } from "@/lib/script/openai";
 import { ScriptRejectedError, ScriptTooThinError } from "@/lib/script/pipeline";
 import { draftWithTemplate } from "@/lib/script/template";
 import { narrationStyles, type DraftInput, type NarrationStyle, type StoredScript, type VideoLanguage } from "@/lib/script/types";
@@ -44,7 +45,10 @@ export async function draftStoredScript(input: {
     };
     if (provider === "openai") {
       try {
-        const drafted = await draftWithOpenAI(draftInput);
+        const drafted = await draftWithOpenAI(
+          draftInput,
+          (input.maxSeconds ?? 0) > 120 ? LONG_SCRIPT_MODEL : scriptModel(),
+        );
         modelAttempts = drafted.modelAttempts;
         model = drafted.model;
         fidelityClaims = drafted.fidelityClaims;
@@ -88,6 +92,11 @@ export async function draftStoredScript(input: {
     });
     const thin = thinScriptWarning(estimateScriptSeconds(stored), input.maxSeconds, coverage.thin);
     if (thin) stored.warning = thin;
+  }
+  const band = durationBand(input.maxSeconds ?? 60);
+  if (band.allowedMax > 120 && estimateScriptSeconds(stored) < band.targetMin) {
+    const lines = stored.versions[0]?.scenes.map((scene) => scene.narration) ?? [];
+    throw new ScriptTooThinError(Math.round(estimateScriptSeconds(stored)), lines, lines);
   }
   return stored;
 }

@@ -11,6 +11,7 @@ import { videoLanguages } from "@/lib/script/types";
 import { languageAllowed, type LanguageAccess } from "@/lib/tiers";
 import type { SourceKind } from "@/lib/sources/kind";
 import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
+import { LengthChoice } from "@/components/studio/length-choice";
 
 const styles: NarrationStyle[] = ["professional", "friendly", "storytelling"];
 
@@ -47,6 +48,7 @@ export function MobileWizard({
   upgrade,
   upgradeHref,
   lengthLong,
+  longMinutes = [],
   initialStep = 0,
   preview = false,
 }: {
@@ -73,6 +75,7 @@ export function MobileWizard({
   upgrade: string;
   upgradeHref: string;
   lengthLong: boolean;
+  longMinutes?: number[];
   initialStep?: 0 | 1 | 2 | 3;
   preview?: boolean;
 }) {
@@ -227,6 +230,9 @@ export function MobileWizard({
         <article className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
           <h2 className="text-sm font-semibold text-slate-900">{ui.lengthTitle}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-700">{lengthLong ? ui.lengthBandLong : ui.lengthBand}</p>
+          <div className="mt-3">
+            <LengthChoice locale={locale} minutes={longMinutes} />
+          </div>
           <p className="mt-1 text-sm leading-6 text-slate-600">{ui.lengthNote}</p>
           {tier === "pack1" ? (
             <fieldset className="mt-3 grid gap-2 text-sm">

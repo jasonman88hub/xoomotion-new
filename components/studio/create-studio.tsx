@@ -17,6 +17,7 @@ import { videoLanguages } from "@/lib/script/types";
 import { languageAllowed, pack1Language, type LanguageAccess } from "@/lib/tiers";
 import type { SourceKind } from "@/lib/sources/kind";
 import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
+import { LengthChoice } from "@/components/studio/length-choice";
 
 const styles: NarrationStyle[] = ["professional", "friendly", "storytelling"];
 
@@ -63,6 +64,7 @@ export function CreateStudio({
   logoWidth,
   logoHeight,
   brandColor,
+  longMinutes = [],
 }: {
   locale: Locale;
   tab: SourceKind;
@@ -106,6 +108,7 @@ export function CreateStudio({
   logoWidth: number;
   logoHeight: number;
   brandColor: string | null;
+  longMinutes?: number[];
 }) {
   const copy = createCopy(locale, tier);
   const flow = publishCopy(locale);
@@ -288,6 +291,7 @@ export function CreateStudio({
                 onChange={setMusicId}
               />
             ) : null}
+            {step === "source" ? <div className="mt-4"><LengthChoice locale={locale} minutes={longMinutes} /></div> : null}
           </section>
           ));
           return (

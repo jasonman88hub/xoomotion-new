@@ -18,6 +18,9 @@ import { musicCatalog, trackAllowed, type MusicChoice } from "@/lib/music";
 import { displayName, requireCustomer } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import type { NarrationStyle } from "@/lib/script/types";
+import { durationBand } from "@/lib/duration";
+import { longVideoCopy } from "@/lib/long-video-copy";
+import { lengthChoices, privilegeMinutes } from "@/lib/long-video";
 import { getCreditAccess, type LanguageAccess } from "@/lib/tiers";
 import type { CreateTier } from "@/lib/create-notes";
 
@@ -77,6 +80,10 @@ async function NewVideo({
   const logoBytes = gate.user.logoKey ? await readBrandLogo(gate.user.logoKey) : null;
   const logoPixels = logoBytes?.byteLength ? await logoPixelSize(logoBytes) : null;
   const logoSrc = gate.user.logoKey ? `/api/account/brand?v=${gate.user.updatedAt.getTime()}` : null;
+  const longMinutes = lengthChoices(
+    durationBand(access.maxSeconds).allowedMax,
+    privilegeMinutes({ role: gate.user.role, longVideoMinutes: gate.user.longVideoMinutes }),
+  );
   const musicNames = {
     random: dictionary.office.musicRandom,
     ...Object.fromEntries(musicCatalog.map((track) => [track.id, track.title])),
@@ -100,7 +107,9 @@ async function NewVideo({
       <div className="hidden md:block">
         <Stepper labels={[...publishCopy(locale).steps]} status={null} />
       </div>
-      {query.error === "thin" ? (
+      {query.error === "length" ? (
+        <p className="mt-4 text-sm text-rose-600">{longVideoCopy(locale).rejected}</p>
+      ) : query.error === "thin" ? (
         <ThinSourcePrompt
           locale={locale}
           have={Number(query.have) || 0}
@@ -142,6 +151,7 @@ async function NewVideo({
           upgrade={dictionary.office.upgrade}
           upgradeHref={`/${locale}/dashboard/settings`}
           lengthLong={access.maxSeconds >= 90}
+          longMinutes={longMinutes}
         />
       </div>
       <div className="hidden md:block">
@@ -195,6 +205,7 @@ async function NewVideo({
         upgrade={dictionary.office.upgrade}
         upgradeHref={`/${locale}#pricing`}
         lengthLabel={access.maxSeconds === 90 ? dictionary.pricing.maxLengthLong : dictionary.pricing.maxLength}
+        longMinutes={longMinutes}
         brandOpen={access.languages === "all"}
         logoUrl={logoPixels ? logoSrc : null}
         logoWidth={logoPixels?.width ?? 1}
