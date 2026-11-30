@@ -70,9 +70,10 @@ test("cover text drops prices and every other number", () => {
   });
   const texts = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
   assert.ok(texts.some((text) => text.includes("XOOER")));
-  assert.ok(texts.some((text) => text.includes("xooer.com")));
+  assert.ok(texts.some((text) => text.includes("Plans from and channels")));
   for (const text of texts) assert.doesNotMatch(text, /\d/);
   assert.equal(texts.join(" ").includes("24"), false);
+  assert.equal(texts.join(" ").includes("xooer.com"), false);
 });
 
 test("a slide logo is read from the first slide package", async () => {
@@ -116,6 +117,7 @@ test("a template follows the brand colour, and a weak logo becomes a wordmark", 
   assert.match(svg, /id="cover-editorial"/);
   assert.match(svg, /Noto Sans CJK SC/);
   assert.match(svg, /让品牌成为答案/);
+  assert.equal([...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].some((match) => (match[1] ?? "").trim().length === 1), false);
   assert.deepEqual(wrapCover("让品牌成为答案", 6).length > 0, true);
   for (const template of coverTemplates) {
     const markup = coverSvg({ width: 1920, height: 1080, lines: chinese, accent: "#1d4ed8", template });

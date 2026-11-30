@@ -2,72 +2,73 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { coverTemplates, type CoverTemplate } from "@/lib/cover";
-import { dominantColor, renderCoverPng, renderCoverSet } from "@/lib/cover-png";
+import { dominantColor, renderCoverDetail, renderCoverPng } from "@/lib/cover-png";
 
 const outDir = process.env.COVER_SAMPLE_DIR ?? "/opt/cursor/artifacts";
 
-const brands = [
-  {
-    id: "xooer",
-    page: "https://www.xooer.com/",
-    logo: "https://www.xooer.com/images/logo/logo.png",
-    brand: "XOOER",
-    title: "XOOER | Cross-Border GEO for China and global AI",
-  },
-  {
-    id: "xoomotion",
-    page: "https://xoomotion.com/",
-    logo: "https://xoomotion.com/brand/og.png",
-    brand: "XOOMOTION",
-    title: "XOOMOTION | AI video for multilingual explainer videos",
-  },
-  {
-    id: "stripe",
-    page: "https://stripe.com/",
-    logo: "https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180",
-    brand: "Stripe",
-    title: "Stripe | Financial infrastructure to grow your revenue",
-  },
-] as const;
+type Brand = {
+  id: string;
+  page: string;
+  brand: string;
+  title: string;
+  accent: string;
+  logo: Buffer;
+};
 
 async function main() {
   await mkdir(outDir, { recursive: true });
+  const brands = await loadBrands();
   const sheets: { id: string; template: CoverTemplate; wide: Buffer; tall: Buffer }[] = [];
   for (const brand of brands) {
-    const logo = Buffer.from(await (await fetch(brand.logo)).arrayBuffer());
-    const accent = await dominantColor(logo);
-    const set = await renderCoverSet({
-      aspects: ["16:9", "9:16"],
-      language: "en",
+    const wide = await renderCoverDetail({
+      width: 1920,
+      height: 1080,
       brand: brand.brand,
       title: brand.title,
       url: brand.page,
-      logo,
-      accent,
+      logo: brand.logo,
+      accent: brand.accent,
     });
-    const wide = set.find((page) => page.format === "16:9");
-    const tall = set.find((page) => page.format === "9:16");
-    const thumb = set.find((page) => page.format === "thumbnail");
-    if (!wide || !tall || !thumb) throw new Error(`Missing cover for ${brand.id}`);
+    const tall = await renderCoverDetail({
+      width: 1080,
+      height: 1920,
+      brand: brand.brand,
+      title: brand.title,
+      url: brand.page,
+      logo: brand.logo,
+      accent: brand.accent,
+    });
+    const thumb = await renderCoverDetail({
+      width: 1280,
+      height: 720,
+      brand: brand.brand,
+      title: brand.title,
+      url: brand.page,
+      logo: brand.logo,
+      accent: brand.accent,
+    });
+    await assertClear(wide, 1920, 1080, brand.id);
+    await assertClear(tall, 1080, 1920, brand.id);
+    await assertClear(thumb, 1280, 720, brand.id);
     await writeFile(path.join(outDir, `cover-${brand.id}-16x9.png`), wide.png);
     await writeFile(path.join(outDir, `cover-${brand.id}-9x16.png`), tall.png);
     await writeFile(path.join(outDir, `cover-${brand.id}-thumb.png`), thumb.png);
     sheets.push({ id: brand.id, template: wide.template, wide: wide.png, tall: tall.png });
-    console.log(`${brand.id} ${wide.template} ${accent ?? "default"}`);
+    console.log(`${brand.id} ${wide.template} hero ${wide.heroSize}px`);
   }
   const templateRow: Buffer[] = [];
-  const xooer = Buffer.from(await (await fetch(brands[0].logo)).arrayBuffer());
-  const xooerAccent = await dominantColor(xooer);
+  const xooer = brands[0];
+  if (!xooer) throw new Error("Missing first brand");
   for (const template of coverTemplates) {
     templateRow.push(
       await renderCoverPng({
         width: 1920,
         height: 1080,
-        brand: "XOOER",
-        title: brands[0].title,
-        url: brands[0].page,
-        logo: xooer,
-        accent: xooerAccent,
+        brand: xooer.brand,
+        title: xooer.title,
+        url: xooer.page,
+        logo: xooer.logo,
+        accent: xooer.accent,
         template,
       }),
     );
@@ -76,52 +77,112 @@ async function main() {
   console.log(path.join(outDir, "cover-contact-sheet.png"));
 }
 
+async function loadBrands(): Promise<Brand[]> {
+  const xooer = await fetchBuffer("https://www.xooer.com/images/logo/logo.png");
+  const motion = await fetchBuffer("https://xoomotion.com/brand/og.png");
+  const stripe = await stripeWordmark();
+  const xiaomi = await fetchBuffer("https://i02.appmifile.com/111_operator_global/31/08/2026/ae311013b41b20d6f64e8515208749f9.png");
+  return [
+    {
+      id: "xooer",
+      page: "https://www.xooer.com/",
+      brand: "XOOER",
+      title: "XOOER | Cross-Border GEO for China and global AI",
+      accent: (await dominantColor(xooer)) ?? "#172a89",
+      logo: xooer,
+    },
+    {
+      id: "xoomotion",
+      page: "https://xoomotion.com/",
+      brand: "XOOMOTION",
+      title: "XOOMOTION | AI video for multilingual explainer videos",
+      accent: "#1d4ed8",
+      logo: motion,
+    },
+    {
+      id: "stripe",
+      page: "https://stripe.com/",
+      brand: "Stripe",
+      title: "Stripe | Financial infrastructure to grow your revenue",
+      accent: "#635bff",
+      logo: stripe,
+    },
+    {
+      id: "xiaomi",
+      page: "https://www.mi.com/",
+      brand: "小米",
+      title: "小米 | 为发烧而生",
+      accent: "#ff6900",
+      logo: xiaomi,
+    },
+  ];
+}
+
+async function stripeWordmark() {
+  const html = await (await fetch("https://stripe.com/")).text();
+  const match = html.match(/<svg[^>]*aria-label="Stripe logo"[\s\S]*?<\/svg>/);
+  if (!match) throw new Error("Stripe wordmark was not on the page");
+  const svg = match[0].replace(/var\(--hds-color-text-solid\)/g, "#635BFF").replace('fill="#031323"', 'fill="#635BFF"');
+  return sharp(Buffer.from(svg), { density: 400 }).png().toBuffer();
+}
+
+async function fetchBuffer(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not fetch ${url}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function assertClear(
+  detail: { png: Buffer; svg: string; slot: { x: number; y: number; width: number; height: number } | null; hero: string; heroSize: number; template: CoverTemplate },
+  width: number,
+  height: number,
+  id: string,
+) {
+  const margin = Math.round(Math.min(width, height) * 0.05);
+  const slot = detail.slot;
+  if (slot && (slot.x < margin || slot.y < margin || slot.x + slot.width > width - margin || slot.y + slot.height > height - margin)) {
+    throw new Error(`${id} logo is outside the safe area`);
+  }
+  if (detail.heroSize < 40) throw new Error(`${id} headline is too small`);
+  const texts = [...detail.svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((item) => item[1] ?? "").join("");
+  const want = detail.hero.replace(/\s+/g, "");
+  if (want && !texts.replace(/\s+/g, "").includes(want)) throw new Error(`${id} headline is clipped`);
+  const { data, info } = await sharp(detail.png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const x = Math.round(width * 0.12);
+  const y = Math.round(height * 0.5);
+  const index = (y * info.width + x) * info.channels;
+  const lum = ((data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0)) / 3;
+  if (detail.template === "corporate" ? lum < 170 : lum > 150) {
+    throw new Error(`${id} background contrast is too low (${lum.toFixed(0)})`);
+  }
+}
+
 async function contactSheet(
   brands: { id: string; template: string; wide: Buffer; tall: Buffer }[],
   templates: Buffer[],
 ) {
-  const width = 2100;
-  const wideW = 640;
-  const wideH = 360;
-  const tallW = 200;
-  const tallH = 356;
-  const height = 1180;
-  const base = sharp({
-    create: { width, height, channels: 3, background: "#0b1220" },
-  });
+  const width = 2200;
+  const height = 1280;
   const layers: { input: Buffer; left: number; top: number }[] = [];
   for (const [index, brand] of brands.entries()) {
-    const left = 40 + index * 690;
-    layers.push({
-      input: await sharp(brand.wide).resize(wideW, wideH).png().toBuffer(),
-      left,
-      top: 70,
-    });
-    layers.push({
-      input: await sharp(brand.tall).resize(tallW, tallH).png().toBuffer(),
-      left: left + 220,
-      top: 460,
-    });
-    layers.push({
-      input: await label(`${brand.id} · ${brand.template}`),
-      left,
-      top: 36,
-    });
+    const left = 24 + (index % 4) * 540;
+    layers.push({ input: await sharp(brand.wide).resize(500, 281).png().toBuffer(), left, top: 48 });
+    layers.push({ input: await sharp(brand.tall).resize(150, 267).png().toBuffer(), left: left + 175, top: 350 });
+    layers.push({ input: await label(`${brand.id} · ${brand.template}`), left, top: 18 });
   }
   for (const [index, png] of templates.entries()) {
-    layers.push({
-      input: await sharp(png).resize(480, 270).png().toBuffer(),
-      left: 40 + index * 510,
-      top: 860,
-    });
+    layers.push({ input: await sharp(png).resize(500, 281).png().toBuffer(), left: 40 + index * 540, top: 960 });
   }
-  return base.composite(layers).png().toBuffer();
+  return sharp({ create: { width, height, channels: 3, background: "#0b1220" } })
+    .composite(layers)
+    .png()
+    .toBuffer();
 }
 
 async function label(text: string) {
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg width="640" height="28" xmlns="http://www.w3.org/2000/svg">
-  <text x="0" y="20" fill="#d6dee8" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="18">${text}</text>
+<svg width="500" height="24" xmlns="http://www.w3.org/2000/svg">
+  <text x="0" y="18" fill="#d6dee8" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16">${text}</text>
 </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
