@@ -166,9 +166,93 @@ function titleRest(value: string) {
   return parts.slice(1).join(" ").slice(0, 90);
 }
 
+export const coverTemplates = ["cinematic", "editorial", "glass", "corporate"] as const;
+export type CoverTemplate = (typeof coverTemplates)[number];
+
+export function isCoverTemplate(value: string): value is CoverTemplate {
+  return (coverTemplates as readonly string[]).includes(value);
+}
+
+/**
+ * Pick a template from the mark we already extracted.
+ * Wide multi-colour wordmarks get depth. A square cool icon sits on glass.
+ * A warm mark uses editorial type. A very light colour stays on a paper field.
+ */
+export function pickCoverTemplate(input: { accent?: string | null; logoMinSide?: number | null; logoAspect?: number | null }): CoverTemplate {
+  const accent = hexColor(input.accent ?? null);
+  const side = input.logoMinSide ?? 0;
+  const aspect = input.logoAspect && input.logoAspect > 0 ? input.logoAspect : 1;
+  if (!accent) return "cinematic";
+  const { h, s, l } = hslFromHex(accent);
+  if (l >= 0.78) return "corporate";
+  if (s >= 0.32 && (h <= 42 || h >= 338) && aspect < 2.5) return "editorial";
+  if (s >= 0.25 && h >= 200 && h <= 285 && side >= 48 && aspect < 1.65) return "glass";
+  if (l >= 0.64 && s < 0.28) return "corporate";
+  return "cinematic";
+}
+
+/** Crisp marks can be large. A tiny favicon stays small, or becomes a wordmark. */
+export function logoTier(minSide: number): "hero" | "small" | "wordmark" {
+  if (minSide >= 80) return "hero";
+  if (minSide >= 32) return "small";
+  return "wordmark";
+}
+
 export function hexColor(value: string | null | undefined) {
   const raw = (value ?? "").trim();
   return /^#[0-9a-fA-F]{6}$/.test(raw) ? raw.toLowerCase() : null;
+}
+
+export type CoverPalette = {
+  accent: string;
+  accentInk: string;
+  deep: string;
+  mid: string;
+  glow: string;
+  paper: string;
+  onDark: string;
+  mutedDark: string;
+  onLight: string;
+  mutedLight: string;
+};
+
+export function coverPalette(accent: string | null): CoverPalette {
+  const color = hexColor(accent) ?? "#2457d6";
+  const { l } = hslFromHex(color);
+  const accentInk = l > 0.62 ? mixHex(color, "#0b1220", 0.58) : color;
+  return {
+    accent: color,
+    accentInk,
+    deep: mixHex(color, "#070b14", 0.8),
+    mid: mixHex(color, "#10192b", 0.42),
+    glow: mixHex(color, "#ffffff", l < 0.4 ? 0.28 : 0.08),
+    paper: mixHex(color, "#f6f7fb", 0.9),
+    onDark: "#f6f8fb",
+    mutedDark: "#c9d3e0",
+    onLight: "#101624",
+    mutedLight: "#3c4a62",
+  };
+}
+
+export function hslFromHex(hex: string) {
+  const value = hexColor(hex) ?? "#2457d6";
+  const red = Number.parseInt(value.slice(1, 3), 16) / 255;
+  const green = Number.parseInt(value.slice(3, 5), 16) / 255;
+  const blue = Number.parseInt(value.slice(5, 7), 16) / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const light = (max + min) / 2;
+  const delta = max - min;
+  let hue = 0;
+  let sat = 0;
+  if (delta > 0.0001) {
+    sat = light > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+    if (max === red) hue = (green - blue) / delta + (green < blue ? 6 : 0);
+    else if (max === green) hue = (blue - red) / delta + 2;
+    else hue = (red - green) / delta + 4;
+    hue *= 60;
+  }
+  return { h: hue, s: sat, l: light };
 }
 
 export function coverBackground(accent: string | null) {

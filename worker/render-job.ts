@@ -21,7 +21,7 @@ import { readStoredObject } from "@/lib/storage";
 import { launchBrowser, screenshotPage } from "@/worker/browser";
 import { captureSectionShots } from "@/worker/page-shots";
 import { deckFrames } from "@/worker/deck";
-import { appendSilence, concatCrossfade, concatInSegments, encodeCaptionedStill, encodeHold, probeDuration } from "@/worker/encode";
+import { appendSilence, concatCrossfade, concatInSegments, encodeCaptionedStill, encodeCoverMotion, encodeHold, probeDuration } from "@/worker/encode";
 import { measureIntegratedLufs } from "@/worker/loudness";
 import { applySoundtrack, materializeMusicBed } from "@/worker/soundtrack";
 import { coverFileName, coverOutputFormat } from "@/lib/cover";
@@ -284,7 +284,7 @@ export async function renderJob(jobId: string) {
         const openPath = path.join(dir, coverFileName(aspect, version.language));
         await writeFile(openPath, png);
         const openClip = path.join(dir, `open-${version.language}-${aspect.replace(":", "x")}.mp4`);
-        await encodeHold({
+        await encodeCoverMotion({
           imagePath: openPath,
           outputPath: openClip,
           width: size.width,

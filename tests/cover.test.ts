@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -12,18 +12,21 @@ import {
   coverDomain,
   coverFileName,
   coverLines,
+  coverTemplates,
+  logoTier,
+  pickCoverTemplate,
   pickLogoHint,
   scrubCoverText,
   writeCoverMeta,
   type LogoHint,
 } from "@/lib/cover";
-import { coverSvg, dominantColor, renderCoverPng, renderCoverSet } from "@/lib/cover-png";
+import { coverSvg, dominantColor, renderCoverPng, renderCoverSet, wrapCover } from "@/lib/cover-png";
 import { imageTargets, logoFromPptx, resolveZipPath } from "@/lib/document-logo";
 import { durationWindow } from "@/lib/delivery-qa";
 import { explainerTune } from "@/lib/explainer-tune";
 import { sceneAudioStarts } from "@/lib/script/caption-sync";
 import { playbackSeconds } from "@/lib/script/fit-timing";
-import { concatCrossfade, encodeHold, probeDuration } from "@/worker/encode";
+import { concatCrossfade, encodeCoverMotion, encodeHold, probeDuration } from "@/worker/encode";
 import { run } from "@/worker/exec";
 
 const hints = {
@@ -59,14 +62,11 @@ test("cover text drops prices and every other number", () => {
     url: "https://www.xooer.com/",
   });
   const svg = coverSvg({
-    width: 320,
-    height: 180,
+    width: 1920,
+    height: 1080,
     lines,
     accent: "#0f766e",
-    brandTop: 80,
-    titleTop: 120,
-    domainTop: 160,
-    wordmarkSize: 28,
+    template: "cinematic",
   });
   const texts = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
   assert.ok(texts.some((text) => text.includes("XOOER")));
@@ -99,6 +99,29 @@ test("a slide logo is read from the first slide package", async () => {
   assert.equal(meta.height, 64);
   const color = await dominantColor(found);
   assert.equal(color, "#0f766e");
+});
+
+test("a template follows the brand colour, and a weak logo becomes a wordmark", () => {
+  assert.equal(pickCoverTemplate({ accent: "#635bff", logoMinSide: 180, logoAspect: 1 }), "glass");
+  assert.equal(pickCoverTemplate({ accent: "#e11d48", logoMinSide: 200, logoAspect: 1.2 }), "editorial");
+  assert.equal(pickCoverTemplate({ accent: "#f8fafc", logoMinSide: 0, logoAspect: 1 }), "corporate");
+  assert.equal(pickCoverTemplate({ accent: "#123a73", logoMinSide: 400, logoAspect: 3.4 }), "cinematic");
+  assert.equal(pickCoverTemplate({ accent: null, logoMinSide: 0 }), "cinematic");
+  assert.equal(logoTier(24), "wordmark");
+  assert.equal(logoTier(48), "small");
+  assert.equal(logoTier(180), "hero");
+  assert.deepEqual(coverTemplates, ["cinematic", "editorial", "glass", "corporate"]);
+  const chinese = coverLines({ brand: "XOOER", title: "让品牌成为答案", url: "https://www.xooer.com/" });
+  const svg = coverSvg({ width: 1080, height: 1920, lines: chinese, accent: "#1d4ed8", template: "editorial" });
+  assert.match(svg, /id="cover-editorial"/);
+  assert.match(svg, /Noto Sans CJK SC/);
+  assert.match(svg, /让品牌成为答案/);
+  assert.deepEqual(wrapCover("让品牌成为答案", 6).length > 0, true);
+  for (const template of coverTemplates) {
+    const markup = coverSvg({ width: 1920, height: 1080, lines: chinese, accent: "#1d4ed8", template });
+    const texts = [...markup.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
+    for (const text of texts) assert.doesNotMatch(text, /\d/);
+  }
 });
 
 test("a cover exists for each delivered aspect and the thumbnail", async () => {
@@ -145,9 +168,15 @@ test("a cover exists for each delivered aspect and the thumbnail", async () => {
   assert.equal(wordMeta.width, 1920);
   assert.equal(wordMeta.height, 1080);
   const withLogo = pages.find((page) => page.format === "16:9")!.png;
-  const logoRed = await regionMean(withLogo, 760, 70, 400, 280);
-  const plainRed = await regionMean(wordmark, 760, 70, 400, 280);
-  assert.ok(logoRed > plainRed + 15, `logo region ${logoRed} vs wordmark ${plainRed}`);
+  assert.equal(pages[0]?.template, "cinematic");
+  const logoRed = await countChannel(withLogo, (red, green, blue) => red > 180 && green < 90 && blue < 90);
+  const plainRed = await countChannel(wordmark, (red, green, blue) => red > 180 && green < 90 && blue < 90);
+  assert.ok(logoRed > plainRed + 400, `logo pixels ${logoRed} vs wordmark ${plainRed}`);
+  const edge = await countChannel(withLogo, (red, green, blue, x, y, width, height) => {
+    const near = x < width * 0.04 || y < height * 0.04 || x > width * 0.96 || y > height * 0.96;
+    return near && red > 180 && green < 90 && blue < 90;
+  });
+  assert.equal(edge, 0);
   const kept = writeCoverMeta(JSON.stringify({ pages: ["jobs/1/page-1.png"], professional: "jobs/1/professional.png" }), {
     sourceLogo: "jobs/1/source-logo.png",
   });
@@ -155,22 +184,19 @@ test("a cover exists for each delivered aspect and the thumbnail", async () => {
   assert.deepEqual(parsed.pages, ["jobs/1/page-1.png"]);
   assert.equal(parsed.sourceLogo, "jobs/1/source-logo.png");
 
-  const artifactDir = "/opt/cursor/artifacts";
-  await mkdir(artifactDir, { recursive: true });
-  const portrait = pages.find((page) => page.format === "9:16")!.png;
   const thumb = pages.find((page) => page.format === "thumbnail")!.png;
-  const xoobayThumb = await renderCoverPng({
-    width: COVER_SIZES.thumbnail.width,
-    height: COVER_SIZES.thumbnail.height,
-    brand: "XOOBAY",
-    title: "Factory goods, shipped worldwide",
-    url: "https://www.xoobay.com/",
-  });
-  await writeFile(path.join(artifactDir, "cover-xooer-16x9.png"), withLogo);
-  await writeFile(path.join(artifactDir, "cover-xooer-9x16.png"), portrait);
-  await writeFile(path.join(artifactDir, "cover-xoobay-16x9.png"), wordmark);
-  await writeFile(path.join(artifactDir, "cover-xoobay-thumb.png"), xoobayThumb);
   assert.equal((await sharp(thumb).metadata()).width, 1280);
+  const tiny = await sharp({ create: { width: 20, height: 20, channels: 4, background: { r: 220, g: 20, b: 20, alpha: 1 } } }).png().toBuffer();
+  const fallback = await renderCoverPng({
+    width: 640,
+    height: 360,
+    brand: "XOOER",
+    title: "A short line",
+    logo: tiny,
+    accent: "#123a73",
+  });
+  const tinyRed = await countChannel(fallback, (red, green, blue) => red > 180 && green < 80 && blue < 80);
+  assert.equal(tinyRed, 0);
 });
 
 test("the opening frame is the cover and subtitles start after it", async () => {
@@ -220,10 +246,53 @@ test("the opening frame is the cover and subtitles start after it", async () => 
   }
 });
 
-async function regionMean(bytes: Buffer, left: number, top: number, width: number, height: number) {
-  const { data, info } = await sharp(bytes).extract({ left, top, width, height }).raw().toBuffer({ resolveWithObject: true });
-  let sum = 0;
-  const step = info.channels;
-  for (let index = 0; index < data.length; index += step) sum += data[index] ?? 0;
-  return sum / (data.length / step);
+test("the cover motion stays one second", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "cover-motion-"));
+  try {
+    const image = path.join(dir, "cover.png");
+    await writeFile(
+      image,
+      await sharp({
+        create: { width: 320, height: 180, channels: 3, background: "#123a73" },
+      })
+        .composite([
+          {
+            input: await sharp({ create: { width: 40, height: 180, channels: 3, background: "#f8fafc" } }).png().toBuffer(),
+            left: 0,
+            top: 0,
+          },
+        ])
+        .png()
+        .toBuffer(),
+    );
+    const clip = path.join(dir, "cover.mp4");
+    await encodeCoverMotion({ imagePath: image, outputPath: clip, width: 320, height: 180, seconds: COVER_HOLD_SEC });
+    const duration = await probeDuration(clip);
+    assert.ok(duration > 0.9 && duration < 1.2, `cover motion ${duration}`);
+    const early = path.join(dir, "early.png");
+    const late = path.join(dir, "late.png");
+    await run("ffmpeg", ["-y", "-ss", "0.02", "-i", clip, "-frames:v", "1", early]);
+    await run("ffmpeg", ["-y", "-ss", "0.85", "-i", clip, "-frames:v", "1", late]);
+    const earlyBytes = await sharp(early).raw().toBuffer();
+    const lateBytes = await sharp(late).raw().toBuffer();
+    assert.equal(earlyBytes.equals(lateBytes), false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+async function countChannel(
+  bytes: Buffer,
+  match: (red: number, green: number, blue: number, x: number, y: number, width: number, height: number) => boolean,
+) {
+  const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let count = 0;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const index = (y * info.width + x) * info.channels;
+      if (match(data[index] ?? 0, data[index + 1] ?? 0, data[index + 2] ?? 0, x, y, info.width, info.height)) count += 1;
+    }
+  }
+  return count;
 }
+

@@ -97,6 +97,43 @@ export async function appendSilence(audioPath: string, seconds: number) {
   return padded;
 }
 
+/**
+ * One-second cover with a slow push-in. The hold length does not change.
+ * The picture starts on the full frame and moves about 4 percent.
+ */
+export async function encodeCoverMotion(input: {
+  imagePath: string;
+  outputPath: string;
+  width: number;
+  height: number;
+  seconds: number;
+}) {
+  const frames = Math.max(fps, Math.round(input.seconds * fps));
+  const zoom = 0.04;
+  const filter = `zoompan=z='min(1+${zoom}*on/${frames}\\,${(1 + zoom).toFixed(3)})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${input.width}x${input.height}:fps=${fps}`;
+  await run(ffmpeg(), [
+    "-y",
+    ...memoryArgs(),
+    "-loop",
+    "1",
+    "-i",
+    input.imagePath,
+    "-f",
+    "lavfi",
+    "-t",
+    String(input.seconds),
+    "-i",
+    "anullsrc=channel_layout=stereo:sample_rate=44100",
+    "-t",
+    String(input.seconds),
+    "-vf",
+    filter,
+    ...videoAudioArgs(),
+    "-shortest",
+    input.outputPath,
+  ]);
+}
+
 export async function encodeHold(input: {
   imagePath: string;
   outputPath: string;
@@ -343,7 +380,7 @@ export async function swapOpeningCover(input: {
     input.videoPath,
     "-filter_complex",
     [
-      `[0:v]scale=${input.width}:${input.height}:force_original_aspect_ratio=increase,crop=${input.width}:${input.height},fps=${fps},format=yuv420p,trim=duration=${cover.toFixed(3)},setpts=PTS-STARTPTS[cover]`,
+      `[0:v]scale=${input.width}:${input.height}:force_original_aspect_ratio=increase,crop=${input.width}:${input.height},zoompan=z='min(1+0.04*on/${Math.max(1, Math.round(cover * fps) - 1)}\\,1.040)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${Math.max(fps, Math.round(cover * fps))}:s=${input.width}x${input.height}:fps=${fps},format=yuv420p,trim=duration=${cover.toFixed(3)},setpts=PTS-STARTPTS[cover]`,
       `[1:v]trim=start=${restStart.toFixed(3)},setpts=PTS-STARTPTS,fps=${fps},format=yuv420p[rest]`,
       `[cover][rest]xfade=transition=fade:duration=${fade.toFixed(3)}:offset=${Math.max(0, cover - fade).toFixed(3)}[v]`,
     ].join(";"),
