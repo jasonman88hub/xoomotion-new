@@ -7,12 +7,16 @@ import {
   canPurchaseOrRender,
   forgotPublicResult,
   PASSWORD_MIN,
+  RATE_WINDOW_MS,
   RESET_TTL_MS,
   signupIssue,
+  VERIFY_TTL_MS,
 } from "@/lib/account-access";
 import { verifyPassword } from "@/lib/auth";
+import { renderResetEmail } from "@/lib/email-links";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { signupError } from "@/lib/i18n/errors";
+import { LOCALES } from "@/lib/locales";
 import { isShowcaseApiAllowed } from "@/lib/showcase-api";
 
 test("signup asks for a 10 character password, a match, and the terms", () => {
@@ -26,15 +30,43 @@ test("signup asks for a 10 character password, a match, and the terms", () => {
   assert.equal(signupError("exists", copy), copy.errorExists);
   assert.equal(signupError("rate", copy), copy.errorRate);
   assert.match(copy.passwordChangeShort, /10/);
-  assert.match(getDictionary("zh-CN").auth.forgotSent, /60/);
+  assert.match(getDictionary("zh-CN").auth.forgotSent, /24 小时/);
   assert.match(getDictionary("zh-TW").auth.verifyBanner, /草稿|起草/);
 });
 
 test("forgot password always returns the same public result", () => {
   assert.deepEqual(forgotPublicResult(), { code: "sent" });
-  assert.equal(RESET_TTL_MS, 60 * 60 * 1000);
   assert.equal(allowHit(4, 5), true);
   assert.equal(allowHit(5, 5), false);
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+test("password reset links stay valid for 24 hours and remain single-use", () => {
+  assert.equal(RESET_TTL_MS, DAY_MS);
+  assert.equal(VERIFY_TTL_MS, DAY_MS);
+  assert.equal(RATE_WINDOW_MS, 60 * 60 * 1000);
+  const access = readFileSync(new URL("../lib/account-access.ts", import.meta.url), "utf8");
+  assert.match(access, /tokenHash: hashToken\(token\)/);
+  assert.match(access, /usedAt: null/);
+  assert.match(access, /row\.usedAt/);
+  const forgot = readFileSync(new URL("../app/api/auth/forgot/route.ts", import.meta.url), "utf8");
+  assert.match(forgot, /ttlMs: RESET_TTL_MS/);
+  const magic = readFileSync(new URL("../app/api/auth/magic/route.ts", import.meta.url), "utf8");
+  assert.match(magic, /30 \* 60 \* 1000/);
+  assert.doesNotMatch(magic, /RESET_TTL_MS/);
+  const email = renderResetEmail("en", "reset-token", "https://xoomotion.com");
+  assert.match(email.text, /expires in 24 hours and works once/);
+  assert.match(email.text, /链接 24 小时后失效，并且只能使用一次/);
+  assert.match(email.html, /expires in 24 hours and works once/);
+  assert.doesNotMatch(`${email.text}\n${email.html}`, /60 minutes|60 分钟/);
+  for (const locale of LOCALES) {
+    const copy = getDictionary(locale);
+    assert.match(copy.email.resetBody, /24 hours|24 小时|24 小時/, locale);
+    assert.match(copy.email.resetBody, /works once|只能使用一次/, locale);
+    assert.match(copy.auth.forgotSent, /24 hours|24 小时|24 小時/, locale);
+    assert.doesNotMatch(`${copy.email.resetBody}\n${copy.auth.forgotSent}`, /60 minutes|60 分钟|60 分鐘/, locale);
+  }
 });
 
 test("a reset stores bcrypt cost 10, clears the assigned-password flag, and replaces sessions", async () => {

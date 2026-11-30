@@ -380,7 +380,7 @@ export const zhCN: Dictionary = {
     forgotTitle: "忘记密码了？",
     forgotIntro: "填写账户上的邮箱。",
     forgotCta: "发送重置链接",
-    forgotSent: "如果这个邮箱存在，我们已经发送了链接。链接 60 分钟后失效。",
+    forgotSent: "如果这个邮箱存在，我们已经发送了链接。链接 24 小时后失效。",
     resetTitle: "设置新密码",
     resetIntro: "新密码至少 10 个字符。保存后会退出其他设备上的登录。",
     resetCta: "保存密码",
@@ -406,7 +406,7 @@ export const zhCN: Dictionary = {
     verifySubject: "请确认你的 XOOMOTION 邮箱",
     verifyBody: "确认这个 XOOMOTION 邮箱：\n{link}\n链接 24 小时后失效。确认前可以起草，购买额度和渲染需要等确认完成。",
     resetSubject: "重置 XOOMOTION 密码",
-    resetBody: "设置新的 XOOMOTION 密码：\n{link}\n链接 60 分钟后失效，并且只能使用一次。",
+    resetBody: "设置新的 XOOMOTION 密码：\n{link}\n链接 24 小时后失效，并且只能使用一次。",
   },
   app: {
     credits: "剩余条数",

@@ -352,7 +352,7 @@ export const vi: Dictionary = {
     forgotTitle: "Forgot your password?",
     forgotIntro: "Enter the email on the account.",
     forgotCta: "Send a reset link",
-    forgotSent: "If that email exists, we sent a link. It expires in 60 minutes.",
+    forgotSent: "If that email exists, we sent a link. It expires in 24 hours.",
     resetTitle: "Set a new password",
     resetIntro: "Choose a password of at least 10 characters. This signs out every other session.",
     resetCta: "Save password",
@@ -378,7 +378,7 @@ export const vi: Dictionary = {
     verifySubject: "Confirm your XOOMOTION email",
     verifyBody: "Confirm this email for XOOMOTION:\n{link}\nThis link expires in 24 hours. You can draft before you confirm. Buying credits and rendering wait until then.",
     resetSubject: "Reset your XOOMOTION password",
-    resetBody: "Set a new XOOMOTION password:\n{link}\nThis link expires in 60 minutes and works once.",
+    resetBody: "Set a new XOOMOTION password:\n{link}\nThis link expires in 24 hours and works once.",
   },
   app: {
     credits: "Video còn lại",

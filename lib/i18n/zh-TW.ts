@@ -380,7 +380,7 @@ export const zhTW: Dictionary = {
     forgotTitle: "忘記密碼了？",
     forgotIntro: "填寫帳戶上的電子郵件。",
     forgotCta: "寄出重設連結",
-    forgotSent: "如果這個電子郵件存在，我們已經寄出連結。連結 60 分鐘後失效。",
+    forgotSent: "如果這個電子郵件存在，我們已經寄出連結。連結 24 小時後失效。",
     resetTitle: "設定新密碼",
     resetIntro: "新密碼至少 10 個字元。儲存後會登出其他裝置。",
     resetCta: "儲存密碼",
@@ -406,7 +406,7 @@ export const zhTW: Dictionary = {
     verifySubject: "請確認你的 XOOMOTION 電子郵件",
     verifyBody: "確認這個 XOOMOTION 電子郵件：\n{link}\n連結 24 小時後失效。確認前可以起草，購買額度和渲染需要等確認完成。",
     resetSubject: "重設 XOOMOTION 密碼",
-    resetBody: "設定新的 XOOMOTION 密碼：\n{link}\n連結 60 分鐘後失效，而且只能使用一次。",
+    resetBody: "設定新的 XOOMOTION 密碼：\n{link}\n連結 24 小時後失效，而且只能使用一次。",
   },
   app: {
     credits: "剩餘支數",

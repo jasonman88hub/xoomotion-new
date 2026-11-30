@@ -115,13 +115,13 @@ export function renderResetEmail(locale: string, token: string, origin = emailOr
   return message("reset", safe, link, {
     en: {
       heading: subjects.reset.en,
-      body: "Set a new XOOMOTION password. This link expires in 60 minutes and works once.",
+      body: "Set a new XOOMOTION password. This link expires in 24 hours and works once.",
       button: "Reset password",
       linkLabel: "Or copy this link:",
     },
     zh: {
       heading: subjects.reset.zh,
-      body: "设置新的 XOOMOTION 密码。链接 60 分钟后失效，并且只能使用一次。",
+      body: "设置新的 XOOMOTION 密码。链接 24 小时后失效，并且只能使用一次。",
       button: "重置密码",
       linkLabel: "或复制这个链接：",
     },

@@ -12,7 +12,7 @@ import { hashToken, newToken } from "@/lib/tokens";
  * on the dashboard explains that. Existing rows default to verified.
  */
 export const PASSWORD_MIN = 10;
-export const RESET_TTL_MS = 60 * 60 * 1000;
+export const RESET_TTL_MS = 24 * 60 * 60 * 1000;
 export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 export const RATE_WINDOW_MS = 60 * 60 * 1000;
 export const SIGNUP_IP_LIMIT = 8;
