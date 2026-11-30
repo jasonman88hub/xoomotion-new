@@ -148,12 +148,23 @@ async function assertClear(
   const want = detail.hero.replace(/\s+/g, "");
   if (want && !texts.replace(/\s+/g, "").includes(want)) throw new Error(`${id} headline is clipped`);
   const { data, info } = await sharp(detail.png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const x = Math.round(width * 0.12);
-  const y = Math.round(height * 0.5);
-  const index = (y * info.width + x) * info.channels;
-  const lum = ((data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0)) / 3;
-  if (detail.template === "corporate" ? lum < 170 : lum > 150) {
-    throw new Error(`${id} background contrast is too low (${lum.toFixed(0)})`);
+  const samples = [
+    [0.1, 0.08],
+    [0.9, 0.08],
+    [0.9, 0.9],
+  ];
+  const lums = samples.map(([px, py]) => {
+    const x = Math.round(width * (px ?? 0));
+    const y = Math.round(height * (py ?? 0));
+    const index = (y * info.width + x) * info.channels;
+    return ((data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0)) / 3;
+  });
+  const lum = lums.reduce((sum, value) => sum + value, 0) / lums.length;
+  if (lum < 185) throw new Error(`${id} field is too dark (${lum.toFixed(0)})`);
+  const fills = [...detail.svg.matchAll(/<text\b[^>]*fill="(#[0-9a-fA-F]{6})"/g)].map((item) => item[1] ?? "");
+  for (const fill of fills) {
+    const ink = Number.parseInt(fill.slice(1, 3), 16) + Number.parseInt(fill.slice(3, 5), 16) + Number.parseInt(fill.slice(5, 7), 16);
+    if (ink / 3 > 90) throw new Error(`${id} headline ink is too light (${fill})`);
   }
 }
 
@@ -173,7 +184,7 @@ async function contactSheet(
   for (const [index, png] of templates.entries()) {
     layers.push({ input: await sharp(png).resize(500, 281).png().toBuffer(), left: 40 + index * 540, top: 960 });
   }
-  return sharp({ create: { width, height, channels: 3, background: "#0b1220" } })
+  return sharp({ create: { width, height, channels: 3, background: "#eef1f5" } })
     .composite(layers)
     .png()
     .toBuffer();
@@ -182,7 +193,7 @@ async function contactSheet(
 async function label(text: string) {
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="500" height="24" xmlns="http://www.w3.org/2000/svg">
-  <text x="0" y="18" fill="#d6dee8" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16">${text}</text>
+  <text x="0" y="18" fill="#1a1f28" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16">${text}</text>
 </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }

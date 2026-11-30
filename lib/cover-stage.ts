@@ -66,9 +66,8 @@ export function stageCover(input: {
     w: contentW,
     h: Math.max(heroSize, bottom - top),
   };
-  const dark = template !== "corporate";
-  const heroFill = dark ? "#f4f7fb" : paint.onLight;
-  const tagFill = dark ? "#d7e0ea" : paint.mutedLight;
+  const heroFill = paint.onLight;
+  const tagFill = paint.mutedLight;
   const pad = Math.round(Math.min(width, height) * 0.035);
   const clear = {
     x: box.x - pad,
@@ -116,11 +115,11 @@ function background(
 ) {
   const mask = `<mask id="clear"><rect width="100%" height="100%" fill="white"/><rect x="${clear.x}" y="${clear.y}" width="${clear.w}" height="${clear.h}" rx="32" fill="black"/></mask>`;
   switch (template) {
-    case "cinematic":
-      return mesh(width, height, paint, mask, "#070b12", true);
-    case "editorial":
+    case "cinematic-light":
+      return cinematicField(width, height, paint, mask);
+    case "editorial-light":
       return editorialField(width, height, paint, mask);
-    case "glass":
+    case "glass-light":
       return glassField(width, height, paint, mask, clear);
     case "corporate":
       return corporateField(width, height, paint, mask);
@@ -131,51 +130,64 @@ function background(
   }
 }
 
-function mesh(width: number, height: number, paint: CoverPalette, mask: string, base: string, beams: boolean) {
+function cinematicField(width: number, height: number, paint: CoverPalette, mask: string) {
+  const beamH = Math.max(28, Math.round(height * 0.07));
+  const beamY = Math.round(height * 0.16);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg id="cover-cinematic" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+<svg id="cover-cinematic-light" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     ${mask}
-    <radialGradient id="spot" cx="50%" cy="46%" r="58%">
-      <stop offset="0" stop-color="${paint.glow}" stop-opacity="0.55"/>
-      <stop offset="0.45" stop-color="${paint.mid}" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="${base}" stop-opacity="0"/>
+    <radialGradient id="spot" cx="50%" cy="46%" r="62%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="${paint.paper}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="wash-a" cx="18%" cy="12%" r="52%">
+    <radialGradient id="wash-a" cx="8%" cy="0%" r="48%">
       <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.28"/>
       <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="wash-b" cx="88%" cy="88%" r="46%">
-      <stop offset="0" stop-color="${paint.mid}" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="${base}" stop-opacity="0"/>
+    <radialGradient id="wash-b" cx="100%" cy="100%" r="42%">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="${paint.accent}" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="${base}"/>
-  <rect width="100%" height="100%" fill="url(#wash-b)"/>
+  <rect width="100%" height="100%" fill="${paint.paper}"/>
   <rect width="100%" height="100%" fill="url(#wash-a)"/>
+  <rect width="100%" height="100%" fill="url(#wash-b)"/>
   <rect width="100%" height="100%" fill="url(#spot)"/>
-  ${beams ? cornerRings(width, height, paint) : ""}
+  <g mask="url(#clear)">
+    <rect x="${Math.round(-width * 0.08)}" y="${beamY}" width="${Math.round(width * 1.16)}" height="${beamH}" fill="url(#beam)" transform="rotate(-16 ${width / 2} ${beamY + beamH / 2})"/>
+    ${cornerRings(width, height, paint)}
+  </g>
 </svg>`;
 }
 
 function editorialField(width: number, height: number, paint: CoverPalette, mask: string) {
+  const rail = Math.max(8, Math.round(width * 0.006));
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg id="cover-editorial" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+<svg id="cover-editorial-light" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     ${mask}
-    <linearGradient id="edit" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#12161e"/>
-      <stop offset="0.55" stop-color="#0c1016"/>
-      <stop offset="1" stop-color="${paint.deep}"/>
-    </linearGradient>
-    <radialGradient id="edit-spot" cx="50%" cy="42%" r="48%">
-      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.16"/>
+    <radialGradient id="edit-spot" cx="92%" cy="8%" r="46%">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.2"/>
       <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="edit-paper" cx="40%" cy="55%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fbf8f4"/>
+    </radialGradient>
   </defs>
-  <rect width="100%" height="100%" fill="url(#edit)"/>
+  <rect width="100%" height="100%" fill="url(#edit-paper)"/>
   <rect width="100%" height="100%" fill="url(#edit-spot)"/>
-  <rect width="${Math.max(10, Math.round(width * 0.008))}" height="100%" fill="${paint.accent}"/>
+  <g mask="url(#clear)">
+    <rect width="${rail}" height="100%" fill="${paint.accentInk}"/>
+    <circle cx="${width - Math.round(width * 0.04)}" cy="${height - Math.round(height * 0.06)}" r="${Math.round(Math.min(width, height) * 0.11)}" fill="none" stroke="${paint.accentInk}" stroke-opacity="0.45" stroke-width="1.25"/>
+  </g>
 </svg>`;
 }
 
@@ -186,50 +198,58 @@ function glassField(
   mask: string,
   clear: { x: number; y: number; w: number; h: number },
 ) {
-  const radius = Math.round(Math.min(clear.w, clear.h) * 0.06);
+  const radius = Math.round(Math.min(clear.w, clear.h) * 0.055);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg id="cover-glass" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+<svg id="cover-glass-light" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     ${mask}
-    <radialGradient id="g1" cx="12%" cy="18%" r="42%">
-      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.85"/>
+    <radialGradient id="g1" cx="0%" cy="0%" r="46%">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.34"/>
       <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="g2" cx="90%" cy="84%" r="40%">
-      <stop offset="0" stop-color="${paint.glow}" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="${paint.glow}" stop-opacity="0"/>
+    <radialGradient id="g2" cx="100%" cy="100%" r="40%">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="gbase" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${paint.deep}"/>
-      <stop offset="1" stop-color="#070b12"/>
-    </linearGradient>
+    <radialGradient id="gbase" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef1f6"/>
+    </radialGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#gbase)"/>
   <g mask="url(#clear)">
     <rect width="100%" height="100%" fill="url(#g1)"/>
     <rect width="100%" height="100%" fill="url(#g2)"/>
   </g>
-  <rect x="${clear.x}" y="${clear.y}" width="${clear.w}" height="${clear.h}" rx="${radius}" fill="#0c1222" fill-opacity="0.78" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="${clear.x + 10}" y="${clear.y + 16}" width="${clear.w}" height="${clear.h}" rx="${radius}" fill="#1c2433" fill-opacity="0.06"/>
+  <rect x="${clear.x + 3}" y="${clear.y + 6}" width="${clear.w}" height="${clear.h}" rx="${radius}" fill="#1c2433" fill-opacity="0.045"/>
+  <rect x="${clear.x}" y="${clear.y}" width="${clear.w}" height="${clear.h}" rx="${radius}" fill="#ffffff" fill-opacity="0.94" stroke="${paint.accent}" stroke-opacity="0.32" stroke-width="1.25"/>
 </svg>`;
 }
 
 function corporateField(width: number, height: number, paint: CoverPalette, mask: string) {
-  const step = Math.round(Math.min(width, height) * 0.045);
+  const step = Math.round(Math.min(width, height) * 0.05);
   const lines: string[] = [];
-  for (let x = step; x < width; x += step) lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="${paint.accentInk}" stroke-opacity="0.08" stroke-width="1"/>`);
-  for (let y = step; y < height; y += step) lines.push(`<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="${paint.accentInk}" stroke-opacity="0.08" stroke-width="1"/>`);
+  for (let x = step; x < width; x += step) lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="${paint.accentInk}" stroke-opacity="0.09" stroke-width="1"/>`);
+  for (let y = step; y < height; y += step) lines.push(`<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="${paint.accentInk}" stroke-opacity="0.09" stroke-width="1"/>`);
+  const rail = Math.max(6, Math.round(width * 0.005));
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg id="cover-corporate" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     ${mask}
-    <radialGradient id="paper-spot" cx="50%" cy="40%" r="55%">
+    <radialGradient id="paper-spot" cx="50%" cy="42%" r="68%">
       <stop offset="0" stop-color="#ffffff"/>
       <stop offset="1" stop-color="${paint.paper}"/>
     </radialGradient>
+    <radialGradient id="corp-wash" cx="100%" cy="0%" r="40%">
+      <stop offset="0" stop-color="${paint.accent}" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="${paint.accent}" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#paper-spot)"/>
+  <rect width="100%" height="100%" fill="url(#corp-wash)"/>
   <g mask="url(#clear)">${lines.join("")}</g>
-  <rect width="${Math.max(8, Math.round(width * 0.007))}" height="100%" fill="${paint.accentInk}"/>
+  <rect width="${rail}" height="100%" fill="${paint.accentInk}"/>
 </svg>`;
 }
 
@@ -287,9 +307,9 @@ function wrapCover(text: string, maxUnits: number) {
 }
 
 function cornerRings(width: number, height: number, paint: CoverPalette) {
-  const reach = Math.round(Math.min(width, height) * 0.16);
-  return `<circle cx="0" cy="0" r="${reach}" fill="none" stroke="${paint.accent}" stroke-opacity="0.35" stroke-width="1.5"/>
-    <circle cx="${width}" cy="${height}" r="${Math.round(reach * 0.72)}" fill="none" stroke="${paint.glow}" stroke-opacity="0.45" stroke-width="1.25"/>`;
+  const reach = Math.round(Math.min(width, height) * 0.12);
+  return `<circle cx="0" cy="0" r="${reach}" fill="none" stroke="${paint.accentInk}" stroke-opacity="0.4" stroke-width="1.25"/>
+    <circle cx="${width}" cy="${height}" r="${Math.round(reach * 0.7)}" fill="none" stroke="${paint.accentInk}" stroke-opacity="0.28" stroke-width="1.15"/>`;
 }
 
 function cjk(text: string) {

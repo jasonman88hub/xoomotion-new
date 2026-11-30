@@ -12,7 +12,9 @@ import {
   coverDomain,
   coverFileName,
   coverLines,
+  coverPalette,
   coverTemplates,
+  hslFromHex,
   logoTier,
   pickCoverTemplate,
   pickLogoHint,
@@ -66,7 +68,7 @@ test("cover text drops prices and every other number", () => {
     height: 1080,
     lines,
     accent: "#0f766e",
-    template: "cinematic",
+    template: "cinematic-light",
   });
   const texts = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
   assert.ok(texts.some((text) => text.includes("XOOER")));
@@ -103,26 +105,37 @@ test("a slide logo is read from the first slide package", async () => {
 });
 
 test("a template follows the brand colour, and a weak logo becomes a wordmark", () => {
-  assert.equal(pickCoverTemplate({ accent: "#635bff", logoMinSide: 180, logoAspect: 1 }), "glass");
-  assert.equal(pickCoverTemplate({ accent: "#e11d48", logoMinSide: 200, logoAspect: 1.2 }), "editorial");
+  assert.equal(pickCoverTemplate({ accent: "#635bff", logoMinSide: 180, logoAspect: 1 }), "glass-light");
+  assert.equal(pickCoverTemplate({ accent: "#e11d48", logoMinSide: 200, logoAspect: 1.2 }), "editorial-light");
   assert.equal(pickCoverTemplate({ accent: "#f8fafc", logoMinSide: 0, logoAspect: 1 }), "corporate");
-  assert.equal(pickCoverTemplate({ accent: "#123a73", logoMinSide: 400, logoAspect: 3.4 }), "cinematic");
-  assert.equal(pickCoverTemplate({ accent: null, logoMinSide: 0 }), "cinematic");
+  assert.equal(pickCoverTemplate({ accent: "#123a73", logoMinSide: 400, logoAspect: 3.4 }), "cinematic-light");
+  assert.equal(pickCoverTemplate({ accent: null, logoMinSide: 0 }), "cinematic-light");
   assert.equal(logoTier(24), "wordmark");
   assert.equal(logoTier(48), "small");
   assert.equal(logoTier(180), "hero");
-  assert.deepEqual(coverTemplates, ["cinematic", "editorial", "glass", "corporate"]);
+  assert.deepEqual(coverTemplates, ["cinematic-light", "editorial-light", "glass-light", "corporate"]);
+  for (const accent of ["#172a89", "#635bff", "#ff6900", "#f8fafc"]) {
+    const paint = coverPalette(accent);
+    assert.ok(hslFromHex(paint.onLight).l < 0.32, `${accent} ink ${paint.onLight}`);
+    assert.ok(hslFromHex(paint.paper).l > 0.9, `${accent} field ${paint.paper}`);
+  }
   const chinese = coverLines({ brand: "XOOER", title: "让品牌成为答案", url: "https://www.xooer.com/" });
-  const svg = coverSvg({ width: 1080, height: 1920, lines: chinese, accent: "#1d4ed8", template: "editorial" });
-  assert.match(svg, /id="cover-editorial"/);
+  const svg = coverSvg({ width: 1080, height: 1920, lines: chinese, accent: "#1d4ed8", template: "editorial-light" });
+  assert.match(svg, /id="cover-editorial-light"/);
   assert.match(svg, /Noto Sans CJK SC/);
   assert.match(svg, /让品牌成为答案/);
   assert.equal([...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].some((match) => (match[1] ?? "").trim().length === 1), false);
   assert.deepEqual(wrapCover("让品牌成为答案", 6).length > 0, true);
   for (const template of coverTemplates) {
     const markup = coverSvg({ width: 1920, height: 1080, lines: chinese, accent: "#1d4ed8", template });
-    const texts = [...markup.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1] ?? "");
-    for (const text of texts) assert.doesNotMatch(text, /\d/);
+    const texts = [...markup.matchAll(/<text\b[^>]*fill="(#[0-9a-fA-F]{6})"[^>]*>([^<]*)<\/text>/g)];
+    assert.ok(texts.length > 0, template);
+    for (const match of texts) {
+      assert.ok(hslFromHex(match[1] ?? "").l < 0.35, `${template} text ${match[1]}`);
+      assert.doesNotMatch(match[2] ?? "", /\d/);
+    }
+    assert.equal(markup.includes("#070b12"), false);
+    assert.equal(markup.includes("#0c1222"), false);
   }
 });
 
@@ -170,7 +183,10 @@ test("a cover exists for each delivered aspect and the thumbnail", async () => {
   assert.equal(wordMeta.width, 1920);
   assert.equal(wordMeta.height, 1080);
   const withLogo = pages.find((page) => page.format === "16:9")!.png;
-  assert.equal(pages[0]?.template, "cinematic");
+  assert.equal(pages[0]?.template, "cinematic-light");
+  const corner = await sharp(withLogo).extract({ left: 48, top: 48, width: 24, height: 24 }).stats();
+  const field = corner.channels.slice(0, 3).reduce((sum, channel) => sum + channel.mean, 0) / 3;
+  assert.ok(field > 190, `field luminance ${field}`);
   const logoRed = await countChannel(withLogo, (red, green, blue) => red > 180 && green < 90 && blue < 90);
   const plainRed = await countChannel(wordmark, (red, green, blue) => red > 180 && green < 90 && blue < 90);
   assert.ok(logoRed > plainRed + 400, `logo pixels ${logoRed} vs wordmark ${plainRed}`);
@@ -199,6 +215,41 @@ test("a cover exists for each delivered aspect and the thumbnail", async () => {
   });
   const tinyRed = await countChannel(fallback, (red, green, blue) => red > 180 && green < 80 && blue < 80);
   assert.equal(tinyRed, 0);
+
+  const lightMark = await sharp({
+    create: { width: 120, height: 120, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([
+      {
+        input: await sharp({ create: { width: 72, height: 72, channels: 4, background: { r: 248, g: 248, b: 248, alpha: 1 } } }).png().toBuffer(),
+        left: 24,
+        top: 24,
+      },
+    ])
+    .png()
+    .toBuffer();
+  const plated = await renderCoverPng({
+    width: 640,
+    height: 360,
+    brand: "North",
+    title: "A light mark stays on a bright field",
+    logo: lightMark,
+    accent: "#635bff",
+  });
+  const platePixels = await countChannel(plated, (red, green, blue) => red > 40 && red < 90 && green < 70 && blue > 90);
+  const darkLogo = await renderCoverPng({
+    width: 640,
+    height: 360,
+    brand: "North",
+    title: "A light mark stays on a bright field",
+    logo,
+    accent: "#635bff",
+  });
+  const darkPlate = await countChannel(darkLogo, (red, green, blue) => red > 40 && red < 90 && green < 70 && blue > 90);
+  assert.ok(platePixels > darkPlate + 200, `light mark plate ${platePixels} vs dark mark ${darkPlate}`);
+  const platedCorner = await sharp(plated).extract({ left: 12, top: 12, width: 16, height: 16 }).stats();
+  const platedField = platedCorner.channels.slice(0, 3).reduce((sum, channel) => sum + channel.mean, 0) / 3;
+  assert.ok(platedField > 190, `plated field ${platedField}`);
 });
 
 test("the opening frame is the cover and subtitles start after it", async () => {

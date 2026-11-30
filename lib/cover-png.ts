@@ -59,7 +59,7 @@ export async function renderCoverDetail(input: CoverArtInput): Promise<CoverDeta
       .resize(input.width, input.height, { fit: "cover", position: "centre" })
       .png()
       .toBuffer();
-    return { png, svg: "", template: "cinematic", slot: null, hero: "", tag: "", heroSize: 0 };
+    return { png, svg: "", template: "cinematic-light", slot: null, hero: "", tag: "", heroSize: 0 };
   }
   const built = await buildCover(input);
   const layers: { input: Buffer; left: number; top: number }[] = [{ input: await grain(input.width, input.height), left: 0, top: 0 }];
@@ -116,7 +116,7 @@ export function coverSvg(input: {
   accent: string | null;
   template?: CoverTemplate;
 }) {
-  const template = input.template ?? "cinematic";
+  const template = input.template ?? "cinematic-light";
   const drawn = stageCover({
     width: input.width,
     height: input.height,
@@ -140,12 +140,13 @@ async function buildCover(input: CoverArtInput) {
           logoMinSide: measured?.sourceMin ?? 0,
           logoAspect: measured ? measured.sourceWidth / Math.max(1, measured.sourceHeight) : 1,
         });
-  const logo = measured ? await sizeLogo(measured, input.width, input.height, template) : null;
+  const palette = coverPalette(accent);
+  const logo = measured ? await sizeLogo(measured, input.width, input.height, template, palette.plate) : null;
   const drawn = stageCover({
     width: input.width,
     height: input.height,
     lines,
-    palette: coverPalette(accent),
+    palette,
     template,
     logo: logo ? { width: logo.width, height: logo.height } : null,
   });
@@ -158,12 +159,12 @@ async function grain(width: number, height: number) {
   let seed = 20261130;
   for (let index = 0; index < pixels; index += 1) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const tone = 118 + (seed % 40);
+    const tone = 150 + (seed % 50);
     const offset = index * 4;
     raw[offset] = tone;
     raw[offset + 1] = tone;
     raw[offset + 2] = tone;
-    raw[offset + 3] = 18;
+    raw[offset + 3] = 10;
   }
   return sharp(raw, { raw: { width, height, channels: 4 } }).png().toBuffer();
 }
@@ -215,18 +216,33 @@ async function measureLogo(bytes: Buffer | null): Promise<PreparedLogo | null> {
   }
 }
 
-async function sizeLogo(measured: PreparedLogo, frameWidth: number, frameHeight: number, template: CoverTemplate): Promise<PreparedLogo | null> {
+async function sizeLogo(
+  measured: PreparedLogo,
+  frameWidth: number,
+  frameHeight: number,
+  template: CoverTemplate,
+  plate: string,
+): Promise<PreparedLogo | null> {
   const tier = logoTier(measured.sourceMin);
   if (tier === "wordmark") return null;
   const portrait = frameHeight > frameWidth;
   const box = logoFrame(template, frameWidth, frameHeight, portrait, tier);
   const scale = Math.min(box.maxWidth / measured.sourceWidth, box.maxHeight / measured.sourceHeight, box.cap);
-  const width = Math.max(1, Math.round(measured.sourceWidth * scale));
-  const height = Math.max(1, Math.round(measured.sourceHeight * scale));
+  let width = Math.max(1, Math.round(measured.sourceWidth * scale));
+  let height = Math.max(1, Math.round(measured.sourceHeight * scale));
+  const probe = await sharp(measured.bytes).resize({ width, height, fit: "inside" }).png().toBuffer();
+  const light = await isLightMark(probe);
+  if (light) {
+    const pad = Math.round(Math.min(width, height) * 0.16);
+    const fitted = Math.min(1, box.maxWidth / (width + pad * 2), box.maxHeight / (height + pad * 2));
+    if (fitted < 1) {
+      width = Math.max(1, Math.round(width * fitted));
+      height = Math.max(1, Math.round(height * fitted));
+    }
+  }
   const resized = await sharp(measured.bytes).resize({ width, height, fit: "inside" }).png().toBuffer();
-  const dark = await isDarkMark(resized);
-  const platePad = dark ? Math.round(Math.min(width, height) * 0.14) : 0;
-  const bytesOut = platePad ? await plateLogo(resized, width, height, platePad) : resized;
+  const platePad = light ? Math.round(Math.min(width, height) * 0.16) : 0;
+  const bytesOut = platePad ? await plateLogo(resized, width, height, platePad, plate) : resized;
   const placed = await sharp(bytesOut).metadata();
   return {
     bytes: bytesOut,
@@ -244,9 +260,9 @@ function logoFrame(template: CoverTemplate, frameWidth: number, frameHeight: num
   const maxHeight = Math.round(frameHeight * (portrait ? 0.2 : 0.22));
   const cap = tier === "small" ? 2 : 3;
   switch (template) {
-    case "cinematic":
-    case "editorial":
-    case "glass":
+    case "cinematic-light":
+    case "editorial-light":
+    case "glass-light":
     case "corporate":
       return { maxWidth, maxHeight, cap };
     default: {
@@ -256,13 +272,13 @@ function logoFrame(template: CoverTemplate, frameWidth: number, frameHeight: num
   }
 }
 
-async function plateLogo(logo: Buffer, width: number, height: number, pad: number) {
+async function plateLogo(logo: Buffer, width: number, height: number, pad: number, fill: string) {
   const plateW = width + pad * 2;
   const plateH = height + pad * 2;
   const radius = Math.round(Math.min(plateW, plateH) * 0.16);
   const backing = await sharp(
     Buffer.from(
-      `<svg width="${plateW}" height="${plateH}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" rx="${radius}" fill="#ffffff"/></svg>`,
+      `<svg width="${plateW}" height="${plateH}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" rx="${radius}" fill="${fill}"/></svg>`,
     ),
   )
     .png()
@@ -298,7 +314,8 @@ async function knockOutBackdrop(bytes: Buffer) {
   return sharp(out, { raw: { width: info.width, height: info.height, channels: info.channels } }).png().toBuffer();
 }
 
-async function isDarkMark(bytes: Buffer) {
+/** A white or very light mark has no dark variant, so it sits on a brand-colour plate. The field stays light. */
+async function isLightMark(bytes: Buffer) {
   const { data, info } = await sharp(bytes).ensureAlpha().resize(24, 24, { fit: "inside" }).raw().toBuffer({ resolveWithObject: true });
   let sum = 0;
   let count = 0;
@@ -307,7 +324,7 @@ async function isDarkMark(bytes: Buffer) {
     sum += ((data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0)) / 3;
     count += 1;
   }
-  return count > 0 && sum / count < 72;
+  return count > 0 && sum / count >= 200;
 }
 
 export async function normalizeLogo(bytes: Buffer) {

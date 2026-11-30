@@ -166,7 +166,7 @@ function titleRest(value: string) {
   return parts.slice(1).join(" ").slice(0, 90);
 }
 
-export const coverTemplates = ["cinematic", "editorial", "glass", "corporate"] as const;
+export const coverTemplates = ["cinematic-light", "editorial-light", "glass-light", "corporate"] as const;
 export type CoverTemplate = (typeof coverTemplates)[number];
 
 export function isCoverTemplate(value: string): value is CoverTemplate {
@@ -174,21 +174,22 @@ export function isCoverTemplate(value: string): value is CoverTemplate {
 }
 
 /**
- * Pick a template from the mark we already extracted.
- * Wide multi-colour wordmarks get depth. A square cool icon sits on glass.
- * A warm mark uses editorial type. A very light colour stays on a paper field.
+ * Pick a light template from the mark we already extracted.
+ * Wide wordmarks get a pale mesh. A square cool icon sits on frosted glass.
+ * A warm mark uses editorial type. A very light colour stays on paper.
+ * The field stays bright either way.
  */
 export function pickCoverTemplate(input: { accent?: string | null; logoMinSide?: number | null; logoAspect?: number | null }): CoverTemplate {
   const accent = hexColor(input.accent ?? null);
   const side = input.logoMinSide ?? 0;
   const aspect = input.logoAspect && input.logoAspect > 0 ? input.logoAspect : 1;
-  if (!accent) return "cinematic";
+  if (!accent) return "cinematic-light";
   const { h, s, l } = hslFromHex(accent);
   if (l >= 0.78) return "corporate";
-  if (s >= 0.32 && (h <= 42 || h >= 338) && aspect < 2.5) return "editorial";
-  if (s >= 0.25 && h >= 200 && h <= 285 && side >= 48 && aspect < 1.65) return "glass";
+  if (s >= 0.32 && (h <= 42 || h >= 338) && aspect < 2.5) return "editorial-light";
+  if (s >= 0.25 && h >= 200 && h <= 285 && side >= 48 && aspect < 1.65) return "glass-light";
   if (l >= 0.64 && s < 0.28) return "corporate";
-  return "cinematic";
+  return "cinematic-light";
 }
 
 /** Crisp marks can be large. A tiny favicon stays small, or becomes a wordmark. */
@@ -210,6 +211,8 @@ export type CoverPalette = {
   mid: string;
   glow: string;
   paper: string;
+  /** Brand-colour plate for a white or very light mark. The page around it stays light. */
+  plate: string;
   onDark: string;
   mutedDark: string;
   onLight: string;
@@ -218,19 +221,23 @@ export type CoverPalette = {
 
 export function coverPalette(accent: string | null): CoverPalette {
   const color = hexColor(accent) ?? "#2457d6";
-  const { l } = hslFromHex(color);
-  const accentInk = l > 0.62 ? mixHex(color, "#0b1220", 0.58) : color;
+  const { h, l } = hslFromHex(color);
+  const warm = h <= 48 || h >= 332;
+  const field = warm ? "#fbf8f4" : "#f6f8fb";
+  const accentInk = l > 0.7 ? mixHex(color, "#12161e", 0.55) : color;
+  const ink = l <= 0.42 ? mixHex(color, "#0c1016", 0.5) : "#14181f";
   return {
     accent: color,
     accentInk,
-    deep: mixHex(color, "#070b14", 0.8),
-    mid: mixHex(color, "#10192b", 0.42),
-    glow: mixHex(color, "#ffffff", l < 0.4 ? 0.28 : 0.08),
-    paper: mixHex(color, "#f6f7fb", 0.9),
+    deep: mixHex(color, "#10141c", 0.72),
+    mid: mixHex(color, "#ffffff", 0.78),
+    glow: mixHex(color, "#ffffff", 0.9),
+    paper: mixHex(color, field, 0.93),
+    plate: l > 0.58 ? mixHex(color, "#121826", 0.52) : color,
     onDark: "#f6f8fb",
     mutedDark: "#c9d3e0",
-    onLight: "#101624",
-    mutedLight: "#3c4a62",
+    onLight: ink,
+    mutedLight: "#3c4658",
   };
 }
 
@@ -257,8 +264,9 @@ export function hslFromHex(hex: string) {
 
 export function coverBackground(accent: string | null) {
   const color = hexColor(accent);
-  if (!color) return { from: "#122033", to: "#07111f", accent: "#94a3b8" };
-  return { from: mixHex(color, "#102033", 0.62), to: "#07111f", accent: color };
+  const paper = color ? mixHex(color, "#f7f8fb", 0.92) : "#f7f8fb";
+  if (!color) return { from: "#ffffff", to: paper, accent: "#2457d6" };
+  return { from: "#ffffff", to: paper, accent: color };
 }
 
 function logoScore(hint: LogoHint) {
