@@ -33,19 +33,16 @@ export function stageCover(input: {
   const wideLogo = input.logo != null && input.logo.width / Math.max(1, input.logo.height) >= 1.7;
   const hero = wideLogo && input.lines.title ? input.lines.title : input.lines.brand || input.lines.title;
   const tag = wideLogo || !input.lines.title || input.lines.title === hero ? "" : input.lines.title;
-  const fitted = fitLines(hero, contentW, portrait);
-  const heroSize = fitted.size;
-  const heroLines = fitted.lines;
-  const tagSize = tag ? Math.max(28, Math.round(heroSize * 0.42)) : 0;
-  const tagLines = tag ? fitLines(tag, contentW, portrait, Math.max(22, Math.round(tagSize * 0.8)), tagSize).lines : [];
-  const gap = Math.round(Math.min(width, height) * (portrait ? 0.035 : 0.04));
+  const fitted = fitStack(hero, tag, contentW, portrait, height, margin, input.logo?.height ?? 0);
+  const heroSize = fitted.heroSize;
+  const heroLines = fitted.heroLines;
+  const tagSize = fitted.tagSize;
+  const tagLines = fitted.tagLines;
+  const gap = fitted.gap;
   const heroLeading = Math.round(heroSize * 1.2);
   const tagLeading = Math.round(Math.max(tagSize, 1) * 1.28);
   const logoH = input.logo?.height ?? 0;
-  const heroBlock = Math.max(heroLines.length, 1) * heroLeading;
-  const tagBlock = tagLines.length ? Math.round(gap * 0.45) + tagLines.length * tagLeading : 0;
-  const stackH = (logoH ? logoH + gap : 0) + heroBlock + tagBlock;
-  const top = Math.max(margin, Math.round((height - stackH) / 2));
+  const top = fitted.top;
   const slot = input.logo
     ? {
         x: Math.round((width - input.logo.width) / 2),
@@ -85,13 +82,40 @@ export function stageCover(input: {
   };
 }
 
-function fitLines(text: string, contentW: number, portrait: boolean, min = portrait ? 40 : 46, max = portrait ? 88 : 100) {
-  const start = Math.min(max, portrait ? Math.round(contentW * 0.092) : Math.round(contentW * 0.072));
+function fitStack(hero: string, tag: string, contentW: number, portrait: boolean, height: number, margin: number, logoH: number) {
+  const gap = Math.round(Math.min(contentW, height) * 0.04);
+  let heroSize = portrait ? 136 : 100;
+  let heroLines: string[] = [];
+  let tagSize = 0;
+  let tagLines: string[] = [];
+  let top = margin;
+  for (let guard = 0; guard < 40; guard += 1) {
+    const fitted = fitLines(hero, contentW, portrait, heroSize);
+    heroSize = fitted.size;
+    heroLines = fitted.lines;
+    tagSize = tag ? Math.max(portrait ? 36 : 28, Math.round(heroSize * 0.42)) : 0;
+    tagLines = tag ? fitLines(tag, contentW, portrait, tagSize, Math.max(22, Math.round(tagSize * 0.8))).lines : [];
+    const heroLeading = Math.round(heroSize * 1.2);
+    const tagLeading = Math.round(Math.max(tagSize, 1) * 1.28);
+    const heroBlock = Math.max(heroLines.length, 1) * heroLeading;
+    const tagBlock = tagLines.length ? Math.round(gap * 0.45) + tagLines.length * tagLeading : 0;
+    const stackH = (logoH ? logoH + gap : 0) + heroBlock + tagBlock;
+    top = Math.max(margin, Math.round((height - stackH) / 2));
+    const bottom = top + stackH + Math.round(heroSize * 0.2);
+    if (bottom <= height - margin || heroSize <= (portrait ? 56 : 46)) break;
+    heroSize -= 4;
+  }
+  return { heroSize, heroLines, tagSize, tagLines, gap, top };
+}
+
+function fitLines(text: string, contentW: number, portrait: boolean, max = portrait ? 136 : 100, min = portrait ? 56 : 46) {
+  const lineCap = portrait ? 3 : 2;
+  const start = Math.min(max, portrait ? Math.round(contentW * 0.15) : Math.round(contentW * 0.072));
   let size = Math.max(min, start);
-  let lines = wrapCover(text, lineBudget(contentW, size));
+  let lines = wrapCover(text, lineBudget(contentW, size), lineCap);
   while (size > min && !sameWords(text, lines)) {
     size -= 2;
-    lines = wrapCover(text, lineBudget(contentW, size));
+    lines = wrapCover(text, lineBudget(contentW, size), lineCap);
   }
   return { size, lines };
 }
@@ -103,7 +127,7 @@ function sameWords(text: string, lines: string[]) {
 }
 
 function lineBudget(width: number, fontSize: number) {
-  return Math.max(8, Math.floor(width / Math.max(1, fontSize)));
+  return Math.max(4, Math.floor(width / Math.max(1, fontSize)));
 }
 
 function background(
@@ -281,13 +305,13 @@ function textLayer(
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${hero}${tag}</svg>`;
 }
 
-function wrapCover(text: string, maxUnits: number) {
+function wrapCover(text: string, maxUnits: number, maxLines = 2) {
   const value = text.trim();
   if (!value) return [];
   const limit = Math.max(4, maxUnits);
   if (cjk(value) && !value.includes(" ")) {
     const lines: string[] = [];
-    for (let index = 0; index < value.length && lines.length < 2; index += limit) lines.push(value.slice(index, index + limit));
+    for (let index = 0; index < value.length && lines.length < maxLines; index += limit) lines.push(value.slice(index, index + limit));
     return lines;
   }
   const words = value.split(/\s+/);
@@ -298,11 +322,11 @@ function wrapCover(text: string, maxUnits: number) {
     const next = current ? `${current} ${word}` : word;
     if (current && units(next) > limit) {
       lines.push(current);
-      if (lines.length === 2) return lines;
+      if (lines.length === maxLines) return lines;
       current = word;
     } else current = next;
   }
-  if (current && lines.length < 2) lines.push(current);
+  if (current && lines.length < maxLines) lines.push(current);
   return lines;
 }
 

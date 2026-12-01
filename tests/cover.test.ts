@@ -22,7 +22,7 @@ import {
   writeCoverMeta,
   type LogoHint,
 } from "@/lib/cover";
-import { coverSvg, dominantColor, renderCoverPng, renderCoverSet, wrapCover } from "@/lib/cover-png";
+import { coverSvg, dominantColor, renderCoverDetail, renderCoverPng, renderCoverSet, wrapCover } from "@/lib/cover-png";
 import { imageTargets, logoFromPptx, resolveZipPath } from "@/lib/document-logo";
 import { durationWindow } from "@/lib/delivery-qa";
 import { explainerTune } from "@/lib/explainer-tune";
@@ -250,6 +250,24 @@ test("a cover exists for each delivered aspect and the thumbnail", async () => {
   const platedCorner = await sharp(plated).extract({ left: 12, top: 12, width: 16, height: 16 }).stats();
   const platedField = platedCorner.channels.slice(0, 3).reduce((sum, channel) => sum + channel.mean, 0) / 3;
   assert.ok(platedField > 190, `plated field ${platedField}`);
+
+  const big = await sharp({
+    create: { width: 200, height: 200, channels: 4, background: { r: 15, g: 40, b: 120, alpha: 1 } },
+  })
+    .png()
+    .toBuffer();
+  const tall = await renderCoverDetail({
+    width: 1080,
+    height: 1920,
+    brand: "XOOER",
+    title: "答案",
+    accent: "#123a73",
+    logo: big,
+  });
+  assert.ok(tall.heroSize >= 120, `portrait headline ${tall.heroSize}`);
+  assert.ok(tall.slot && tall.slot.height >= 560, `portrait logo ${tall.slot?.height}`);
+  assert.ok(tall.slot && tall.slot.x >= 48 && tall.slot.x + tall.slot.width <= 1080 - 48);
+  assert.equal(tall.svg.includes("xooer.com"), false);
 });
 
 test("the opening frame is the cover and subtitles start after it", async () => {

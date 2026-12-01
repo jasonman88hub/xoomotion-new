@@ -255,10 +255,10 @@ async function sizeLogo(
 }
 
 function logoFrame(template: CoverTemplate, frameWidth: number, frameHeight: number, portrait: boolean, tier: "hero" | "small") {
-  const margin = Math.round(Math.min(frameWidth, frameHeight) * 0.08);
+  const margin = Math.round(Math.min(frameWidth, frameHeight) * (portrait ? 0.06 : 0.08));
   const maxWidth = Math.max(32, frameWidth - margin * 2);
-  const maxHeight = Math.round(frameHeight * (portrait ? 0.2 : 0.22));
-  const cap = tier === "small" ? 2 : 3;
+  const maxHeight = Math.round(frameHeight * (portrait ? 0.32 : 0.22));
+  const cap = portrait ? (tier === "small" ? 3.2 : 4.8) : tier === "small" ? 2 : 3;
   switch (template) {
     case "cinematic-light":
     case "editorial-light":
