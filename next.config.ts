@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // XOOGEO Verifier 挂载：xoomotion.com/xoogeo-verifier → 反代独立 Vercel 项目
+  async rewrites() {
+    return [
+      {
+        source: "/xoogeo-verifier",
+        destination: "https://xoogeo-verifier.vercel.app/",
+      },
+      {
+        source: "/xoogeo-verifier/:path*",
+        destination: "https://xoogeo-verifier.vercel.app/:path*",
+      },
+    ];
+  },
   serverExternalPackages: [
     "@prisma/client",
     "prisma",
