@@ -211,14 +211,3 @@ Admin → Outreach is cold email for companies. An admin pastes website URLs, an
 Campaigns open as drafts. The default subject and body are the same for every lead. There are no `{Company}` placeholders. `DEMO_VIDEO_URL` is a campaign field. When a message is sent, that URL and `https://xoomotion.com` are rewritten to click redirects that record the lead id. Under the signature the footer adds the cities line (default `Hong Kong · Shanghai · New York`) and an unsubscribe link. List-Unsubscribe is set for one-click unsubscribe. A reply of “no” is still the opt-out line in the message, and that address is suppressed.
 
 Nothing is sent until an admin checks the confirm box and presses Start sending. The daily cap defaults to 50 across campaigns, and a campaign can set a lower cap. Suppressed addresses (unsubscribed, bounced, complained, replied, or “no”) are never mailed. `POST /api/outreach/resend` turns Resend bounce and complaint events into suppressions after the Svix signature matches `RESEND_WEBHOOK_SECRET`.
-
-## Mounted sub-apps
-
-### XOOGEO Verifier (`/xoogeo-verifier`)
-
-`https://xoomotion.com/xoogeo-verifier` reverse-proxies the standalone Vercel deployment at `https://xoogeo-verifier.vercel.app/` via `redirects()` and `rewrites()` in `next.config.ts`:
-
-- `/xoogeo-verifier` redirects to `/xoogeo-verifier/index.html` so relative static paths (`assets/*`, `*.html`) resolve inside the `/xoogeo-verifier/` prefix.
-- `/xoogeo-verifier/index.html` rewrites to `https://xoogeo-verifier.vercel.app/`.
-- `/xoogeo-verifier/:page.html` and `/xoogeo-verifier/:dir/:page.html` rewrite to the upstream clean URLs (`/:page`, `/:dir/:page`) so upstream Vercel `cleanUrls` 308 redirects do not escape the `/xoogeo-verifier` prefix.
-- `/xoogeo-verifier/:path*` rewrites all remaining assets and clean paths directly to `https://xoogeo-verifier.vercel.app/:path*`.
