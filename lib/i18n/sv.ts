@@ -209,7 +209,7 @@ export const sv: Dictionary = {
     blurbs: {
       pack1: "En förklarande film, när du behöver den.",
       pack3: "Räcker till en lansering och två uppföljningar.",
-      pack6: "Sex filmer, 90–120 sekunder, på alla 12 språk.",
+      pack6: "Åtta filmer, 90–120 sekunder, på alla 12 språk.",
     },
   },
   faq: {

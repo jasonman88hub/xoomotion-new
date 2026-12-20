@@ -5,14 +5,22 @@ import { loadEnv } from "@/scripts/load-env";
 
 loadEnv();
 
+// Live prices already exist. Do not run this script with a live secret key.
+// Production cutover is docs/stripe-live-cutover.md.
+
 async function main() {
-  if (!process.env.STRIPE_SECRET_KEY) {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
     console.log("STRIPE_SECRET_KEY is not set. Skipping Stripe product setup.");
     return;
   }
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { typescript: true });
-  const mode = process.env.STRIPE_SECRET_KEY.startsWith("sk_live_") ? "live" : "test";
-  console.log(`Creating XOOMOTION prices in Stripe ${mode} mode.`);
+  if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) {
+    console.error("Refusing to call Stripe with a live key. Live prices already exist. See docs/stripe-live-cutover.md.");
+    process.exit(1);
+  }
+  const stripe = new Stripe(key, { typescript: true });
+  const mode = "test";
+  console.log("Creating XOOMOTION prices in Stripe test mode.");
   const ids: Record<string, string> = {};
   for (const plan of pricing.plans) {
     const existing = await stripe.prices.list({ lookup_keys: [plan.lookupKey], limit: 1 });
@@ -21,9 +29,10 @@ async function main() {
       console.log(`${plan.id}: reusing ${existing.data[0].id} (${plan.lookupKey})`);
       continue;
     }
+    const metadata = { brand: "xoomotion", planId: plan.id, videos: String(plan.videos) };
     const product = await stripe.products.create({
       name: `XOOMOTION ${plan.id}`,
-      metadata: { planId: plan.id },
+      metadata,
     });
     const price = await stripe.prices.create({
       product: product.id,
@@ -31,7 +40,7 @@ async function main() {
       unit_amount: plan.unitAmount,
       lookup_key: plan.lookupKey,
       transfer_lookup_key: true,
-      metadata: { planId: plan.id },
+      metadata,
     });
     ids[plan.id] = price.id;
     console.log(`${plan.id}: created ${price.id}`);

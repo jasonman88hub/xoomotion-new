@@ -209,7 +209,7 @@ export const pt: Dictionary = {
     blurbs: {
       pack1: "Um explicativo, quando precisa.",
       pack3: "Chega para um lançamento e dois seguimentos.",
-      pack6: "Seis vídeos, 90–120 segundos, nos 12 idiomas.",
+      pack6: "Oito vídeos, 90–120 segundos, nos 12 idiomas.",
     },
   },
   faq: {

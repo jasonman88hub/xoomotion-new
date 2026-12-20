@@ -95,3 +95,39 @@ export function entitlementFor(planId: string) {
     customBranding: plan.customLogo,
   };
 }
+
+export type PackMetadata = Record<string, string | null | undefined> | null | undefined;
+
+/**
+ * Credit count for a paid Checkout Session.
+ * Live Prices and Products store brand=xoomotion, planId, and videos.
+ * A complete Price metadata block is the grant. Product metadata is used only
+ * when the Price has none. Anything else uses this file, where pack6 grants 8.
+ */
+export function grantVideos(input: {
+  planId: string;
+  priceMetadata?: PackMetadata;
+  productMetadata?: PackMetadata;
+}): { planId: string; videos: number } | null {
+  const local = entitlementFor(input.planId);
+  const fromPrice = videosOnPackMetadata(input.priceMetadata, input.planId);
+  if (typeof fromPrice === "number") return { planId: input.planId, videos: fromPrice };
+  if (fromPrice === "absent") {
+    const fromProduct = videosOnPackMetadata(input.productMetadata, input.planId);
+    if (typeof fromProduct === "number") return { planId: input.planId, videos: fromProduct };
+  }
+  if (!local) return null;
+  return { planId: local.tier, videos: local.videos };
+}
+
+function videosOnPackMetadata(metadata: PackMetadata, planId: string): number | "invalid" | "absent" {
+  if (!metadata) return "absent";
+  const brand = metadata.brand?.trim() ?? "";
+  const metaPlan = metadata.planId?.trim() ?? "";
+  const raw = metadata.videos?.trim() ?? "";
+  if (!brand && !metaPlan && !raw) return "absent";
+  if (brand !== "xoomotion" || metaPlan !== planId || !/^[0-9]+$/.test(raw)) return "invalid";
+  const videos = Number(raw);
+  if (videos < 1 || videos > 24) return "invalid";
+  return videos;
+}

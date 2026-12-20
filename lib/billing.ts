@@ -12,6 +12,7 @@ export type PaidCheckout = {
   subscriptionId?: string | null;
   customerId?: string | null;
   billingCountry?: string | null;
+  videos?: number;
 };
 
 type Tx = Prisma.TransactionClient;
@@ -23,6 +24,11 @@ type Tx = Prisma.TransactionClient;
  * or a reload of /checkout/success must not grant again.
  */
 const GRANTABLE_ORDER_STATUSES = new Set(["pending", "expired", "failed"]);
+
+function creditCount(override: number | undefined, fallback: number) {
+  if (override == null || !Number.isInteger(override) || override < 1) return fallback;
+  return override;
+}
 
 export function shouldGrantCheckout(existingStatus: string | null | undefined) {
   return existingStatus == null || GRANTABLE_ORDER_STATUSES.has(existingStatus);
@@ -63,6 +69,7 @@ async function applyGrant(
 export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckout) {
   const entitlement = entitlementFor(input.planId);
   if (!entitlement) throw new Error(`Unknown plan ${input.planId}`);
+  const videos = creditCount(input.videos, entitlement.videos);
 
   return prisma.$transaction(async (tx) => {
     const existing = await tx.order.findUnique({
@@ -89,7 +96,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
           data: {
             status: "paid",
             paidAt: new Date(),
-            videosGranted: entitlement.videos,
+            videosGranted: videos,
             amount: input.amount,
             currency: input.currency,
             stripePaymentIntentId: input.paymentIntentId ?? undefined,
@@ -106,7 +113,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
             amount: input.amount,
             currency: input.currency,
             status: "paid",
-            videosGranted: entitlement.videos,
+            videosGranted: videos,
             stripeCheckoutSessionId: input.sessionId,
             stripePaymentIntentId: input.paymentIntentId ?? undefined,
             stripeSubscriptionId: input.subscriptionId ?? undefined,
@@ -119,7 +126,7 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
     if (user && shouldGrantCheckout(existing?.status)) {
       await applyGrant(tx, {
         userId: user.id,
-        videos: entitlement.videos,
+        videos,
         tier: entitlement.tier,
         customBranding: entitlement.customBranding,
         reason: `checkout:${input.planId}`,

@@ -9,7 +9,7 @@ import { readEnv } from "@/lib/env";
 import { entitlementFor } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import { settleOrderRefund } from "@/lib/refunds";
-import { getStripe, stripeId } from "@/lib/stripe";
+import { getStripe, stripeId, videosForPaidSession } from "@/lib/stripe";
 
 // Node route handlers are the default. `runtime` and `dynamic` cannot be set while
 // cacheComponents is on, so `connection()` keeps this handler on the request.
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-      await grantSession(prisma, event.data.object);
+      await grantSession(prisma, stripe, event.data.object);
     } else if (event.type === "checkout.session.async_payment_failed") {
       await markSession(prisma, event.data.object.id, "failed");
     } else if (event.type === "checkout.session.expired") {
@@ -72,11 +72,13 @@ export async function POST(request: Request) {
   return Response.json({ received: true });
 }
 
-async function grantSession(prisma: PrismaClient, session: Stripe.Checkout.Session) {
+async function grantSession(prisma: PrismaClient, stripe: Stripe, session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid") return;
   const planId = session.metadata?.planId;
   const email = session.customer_details?.email || session.customer_email;
   if (!planId || !email) return;
+  const grant = await videosForPaidSession(stripe, session.id, planId);
+  const videos = grant?.videos ?? entitlementFor(planId)?.videos ?? 0;
   const result = await grantPaidCheckout(prisma, {
     sessionId: session.id,
     planId,
@@ -88,12 +90,12 @@ async function grantSession(prisma: PrismaClient, session: Stripe.Checkout.Sessi
     subscriptionId: stripeId(session.subscription),
     customerId: stripeId(session.customer),
     billingCountry: session.customer_details?.address?.country ?? null,
+    videos,
   });
   if (!result.granted) return;
   const userId = session.metadata?.userId;
   if (userId) await rememberBillingCountry(userId, session.customer_details?.address?.country ?? null);
-  await recordEvent({ type: "purchase", userId, meta: { planId } });
-  const videos = entitlementFor(planId)?.videos ?? 0;
+  await recordEvent({ type: "purchase", userId, meta: { planId, videos } });
   await sendPurchaseEmail({ to: email, videos, locale: session.metadata?.locale }).catch(() => undefined);
 }
 

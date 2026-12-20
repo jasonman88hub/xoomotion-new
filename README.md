@@ -112,12 +112,7 @@ Production endpoint: `https://YOUR_DOMAIN/api/stripe/webhook`. Subscribe to `che
 
 ### Go live
 
-1. In `lib/pricing.ts`, confirm the amounts.
-2. Swap `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` for the live values.
-3. Run `npm run stripe:setup` again so the lookup keys exist in live mode. Test-mode prices are not visible to live keys.
-4. Create the live webhook endpoint and set its signing secret.
-5. Set `SITE_URL` to the production origin and rebuild the web app.
-6. Redeploy the worker with the same `DATABASE_URL`. No code change is required.
+Live products and prices already exist. Do not run `npm run stripe:setup` with a live key. Follow `docs/stripe-live-cutover.md` for the production env vars, webhook endpoint, the showcase flag, and rollback. Leave `NEXT_PUBLIC_SHOWCASE_MODE=1` until that checklist's last step.
 
 Packs are one-time payments, so the app does not open the Stripe customer billing portal.
 

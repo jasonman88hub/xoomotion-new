@@ -12,7 +12,7 @@ import { isLocale, type Locale } from "@/lib/locales";
 import { entitlementFor } from "@/lib/pricing";
 import { safeJobReturn } from "@/lib/publish-flow";
 import { getPrisma } from "@/lib/prisma";
-import { getStripe, stripeId } from "@/lib/stripe";
+import { getStripe, stripeId, videosForPaidSession } from "@/lib/stripe";
 
 export default function SuccessPage({
   params,
@@ -54,6 +54,8 @@ async function Success({
       detail = dictionary.checkout.wrongAccount;
     } else {
       const email = session.customer_details?.email || session.customer_email || user.email;
+      const grant = await videosForPaidSession(stripe, session.id, session.metadata.planId);
+      const videos = grant?.videos ?? entitlementFor(session.metadata.planId)?.videos ?? 0;
       const result = await grantPaidCheckout(prisma, {
         sessionId: session.id,
         planId: session.metadata.planId,
@@ -64,9 +66,9 @@ async function Success({
         paymentIntentId: stripeId(session.payment_intent),
         subscriptionId: stripeId(session.subscription),
         customerId: stripeId(session.customer),
+        videos,
       });
       if (result.granted) {
-        const videos = entitlementFor(session.metadata.planId)?.videos ?? 0;
         await sendPurchaseEmail({ to: email, videos, locale }).catch(() => undefined);
       }
       detail = dictionary.checkout.successBody;
