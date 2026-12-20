@@ -9,7 +9,13 @@ export async function POST(request: Request) {
   await connection();
   const secret = readEnv("RESEND_WEBHOOK_SECRET");
   const prisma = getPrisma();
-  if (!secret || !prisma) return Response.json({ error: "Webhook is not configured" }, { status: 503 });
+  if (!prisma) return Response.json({ error: "Webhook is not configured" }, { status: 503 });
+  if (!secret) {
+    // Fail closed. A missing RESEND_WEBHOOK_SECRET must not accept unsigned events,
+    // and a 503 would make Resend retry forever.
+    console.info("[outreach-webhook] rejected: RESEND_WEBHOOK_SECRET is not set");
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const body = await request.text();
   const ok = verifySvixSignature({
     secret,

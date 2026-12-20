@@ -4,6 +4,8 @@ import { ComingSoon } from "@/components/marketing/coming-soon";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Button } from "@/components/ui/button";
 import { isShowcaseMode } from "@/lib/env";
+import { getPrisma } from "@/lib/prisma";
+import { hashToken } from "@/lib/tokens";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { noIndexMetadata } from "@/lib/seo/metadata";
@@ -45,13 +47,16 @@ async function MagicNotice({
   const query = await searchParams;
   const dictionary = getDictionary(locale);
   const next = query.next || `/${locale}/dashboard`;
+  const prisma = getPrisma();
+  const link = query.token && prisma ? await prisma.magicLink.findUnique({ where: { tokenHash: hashToken(query.token) } }) : null;
+  const pending = Boolean(link && !link.usedAt && link.expiresAt.getTime() >= Date.now());
   return (
     <>
       <SiteHeader locale={locale} path="/magic" />
       <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.magicCta}</h1>
-        <p className="text-sm text-slate-600">{query.token ? dictionary.auth.magicIntro : dictionary.auth.magicInvalid}</p>
-        {query.token ? (
+        <p className="text-sm text-slate-600">{pending ? dictionary.auth.magicIntro : dictionary.auth.magicInvalid}</p>
+        {pending && query.token ? (
           <form action="/api/auth/magic/verify" method="post" className="grid gap-4">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="token" value={query.token} />

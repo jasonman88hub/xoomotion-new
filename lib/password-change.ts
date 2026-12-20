@@ -1,6 +1,8 @@
+import { NextResponse } from "next/server";
 import { hashPassword, replaceUserSessions, verifyPassword } from "@/lib/auth";
 import { isLocale } from "@/lib/locales";
 import { getPrisma } from "@/lib/prisma";
+import { absolute } from "@/lib/redirects";
 
 export const PASSWORD_MIN = 10;
 
@@ -45,6 +47,12 @@ function isGatedPath(pathname: string, locale: string) {
  * Where to send a signed-in user who still has to replace an assigned password.
  * Public pages stay where they are. Only the dashboard, account, and admin are gated.
  */
+/** API calls from an assigned-password session must finish the password change first. */
+export function assignedPasswordRedirect(user: { mustChangePassword: boolean } | null, locale: string) {
+  if (!user?.mustChangePassword) return null;
+  return NextResponse.redirect(absolute(`/${locale}/account/password`), 303);
+}
+
 export function passwordChangeDestination(pathname: string, locale: string, mustChange: boolean) {
   if (!mustChange || !isLocale(locale)) return null;
   const path = normalizePath(pathname);

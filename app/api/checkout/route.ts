@@ -6,6 +6,7 @@ import { safeJobReturn } from "@/lib/publish-flow";
 import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPlan } from "@/lib/pricing";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function POST(request: Request) {
   await connection();
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
   const plan = getPlan(String(form.get("planId") ?? ""));
   if (!plan) return NextResponse.redirect(absolute(`/${locale}#pricing`), 303);
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, locale);
+  if (blocked) return blocked;
   if (!user) {
     const next = buyResumePath(locale, plan.id);
     return NextResponse.redirect(absolute(`/${locale}/login?next=${encodeURIComponent(next)}`), 303);

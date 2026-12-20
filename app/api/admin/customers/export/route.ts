@@ -4,10 +4,13 @@ import { customersCsv, loadCustomerRows } from "@/lib/customers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale } from "@/lib/locales";
 import { isAdmin } from "@/lib/roles";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function GET(request: Request) {
   await connection();
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, "en");
+  if (blocked) return blocked;
   if (!user || !isAdmin(user)) return new Response("Forbidden", { status: 403 });
   const url = new URL(request.url);
   const rawLocale = url.searchParams.get("locale") ?? "en";

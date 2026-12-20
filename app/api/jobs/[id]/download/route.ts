@@ -10,6 +10,7 @@ import { recordEvent } from "@/lib/events";
 import { isAdmin } from "@/lib/roles";
 import { getPrisma } from "@/lib/prisma";
 import { contentTypeFor, isR2Configured, jobDir, renderedDownloadUrl } from "@/lib/storage";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function GET(
   request: Request,
@@ -18,6 +19,8 @@ export async function GET(
   await connection();
   const { id } = await context.params;
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, "en");
+  if (blocked) return blocked;
   const prisma = getPrisma();
   if (!prisma) return new Response("Database is not configured", { status: 503 });
   if (!user) {

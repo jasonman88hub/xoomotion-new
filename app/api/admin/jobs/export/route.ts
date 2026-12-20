@@ -3,10 +3,13 @@ import { currentUser } from "@/lib/auth";
 import { sourceDomain } from "@/lib/insights";
 import { getPrisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/roles";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function GET(request: Request) {
   await connection();
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, "en");
+  if (blocked) return blocked;
   if (!user || !isAdmin(user)) return new Response("Forbidden", { status: 403 });
   const prisma = getPrisma();
   if (!prisma) return new Response("Unavailable", { status: 503 });

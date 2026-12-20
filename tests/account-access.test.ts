@@ -28,6 +28,9 @@ test("signup asks for a 10 character password, a match, and the terms", () => {
   assert.equal(signupIssue({ email: "ada@example.com", password: "long-enough", confirm: "long-enough", terms: true }), null);
   const copy = getDictionary("en").auth;
   assert.equal(signupError("exists", copy), copy.errorExists);
+  const signup = readFileSync(new URL("../app/api/auth/signup/route.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(signup, /error=exists/);
+  assert.match(signup, /signup\?sent=1/);
   assert.equal(signupError("rate", copy), copy.errorRate);
   assert.match(copy.passwordChangeShort, /10/);
   assert.match(getDictionary("zh-CN").auth.forgotSent, /24 小时/);

@@ -7,9 +7,12 @@ import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { getCreditAccess, highestTier } from "@/lib/tiers";
 import { brandKitTier } from "@/lib/perks";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function GET() {
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, "en");
+  if (blocked) return blocked;
   if (!user?.logoKey) return new Response("No logo", { status: 404 });
   const bytes = await readBrandLogo(user.logoKey);
   if (!bytes?.byteLength) return new Response("No logo", { status: 404 });
@@ -21,6 +24,8 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, locale);
+  if (blocked) return blocked;
   const back = absolute(`/${locale}/dashboard/settings`);
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login`), 303);
   const prisma = getPrisma();

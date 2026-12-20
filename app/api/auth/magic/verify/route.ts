@@ -38,11 +38,9 @@ export async function POST(request: Request) {
     data: { usedAt: new Date() },
   });
   if (consumed.count !== 1) return fail;
-  const user = await prisma.user.upsert({
-    where: { email: link.email },
-    update: { emailVerified: true },
-    create: { email: link.email, emailVerified: true },
-  });
+  const user = await prisma.user.findUnique({ where: { email: link.email } });
+  if (!user) return fail;
+  await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
   if (user.disabled) {
     return NextResponse.redirect(absolute(`/${locale}/login?error=disabled&next=${encodeURIComponent(next)}`), 303);
   }

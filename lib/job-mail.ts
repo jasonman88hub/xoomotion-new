@@ -1,5 +1,5 @@
+import { adminAlertRecipients } from "@/lib/alerts";
 import { sendAdminFailureEmail, sendVideoFailedEmail } from "@/lib/email";
-import { readEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
 
 /** Sends the failure email once per job. A worker retry finds the flag already set. */
@@ -43,25 +43,4 @@ export async function notifyJobFailed(jobId: string, creditRefunded: boolean) {
   } catch {
     // A missing column or a mail outage must not replace the render error.
   }
-}
-
-async function adminAlertRecipients() {
-  const recipients = new Set<string>();
-  const extra = readEnv("ADMIN_ALERT_EMAIL");
-  if (extra) {
-    for (const part of extra.split(",")) {
-      const email = part.trim();
-      if (email.includes("@")) recipients.add(email);
-    }
-  }
-  const prisma = getPrisma();
-  if (!prisma) return [...recipients];
-  const admins = await prisma.user.findMany({
-    where: { role: { in: ["admin", "superadmin"] }, disabled: false },
-    select: { email: true },
-  });
-  for (const admin of admins) {
-    if (admin.email.includes("@")) recipients.add(admin.email);
-  }
-  return [...recipients];
 }

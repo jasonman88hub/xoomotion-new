@@ -9,6 +9,7 @@ import {
   RESET_TTL_MS,
   sendResetLink,
 } from "@/lib/account-access";
+import { notifyAdmins } from "@/lib/alerts";
 import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
@@ -33,6 +34,9 @@ export async function POST(request: Request) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || user.disabled) return sent;
   const token = await issueAuthToken({ purpose: "reset", email, userId: user.id, ttlMs: RESET_TTL_MS });
-  if (token) await sendResetLink({ to: email, token, locale });
+  if (token) {
+    const mailed = await sendResetLink({ to: email, token, locale });
+    if (!mailed.sent) await notifyAdmins("XOOMOTION reset mail failed", "A password reset email could not be delivered.");
+  }
   return sent;
 }

@@ -46,7 +46,8 @@ async function Success({
   const user = await currentUser();
   let detail = dictionary.checkout.stripeMissing;
   if (stripe && prisma && query.session_id && !user) {
-    detail = dictionary.checkout.successBody;
+    const session = await stripe.checkout.sessions.retrieve(query.session_id);
+    detail = session.payment_status === "paid" ? dictionary.checkout.signInForCredits : dictionary.checkout.unpaid;
   } else if (stripe && prisma && query.session_id && user) {
     const session = await stripe.checkout.sessions.retrieve(query.session_id);
     const sessionUser = session.metadata?.userId;
