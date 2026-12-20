@@ -56,9 +56,9 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `LLM_PROVIDER` | script drafts | `openai` or `template`. Unset uses OpenAI when `OPENAI_API_KEY` is present, otherwise the template. |
 | `OPENAI_API_KEY` | OpenAI drafts | Optional. |
 | `OPENAI_MODEL` | OpenAI drafts | Default `gpt-4o-mini`. |
-| `RESEND_API_KEY` | email | Confirm-email, sign-in, password reset, credit receipt, video-ready, video-failed, admin render alerts, and outreach mail. Absent: magic-link sign-in fails closed. The link is shown on screen only when `MAGIC_LINK_ON_SCREEN=1` and the process is not production and not running on Vercel. Other product mail is skipped, and a campaign cannot be started. |
-| `ADMIN_ALERT_EMAIL` | render failures | Optional comma-separated addresses. Admin and superadmin accounts are emailed as well. If both are empty, alerts go to `hello@xoomotion.com`. |
-| `LEAD_NOTIFY_EMAIL` | cooperation leads | Optional. When unset, lead mail goes to `hello@xoomotion.com`. |
+| `RESEND_API_KEY` | email | Confirm-email, sign-in, password reset, credit receipt, video-ready, video-failed, admin render alerts, payment and inquiry alerts, and outreach mail. Absent: magic-link sign-in fails closed. The link is shown on screen only when `MAGIC_LINK_ON_SCREEN=1` and the process is not production and not running on Vercel. Other product mail is skipped, and a campaign cannot be started. |
+| `ADMIN_ALERT_EMAIL` | render failures | Optional comma-separated addresses. Admin and superadmin accounts are emailed as well. If both are empty, render alerts go to `hello@xoomotion.com`. Payment and inquiry alerts use the first address when this is set. When it is unset, those alerts go to `jasonman88@gmail.com`. |
+| `LEAD_NOTIFY_EMAIL` | cooperation leads | Optional older inbox. Payment and inquiry alerts do not use this variable. When `ADMIN_ALERT_EMAIL` is unset, those alerts go to `jasonman88@gmail.com`. |
 | `RESEND_FROM` | email from address | Optional. Default `XOOMOTION <hello@xoomotion.com>`. |
 | `OUTREACH_FROM` | outreach from address | Optional. Recommended so cold email is not the same address as receipts. Falls back to `RESEND_FROM`. |
 | `RESEND_WEBHOOK_SECRET` | outreach bounces | Svix signing secret for `POST /api/outreach/resend`. Required before bounce and complaint events can suppress an address. |

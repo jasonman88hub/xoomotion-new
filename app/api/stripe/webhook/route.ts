@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { connection } from "next/server";
 import type Stripe from "stripe";
+import { notifyAdminPaidOrder, notifyAdminUnmatchedCheckout, UNMATCHED_ACCOUNT_ERROR } from "@/lib/admin-notify";
 import { grantPaidCheckout } from "@/lib/billing";
 import { recordEvent } from "@/lib/events";
 import { rememberBillingCountry } from "@/lib/geo";
@@ -79,19 +80,35 @@ async function grantSession(prisma: PrismaClient, stripe: Stripe, session: Strip
   if (!planId || !email) return;
   const grant = await videosForPaidSession(stripe, session.id, planId);
   const videos = grant?.videos ?? entitlementFor(planId)?.videos ?? 0;
-  const result = await grantPaidCheckout(prisma, {
-    sessionId: session.id,
-    planId,
-    email,
-    userId: session.metadata?.userId,
-    amount: session.amount_total ?? 0,
-    currency: session.currency ?? "usd",
-    paymentIntentId: stripeId(session.payment_intent),
-    subscriptionId: stripeId(session.subscription),
-    customerId: stripeId(session.customer),
-    billingCountry: session.customer_details?.address?.country ?? null,
-    videos,
-  });
+  let result;
+  try {
+    result = await grantPaidCheckout(prisma, {
+      sessionId: session.id,
+      planId,
+      email,
+      userId: session.metadata?.userId,
+      amount: session.amount_total ?? 0,
+      currency: session.currency ?? "usd",
+      paymentIntentId: stripeId(session.payment_intent),
+      subscriptionId: stripeId(session.subscription),
+      customerId: stripeId(session.customer),
+      billingCountry: session.customer_details?.address?.country ?? null,
+      videos,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === UNMATCHED_ACCOUNT_ERROR) {
+      await notifyAdminUnmatchedCheckout(prisma, {
+        sessionId: session.id,
+        email,
+        planId,
+        amount: session.amount_total ?? 0,
+        currency: session.currency ?? "usd",
+        videos,
+      }).catch(() => undefined);
+    }
+    throw error;
+  }
+  await notifyAdminPaidOrder(prisma, result.orderId).catch(() => undefined);
   if (!result.granted) return;
   const userId = session.metadata?.userId;
   if (userId) await rememberBillingCountry(userId, session.customer_details?.address?.country ?? null);

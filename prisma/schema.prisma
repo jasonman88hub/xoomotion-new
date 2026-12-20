@@ -102,6 +102,7 @@ model Order {
   createdAt               DateTime  @default(now())
   paidAt                  DateTime?
   billingCountry          String?
+  adminPaidNotifiedAt     DateTime?
 
   @@index([status, createdAt])
   @@index([email])

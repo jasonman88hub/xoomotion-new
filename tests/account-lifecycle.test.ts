@@ -32,14 +32,18 @@ test("outreach webhook fails closed when the signing secret is missing", () => {
   assert.match(route, /status: 401/);
 });
 
-test("lead notify falls back to the public contact address", () => {
-  const previous = process.env.LEAD_NOTIFY_EMAIL;
+test("lead notify falls back to the administrator inbox", () => {
+  const previousLead = process.env.LEAD_NOTIFY_EMAIL;
+  const previousAdmin = process.env.ADMIN_ALERT_EMAIL;
   delete process.env.LEAD_NOTIFY_EMAIL;
+  delete process.env.ADMIN_ALERT_EMAIL;
   try {
-    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "hello@xoomotion.com");
-    assert.equal(leadNotifyRecipient(), "hello@xoomotion.com");
+    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "jasonman88@gmail.com");
+    assert.equal(leadNotifyRecipient(), "jasonman88@gmail.com");
   } finally {
-    if (previous === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
-    else process.env.LEAD_NOTIFY_EMAIL = previous;
+    if (previousLead === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
+    else process.env.LEAD_NOTIFY_EMAIL = previousLead;
+    if (previousAdmin === undefined) delete process.env.ADMIN_ALERT_EMAIL;
+    else process.env.ADMIN_ALERT_EMAIL = previousAdmin;
   }
 });
