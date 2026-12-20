@@ -440,7 +440,7 @@ export const vi: Dictionary = {
     focus: "Chỗ nhấn trên màn hình",
     save: "Lưu kịch bản",
     render: "Duyệt và xuất",
-    rendering: "Đang làm video. Trang này tự làm mới cho đến khi cả hai file sẵn sàng.",
+    rendering: "Đang làm video. Tiến độ cập nhật tại đây cho đến khi cả hai file sẵn sàng.",
     download: "Tải xuống",
     landscape: "Ngang 16:9",
     portrait: "Dọc 9:16",

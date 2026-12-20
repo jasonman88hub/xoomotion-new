@@ -371,7 +371,7 @@ export const pt: Dictionary = {
     focus: "O que destacar no ecrã",
     save: "Guardar guião",
     render: "Aprovar e renderizar",
-    rendering: "Estamos a fazer o vídeo. Esta página atualiza-se até os dois ficheiros estarem prontos.",
+    rendering: "Estamos a fazer o vídeo. O progresso atualiza-se aqui até os dois ficheiros estarem prontos.",
     download: "Descarregar",
     landscape: "Horizontal 16:9",
     portrait: "Vertical 9:16",

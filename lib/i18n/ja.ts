@@ -440,7 +440,7 @@ export const ja: Dictionary = {
     focus: "画面で強調する箇所",
     save: "台本を保存",
     render: "確認して書き出す",
-    rendering: "動画を作っています。両方のファイルができるまで、このページは更新されます。",
+    rendering: "動画を作っています。両方のファイルができるまで、進捗はここに表示されます。",
     download: "ダウンロード",
     landscape: "横 16:9",
     portrait: "縦 9:16",

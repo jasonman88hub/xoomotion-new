@@ -367,7 +367,7 @@ export const ko: Dictionary = {
     focus: "화면에서 강조할 곳",
     save: "대본 저장",
     render: "확인하고 만들기",
-    rendering: "영상을 만들고 있습니다. 두 파일이 준비될 때까지 이 페이지가 새로고침됩니다.",
+    rendering: "영상을 만들고 있습니다. 두 파일이 준비될 때까지 진행 상황이 여기에 표시됩니다.",
     download: "다운로드",
     landscape: "가로 16:9",
     portrait: "세로 9:16",
