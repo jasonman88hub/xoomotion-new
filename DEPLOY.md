@@ -12,7 +12,7 @@ Create a Postgres database (Neon is the intended host). From a machine that can 
 npm run db:push
 ```
 
-That applies `prisma/schema.prisma`, including account disable, refunds, preview keys, disputes, and outreach.
+That applies `prisma/schema.prisma`, including account disable, refunds, preview keys, disputes, outreach, and the administrator payment-notification claim.
 
 To apply only the SQL added for launch, in order:
 

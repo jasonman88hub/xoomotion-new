@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { connection } from "next/server";
 import type Stripe from "stripe";
+import { notifyAdminPaidOrder } from "@/lib/admin-notify";
 import { grantPaidCheckout } from "@/lib/billing";
 import { recordEvent } from "@/lib/events";
 import { rememberBillingCountry } from "@/lib/geo";
@@ -92,6 +93,7 @@ async function grantSession(prisma: PrismaClient, stripe: Stripe, session: Strip
     billingCountry: session.customer_details?.address?.country ?? null,
     videos,
   });
+  await notifyAdminPaidOrder(prisma, result.orderId).catch(() => undefined);
   if (!result.granted) return;
   const userId = session.metadata?.userId;
   if (userId) await rememberBillingCountry(userId, session.customer_details?.address?.country ?? null);

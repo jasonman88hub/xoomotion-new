@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupportCopy } from "@/lib/i18n/support-copy";
+import { adminNotifyRecipient, DEFAULT_ADMIN_NOTIFY_EMAIL } from "@/lib/admin-recipient";
 import { emailOrigin } from "@/lib/email-links";
 import { readEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -156,13 +157,11 @@ export function parseCooperation(raw: string): CooperationType[] {
   }
 }
 
-/** Used when LEAD_NOTIFY_EMAIL is unset. An address is not a secret. */
-export const DEFAULT_LEAD_NOTIFY_EMAIL = "jason@xoocity.com";
+/** Used when ADMIN_ALERT_EMAIL is unset. An address is not a secret. */
+export const DEFAULT_LEAD_NOTIFY_EMAIL = DEFAULT_ADMIN_NOTIFY_EMAIL;
 
 export function leadNotifyRecipient() {
-  const value = readEnv("LEAD_NOTIFY_EMAIL");
-  if (value && value.includes("@")) return value;
-  return DEFAULT_LEAD_NOTIFY_EMAIL;
+  return adminNotifyRecipient();
 }
 
 /** Hash only. The raw address is not stored on the lead. */

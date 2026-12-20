@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { isShowcaseMode } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { currentUser } from "@/lib/auth";
+import { notifyAdminPaidOrder } from "@/lib/admin-notify";
 import { grantPaidCheckout } from "@/lib/billing";
 import { sendPurchaseEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -68,6 +69,7 @@ async function Success({
         customerId: stripeId(session.customer),
         videos,
       });
+      await notifyAdminPaidOrder(prisma, result.orderId).catch(() => undefined);
       if (result.granted) {
         await sendPurchaseEmail({ to: email, videos, locale }).catch(() => undefined);
       }

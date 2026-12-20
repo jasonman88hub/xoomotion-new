@@ -168,22 +168,29 @@ test("lead emails escape input and stay in the visitor locale", () => {
   }
 });
 
-test("lead notify uses the owner inbox when LEAD_NOTIFY_EMAIL is unset", () => {
-  const previous = process.env.LEAD_NOTIFY_EMAIL;
+test("lead notify uses the administrator inbox when alert env vars are unset", () => {
+  const previousLead = process.env.LEAD_NOTIFY_EMAIL;
+  const previousAdmin = process.env.ADMIN_ALERT_EMAIL;
   delete process.env.LEAD_NOTIFY_EMAIL;
+  delete process.env.ADMIN_ALERT_EMAIL;
   try {
     assert.equal(leadNotifyRecipient(), DEFAULT_LEAD_NOTIFY_EMAIL);
-    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "jason@xoocity.com");
+    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "jasonman88@gmail.com");
   } finally {
-    if (previous === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
-    else process.env.LEAD_NOTIFY_EMAIL = previous;
+    if (previousLead === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
+    else process.env.LEAD_NOTIFY_EMAIL = previousLead;
+    if (previousAdmin === undefined) delete process.env.ADMIN_ALERT_EMAIL;
+    else process.env.ADMIN_ALERT_EMAIL = previousAdmin;
   }
   process.env.LEAD_NOTIFY_EMAIL = "desk@example.com";
+  delete process.env.ADMIN_ALERT_EMAIL;
   try {
-    assert.equal(leadNotifyRecipient(), "desk@example.com");
+    assert.equal(leadNotifyRecipient(), "jasonman88@gmail.com");
   } finally {
-    if (previous === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
-    else process.env.LEAD_NOTIFY_EMAIL = previous;
+    if (previousLead === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
+    else process.env.LEAD_NOTIFY_EMAIL = previousLead;
+    if (previousAdmin === undefined) delete process.env.ADMIN_ALERT_EMAIL;
+    else process.env.ADMIN_ALERT_EMAIL = previousAdmin;
   }
 });
 
