@@ -3,11 +3,14 @@ import { currentUser } from "@/lib/auth";
 import { adjustCredits } from "@/lib/office";
 import { isAdmin } from "@/lib/roles";
 import { absolute, localeFromForm } from "@/lib/redirects";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function POST(request: Request) {
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const actor = await currentUser();
+  const blocked = assignedPasswordRedirect(actor, locale);
+  if (blocked) return blocked;
   if (!actor) return NextResponse.redirect(absolute(`/${locale}/login`), 303);
   if (!isAdmin(actor)) return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
   const delta = Number(form.get("delta"));

@@ -9,6 +9,9 @@ import { generateMetadata as faqMetadata } from "@/app/[locale]/faq/page";
 import { generateMetadata as loginMetadata } from "@/app/[locale]/login/page";
 import { generateMetadata as signupMetadata } from "@/app/[locale]/signup/page";
 import { generateMetadata as magicMetadata } from "@/app/[locale]/magic/page";
+import { generateMetadata as verifyMetadata } from "@/app/[locale]/verify/page";
+import { generateMetadata as forgotMetadata } from "@/app/[locale]/forgot/page";
+import { generateMetadata as resetMetadata } from "@/app/[locale]/reset/page";
 import { generateMetadata as startMetadata } from "@/app/[locale]/start/page";
 import { generateMetadata as dashboardMetadata } from "@/app/[locale]/dashboard/layout";
 import { generateMetadata as adminMetadata } from "@/app/[locale]/admin/layout";
@@ -72,6 +75,9 @@ const privateMetadata: Record<PrivateSection, typeof loginMetadata> = {
   login: loginMetadata,
   signup: signupMetadata,
   magic: magicMetadata,
+  verify: verifyMetadata,
+  forgot: forgotMetadata,
+  reset: resetMetadata,
   start: startMetadata,
   dashboard: dashboardMetadata,
   admin: adminMetadata,

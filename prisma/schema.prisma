@@ -26,6 +26,7 @@ model User {
   adminNote        String?
   adminTag         String?
   emailVerified    Boolean        @default(true)
+  pendingEmail     String?
   logoKey          String?
   brandColor       String?
   longVideoMinutes Int?

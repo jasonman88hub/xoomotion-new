@@ -10,6 +10,9 @@ export const PRIVATE_SECTIONS = [
   "signup",
   "magic",
   "start",
+  "verify",
+  "forgot",
+  "reset",
 ] as const;
 
 export type PrivateSection = (typeof PRIVATE_SECTIONS)[number];
@@ -41,6 +44,9 @@ export const PRIVATE_ROBOTS_DISALLOW = [
   "/*/signup",
   "/*/magic",
   "/*/start",
+  "/*/verify",
+  "/*/forgot",
+  "/*/reset",
 ] as const;
 
 export const AI_CRAWLERS = [

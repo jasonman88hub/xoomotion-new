@@ -25,7 +25,7 @@ export default function LoginPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; magic?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8">Loading…</p>}>
@@ -39,7 +39,7 @@ async function LoginForm({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; magic?: string }>;
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
@@ -52,8 +52,14 @@ async function LoginForm({
       <SiteHeader locale={locale} path="/login" />
       <main className="mx-auto grid w-full max-w-md gap-8 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.loginTitle}</h1>
+        {query.magic === "sent" ? <p className="text-sm text-slate-600">{dictionary.auth.magicSent}</p> : null}
         {query.error === "disabled" ? <p className="text-sm text-primary">{dictionary.auth.disabled}</p> : null}
-        {query.error && query.error !== "disabled" ? <p className="text-sm text-primary">{dictionary.auth.badLogin}</p> : null}
+        {query.error === "magic" || query.error === "verify" ? (
+          <p className="text-sm text-primary">{dictionary.auth.magicInvalid}</p>
+        ) : null}
+        {query.error && query.error !== "disabled" && query.error !== "magic" && query.error !== "verify" ? (
+          <p className="text-sm text-primary">{dictionary.auth.badLogin}</p>
+        ) : null}
         <form action="/api/auth/login" method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="next" value={next} />

@@ -5,6 +5,7 @@ import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { settleOrderRefund } from "@/lib/refunds";
 import { getStripe } from "@/lib/stripe";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -12,6 +13,8 @@ export async function POST(request: Request) {
   const orderId = String(form.get("orderId") ?? "");
   const back = absolute(`/${locale}/admin/orders/${orderId}`);
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, locale);
+  if (blocked) return blocked;
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/admin/orders`), 303);
   if (!isAdmin(user)) return NextResponse.redirect(absolute(`/${locale}/dashboard`), 303);
   const reason = String(form.get("reason") ?? "").trim().slice(0, 500);

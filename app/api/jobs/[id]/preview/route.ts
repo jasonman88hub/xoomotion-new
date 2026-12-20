@@ -6,6 +6,7 @@ import { getPrisma } from "@/lib/prisma";
 import { isNarrationStyle, type NarrationStyle } from "@/lib/script/types";
 import { previewFileName } from "@/lib/style-preview";
 import { jobDir, readStoredObject } from "@/lib/storage";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function GET(
   request: Request,
@@ -14,6 +15,8 @@ export async function GET(
   await connection();
   const { id } = await context.params;
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, "en");
+  if (blocked) return blocked;
   if (!user) return new Response("Sign in required", { status: 401 });
   const prisma = getPrisma();
   if (!prisma) return new Response("Database is not configured", { status: 503 });

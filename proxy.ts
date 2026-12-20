@@ -19,6 +19,7 @@ const LOCALE_ROUTE_ROOTS = new Set([
   "signup",
   "start",
   "terms",
+  "verify",
 ]);
 
 function isPreviewPath(pathname: string) {

@@ -58,9 +58,11 @@ async function PasswordForm({
           ? copy.passwordChangeMismatch
           : query.error === "same"
             ? copy.passwordChangeSame
-            : query.error
-              ? copy.errorConfig
-              : null;
+            : query.error === "rate"
+              ? copy.errorRate
+              : query.error
+                ? copy.errorConfig
+                : null;
   return (
     <>
       <SiteHeader locale={locale} path="/account/password" />

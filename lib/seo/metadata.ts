@@ -32,6 +32,12 @@ function privateTitle(locale: Locale, section: PrivateSection) {
       return dictionary.auth.signupTitle;
     case "magic":
       return dictionary.auth.magicCta;
+    case "verify":
+      return dictionary.auth.verifyTitle;
+    case "forgot":
+      return dictionary.auth.forgotTitle;
+    case "reset":
+      return dictionary.auth.resetTitle;
     case "start":
       return dictionary.office.newTitle;
     default: {

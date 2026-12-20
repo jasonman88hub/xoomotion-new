@@ -144,6 +144,9 @@ export type Dictionary = {
     signupCta: string;
     magicCta: string;
     magicHint: string;
+    magicIntro: string;
+    magicContinue: string;
+    magicInvalid: string;
     noAccount: string;
     hasAccount: string;
     badLogin: string;
@@ -185,6 +188,26 @@ export type Dictionary = {
     verifyBanner: string;
     verifyResend: string;
     verifySent: string;
+    verifyTitle: string;
+    verifyIntro: string;
+    verifyCta: string;
+    verifyInvalid: string;
+    emailLinkLabel: string;
+    signupSent: string;
+    magicSent: string;
+    emailChangeTitle: string;
+    emailChangeIntro: string;
+    emailChangeNew: string;
+    emailChangeCta: string;
+    emailChangeSent: string;
+    emailChangeDone: string;
+    emailChangePending: string;
+    emailChangeInvalid: string;
+    deleteTitle: string;
+    deleteIntro: string;
+    deleteConfirm: string;
+    deleteCta: string;
+    accountActionError: string;
   };
   email: {
     magicSubject: string;
@@ -531,6 +554,7 @@ export type Dictionary = {
     stripeMissing: string;
     unpaid: string;
     wrongAccount: string;
+    signInForCredits: string;
     backPricing: string;
     toDashboard: string;
   };

@@ -3,6 +3,7 @@ import type { SupportCopy } from "@/lib/i18n/support-copy";
 import { emailOrigin } from "@/lib/email-links";
 import { readEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/locales";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { COMPANY_MAX, isInquiryTopic, NAME_MAX, pagePath, type InquiryTopic } from "@/lib/support/inquiry";
 import { renderLeadConfirmation, renderLeadNotification, type LeadMailFields } from "@/lib/support/lead-mail";
 
@@ -156,8 +157,11 @@ export function parseCooperation(raw: string): CooperationType[] {
   }
 }
 
-/** Used when LEAD_NOTIFY_EMAIL is unset. An address is not a secret. */
-export const DEFAULT_LEAD_NOTIFY_EMAIL = "jason@xoocity.com";
+/**
+ * Used when LEAD_NOTIFY_EMAIL is unset.
+ * The public contact address is the fallback, not a personal inbox.
+ */
+export const DEFAULT_LEAD_NOTIFY_EMAIL = CONTACT_EMAIL;
 
 export function leadNotifyRecipient() {
   const value = readEnv("LEAD_NOTIFY_EMAIL");

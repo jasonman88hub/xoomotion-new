@@ -173,7 +173,7 @@ test("lead notify uses the owner inbox when LEAD_NOTIFY_EMAIL is unset", () => {
   delete process.env.LEAD_NOTIFY_EMAIL;
   try {
     assert.equal(leadNotifyRecipient(), DEFAULT_LEAD_NOTIFY_EMAIL);
-    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "jason@xoocity.com");
+    assert.equal(DEFAULT_LEAD_NOTIFY_EMAIL, "hello@xoomotion.com");
   } finally {
     if (previous === undefined) delete process.env.LEAD_NOTIFY_EMAIL;
     else process.env.LEAD_NOTIFY_EMAIL = previous;

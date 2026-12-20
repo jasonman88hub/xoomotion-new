@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { currentUser, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { consumeRate, PASSWORD_CHANGE_LIMIT } from "@/lib/account-access";
 import { applyPasswordChange, prismaPasswordStore } from "@/lib/password-change";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm } from "@/lib/redirects";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return NextResponse.redirect(absolute("/en/account/password?error=config"), 303);
   const locale = localeFromForm(form.get("locale"));
   const back = absolute(`/${locale}/account/password`);
   const user = await currentUser();
@@ -13,6 +16,8 @@ export async function POST(request: Request) {
   }
   const store = prismaPasswordStore();
   if (!store) return NextResponse.redirect(new URL("?error=config", back), 303);
+  const allowed = await consumeRate(`password-change:user:${user.id}`, PASSWORD_CHANGE_LIMIT);
+  if (!allowed) return NextResponse.redirect(new URL("?error=rate", back), 303);
   const result = await applyPasswordChange(
     {
       userId: user.id,
