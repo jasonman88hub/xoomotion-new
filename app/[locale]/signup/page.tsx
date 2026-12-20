@@ -26,7 +26,7 @@ export default function SignupPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; sent?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8">Loading…</p>}>
@@ -40,7 +40,7 @@ async function SignupForm({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; sent?: string }>;
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
@@ -56,6 +56,7 @@ async function SignupForm({
       <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-16">
         <h1 className="font-display text-4xl">{copy.signupTitle}</h1>
         {showcase ? <p className="text-sm text-slate-600">{dictionary.common.comingSoonBody}</p> : null}
+        {query.sent === "1" ? <p className="text-sm text-slate-600">{copy.signupSent}</p> : null}
         {error ? <p className="text-sm text-rose-700">{error}</p> : null}
         <form action={showcase ? undefined : "/api/auth/signup"} method="post" className="grid gap-4">
           <input type="hidden" name="locale" value={locale} />

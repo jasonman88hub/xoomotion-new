@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { applyJobLanguage, queueRender } from "@/lib/jobs";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { isVideoLanguage } from "@/lib/script/types";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function POST(
   request: Request,
@@ -12,6 +13,8 @@ export async function POST(
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, locale);
+  if (blocked) return blocked;
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login`, request), 303);
   const confirm = String(form.get("confirm") ?? "") === "1";
   const language = String(form.get("language") ?? "");

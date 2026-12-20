@@ -16,10 +16,14 @@ export const RESET_TTL_MS = 24 * 60 * 60 * 1000;
 export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 export const RATE_WINDOW_MS = 60 * 60 * 1000;
 export const SIGNUP_IP_LIMIT = 8;
+export const SIGNUP_EMAIL_LIMIT = 3;
 export const FORGOT_EMAIL_LIMIT = 5;
 export const FORGOT_IP_LIMIT = 20;
 export const RESET_IP_LIMIT = 20;
 export const VERIFY_RESEND_LIMIT = 5;
+export const CHANGE_EMAIL_LIMIT = 5;
+export const PASSWORD_CHANGE_LIMIT = 8;
+export const ACCOUNT_DELETE_LIMIT = 5;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -89,7 +93,12 @@ export async function pruneRateHits(olderThan = Date.now() - RATE_WINDOW_MS) {
   return store.prune(olderThan);
 }
 
-export async function issueAuthToken(input: { purpose: "verify" | "reset"; email: string; userId?: string | null; ttlMs: number }) {
+export async function issueAuthToken(input: {
+  purpose: "verify" | "reset" | "change-email";
+  email: string;
+  userId?: string | null;
+  ttlMs: number;
+}) {
   const prisma = getPrisma();
   if (!prisma) return null;
   const token = newToken();
@@ -110,11 +119,19 @@ export async function issueAuthToken(input: { purpose: "verify" | "reset"; email
   return token;
 }
 
-export async function claimAuthToken(purpose: "verify" | "reset", raw: string) {
+export async function peekAuthToken(purpose: "verify" | "reset" | "change-email", raw: string) {
   const prisma = getPrisma();
   if (!prisma || !raw) return null;
   const row = await prisma.authToken.findUnique({ where: { tokenHash: hashToken(raw) } });
   if (!row || row.purpose !== purpose || row.usedAt || row.expiresAt.getTime() < Date.now()) return null;
+  return row;
+}
+
+export async function claimAuthToken(purpose: "verify" | "reset" | "change-email", raw: string) {
+  const row = await peekAuthToken(purpose, raw);
+  if (!row) return null;
+  const prisma = getPrisma();
+  if (!prisma) return null;
   const claimed = await prisma.authToken.updateMany({
     where: { id: row.id, usedAt: null },
     data: { usedAt: new Date() },
@@ -157,17 +174,19 @@ export function prismaResetStore(userId: string): ResetStore | null {
 }
 
 /**
- * Sends through Resend when RESEND_API_KEY is set. A missing key is logged
- * and the caller still shows a generic message. Outside production the link
- * is printed to the server log and never returned to the page.
+ * Sends through Resend when RESEND_API_KEY is set. The raw link is never
+ * written to the log: reset and verify tokens in a URL are credentials.
+ * Callers still show a generic public message when delivery fails.
  */
 export async function deliverAccountLink(input: { to: string; subject: string; text: string; html?: string; link: string }) {
   const key = readEnv("RESEND_API_KEY");
-  if (!key || process.env.NODE_ENV !== "production") {
-    console.info(`[auth-email] ${input.to} ${input.link}`);
+  if (!key) {
+    console.info("[auth-email] delivery skipped: mail is not configured");
+    return { sent: false as const };
   }
-  if (!key) return { sent: false as const };
-  return sendEmail({ to: input.to, subject: input.subject, text: input.text, html: input.html });
+  const result = await sendEmail({ to: input.to, subject: input.subject, text: input.text, html: input.html });
+  if (!result.sent) console.info("[auth-email] delivery failed");
+  return result;
 }
 
 export async function sendVerifyLink(input: { to: string; token: string; locale: string }) {
@@ -189,5 +208,13 @@ export async function sendResetLink(input: { to: string; token: string; locale: 
     text: message.text,
     html: message.html,
     link: message.links[0] ?? "",
+  });
+}
+
+export async function sendAccountExistsNotice(to: string) {
+  return sendEmail({
+    to,
+    subject: "Your XOOMOTION account",
+    text: "Someone tried to create a XOOMOTION account with this email. If that was you, log in or reset the password. If it was not you, you can ignore this message.",
   });
 }

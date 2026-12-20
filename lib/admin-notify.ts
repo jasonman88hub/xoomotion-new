@@ -65,7 +65,7 @@ export function renderPaidCheckoutAdminMail(order: PaidNotifyOrder): { subject: 
   ];
   const intro = creditsAdded
     ? "A visitor paid successfully and credits were added."
-    : "A payment was recorded as paid, but credits were not added because no matching account was found.";
+    : "A paid checkout arrived, but credits were not added because no matching account was found.";
   return layout({
     subject: creditsAdded
       ? `[XOOMOTION] Payment received — ${pack} — ${order.email}`
@@ -155,6 +155,56 @@ export async function notifyAdminPaidOrder(
   } catch (error) {
     console.error("admin payment notify failed", error instanceof Error ? error.message : "error");
     await releasePaidNotifyClaim(prisma, orderId).catch(() => undefined);
+    return false;
+  }
+}
+
+export const UNMATCHED_ACCOUNT_ERROR = "Paid checkout has no matching account";
+
+export async function notifyAdminUnmatchedCheckout(
+  prisma: PrismaClient,
+  input: {
+    sessionId: string;
+    email: string;
+    planId: string;
+    amount: number;
+    currency: string;
+    videos: number;
+  },
+  deps: { send?: AdminMailSender; recipient?: () => string } = {},
+) {
+  const claimId = `admin-unmatched:${input.sessionId}`;
+  try {
+    try {
+      await prisma.stripeEvent.create({ data: { id: claimId, type: "admin.unmatched.notify" } });
+    } catch {
+      return false;
+    }
+    const rendered = renderPaidCheckoutAdminMail({
+      id: "—",
+      email: input.email,
+      planId: input.planId,
+      amount: input.amount,
+      currency: input.currency,
+      videosGranted: input.videos,
+      userId: null,
+      status: "paid",
+      paidAt: new Date(),
+      stripeCheckoutSessionId: input.sessionId,
+    });
+    const sent = await sendAdminMail(
+      {
+        to: (deps.recipient ?? adminNotifyRecipient)(),
+        replyTo: input.email,
+        ...rendered,
+      },
+      deps.send ?? defaultSend,
+    );
+    if (!sent) await prisma.stripeEvent.delete({ where: { id: claimId } }).catch(() => undefined);
+    return sent;
+  } catch (error) {
+    console.error("admin unmatched payment notify failed", error instanceof Error ? error.message : "error");
+    await prisma.stripeEvent.delete({ where: { id: claimId } }).catch(() => undefined);
     return false;
   }
 }

@@ -10,7 +10,6 @@ import { readBrandLogo } from "@/lib/brand-store";
 import { publishCopy } from "@/lib/publish-flow";
 import { logoPixelSize } from "@/worker/logo";
 import { draftError } from "@/lib/i18n/errors";
-import { estimateCut } from "@/lib/sources/limits";
 import { isSourceKind, type SourceKind } from "@/lib/sources/kind";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -62,7 +61,6 @@ async function NewVideo({
   const access = await getCreditAccess(gate.user.id, gate.user.credits);
   const tab: SourceKind = isSourceKind(query.tab ?? "") ? (query.tab as SourceKind) : query.mode === "upload" ? "ppt" : "website";
   const studio = dictionary.studio;
-  const estimate = estimateCut(tab, tab === "website" ? 1 : 6);
   const frameLocale = locale === "zh-CN" ? "zh-CN" : "en";
   const frames = Object.fromEntries(
     (["professional", "friendly", "storytelling"] as const).map((style) => [style, `/style-frames/${frameLocale}-${style}.png`]),
@@ -168,9 +166,8 @@ async function NewVideo({
         tabs={studio.tabs}
         limits={studio.limits}
         tips={studio.tips}
-        estimate={studio.estimate.replace("{seconds}", String(estimate.seconds)).replace("{credits}", String(estimate.credits))}
-        sampleHref={tab === "ppt" ? "/samples/xoomotion-sample.pptx" : tab === "doc" ? "/samples/xoomotion-sample.docx" : null}
-        sampleLabel={tab === "website" ? null : studio.sample}
+        estimateTemplate={studio.estimate}
+        sampleLabel={studio.sample}
         urlLabel={dictionary.start.urlLabel}
         fileLabel={dictionary.start.fileLabel}
         languageTitle={dictionary.start.languages}

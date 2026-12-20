@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
-  return noIndexMetadata(locale, "login");
+  return noIndexMetadata(locale, "forgot");
 }
 
 export default function ForgotPage({

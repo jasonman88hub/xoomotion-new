@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { planLongVideoGrant } from "@/lib/long-video";
 import { getPrisma } from "@/lib/prisma";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 import { absolute, localeFromForm } from "@/lib/redirects";
 
 export async function POST(request: Request) {
@@ -9,6 +10,8 @@ export async function POST(request: Request) {
   const locale = localeFromForm(form.get("locale"));
   const userId = String(form.get("userId") ?? "");
   const actor = await currentUser();
+  const blocked = assignedPasswordRedirect(actor, locale);
+  if (blocked) return blocked;
   const plan = planLongVideoGrant({
     actor,
     action: String(form.get("action") ?? ""),

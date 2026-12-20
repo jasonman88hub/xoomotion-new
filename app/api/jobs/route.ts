@@ -21,12 +21,15 @@ import { assertPublicHttpUrl, BlockedUrlError } from "@/lib/url-guard";
 import { defaultVoice, isPack1Voice, isVoiceChoice, storedVoiceId } from "@/lib/voices";
 import { uploadIssue } from "@/lib/sources/upload";
 import type { SourceKind } from "@/lib/sources/kind";
+import { assignedPasswordRedirect } from "@/lib/password-change";
 
 export async function POST(request: Request) {
   await connection();
   const form = await request.formData();
   const locale = localeFromForm(form.get("locale"));
   const user = await currentUser();
+  const blocked = assignedPasswordRedirect(user, locale);
+  if (blocked) return blocked;
   if (!user) return NextResponse.redirect(absolute(`/${locale}/login?next=/${locale}/dashboard/new`, request), 303);
   const tab = tabFrom(String(form.get("sourceType") ?? "url"));
   const languages = normalizeLanguages(form.getAll("languages").map(String), user.tier);

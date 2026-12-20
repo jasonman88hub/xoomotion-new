@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { isShowcaseMode } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { currentUser } from "@/lib/auth";
-import { notifyAdminPaidOrder } from "@/lib/admin-notify";
+import { notifyAdminPaidOrder, notifyAdminUnmatchedCheckout, UNMATCHED_ACCOUNT_ERROR } from "@/lib/admin-notify";
 import { grantPaidCheckout } from "@/lib/billing";
 import { sendPurchaseEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -46,7 +46,10 @@ async function Success({
   const prisma = getPrisma();
   const user = await currentUser();
   let detail = dictionary.checkout.stripeMissing;
-  if (stripe && prisma && query.session_id && user) {
+  if (stripe && prisma && query.session_id && !user) {
+    const session = await stripe.checkout.sessions.retrieve(query.session_id);
+    detail = session.payment_status === "paid" ? dictionary.checkout.signInForCredits : dictionary.checkout.unpaid;
+  } else if (stripe && prisma && query.session_id && user) {
     const session = await stripe.checkout.sessions.retrieve(query.session_id);
     const sessionUser = session.metadata?.userId;
     if (session.payment_status !== "paid") {
@@ -57,18 +60,33 @@ async function Success({
       const email = session.customer_details?.email || session.customer_email || user.email;
       const grant = await videosForPaidSession(stripe, session.id, session.metadata.planId);
       const videos = grant?.videos ?? entitlementFor(session.metadata.planId)?.videos ?? 0;
-      const result = await grantPaidCheckout(prisma, {
-        sessionId: session.id,
-        planId: session.metadata.planId,
-        email,
-        userId: sessionUser,
-        amount: session.amount_total ?? 0,
-        currency: session.currency ?? "usd",
-        paymentIntentId: stripeId(session.payment_intent),
-        subscriptionId: stripeId(session.subscription),
-        customerId: stripeId(session.customer),
-        videos,
-      });
+      let result;
+      try {
+        result = await grantPaidCheckout(prisma, {
+          sessionId: session.id,
+          planId: session.metadata.planId,
+          email,
+          userId: sessionUser,
+          amount: session.amount_total ?? 0,
+          currency: session.currency ?? "usd",
+          paymentIntentId: stripeId(session.payment_intent),
+          subscriptionId: stripeId(session.subscription),
+          customerId: stripeId(session.customer),
+          videos,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message === UNMATCHED_ACCOUNT_ERROR) {
+          await notifyAdminUnmatchedCheckout(prisma, {
+            sessionId: session.id,
+            email,
+            planId: session.metadata.planId,
+            amount: session.amount_total ?? 0,
+            currency: session.currency ?? "usd",
+            videos,
+          }).catch(() => undefined);
+        }
+        throw error;
+      }
       await notifyAdminPaidOrder(prisma, result.orderId).catch(() => undefined);
       if (result.granted) {
         await sendPurchaseEmail({ to: email, videos, locale }).catch(() => undefined);

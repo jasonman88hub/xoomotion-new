@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app/shell";
 import { StatusPill } from "@/components/app/status-pill";
 import { DownloadLinks } from "@/components/app/video-card";
 import { CoverForm } from "@/components/studio/cover-form";
+import { JobStatusWatch } from "@/components/studio/job-status-watch";
 import { isPlayableFormat } from "@/lib/cover";
 import { downloadLabel } from "@/lib/publish-flow";
 import { VerifyBanner } from "@/components/auth/verify-banner";
@@ -67,7 +68,6 @@ async function Job({
   const output = parseOutput(job.outputJson, job.id);
   const readingPage = job.status === "browsing" || job.status === "reading";
   const rendering = job.status === "queued" || job.status === "rendering";
-  const refreshing = readingPage || rendering;
   const confirming = Boolean(script) && (job.status === "script_ready" || job.status === "draft" || job.status === "choosing");
   const freeInternal = job.internal;
   const tier = highestTier(access.balances) ?? "pack1";
@@ -124,7 +124,7 @@ async function Job({
       isAdmin={isAdmin(gate.user)}
     >
       <Stepper labels={[...publishCopy(locale).steps]} status={job.status} />
-      {refreshing ? <meta httpEquiv="refresh" content="4" /> : null}
+      {readingPage ? <JobStatusWatch jobId={job.id} status={job.status} /> : null}
       {!gate.user.emailVerified || query.error === "verify" ? (
         <div className="mb-4">
           <VerifyBanner locale={locale} copy={dictionary.auth} sent={false} />
@@ -176,10 +176,12 @@ async function Job({
       {rendering ? (
         <div className="mt-4 rounded-2xl border border-[#BFDBFE] bg-white p-5">
           <p className="text-sm text-slate-600">{dictionary.job.rendering}</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EFF6FF]">
-            <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${Math.max(job.progress, 8)}%` }} />
-          </div>
-          <p className="mt-3 text-lg font-semibold text-slate-900">{dictionary.office.progress.replace("{progress}", String(job.progress))}</p>
+          <JobStatusWatch
+            jobId={job.id}
+            status={job.status}
+            progress={job.progress}
+            progressLabel={dictionary.office.progress}
+          />
           <p className="mt-1 text-lg font-semibold text-slate-900">{flow.eta.replace("{minutes}", String(renderEtaMinutes(job.progress, job.targetSeconds)))}</p>
           <p className="mt-2 text-sm text-slate-600">{flow.leave}</p>
           <AddToHome locale={locale} />

@@ -280,6 +280,8 @@ test("webhook and checkout success both notify the administrator after a paid gr
   const success = readFileSync(new URL("../app/[locale]/checkout/success/page.tsx", import.meta.url), "utf8");
   assert.match(webhook, /notifyAdminPaidOrder/);
   assert.match(success, /notifyAdminPaidOrder/);
+  assert.match(webhook, /notifyAdminUnmatchedCheckout/);
+  assert.match(success, /notifyAdminUnmatchedCheckout/);
   assert.match(webhook, /grantPaidCheckout/);
   assert.match(success, /grantPaidCheckout/);
 });

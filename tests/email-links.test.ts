@@ -92,6 +92,15 @@ test("every transactional email is bilingual and links to a real absolute route"
   }
 });
 
+test("verify mail opens a confirm page, and Traditional Chinese mail is not Simplified", () => {
+  const verify = renderVerifyEmail("en", "verify-token", "https://xoomotion.com");
+  assert.match(verify.links[0] ?? "", /^https:\/\/xoomotion\.com\/en\/verify\?token=/);
+  const traditional = renderResetEmail("zh-TW", "reset-token", "https://xoomotion.com");
+  assert.match(traditional.links[0] ?? "", /\/zh-TW\/reset\?token=/);
+  assert.match(traditional.text, /重設|密碼|電子郵件/);
+  assert.doesNotMatch(traditional.text, /重置 XOOMOTION 密码|设置新的/);
+});
+
 test("a failed video mentions a refund only when the credit was returned", () => {
   const refunded = renderVideoFailedEmail("en", "Northline", "job_1", true, "https://xoomotion.com");
   const kept = renderVideoFailedEmail("zh-CN", "Northline", "job_1", false, "https://xoomotion.com");
@@ -125,9 +134,14 @@ function emails(locale: string, origin: string): RenderedEmail[] {
   ];
 }
 
+function restPath(path: string) {
+  return path.split("/").slice(2)[0] ?? "";
+}
+
 function routeExists(url: URL) {
   const path = url.pathname;
   if (path === "/api/auth/verify") return existsSync("app/api/auth/verify/route.ts");
+  if (restPath(path) === "verify") return existsSync("app/[locale]/verify/page.tsx");
   if (/^\/api\/jobs\/[^/]+\/download$/.test(path)) return existsSync("app/api/jobs/[id]/download/route.ts");
   const rest = path.split("/").slice(2);
   if (rest[0] === "reset") return existsSync("app/[locale]/reset/page.tsx");

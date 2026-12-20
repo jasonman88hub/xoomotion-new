@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MusicPicker, type MusicTrackOption } from "@/components/app/music-picker";
 import { LogoFrames } from "@/components/brand/logo-frames";
 import { publishCopy } from "@/lib/publish-flow";
@@ -10,12 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brandCopy } from "@/lib/brand-copy";
 import { createCopy, type CreateStep, type CreateTier } from "@/lib/create-notes";
+import { fill } from "@/lib/i18n/fill";
 import type { MusicChoice, MusicStyle } from "@/lib/music";
 import type { Locale } from "@/lib/locales";
 import type { NarrationStyle, VideoLanguage } from "@/lib/script/types";
 import { videoLanguages } from "@/lib/script/types";
 import { languageAllowed, pack1Language, type LanguageAccess } from "@/lib/tiers";
-import type { SourceKind } from "@/lib/sources/kind";
+import { SOURCE_KINDS, type SourceKind } from "@/lib/sources/kind";
+import { estimateCut } from "@/lib/sources/limits";
 import { extendedVoices, pack1Voices, type VoiceChoice } from "@/lib/voices";
 import { LengthChoice } from "@/components/studio/length-choice";
 
@@ -43,8 +45,8 @@ export function CreateStudio({
   tabs,
   limits,
   tips,
-  estimate,
-  sampleHref,
+  estimateTemplate,
+  sampleLabel,
   urlLabel,
   fileLabel,
   languageTitle,
@@ -58,7 +60,6 @@ export function CreateStudio({
   upgradeHref,
   lengthLabel,
   musicTracks,
-  sampleLabel,
   brandOpen,
   logoUrl,
   logoWidth,
@@ -78,8 +79,8 @@ export function CreateStudio({
   tabs: Record<SourceKind, string>;
   limits: Record<SourceKind, string>;
   tips: Record<SourceKind, string>;
-  estimate: string;
-  sampleHref: string | null;
+  estimateTemplate: string;
+  sampleLabel: string;
   urlLabel: string;
   fileLabel: string;
   languageTitle: string;
@@ -99,7 +100,6 @@ export function CreateStudio({
     groups: { id: MusicStyle; label: string }[];
   };
   musicTracks: MusicTrackOption[];
-  sampleLabel: string | null;
   upgrade: string;
   upgradeHref: string;
   lengthLabel: string;
@@ -122,14 +122,23 @@ export function CreateStudio({
   const [musicId, setMusicId] = useState<MusicChoice>("random");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
+  const [sourceTab, setSourceTab] = useState<SourceKind>(tab);
+  const [sourceUrl, setSourceUrl] = useState(url);
   const steps: CreateStep[] = ["source", "style", "voice", "language", "music"];
+
+  useEffect(() => {
+    const next = new URL(window.location.href);
+    if (next.searchParams.get("tab") === sourceTab) return;
+    next.searchParams.set("tab", sourceTab);
+    window.history.replaceState(window.history.state, "", `${next.pathname}${next.search}${next.hash}`);
+  }, [sourceTab]);
 
   return (
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="grid gap-4">
       <form id="create-video" action="/api/jobs" method="post" encType="multipart/form-data" className="grid gap-4">
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="sourceType" value={tab} />
+        <input type="hidden" name="sourceType" value={sourceTab} />
         <input type="hidden" name="music" value={musicId} />
         <input type="hidden" name="languages" value={language} />
         <input type="hidden" name="aspect" value={tier === "pack1" ? aspect : "both"} />
@@ -148,14 +157,14 @@ export function CreateStudio({
             {step === "source" ? (
               <>
               <SourceStep
-                locale={locale}
-                tab={tab}
-                url={url}
+                tab={sourceTab}
+                onTab={setSourceTab}
+                url={sourceUrl}
+                onUrl={setSourceUrl}
                 tabs={tabs}
                 limits={limits}
                 tips={tips}
-                estimate={estimate}
-                sampleHref={sampleHref}
+                estimateTemplate={estimateTemplate}
                 sampleLabel={sampleLabel}
                 urlLabel={urlLabel}
                 fileLabel={fileLabel}
@@ -373,75 +382,136 @@ export function CreateStudio({
   );
 }
 
+function sampleHrefFor(tab: SourceKind) {
+  switch (tab) {
+    case "website":
+      return null;
+    case "ppt":
+      return "/samples/xoomotion-sample.pptx";
+    case "doc":
+      return "/samples/xoomotion-sample.docx";
+    default: {
+      const exhaustive: never = tab;
+      return exhaustive;
+    }
+  }
+}
+
+function fileAccept(tab: Exclude<SourceKind, "website">) {
+  switch (tab) {
+    case "ppt":
+      return ".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    case "doc":
+      return ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    default: {
+      const exhaustive: never = tab;
+      return exhaustive;
+    }
+  }
+}
+
 function SourceStep({
-  locale,
   tab,
+  onTab,
   url,
+  onUrl,
   tabs,
   limits,
   tips,
-  estimate,
-  sampleHref,
+  estimateTemplate,
   sampleLabel,
   urlLabel,
   fileLabel,
 }: {
-  locale: Locale;
   tab: SourceKind;
+  onTab: (tab: SourceKind) => void;
   url: string;
+  onUrl: (url: string) => void;
   tabs: Record<SourceKind, string>;
   limits: Record<SourceKind, string>;
   tips: Record<SourceKind, string>;
-  estimate: string;
-  sampleHref: string | null;
-  sampleLabel: string | null;
+  estimateTemplate: string;
+  sampleLabel: string;
   urlLabel: string;
   fileLabel: string;
 }) {
+  const estimate = estimateCut(tab, tab === "website" ? 1 : 6);
+  const sampleHref = sampleHrefFor(tab);
+
+  function moveTab(current: SourceKind, key: string) {
+    const index = SOURCE_KINDS.indexOf(current);
+    if (key === "ArrowRight" || key === "ArrowDown") return SOURCE_KINDS[(index + 1) % SOURCE_KINDS.length];
+    if (key === "ArrowLeft" || key === "ArrowUp") return SOURCE_KINDS[(index - 1 + SOURCE_KINDS.length) % SOURCE_KINDS.length];
+    if (key === "Home") return SOURCE_KINDS[0];
+    if (key === "End") return SOURCE_KINDS[SOURCE_KINDS.length - 1];
+    return null;
+  }
+
   return (
     <div className="mt-4">
-      <div className="flex flex-wrap gap-2 text-sm">
-        {(["website", "ppt", "doc"] as const).map((item) => (
-          <a
-            key={item}
-            href={`/${locale}/dashboard/new?tab=${item}`}
-            className={item === tab ? "rounded-full bg-[#2563EB] px-3 py-1 text-white" : "rounded-full border border-[#E2E8F0] bg-white px-3 py-1"}
-          >
-            {tabs[item]}
-          </a>
-        ))}
+      <div className="flex flex-wrap gap-2 text-sm" role="tablist" aria-label={urlLabel}>
+        {SOURCE_KINDS.map((item) => {
+          const selected = item === tab;
+          return (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              id={`source-tab-${item}`}
+              aria-selected={selected}
+              aria-controls="source-panel"
+              tabIndex={selected ? 0 : -1}
+              className={selected ? "rounded-full bg-[#2563EB] px-3 py-1 text-white" : "rounded-full border border-[#E2E8F0] bg-white px-3 py-1"}
+              onClick={() => onTab(item)}
+              onKeyDown={(event) => {
+                const next = moveTab(item, event.key);
+                if (!next) return;
+                event.preventDefault();
+                onTab(next);
+                document.getElementById(`source-tab-${next}`)?.focus();
+              }}
+            >
+              {tabs[item]}
+            </button>
+          );
+        })}
       </div>
-      <p className="mt-3 text-sm text-slate-600">
-        {limits[tab]} {tips[tab]}
-      </p>
-      <p className="mt-1 text-sm text-slate-500">{estimate}</p>
-      {sampleHref && sampleLabel ? (
-        <a className="mt-1 inline-block text-sm font-medium text-[#2563EB]" href={sampleHref}>
-          {sampleLabel}
-        </a>
-      ) : null}
-      <div className="mt-4 grid max-w-xl gap-2">
-        {tab === "website" ? (
-          <>
+      <div id="source-panel" role="tabpanel" aria-labelledby={`source-tab-${tab}`}>
+        <p className="mt-3 text-sm text-slate-600">
+          {limits[tab]} {tips[tab]}
+        </p>
+        <p className="mt-1 text-sm text-slate-500">{fill(estimateTemplate, estimate)}</p>
+        {sampleHref ? (
+          <a className="mt-1 inline-block text-sm font-medium text-[#2563EB]" href={sampleHref}>
+            {sampleLabel}
+          </a>
+        ) : null}
+        <div className="mt-4 grid max-w-xl gap-2">
+          <div className={tab === "website" ? "grid gap-2" : "hidden"}>
             <Label htmlFor="url">{urlLabel}</Label>
-            <Input id="url" name="url" type="url" required defaultValue={url} placeholder="https://" />
-          </>
-        ) : (
-          <>
-            <Label htmlFor="file">{fileLabel}</Label>
             <Input
-              id="file"
-              name="file"
-              type="file"
-              required
-              accept={
-                tab === "ppt"
-                  ? ".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                  : ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              }
+              id="url"
+              name={tab === "website" ? "url" : undefined}
+              type="url"
+              required={tab === "website"}
+              value={url}
+              onChange={(event) => onUrl(event.target.value)}
+              placeholder="https://"
             />
-          </>
-        )}
+          </div>
+          {(["ppt", "doc"] as const).map((kind) => (
+            <div key={kind} className={tab === kind ? "grid gap-2" : "hidden"}>
+              <Label htmlFor={`file-${kind}`}>{fileLabel}</Label>
+              <Input
+                id={`file-${kind}`}
+                name={tab === kind ? "file" : undefined}
+                type="file"
+                required={tab === kind}
+                accept={fileAccept(kind)}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

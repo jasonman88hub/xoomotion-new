@@ -23,7 +23,7 @@ export default function SettingsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; email?: string; error?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
@@ -37,7 +37,7 @@ async function Settings({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; email?: string; error?: string }>;
 }) {
   await connection();
   const { locale: raw } = await params;
@@ -92,6 +92,9 @@ async function Settings({
         {dictionary.office.memberSince.replace("{date}", formatWhen(user.createdAt, locale))}
       </p>
       {query.saved ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.office.saved}</p> : null}
+      {query.email === "sent" ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.auth.emailChangeSent}</p> : null}
+      {query.email === "changed" ? <p className="mt-4 text-sm text-[#1D4ED8]">{dictionary.auth.emailChangeDone}</p> : null}
+      {query.error ? <p className="mt-4 text-sm text-rose-700">{dictionary.auth.accountActionError}</p> : null}
       <form action="/api/auth/logout" method="post" className="mt-4 md:hidden">
         <input type="hidden" name="locale" value={locale} />
         <button type="submit" className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-[#BFDBFE] text-sm font-semibold text-[#1D4ED8]">
@@ -104,9 +107,30 @@ async function Settings({
         <Input id="name" name="name" defaultValue={user.name ?? ""} required maxLength={80} />
         <Label htmlFor="email">{dictionary.auth.email}</Label>
         <Input id="email" value={user.email} readOnly />
+        {user.pendingEmail ? <p className="text-sm text-slate-600">{dictionary.auth.emailChangePending.replace("{email}", user.pendingEmail)}</p> : null}
         <Button type="submit" className="w-fit">
           {dictionary.office.saveName}
         </Button>
+      </form>
+      <form action="/api/account/email" method="post" className="mt-8 grid max-w-lg gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+        <input type="hidden" name="locale" value={locale} />
+        <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.auth.emailChangeTitle}</h2>
+        <p className="text-sm text-slate-600">{dictionary.auth.emailChangeIntro}</p>
+        <Label htmlFor="new-email">{dictionary.auth.emailChangeNew}</Label>
+        <Input id="new-email" name="email" type="email" required autoComplete="email" />
+        <Label htmlFor="email-password">{dictionary.auth.currentPassword}</Label>
+        <Input id="email-password" name="password" type="password" required autoComplete="current-password" />
+        <Button type="submit" className="w-fit">{dictionary.auth.emailChangeCta}</Button>
+      </form>
+      <form action="/api/account/delete" method="post" className="mt-8 grid max-w-lg gap-4 rounded-2xl border border-[#FECACA] bg-white p-5">
+        <input type="hidden" name="locale" value={locale} />
+        <h2 className="font-display text-2xl font-semibold text-slate-900">{dictionary.auth.deleteTitle}</h2>
+        <p className="text-sm text-slate-600">{dictionary.auth.deleteIntro}</p>
+        <Label htmlFor="delete-confirm">{dictionary.auth.deleteConfirm}</Label>
+        <Input id="delete-confirm" name="confirm" required />
+        <Label htmlFor="delete-password">{dictionary.auth.currentPassword}</Label>
+        <Input id="delete-password" name="password" type="password" required autoComplete="current-password" />
+        <Button type="submit" variant="outline" className="w-fit">{dictionary.auth.deleteCta}</Button>
       </form>
       <section id="brand" className="mt-8 max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5">
         <h2 className="font-display text-2xl font-semibold text-slate-900">{brand.title}</h2>

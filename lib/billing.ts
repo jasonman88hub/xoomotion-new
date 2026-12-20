@@ -122,8 +122,12 @@ export async function grantPaidCheckout(prisma: PrismaClient, input: PaidCheckou
           },
         });
 
+    if (!user) {
+      // Marking the order paid without a user would make later retries skip the grant.
+      throw new Error("Paid checkout has no matching account");
+    }
     let granted = false;
-    if (user && shouldGrantCheckout(existing?.status)) {
+    if (shouldGrantCheckout(existing?.status)) {
       await applyGrant(tx, {
         userId: user.id,
         videos,

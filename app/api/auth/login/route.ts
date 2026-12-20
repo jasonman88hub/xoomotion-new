@@ -6,11 +6,13 @@ import { readVercelGeo, rememberGeo } from "@/lib/geo";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { emailLocale } from "@/lib/email-links";
 import { activeRateStore, assessLogin, loginIsLimited } from "@/lib/rate-limit";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return NextResponse.redirect(absolute("/en/login?error=1"), 303);
   const locale = localeFromForm(form.get("locale"));
   const next = safePath(locale, String(form.get("next") ?? ""));
   const email = String(form.get("email") ?? "").trim().toLowerCase();
