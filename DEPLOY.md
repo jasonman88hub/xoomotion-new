@@ -129,10 +129,4 @@ Scale to one machine unless you are comfortable with the row lock. Two workers w
 
 ## 5. Go live later
 
-1. Confirm prices in `lib/pricing.ts`.
-2. Replace the three Stripe variables with live keys.
-3. Run `npm run stripe:setup` so the lookup keys exist in live mode.
-4. Point the live webhook at the production URL and set its signing secret.
-5. Set `SITE_URL` to the production origin and redeploy the web app and the worker.
-
-Test-mode prices are not visible to live keys.
+Follow `docs/stripe-live-cutover.md`. Live prices already exist, so do not run `npm run stripe:setup` with a live key. Leave `NEXT_PUBLIC_SHOWCASE_MODE=1` until that checklist's last step. The worker does not use Stripe, so this cutover does not change Fly secrets.
