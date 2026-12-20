@@ -468,7 +468,7 @@ export const zhCN: Dictionary = {
     focus: "画面焦点",
     save: "保存脚本",
     render: "确认并制作",
-    rendering: "正在制作。页面会自动刷新，直到两个文件都准备好。",
+    rendering: "正在制作。进度会在这里更新，直到两个文件都准备好。",
     download: "下载",
     landscape: "横版 16:9",
     portrait: "竖版 9:16",

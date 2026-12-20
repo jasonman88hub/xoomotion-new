@@ -486,7 +486,7 @@ export const en: Dictionary = {
     focus: "On-screen focus",
     save: "Save script",
     render: "Approve and render",
-    rendering: "Making the video. This page refreshes until both files are ready.",
+    rendering: "Making the video. Progress updates here until both files are ready.",
     download: "Download",
     landscape: "Landscape 16:9",
     portrait: "Vertical 9:16",

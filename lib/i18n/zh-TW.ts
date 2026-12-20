@@ -468,7 +468,7 @@ export const zhTW: Dictionary = {
     focus: "畫面焦點",
     save: "儲存腳本",
     render: "確認並製作",
-    rendering: "正在製作。頁面會自動重新整理，直到兩個檔案都準備好。",
+    rendering: "正在製作。進度會在這裡更新，直到兩個檔案都準備好。",
     download: "下載",
     landscape: "橫式 16:9",
     portrait: "直式 9:16",

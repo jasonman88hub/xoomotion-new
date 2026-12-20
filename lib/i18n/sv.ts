@@ -371,7 +371,7 @@ export const sv: Dictionary = {
     focus: "Vad som ska lyftas fram",
     save: "Spara manus",
     render: "Godkänn och rendera",
-    rendering: "Filmen görs. Sidan uppdateras tills båda filerna är klara.",
+    rendering: "Filmen görs. Förloppet uppdateras här tills båda filerna är klara.",
     download: "Ladda ner",
     landscape: "Liggande 16:9",
     portrait: "Stående 9:16",
