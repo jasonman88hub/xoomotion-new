@@ -144,6 +144,9 @@ export type Dictionary = {
     signupCta: string;
     magicCta: string;
     magicHint: string;
+    magicIntro: string;
+    magicContinue: string;
+    magicInvalid: string;
     noAccount: string;
     hasAccount: string;
     badLogin: string;
@@ -185,6 +188,11 @@ export type Dictionary = {
     verifyBanner: string;
     verifyResend: string;
     verifySent: string;
+    verifyTitle: string;
+    verifyIntro: string;
+    verifyCta: string;
+    verifyInvalid: string;
+    emailLinkLabel: string;
   };
   email: {
     magicSubject: string;

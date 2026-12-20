@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/marketing/coming-soon";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { Button } from "@/components/ui/button";
 import { isShowcaseMode } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
@@ -43,18 +44,25 @@ async function MagicNotice({
   if (isShowcaseMode()) return <ComingSoon locale={locale} />;
   const query = await searchParams;
   const dictionary = getDictionary(locale);
-  const href = query.token
-    ? `/api/auth/magic/verify?token=${encodeURIComponent(query.token)}&locale=${locale}&next=${encodeURIComponent(query.next || `/${locale}/dashboard`)}`
-    : `/${locale}/login`;
+  const next = query.next || `/${locale}/dashboard`;
   return (
     <>
       <SiteHeader locale={locale} path="/magic" />
-      <main className="mx-auto max-w-lg px-4 py-16">
+      <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-16">
         <h1 className="font-display text-4xl">{dictionary.auth.magicCta}</h1>
-        <p className="mt-4 text-muted-foreground">{dictionary.auth.magicLocal}</p>
-        <a className="mt-6 inline-block break-all text-primary underline" href={href}>
-          {href}
-        </a>
+        <p className="text-sm text-slate-600">{query.token ? dictionary.auth.magicIntro : dictionary.auth.magicInvalid}</p>
+        {query.token ? (
+          <form action="/api/auth/magic/verify" method="post" className="grid gap-4">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="token" value={query.token} />
+            <input type="hidden" name="next" value={next} />
+            <Button type="submit">{dictionary.auth.magicContinue}</Button>
+          </form>
+        ) : (
+          <a className="text-sm text-[#2563EB] underline" href={`/${locale}/login`}>
+            {dictionary.auth.loginTitle}
+          </a>
+        )}
       </main>
     </>
   );

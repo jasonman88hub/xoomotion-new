@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { currentUser, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { applyPasswordChange, prismaPasswordStore } from "@/lib/password-change";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm } from "@/lib/redirects";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return NextResponse.redirect(absolute("/en/account/password?error=config"), 303);
   const locale = localeFromForm(form.get("locale"));
   const back = absolute(`/${locale}/account/password`);
   const user = await currentUser();

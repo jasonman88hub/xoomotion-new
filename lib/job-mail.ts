@@ -17,13 +17,16 @@ export async function notifyJobFailed(jobId: string, creditRefunded: boolean) {
       include: { user: { select: { email: true } } },
     });
     if (job?.user.email) {
-      await sendVideoFailedEmail({
+      const sent = await sendVideoFailedEmail({
         to: job.user.email,
         title: job.title,
         jobId: job.id,
         locale: job.uiLocale,
         creditRefunded,
-      }).catch(() => undefined);
+      }).catch(() => ({ sent: false as const }));
+      if (!sent.sent) {
+        await prisma.job.updateMany({ where: { id: jobId }, data: { failureEmailSent: false } }).catch(() => undefined);
+      }
     }
     if (job) {
       const reason = job.error ?? "";

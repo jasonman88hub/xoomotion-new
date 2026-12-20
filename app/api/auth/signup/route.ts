@@ -4,11 +4,13 @@ import { createSession, hashPassword, SESSION_COOKIE, sessionCookieOptions } fro
 import { recordEvent } from "@/lib/events";
 import { isShowcaseMode } from "@/lib/env";
 import { readVercelGeo, rememberGeo } from "@/lib/geo";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return NextResponse.redirect(absolute("/en/signup?error=invalid"), 303);
   const locale = localeFromForm(form.get("locale"));
   const next = safePath(locale, String(form.get("next") ?? ""));
   const back = (code: string) =>

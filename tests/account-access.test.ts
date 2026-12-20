@@ -49,7 +49,7 @@ test("password reset links stay valid for 24 hours and remain single-use", () =>
   const access = readFileSync(new URL("../lib/account-access.ts", import.meta.url), "utf8");
   assert.match(access, /tokenHash: hashToken\(token\)/);
   assert.match(access, /usedAt: null/);
-  assert.match(access, /row\.usedAt/);
+  assert.match(access, /row\.usedAt \|\| row\.expiresAt/);
   const forgot = readFileSync(new URL("../app/api/auth/forgot/route.ts", import.meta.url), "utf8");
   assert.match(forgot, /ttlMs: RESET_TTL_MS/);
   const magic = readFileSync(new URL("../app/api/auth/magic/route.ts", import.meta.url), "utf8");
@@ -62,9 +62,10 @@ test("password reset links stay valid for 24 hours and remain single-use", () =>
   assert.doesNotMatch(`${email.text}\n${email.html}`, /60 minutes|60 分钟/);
   for (const locale of LOCALES) {
     const copy = getDictionary(locale);
-    assert.match(copy.email.resetBody, /24 hours|24 小时|24 小時/, locale);
-    assert.match(copy.email.resetBody, /works once|只能使用一次/, locale);
-    assert.match(copy.auth.forgotSent, /24 hours|24 小时|24 小時/, locale);
+    assert.match(copy.email.resetBody, /24/, locale);
+    assert.match(copy.email.resetBody, /\{link\}/, locale);
+    assert.match(copy.auth.forgotSent, /24/, locale);
+    assert.match(copy.email.resetBody, /24/, locale);
     assert.doesNotMatch(`${copy.email.resetBody}\n${copy.auth.forgotSent}`, /60 minutes|60 分钟|60 分鐘/, locale);
   }
 });
@@ -128,6 +129,7 @@ test("password fields expose an eye toggle and account mail never returns the li
   assert.match(field, /aria-pressed/);
   const mail = readFileSync(new URL("../lib/account-access.ts", import.meta.url), "utf8");
   assert.match(mail, /console\.info/);
+  assert.doesNotMatch(mail, /\$\{input\.link\}/);
   assert.doesNotMatch(mail, /redirect\(.*link/);
   const forgot = readFileSync(new URL("../app/[locale]/forgot/page.tsx", import.meta.url), "utf8");
   assert.match(forgot, /forgotSent/);

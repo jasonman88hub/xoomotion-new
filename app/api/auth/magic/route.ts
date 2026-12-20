@@ -3,6 +3,7 @@ import { clientIp, consumeRateSlots, FORGOT_EMAIL_LIMIT, FORGOT_IP_LIMIT, RATE_W
 import { sendMagicLinkEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { allowOnScreenMagicLink } from "@/lib/magic-link";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm, safePath } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 import { hashToken, newToken } from "@/lib/tokens";
@@ -10,7 +11,8 @@ import { hashToken, newToken } from "@/lib/tokens";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return NextResponse.redirect(absolute("/en/login?error=1"), 303);
   const locale = localeFromForm(form.get("locale"));
   const next = safePath(locale, String(form.get("next") ?? ""));
   const email = String(form.get("email") ?? "").trim().toLowerCase();

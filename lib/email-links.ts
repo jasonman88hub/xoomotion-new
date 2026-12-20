@@ -1,5 +1,6 @@
 import { renderTransactionalEmail } from "@/lib/email-layout";
 import { readEnv } from "@/lib/env";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 
 export const PRODUCTION_ORIGIN = "https://xoomotion.com";
@@ -42,7 +43,7 @@ export function emailLocale(locale: string | null | undefined): Locale {
 
 export function verifyLink(locale: string, token: string, origin = emailOrigin()) {
   const safe = emailLocale(locale);
-  return `${origin}/api/auth/verify?token=${encodeURIComponent(token)}&locale=${safe}`;
+  return `${origin}/${safe}/verify?token=${encodeURIComponent(token)}`;
 }
 
 export function resetLink(locale: string, token: string, origin = emailOrigin()) {
@@ -93,58 +94,19 @@ const why = {
 export function renderVerifyEmail(locale: string, token: string, origin = emailOrigin()): RenderedEmail {
   const safe = emailLocale(locale);
   const link = verifyLink(safe, token, origin);
-  return message("verify", safe, link, {
-    en: {
-      heading: subjects.verify.en,
-      body: "Confirm this email for XOOMOTION. You can draft a video before you confirm. Buying credits and rendering wait until then. This link expires in 24 hours.",
-      button: "Confirm email",
-      linkLabel: "Or copy this link:",
-    },
-    zh: {
-      heading: subjects.verify.zh,
-      body: "确认这个 XOOMOTION 邮箱。确认前可以起草视频。购买额度和开始渲染需要等确认完成。链接 24 小时后失效。",
-      button: "确认邮箱",
-      linkLabel: "或复制这个链接：",
-    },
-  });
+  return message("verify", safe, link, emailCopy(safe, "verify"));
 }
 
 export function renderResetEmail(locale: string, token: string, origin = emailOrigin()): RenderedEmail {
   const safe = emailLocale(locale);
   const link = resetLink(safe, token, origin);
-  return message("reset", safe, link, {
-    en: {
-      heading: subjects.reset.en,
-      body: "Set a new XOOMOTION password. This link expires in 24 hours and works once.",
-      button: "Reset password",
-      linkLabel: "Or copy this link:",
-    },
-    zh: {
-      heading: subjects.reset.zh,
-      body: "设置新的 XOOMOTION 密码。链接 24 小时后失效，并且只能使用一次。",
-      button: "重置密码",
-      linkLabel: "或复制这个链接：",
-    },
-  });
+  return message("reset", safe, link, emailCopy(safe, "reset"));
 }
 
 export function renderMagicEmail(locale: string, token: string, nextPath: string, origin = emailOrigin()): RenderedEmail {
   const safe = emailLocale(locale);
   const link = magicLink(safe, token, nextPath, origin);
-  return message("magic", safe, link, {
-    en: {
-      heading: subjects.magic.en,
-      body: "Use this link to sign in to XOOMOTION. It expires in 30 minutes.",
-      button: "Sign in",
-      linkLabel: "Or copy this link:",
-    },
-    zh: {
-      heading: subjects.magic.zh,
-      body: "用这个链接登录 XOOMOTION。链接 30 分钟后失效。",
-      button: "登录",
-      linkLabel: "或复制这个链接：",
-    },
-  });
+  return message("magic", safe, link, emailCopy(safe, "magic"));
 }
 
 export function renderPurchaseEmail(locale: string, videos: number, origin = emailOrigin()): RenderedEmail {
@@ -153,10 +115,8 @@ export function renderPurchaseEmail(locale: string, videos: number, origin = ema
   const count = Math.max(0, Math.floor(videos));
   const enBody = count === 1 ? "1 video credit is on your account." : `${count} video credits are on your account.`;
   const zhBody = count === 1 ? "账户里有 1 条视频额度。" : `账户里有 ${count} 条视频额度。`;
-  return message("purchase", safe, link, {
-    en: { heading: subjects.purchase.en, body: enBody, button: "Open dashboard", linkLabel: "Or copy this link:" },
-    zh: { heading: subjects.purchase.zh, body: zhBody, button: "打开工作台", linkLabel: "或复制这个链接：" },
-  });
+  const zhTwBody = count === 1 ? "帳戶裡有 1 支影片額度。" : `帳戶裡有 ${count} 支影片額度。`;
+  return message("purchase", safe, link, emailCopy(safe, "purchase", { enBody, zhBody: safe === "zh-TW" ? zhTwBody : zhBody }));
 }
 
 export function renderVideoReadyEmail(
@@ -171,20 +131,7 @@ export function renderVideoReadyEmail(
   const downloads = (extras?.files ?? [])
     .filter((file) => file.name && !file.name.includes("/") && !file.name.includes(".."))
     .map((file) => ({ href: downloadLink(jobId, file.name, origin), label: fileLabel(file.format) }));
-  const built = message("ready", safe, link, {
-    en: {
-      heading: subjects.ready.en,
-      body: `${plain(title)} is ready to download.`,
-      button: "Open video",
-      linkLabel: "Or copy this link:",
-    },
-    zh: {
-      heading: subjects.ready.zh,
-      body: `${plain(title)} 可以下载了。`,
-      button: "打开视频",
-      linkLabel: "或复制这个链接：",
-    },
-  }, {
+  const built = message("ready", safe, link, emailCopy(safe, "ready", { title: plain(title) }), {
     thumbnailUrl: extras?.thumbnailUrl,
     thumbnailAlt: plain(title),
     downloads,
@@ -201,22 +148,7 @@ export function renderVideoFailedEmail(
 ): RenderedEmail {
   const safe = emailLocale(locale);
   const link = videoLink(safe, jobId, origin);
-  const enRefund = creditRefunded ? " The credit for this video is back on your account." : "";
-  const zhRefund = creditRefunded ? "这条视频的额度已退回账户。" : "";
-  const built = message("failed", safe, link, {
-    en: {
-      heading: subjects.failed.en,
-      body: `${plain(title)} did not finish.${enRefund} Open the video page to try again.`,
-      button: "Open video",
-      linkLabel: "Or copy this link:",
-    },
-    zh: {
-      heading: subjects.failed.zh,
-      body: `${plain(title)} 没有做完。${zhRefund}打开视频页可以再试一次。`,
-      button: "打开视频",
-      linkLabel: "或复制这个链接：",
-    },
-  });
+  const built = message("failed", safe, link, emailCopy(safe, "failed", { title: plain(title), creditRefunded }));
   return { ...built, creditRefunded };
 }
 
@@ -232,18 +164,20 @@ export function renderAdminFailureEmail(
   const enRefund = creditRefunded ? " The credit was returned to the customer." : " The credit was not returned.";
   const zhRefund = creditRefunded ? "额度已退回客户。" : "额度没有退回。";
   const built = message("alert", "en", link, {
-    en: {
+    primary: {
       heading: subjects.alert.en,
       body: `${plain(title)} (${jobId}) was not delivered. ${detail}${enRefund}`,
       button: "Open job",
       linkLabel: "Or copy this link:",
     },
-    zh: {
+    secondary: {
       heading: subjects.alert.zh,
       body: `${plain(title)}（${jobId}）没有交付。${detail}${zhRefund}`,
       button: "打开任务",
       linkLabel: "或复制这个链接：",
     },
+    secondaryLabel: "中文",
+    subject: `${subjects.alert.en} · ${subjects.alert.zh}`,
   });
   return { ...built, creditRefunded };
 }
@@ -256,21 +190,116 @@ export function hrefsIn(text: string) {
   return text.match(/https?:\/\/[^\s<>"']+/g) ?? [];
 }
 
+function prose(body: string) {
+  return body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.includes("{link}") && !/^https?:\/\//.test(line))
+    .join(" ");
+}
+
+function blockFor(locale: Locale, kind: "verify" | "reset" | "magic" | "purchase" | "ready" | "failed", extras?: { title?: string; enBody?: string; zhBody?: string; creditRefunded?: boolean }): EmailBlock {
+  const dictionary = getDictionary(locale);
+  const copy = dictionary.email;
+  const auth = dictionary.auth;
+  switch (kind) {
+    case "verify":
+      return { heading: copy.verifySubject, body: prose(copy.verifyBody), button: auth.verifyCta, linkLabel: auth.emailLinkLabel };
+    case "reset":
+      return { heading: copy.resetSubject, body: prose(copy.resetBody), button: auth.resetCta, linkLabel: auth.emailLinkLabel };
+    case "magic":
+      return { heading: copy.magicSubject, body: prose(copy.magicBody), button: auth.magicCta, linkLabel: auth.emailLinkLabel };
+    case "purchase": {
+      const countMatch = extras?.enBody?.match(/^(\d+)/);
+      const count = countMatch ? Number(countMatch[1]) : 0;
+      const body =
+        locale === "zh-CN" || locale === "zh-TW"
+          ? extras?.zhBody ?? copy.purchaseMany
+          : locale === "en"
+            ? extras?.enBody ?? copy.purchaseMany
+            : count === 1
+              ? copy.purchaseOne
+              : copy.purchaseMany.replace("{count}", String(count));
+      return {
+        heading: copy.purchaseSubject,
+        body,
+        button: copy.purchaseDashboard.split(/[:：]/)[0] ?? copy.purchaseDashboard,
+        linkLabel: auth.emailLinkLabel,
+      };
+    }
+    case "ready":
+      return {
+        heading: copy.readySubject,
+        body: prose(copy.readyBody.replace("{title}", extras?.title ?? "Video").replace("{url}", "")),
+        button: dictionary.office.videos,
+        linkLabel: auth.emailLinkLabel,
+      };
+    case "failed": {
+      const refund =
+        extras?.creditRefunded && locale === "zh-TW"
+          ? "這支影片的額度已退回帳戶。"
+          : extras?.creditRefunded && locale === "zh-CN"
+            ? "这条视频的额度已退回账户。"
+            : extras?.creditRefunded
+              ? " The credit for this video is back on your account."
+              : "";
+      const finished =
+        locale === "zh-CN" ? "没有做完。" : locale === "zh-TW" ? "沒有做完。" : "did not finish.";
+      return {
+        heading: locale === "zh-CN" || locale === "zh-TW" ? subjects.failed.zh : subjects.failed.en,
+        body: `${extras?.title ?? "Video"} ${finished}${refund}`.replace("  ", " "),
+        button: dictionary.office.videos,
+        linkLabel: auth.emailLinkLabel,
+      };
+    }
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
+  }
+}
+
+function emailCopy(
+  locale: Locale,
+  kind: "verify" | "reset" | "magic" | "purchase" | "ready" | "failed",
+  extras?: { title?: string; enBody?: string; zhBody?: string; creditRefunded?: boolean },
+): { primary: EmailBlock; secondary: EmailBlock; secondaryLabel: string; subject: string } {
+  const chinese: Locale = locale === "zh-TW" ? "zh-TW" : "zh-CN";
+  if (locale === "en" || locale === "zh-CN" || locale === "zh-TW") {
+    const primary = blockFor("en", kind, extras);
+    const secondary = blockFor(chinese, kind, extras);
+    return {
+      primary,
+      secondary,
+      secondaryLabel: "中文",
+      subject: `${primary.heading} · ${secondary.heading}`,
+    };
+  }
+  const primary = blockFor(locale, kind, extras);
+  const secondary = blockFor("en", kind, extras);
+  return {
+    primary,
+    secondary,
+    secondaryLabel: "English",
+    subject: `${primary.heading} · ${secondary.heading}`,
+  };
+}
+
 function message(
   kind: keyof typeof subjects,
   locale: Locale,
   href: string,
-  copy: { en: EmailBlock; zh: EmailBlock },
+  copy: { primary: EmailBlock; secondary: EmailBlock; secondaryLabel: string; subject: string },
   extras?: { thumbnailUrl?: string; thumbnailAlt?: string; downloads?: { href: string; label: string }[] },
 ): RenderedEmail {
-  const primary = copy.en;
-  const secondary = copy.zh;
-  const subject = `${subjects[kind].en} · ${subjects[kind].zh}`;
+  const primary = copy.primary;
+  const secondary = copy.secondary;
+  const subject = copy.subject;
   const rendered = renderTransactionalEmail({
     preheader: primary.body,
     primary,
     secondary,
-    secondaryLabel: "中文",
+    secondaryLabel: copy.secondaryLabel,
     href,
     why,
     thumbnailUrl: extras?.thumbnailUrl,

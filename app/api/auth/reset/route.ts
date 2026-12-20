@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
-import { applyPasswordReset, claimAuthToken, clientIp, consumeRate, prismaResetStore, rateHasRoom, RESET_IP_LIMIT, resetIssue } from "@/lib/account-access";
+import { applyPasswordReset, claimAuthToken, clientIp, consumeRate, peekAuthToken, prismaResetStore, rateHasRoom, RESET_IP_LIMIT, resetIssue } from "@/lib/account-access";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { readForm } from "@/lib/forms";
 import { absolute, localeFromForm } from "@/lib/redirects";
 import { getPrisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) {
+    return NextResponse.redirect(absolute("/en/reset?error=invalid"), 303);
+  }
   const locale = localeFromForm(form.get("locale"));
   const token = String(form.get("token") ?? "");
   const password = String(form.get("password") ?? "");
@@ -20,11 +24,12 @@ export async function POST(request: Request) {
   };
   const issue = resetIssue({ password, confirm });
   if (issue) return failed(issue);
+  const pending = await peekAuthToken("reset", token);
+  const prisma = getPrisma();
+  const user = pending && prisma ? await prisma.user.findUnique({ where: { email: pending.email } }) : null;
+  if (!pending || !user || user.disabled) return failed("invalid");
   const claimed = await claimAuthToken("reset", token);
   if (!claimed) return failed("invalid");
-  const prisma = getPrisma();
-  const user = prisma ? await prisma.user.findUnique({ where: { email: claimed.email } }) : null;
-  if (!user || user.disabled) return failed("invalid");
   const store = prismaResetStore(user.id);
   if (!store) return fail("invalid");
   const result = await applyPasswordReset({ password, confirm }, store);

@@ -110,11 +110,19 @@ export async function issueAuthToken(input: { purpose: "verify" | "reset"; email
   return token;
 }
 
-export async function claimAuthToken(purpose: "verify" | "reset", raw: string) {
+export async function peekAuthToken(purpose: "verify" | "reset", raw: string) {
   const prisma = getPrisma();
   if (!prisma || !raw) return null;
   const row = await prisma.authToken.findUnique({ where: { tokenHash: hashToken(raw) } });
   if (!row || row.purpose !== purpose || row.usedAt || row.expiresAt.getTime() < Date.now()) return null;
+  return row;
+}
+
+export async function claimAuthToken(purpose: "verify" | "reset", raw: string) {
+  const row = await peekAuthToken(purpose, raw);
+  if (!row) return null;
+  const prisma = getPrisma();
+  if (!prisma) return null;
   const claimed = await prisma.authToken.updateMany({
     where: { id: row.id, usedAt: null },
     data: { usedAt: new Date() },
@@ -157,17 +165,19 @@ export function prismaResetStore(userId: string): ResetStore | null {
 }
 
 /**
- * Sends through Resend when RESEND_API_KEY is set. A missing key is logged
- * and the caller still shows a generic message. Outside production the link
- * is printed to the server log and never returned to the page.
+ * Sends through Resend when RESEND_API_KEY is set. The raw link is never
+ * written to the log: reset and verify tokens in a URL are credentials.
+ * Callers still show a generic public message when delivery fails.
  */
 export async function deliverAccountLink(input: { to: string; subject: string; text: string; html?: string; link: string }) {
   const key = readEnv("RESEND_API_KEY");
-  if (!key || process.env.NODE_ENV !== "production") {
-    console.info(`[auth-email] ${input.to} ${input.link}`);
+  if (!key) {
+    console.info("[auth-email] delivery skipped: mail is not configured");
+    return { sent: false as const };
   }
-  if (!key) return { sent: false as const };
-  return sendEmail({ to: input.to, subject: input.subject, text: input.text, html: input.html });
+  const result = await sendEmail({ to: input.to, subject: input.subject, text: input.text, html: input.html });
+  if (!result.sent) console.info("[auth-email] delivery failed");
+  return result;
 }
 
 export async function sendVerifyLink(input: { to: string; token: string; locale: string }) {
